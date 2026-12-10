@@ -1,5 +1,6 @@
 'use strict';
-/* Codex entries. Canon sources: the ORION prequel (the war, 2080-2095) and NOSTRAVECTOR Remastered (what came after).
+/* Codex entries. Canon sources: the ORION prequel (the war, 2080-2095), NOSTRAVECTOR Remastered (what came after) and Ad-Nostra (2137).
+   Set in 2125: entries stop before the battle of Karribassa, so they do not give away the campaign.
    Canon ending of the war: the Siege of Harbin, with Orion Chaotic Good and Thomas Lawful Good.
    Each page is facts (label, value) or paragraphs. Keep a text page under about 95 words so it fits the screen. */
 const CODEX=[
@@ -33,4 +34,53 @@ const CODEX=[
   'Discomfort became resentment. In time he despised them.']},
  {h:'GRAND IMPERARCH',p:['He became Head of Government of the Human Federation of Sol, under a president, Darius Ancin, who made friends of every xeno he met. Thomas thought him weak.',
   'His answer was Terra Imperia: an army sworn to him and not to any vote.',
-  'Orion came home and learned to take strangers in. Thomas came home and learned to lock the door. He still believes in rules. He has changed his mind about who they protect.']}]}];
+  'Orion came home and learned to take strangers in. Thomas came home and learned to lock the door. He still believes in rules. He has changed his mind about who they protect.']}]},
+{who:'malia',name:'MALIA DE TORO',rank:'General of Terra Imperia',
+ brief:'Her campaigns run on time, and her soldiers come home.',
+ pages:[
+ {h:'PROFILE',facts:[['Born','Spain, 2096 AD'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Serves','Thomas Hawthorne'],['Partner','Croxian Mascar']],
+  q:'Where he goes, I go.'},
+ {h:'THE GENERAL WHO PLANS',p:['Malia was born in Spain the year after the Third World War ended. She joined Terra Imperia and became one of the youngest generals it has ever had.',
+  'She earned it through planning, not bravado. She is hard to surprise, and better at her job than most of the people who give her orders.',
+  'She follows those orders well, and questions them quietly.']},
+ {h:'WHERE HE GOES',p:['She met Croxian Mascar in uniform, and they have been together ever since. Terra Imperia knows them as Hawthorne’s most reliable commanders.',
+  'In 2125 they fought side by side in Parliament Square to stop a wanderer leaving New London. When the fight was lost, it was Malia who called the retreat.',
+  'She has never said whether she stays for the Imperarch or for Croxian.']}]},
+{who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',
+ brief:'Orion’s only son, and Hawthorne’s best soldier.',
+ pages:[
+ {h:'PROFILE',facts:[['Born','Kaliningrad, 2094 AD'],['Raised','England'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Weapon','Four-bladed scythe'],['Family','Orion and Talina Mascar']],
+  q:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.'},
+ {h:'BORN IN A SIEGE',p:['Croxian was born in the winter of 2094, in a field hospital the Pact had cut off at Kaliningrad. His mother, Talina, said this one would see the war end. He was months old when his father ended it at Harbin.',
+  'He grew up in a rebuilt England as the son of a hero, and joined the army young. Orion had warned him not to.']},
+ {h:'HAWTHORNE’S GENERAL',p:['He rose to general under Thomas Hawthorne, the boy his father once trained. He believes in his soldiers more than in the cause, and they would follow him anywhere.',
+  'In 2125 Hawthorne sent him after a wanderer, first across the Antarctic ice and then through New London. In Parliament Square he found his father in the way. Orion asked what they had done to him. Croxian did not answer.']}]},
+{who:'james',name:'JAMES BROWN',rank:'Pontifex Maximus of Terra Imperia',
+ brief:'He drowned off Antarctica. Hawthorne had other plans for him.',
+ pages:[
+ {h:'PROFILE',facts:[['Hometown','New London'],['Alignment','Lawful Evil'],['Service','Pontifex Maximus, Terra Imperia'],['Cover','Explorer, Human Federation of Sol'],['Weapon','Scythe'],['Died','Antarctica, 2125 AD']],
+  q:'Kindness is a very convincing disguise when someone is desperate enough to need it.'},
+ {h:'THE EXPLORER',p:['James was a good-humoured explorer from New London, handy with a rifle. In 2125 he found a wanderer collapsing on the Antarctic ice and kept them alive through a blizzard.',
+  'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on the wanderer, who pushed him into the sea. He drowned.']},
+ {h:'THE HEART',p:['Hawthorne’s men winched his frozen body out of the black water. Every Pontifex carries the heart of Terra Imperia, Hawthorne said, and this one had stopped. He gave James a better one: a reactor that never tires.',
+  'Now James holds the old research station on the ice, in crimson armour, and remembers every second under that water.',
+  'He is no relation to Nico or Daniel Brown.']}]},
+{who:'nico',name:'NICO BROWN',rank:'Lady Luck',
+ brief:'Frozen in 2030, awake in 2123, and not about to lose another century.',
+ pages:[
+ {h:'PROFILE',facts:[['Born','2000 AD'],['Frozen','2030 to 2123 AD'],['Alignment','Neutral Good'],['Home','A farmhouse east of Ad-Nostra'],['Weapons','Pistols, and luck'],['Family','Daniel Brown, and baby Orion']],
+  q:'I slept through one century. I’m not losing you in this one.'},
+ {h:'THE LOST CENTURY',p:['Nico was born in 2000 and frozen in 2030. She slept through the Third World War, the rebuilding, and the day humanity met the stars.',
+  'In 2123 she woke to a world that had done it all without her. She made a new life anyway: a farmhouse on the African savannah, a husband named Daniel Brown, and a name for herself with a pair of pistols. They call her Lady Luck.']},
+ {h:'THE NIGHT OF THE LIONS',p:['In 2125, the night her son was born, lions broke into the farmhouse. Orion Mascar and a wanderer drove them off. She had named the boy Orion, for the stars of Orion’s Belt. Who his father really is, she has told no one.',
+  'When her rescuers were put on trial in New London, Nico burst into the House of Commons and named Hawthorne’s spies to his face. Then all three of them ran.']}]},
+{who:'darius',name:'DARIUS ANCIN',rank:'President of the Human Federation of Sol',
+ brief:'He cleared the rubble as a boy, and never stopped building.',
+ pages:[
+ {h:'PROFILE',facts:[['Born','Earth, 2080s'],['Alignment','Lawful Good'],['Office','President, Human Federation of Sol'],['Allies','Eris, the Chompy Empire and the Grek'],['Rival','Thomas Hawthorne']],
+  q:'You fought a war for this Federation’s laws. You don’t get to set them aside.'},
+ {h:'THE RUBBLE GENERATION',p:['Darius grew up in the Third World War and the hard years after it. His generation cleared the rubble, rebuilt the cities and swore it would never happen again.',
+  'He rose through the councils that joined Earth and its colonies into the Human Federation of Sol, and was elected its President. He has spent his career turning xenos into allies: Eris, the Chompy Empire and the Grek.']},
+ {h:'THE MAN BESIDE HIM',p:['For years Thomas Hawthorne ran the government from the seat beside him, and Darius never explained why he allowed it.',
+  'In 2125 Nico Brown stood up in the House of Commons and exposed what Hawthorne had been doing in his name. Darius took the government back. Hawthorne took Terra Imperia.',
+  'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']}]}];

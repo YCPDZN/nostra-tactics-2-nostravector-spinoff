@@ -102,4 +102,4 @@ const Paint=(()=>{
  function smoke(){const n=128,f=fbm(n,4,5),[c,x]=cv(n,n),d=x.createImageData(n,n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const r=Math.hypot(i-64,j-64)/64,a=clamp(1-r)*sstep(.25,.8,f[j*n+i]);d.data.set([255,255,255,a*255],(j*n+i)*4)}x.putImageData(d,0,0);return c}
  /* sphere map: burning horizon below, steel sky above */
  function env(){const[c,x]=cv(64,64),g=x.createLinearGradient(0,0,0,64);[[0,'#05070f'],[.2,'#3a4660'],[.34,'#f2f8ff'],[.43,'#8a9cb8'],[.5,'#d8582c'],[.56,'#120a14'],[.8,'#1c5a8c'],[1,'#02060c']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,64,64);return c}
- return{noise,deck,steel,iron,white,grad,ghost,ship,sky,far,table,holo,MAP,ECL,banner,glow,star,smoke,env,HZ,R}})();
+ return{fbm,noise,deck,steel,iron,white,grad,ghost,ship,sky,far,table,holo,MAP,ECL,banner,glow,star,smoke,env,HZ,R}})();

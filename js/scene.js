@@ -3,14 +3,16 @@
 const LINES=448, TABLE_Y=.09;
 const BANNERS=[{id:'campaign',x:-1.33,z:.22,w:.75},{id:'free',x:-.86,z:-.55,w:.72},{id:'options',x:.86,z:-.55,w:.72},{id:'codex',x:1.33,z:.22,w:.75}];
 
+const CASTDATA={}; // filled by assets/<id>.js, fetched when the Codex needs them
+
 function makeScene(G){
  const gl=G.gl;
  const VS=`
  layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in float aM;
- uniform mat4 uVP,uM,uV;uniform int uMode;uniform float uT,uPh,uShadow,uGl;uniform vec3 uUp;uniform vec3 uLook;uniform vec4 uRig;uniform float uPv;uniform vec3 uLD[3],uLC[3],uAmb,uSun;uniform float uRep;
+ uniform mat4 uVP,uM,uV;uniform int uMode;uniform float uT,uPh,uShadow,uGl,uUnit;uniform vec3 uUp;uniform vec3 uLook;uniform vec4 uRig;uniform float uPv;uniform vec3 uLD[3],uLC[3],uAmb,uSun;uniform float uRep;
  out vec2 vU;out vec3 vC;out vec2 vE;out float vF;out float vFade;
  vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
- void main(){vec3 p=aP,n=aN;
+ void main(){vec3 p=aP*uUnit,n=aN;
   if(uMode==1){float y=p.y,br=sin(uT*1.7);p.x+=uGl*(fract(sin(floor(y*60.+uT*30.)*12.99)*437.5)-.5)*.5;
    float ch=exp(-pow((y-.72)/.09,2.))*(1.-aM);p.z+=ch*.004*br;p.x*=1.+ch*.01*br;p.y+=smoothstep(.35,.8,y)*.0028*br;
    float m=aM*smoothstep(.78,.08,y);
@@ -28,13 +30,15 @@ function makeScene(G){
   gl_Position=uVP*w;vF=gl_Position.w;vU=aU*uRep;}`;
  const FS=`
  in vec2 vU;in vec3 vC;in vec2 vE;in float vF;in float vFade;out vec4 o;
- uniform sampler2D uTex,uEnvT;uniform vec3 uTint,uFog,uGlow;uniform float uEnv,uCut,uAlpha;uniform vec4 uFlat;uniform vec2 uFogR;uniform float uHolo,uT,uEdge;
+ uniform sampler2D uTex,uEnvT;uniform vec3 uTint,uFog,uGlow;uniform float uEnv,uCut,uAlpha;uniform vec4 uFlat;uniform vec2 uFogR;uniform float uHolo,uT,uEdge,uEm,uIn;
  void main(){vec4 t=texture(uTex,vU);if(uCut>0.&&t.a<.5)discard;
   if(uFlat.a>0.){o=vec4(uFlat.rgb,uFlat.a*vFade);return;}
   if(uHolo>0.){float y=vU.y,sc=.84+.16*step(.45,fract(y*52.-uT*1.5)),sw=smoothstep(.05,0.,abs(fract(y-uT*.22)-.5)),fl=.96+.04*sin(uT*37.);
    o=vec4(t.rgb*uTint*sc*fl+t.rgb*(sw*.45)+t.rgb*uGlow,t.a*uAlpha*(.93+.07*sc));return;}
   float l=dot(t.rgb,vec3(.3,.59,.11)),skin=1.-smoothstep(.03,.14,t.r-t.b);
   vec3 c=t.rgb*(vC*uTint+uGlow)+texture(uEnvT,vE).rgb*uEnv*(uEnv>.6?1.:skin)*(l*1.7+.06);
+  if(uIn>0.&&!gl_FrontFacing)c*=.22;
+  if(uEm>0.){float s=max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b));c+=t.rgb*smoothstep(.45,.75,s)*uEm;}
   if(uEdge>0.){float n=1.-abs(vE.x-.5)/.48;c*=n*n*(3.-2.*n);}
   c=mix(c,uFog,smoothstep(uFogR.x,uFogR.y,vF));o=vec4(c,uAlpha);}`;
  const P=G.program(VS,FS);
@@ -99,7 +103,10 @@ function makeScene(G){
   Mplate=mesh(o=>Build.plaque(o,0,1.46,.04,.74,.12,.06,.014)),
   Mlit=mesh(o=>{const bar=(x,y,w,h,z)=>Build.plaque(o,x,y,z,w,h,.012,.002);bar(0,1.375,.66,.016,.045);bar(0,1.545,.36,.010,.045);for(const q of[-1,1]){bar(q*.415,1.46,.012,.10,.045);Build.prism(o,q>0?[[.462,1.46],[.500,1.545],[.484,1.545],[.452,1.47]]:[[-.462,1.46],[-.452,1.47],[-.484,1.545],[-.500,1.545]],.036,.04)}Build.prism(o,[[-.016,1.60],[.016,1.60],[.010,1.70],[0,1.75],[-.010,1.70]],.031,.036);bar(0,.62,.016,.30,-.08);bar(0,.05,.24,.014,.052)}),
   Mcloth=mesh(o=>Build.cloth(o,.62,.98,6,12)),Mwall=mesh(o=>Build.wall(o,1,0,1)),Mholo=mesh(o=>Build.disc(o,1.06,0));
- const CAST={},ready=Promise.all(Object.entries({thomas:HERO,orion:ORION}).map(([k,d])=>new Promise((res,rej)=>{const c=CAST[k]={d,m:G.packed(b64(d.mesh)),t:G.tex(null,{w:1,h:1})},i=new Image();i.onload=()=>{G.retex(c.t,i);res()};i.onerror=rej;i.src=d.tex})));
+ const CAST={},asked={},join=(id,d)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{CAST[id]={d,m:G.packed(b64(d.mesh)),t:G.tex(i)};res()};i.onerror=rej;i.src=d.tex}),
+  ready=Promise.all([join('thomas',HERO),join('orion',ORION)]),
+  /* fetch a character's file once; resolves when they can be shown */
+  load=id=>CAST[id]?Promise.resolve():asked[id]||(asked[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/'+id+'.js';s.onload=res;s.onerror=()=>{delete asked[id];rej(Error(id))};document.head.append(s)}).then(()=>join(id,CASTDATA[id])));
 
  /* --- framebuffers --- */
  let W=0,fb=null;
@@ -112,11 +119,13 @@ function makeScene(G){
  const smokes=Array.from({length:11},(_,i)=>({x:(R()-.5)*9,y:.15+R()*.5,z:-5+i*.55,v:.06+R()*.12,s:1.2+R()*1.6,r:R()*6}));
 
  const eye=[0,0,0];let VP=null,flip=0;
- const S={T,ready,size,get W(){return W},eye:()=>eye,
+ const S={T,ready,size,load,def:id=>CAST[id]&&CAST[id].d,get W(){return W},eye:()=>eye,
   project(p){const q=M4.pt(VP,p);return[(q[0]/q[3]*.5+.5)*W,(.5-q[1]/q[3]*.5)*LINES,q[3]]},
   bannerPos(b,st,i){const s=sstep(0,1,st.sel[i]);return{x:b.x*(1-.05*s*(Math.abs(b.x)>1.2?1:-.6)),y:lerp(-2.3,0,st.rise[i])+.07*s,z:b.z+.26*s,s:b.w*(1+.08*s)}},
 
-  render(t,st,hud,out){
+  render(t,st,hud,out){if(st.stage)S.stage.draw(t,st);else S.menu(t,st);S.post(t,st,hud,out)},
+
+  menu(t,st){
    /* camera */
    const sw=st.calm?0:1,cx=Math.sin(t*.21)*.16*sw+st.cam.x,cy=1.22+Math.sin(t*.17)*.03*sw+st.cam.y,cz=5.35+st.cam.z;
    const tx=st.cam.tx,ty=.93+st.cam.ty,e=[cx,cy,cz],V=M4.look(e,[tx,ty,0]);VP=M4.mul(M4.persp(29.5*Math.PI/180,W/480,.1,60),V);
@@ -131,10 +140,10 @@ function makeScene(G){
    const sun=V3.nrm([.14,.78,-.62]);
    const LD=[...V3.nrm([-.55,.62,.75]),...V3.nrm([.4,.45,-1]),...V3.nrm([1,.1,.35])],fl=st.flare,NO=[0,0,0];
    const A=CAST[st.who],Mhero=A.m,Thero=A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
-   const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0};
+   const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0};
    const I=M4.trs(0,0,0),OM=M4.trs(0,TABLE_Y,0,st.turn,OH),order=[1,2,0,3];P.use().set(base);
    const LIT=i=>{const s=st.sel[i],h=st.hit[i];return[lerp(1.0,.25,s)+h,lerp(.16,.72,s)+h,lerp(.14,1.1,s)+h]};
-   const hero=()=>{P.set({uM:OM,uMode:1,uTex:Thero,uLook:st.look,uEnv:A.d.shine,uTint:A.d.tint,uGlow:[.15*sw1,.7*sw1,1.5*sw1],uGl:sw1,uUp:[.02,.14,.28]});Mhero.draw();P.set({uMode:0,uUp:NO,uGl:0,uGlow:NO})};
+   const hero=(lining=0)=>{P.set({uM:OM,uMode:1,uTex:Thero,uLook:st.look,uEnv:st.veil?0:A.d.shine,uTint:st.veil?[.04,.05,.07]:A.d.tint,uGlow:[.15*sw1,.7*sw1,1.5*sw1],uGl:sw1,uUnit:A.d.unit||1,uEm:st.veil?0:A.d.em||0,uIn:lining,uUp:[.02,.14,.28]});Mhero.draw();P.set({uMode:0,uUp:NO,uGl:0,uGlow:NO,uUnit:1,uEm:0,uIn:0})};
    const frames=()=>order.forEach(i=>{if(st.rise[i]<.01)return;const b=BANNERS[i],s=st.sel[i],q=S.bannerPos(b,st,i),k=lerp(.62,.95,s)+st.hit[i]*.6;
     P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s),uTint:[k,k,k],uMode:0,uEnv:.5+.4*s,uTex:T.steel});Mbar.draw();P.set({uTex:T.iron,uEnv:.45,uTint:[k*.8,k*.95,k*1.25]});Mpole.draw();P.set({uEnv:.1,uTint:[k*.4,k*.45,k*.6]});Mplate.draw();
     P.set({uTex:T.white,uEnv:0,uTint:NO,uGlow:LIT(i)});Mlit.draw();P.set({uGlow:NO})});
@@ -153,11 +162,11 @@ function makeScene(G){
 
    /* planar shadows, stencilled so overlaps do not double up */
    gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);
-   P.set({uShadow:TABLE_Y,uFlat:[.01,.01,.04,.6],uM:OM,uMode:1,uLook:st.look,uGl:sw1});Mhero.draw();
-   P.set({uMode:0,uGl:0,uShadow:.004,uFlat:[.02,.01,.04,.5]});order.forEach(i=>{if(st.rise[i]<.2)return;const q=S.bannerPos(BANNERS[i],st,i);P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s)});Mbar.draw()});
+   P.set({uShadow:TABLE_Y,uFlat:[.01,.01,.04,.6],uM:OM,uMode:1,uLook:st.look,uGl:sw1,uUnit:A.d.unit||1});Mhero.draw();
+   P.set({uMode:0,uGl:0,uUnit:1,uShadow:.004,uFlat:[.02,.01,.04,.5]});order.forEach(i=>{if(st.rise[i]<.2)return;const q=S.bannerPos(BANNERS[i],st,i);P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s)});Mbar.draw()});
    gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);P.set({uShadow:0,uFlat:[0,0,0,0]});
 
-   hero();frames();lights();
+   hero(1);frames();lights();
 
    /* projected light: floating map, table wall, rings scanning the hero */
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);const fk=.9+.1*Math.sin(t*23)*(st.calm?0:1);
@@ -179,7 +188,7 @@ function makeScene(G){
    BANNERS.forEach((b,i)=>{const s=st.sel[i]*st.rise[i];if(s>.02){const p=S.bannerPos(b,st,i);push(p.x,p.y+.95*p.s,p.z-.5,1,.2,.55,1,.30*s*(1+.12*Math.sin(t*5)))}});
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
    /* headset light: follows the same head turn as the vertex shader */
-   {let p=[...rig.comm];const pz=rig.pivot,lc=A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
+   if(rig.comm&&!st.veil){let p=[...rig.comm];const pz=rig.pivot,lc=A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
     p=ry(p,st.turn);const x=p[0]*OH,y=p[1]*OH+TABLE_Y,z=p[2]*OH+.03;eye[0]=x;eye[1]=y;eye[2]=z;const pu=.8+.2*Math.sin(t*3.1);
     push(x,y,z,.035+fl*.1,...lc,.5*pu+fl);push(x,y,z,.012,...lc.map(v=>.6+.4*v),.6*pu+fl);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
     push(x,y,z,.07*pu+fl*.95,...lc.map(v=>lerp(v,1,.25*fl)),.35*pu+fl*.8);Pspr.set({uTex:T.star});G.stream(q);q.length=0}
@@ -189,7 +198,11 @@ function makeScene(G){
     if(k>.01){gl.disable(gl.DEPTH_TEST);sp(.55,.05,.3,.6,1,.12);sp(.8,.025,.4,1,.8,.14);sp(1.35,.07,1,.5,.3,.09);sp(1.6,.035,.5,.7,1,.13);sp(1.95,.13,.4,.4,1,.06);Pspr.set({uVP:id,uTex:T.ghost});G.stream(q);q.length=0;sp(0,.30,1,.62,.4,.42);Pspr.set({uTex:T.star});G.stream(q);q.length=0}}
    gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
 
+   },
+
+  post(t,st,hud,out){
    /* frame feedback, bloom, composite */
+   const fl=st.flare;
    const prev=flip?fb.a:fb.b,cur=flip?fb.b:fb.a;flip^=1;
    cur.bind();Pmix.use().set({uA:fb.scene.t,uB:prev.t,uK:st.calm?0:.26+.4*fl*(fl<1?1:1)*.5});G.quad();
    fb.b1.bind();Pbri.use().set({uA:cur.t,uPx:[2/W,2/LINES]});G.quad();
@@ -201,4 +214,5 @@ function makeScene(G){
 
   /* one red area on the war table turns blue */
   flipTile(){const reds=Paint.MAP.filter(m=>!m.blue&&Paint.MAP.some(n=>n.blue&&Math.hypot(n.x-m.x,n.y-m.y)<48));if(reds.length)reds[Math.random()*reds.length|0].blue=true;else Paint.MAP.forEach(m=>m.blue=m.y>280);Paint.table(tableCv);G.retex(T.table,tableCv);Paint.holo(holoCv);G.retex(T.holo,holoCv)}};
+ S.stage=makeStage({gl,G,P,Pspr,T,CAST,mesh,Mrim,Mdisc,Mwall,W:()=>W,fb:()=>fb,setVP:v=>VP=v,project:p=>S.project(p)});
  return S}
