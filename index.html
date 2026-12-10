@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nostra Tactics 2">
+<meta name="theme-color" content="#000000">
 <title>Nostra Tactics 2</title>
-<meta name="claude:search" content="Main menu of Nostra Tactics 2, a sci-fi war game styled as a 2003 console title. A grey-bearded commander in blue combat gear and a headset stands on a holographic war table between four projected battle standards: Campaign, Free, Options and Codex. The Codex holds lore entries with rotating 3D models. Low-poly 3D, eclipsed planet over a battlefield, CRT television filter, industrial rock soundtrack. Musou, hack and slash, retro PS2-era menu.">
+<meta name="claude:search" content="Main menu and first campaign briefing of Nostra Tactics 2, a sci-fi war game styled as a 2003 console title. A grey-bearded commander in blue combat gear and a headset stands on a holographic war table between four projected battle standards: Campaign, Free, Options and Codex. The Codex holds lore entries with rotating 3D models. Low-poly 3D, eclipsed planet over a battlefield, CRT television filter, original theme music. Musou, hack and slash, retro PS2-era menu.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="tv" tabindex="0" role="application" aria-label="Nostra Tactics 2. Arrow keys choose, Enter confirms, Escape goes back."></canvas>
+<p id="turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/></svg>Turn your phone sideways</p>
 <p id="say" aria-live="polite"></p>
 <p id="err" hidden>Nostra Tactics 2 needs WebGL 2. Turn on hardware acceleration in your browser settings, or open the game in a current version of Chrome, Edge or Firefox.</p>
 <script src="assets/hawthorne.js"></script>
@@ -19,6 +24,8 @@
 <script src="js/textures.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/codex.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/campaign.js"></script>
 <script src="js/menu.js"></script>
 </body>
 </html>

@@ -1,16 +1,38 @@
 'use strict';
-/* Original synthesised score and sound effects. Nothing is sampled. */
+/* Menu theme (assets/main_menu_theme.mp3: "Wonders of Laniakea"), pre-battle theme (assets/pre_battle_theme.mp3: "Under Fire"),
+   both by cheafpicproductions, and synthesised sound effects.
+   The synthesised score below plays only if the theme file is missing. */
 const Sound=(()=>{
  let ac=null,music,sfx,verb,sverb,timer=0,step=0,next=0,playing=false,vol={music:6,sfx:8};
+ /* a plain audio element: pages opened from disk may not route media files through Web Audio */
+ const theme=new Audio('assets/main_menu_theme.mp3');theme.loop=true;theme.preload='auto';let missing=false,duck=1;
+ theme.addEventListener('error',()=>{missing=true;if(playing)synth()});
+ /* the briefing's own music; `war` is how loud it should be, 0 to 1 */
+ const march=new Audio('assets/pre_battle_theme.mp3');march.loop=true;march.preload='metadata';let war=0,noMarch=false,stuck=false;
+ march.addEventListener('error',()=>{noMarch=true});
+ /* spoken lines share one element, which a phone only has to unlock once */
+ const speech=new Audio();speech.preload='auto';
+ /* iPhones ignore audio.volume; there, hosted pages put the files through Web Audio instead (pages opened from disk cannot) */
+ const fixed=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5})(),lanes=new Map();
+ const lev=(a,v)=>{v=clamp(v);const g=lanes.get(a);if(g)g.gain.value=v;else a.volume=v};
+ function lane(){if(!fixed||!/^http/.test(location.protocol))return;for(const a of[theme,march,speech])try{const g=ac.createGain();ac.createMediaElementSource(a).connect(g).connect(ac.destination);lanes.set(a,g)}catch(e){}apply()}
+ /* phones only let a sound start later if it was first started by a touch */
+ let opened=false,opening=false;
+ function unlock(){if(opened||opening||!speech.paused)return;opening=true;if(!speech.src)speech.src='assets/voice/croxian_pier_1.mp3';Promise.all([march,speech].map(a=>{a.muted=true;return a.play().then(()=>{if(a===speech||!war){a.pause();a.currentTime=0}})})).then(()=>{opened=true},()=>{}).then(()=>{opening=false;apply()})}
+ const loud=()=>(vol.music/10)**1.6*.9,run=a=>a.play().catch(()=>{stuck=true});
+ const synth=()=>{if(!ac||timer)return;step=0;next=ac.currentTime+.5;timer=setInterval(tick,40)};
  const hz=m=>440*2**((m-69)/12);let nz;
  function init(){if(ac){ac.resume();return}
-  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();build(ac)}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();build(ac);lane()}
  function build(c){ac=c;const out=c.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=5;out.connect(c.destination);
   music=c.createGain();sfx=c.createGain();const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;music.connect(lp).connect(out);sfx.connect(out);
   nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let k=0;k<2;k++){const a=ir.getChannelData(k);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3}
   const room=to=>{const v=c.createConvolver(),g=c.createGain();v.buffer=ir;g.gain.value=.25;v.connect(g);g.connect(to);return v};verb=room(music);sverb=room(sfx);apply()}
- function apply(){if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55,ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
+ function apply(){stuck=false;lev(theme,loud()*duck);lev(march,loud()*war);lev(speech,(vol.sfx/10)**1.6*1.25);theme.muted=march.muted=!vol.music;speech.muted=!vol.sfx;if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55*duck,ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
+ /* howling wind for the ice, 0 to 1 */
+ let gale=null;
+ function wind(k){if(!ac||!nz)return;if(!gale){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();n.buffer=nz;n.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=1.6;l.frequency.value=.13;lg.gain.value=210;l.connect(lg).connect(f.frequency);g.gain.value=0;n.connect(f).connect(g);g.connect(sfx);n.start();l.start();gale=g}gale.gain.setTargetAtTime(k*.5,ac.currentTime,.6)}
  const env=(t,a,d,p)=>{const g=ac.createGain();g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+a+d);return g};
  function osc(type,f,t,dur,g,to){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.connect(g);o.start(t);o.stop(t+dur+.05);return o}
  function noise(t,dur,type,f,q,p,dest,to){const s=ac.createBufferSource();s.buffer=nz;const b=ac.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dur);b.Q.value=q;const g=env(t,.002,dur,p);s.connect(b).connect(g);g.connect(dest);s.start(t,Math.random());s.stop(t+dur+.1);return g}
@@ -52,6 +74,15 @@ const Sound=(()=>{
  const taikoTo=t=>{const g=env(t,.003,.6,.8);g.connect(sfx);g.connect(sverb);osc('sine',130,t,.6,g,50)};
  return{init,E,vol,apply,build,
   fx(n){if(ac&&ac.state==='running')try{E[n]()}catch(e){}},
-  play(){if(!ac||playing)return;playing=true;step=0;next=ac.currentTime+.5;timer=setInterval(tick,40)},
-  hush(h){if(ac)h?ac.suspend():ac.resume()},
+  unlock,
+  say(src){speech.src=src;apply();speech.play().catch(()=>{})},shut(){speech.pause()},
+  play(){if(playing){if(!missing&&duck>.01&&theme.paused&&!document.hidden)run(theme);return}playing=true;apply();if(missing)synth();else theme.play().catch(()=>{if(!missing)playing=false})},
+  hush(h){if(ac)h?ac.suspend():ac.resume();if(h){theme.pause();march.pause()}else{if(playing&&!missing&&duck>.01)run(theme);if(war>.01&&!noMarch)run(march)}},
+  theme,march,wind,get noMarch(){return noMarch},
+  /* fade the menu theme; silent, it pauses and later picks up where it stopped */
+  duck(k){if(Math.abs(k-duck)>.004||k===1){duck=k<.01?0:k;lev(theme,loud()*duck);if(missing&&ac)music.gain.setTargetAtTime((vol.music/10)**1.6*.55*duck,ac.currentTime,.05)}
+   if(!playing||missing||stuck||document.hidden)return;if(duck<=.01){if(!theme.paused)theme.pause()}else if(theme.paused)run(theme)},
+  /* fade the pre-battle theme; it starts from the top each time */
+  ready(){march.preload='auto'},
+  war(k){if(noMarch)return;war=k<.01?0:k;lev(march,loud()*war);if(!war){if(!march.paused){march.pause();march.currentTime=0}}else if(march.paused&&!stuck&&!document.hidden)run(march)},
   _score:(c,n,o=0)=>{build(c);for(let i=0;i<n;i++)play((i+o)%384,.1+i*S16)}}})();
