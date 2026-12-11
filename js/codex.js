@@ -50,7 +50,7 @@ const CODEX=[
  brief:'Orion’s only son, and Hawthorne’s best soldier.',
  pages:[
  {h:'PROFILE',facts:[['Born','Kaliningrad, 2094 AD'],['Raised','England'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Weapon','Four-bladed scythe'],['Family','Orion and Talina Mascar']],
-  q:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.'},
+  q:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.'},
  {h:'BORN IN A SIEGE',p:['Croxian was born in the winter of 2094, in a field hospital the Pact had cut off at Kaliningrad. His mother, Talina, said this one would see the war end. He was months old when his father ended it at Harbin.',
   'He grew up in a rebuilt England as the son of a hero, and joined the army young. Orion had warned him not to.']},
  {h:'HAWTHORNE’S GENERAL',p:['He rose to general under Thomas Hawthorne, the boy his father once trained. He believes in his soldiers more than in the cause, and they would follow him anywhere.',
@@ -61,7 +61,7 @@ const CODEX=[
  {h:'PROFILE',facts:[['Hometown','New London'],['Alignment','Lawful Evil'],['Service','Pontifex Maximus, Terra Imperia'],['Cover','Explorer, Human Federation of Sol'],['Weapon','Scythe'],['Died','Antarctica, 2125 AD']],
   q:'Kindness is a very convincing disguise when someone is desperate enough to need it.'},
  {h:'THE EXPLORER',p:['James was a good-humoured explorer from New London, handy with a rifle. In 2125 he found a wanderer collapsing on the Antarctic ice and kept them alive through a blizzard.',
-  'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on the wanderer, who pushed him into the sea. He drowned.']},
+  'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on The Wanderer, who pushed him into the sea. He drowned.']},
  {h:'THE HEART',p:['Hawthorne’s men winched his frozen body out of the black water. Every Pontifex carries the heart of Terra Imperia, Hawthorne said, and this one had stopped. He gave James a better one: a reactor that never tires.',
   'Now James holds the old research station on the ice, in crimson armour, and remembers every second under that water.',
   'He is no relation to Nico or Daniel Brown.']}]},

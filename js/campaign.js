@@ -15,15 +15,15 @@ const BATTLES={
    {side:'b',name:'Cassia Wren',rank:'Decurion',pos:[-.30,-.10],model:'trooper',morale:3,troops:.8,officers:['Jasper Quill']},
    {side:'b',name:'Bram Holloway',rank:'Sergeant',pos:[-.62,-.22],model:'trooper',morale:3,troops:.75,officers:[]},
    {side:'r',name:'Rowan Pike',rank:'Garrison Captain',pos:[-.02,.66],lead:1,model:'trooper',morale:4,troops:1,officers:['Nell Avery','Joss Carver']},
-   {side:'r',name:'The wanderer',rank:'Exploration Division',pos:[.13,.52],model:'wanderer',morale:5,troops:.3,officers:[]},
+   {side:'r',name:'The Wanderer',rank:'Exploration Division',pos:[.13,.52],model:'wanderer',morale:5,troops:.3,officers:[]},
    {side:'r',name:'Mira Solberg',rank:'Lieutenant',pos:[-.34,.36],model:'trooper',morale:3,troops:.9,officers:['Piet Lund']},
    {side:'r',name:'Tomas Vega',rank:'Sergeant',pos:[.43,.33],model:'trooper',morale:3,troops:.85,officers:['Ana Reis']},
    {side:'r',name:'Ingrid Holm',rank:'Sergeant',pos:[-.68,.22],model:'trooper',morale:3,troops:.7,officers:[]},
    {side:'r',name:'Abel Frost',rank:'Engineer',pos:[.74,.50],model:'trooper',morale:2,troops:.6,officers:[]}],
   beacons:[[.18,-.42,1],[.46,-.40,1],[-.74,-.30,1],[-.10,.90,0],[.22,.92,0],[-.84,.40,0],[.88,.66,0]],
   victory:['Defeat Captain Rowan Pike.'],
-  defeat:['Croxian Mascar falls.','The wanderer reaches the ferry.','The ferry sails without you.'],
-  intro:['James Brown was paid to bring Terra Imperia a wanderer off the ice. He tried to rob them instead, and the wanderer put him in the sea. Now Croxian Mascar stands between that wanderer and the last ferry north.',
+  defeat:['Croxian Mascar falls.','The Wanderer reaches the ferry.','The ferry sails without you.'],
+  intro:['James Brown was paid to bring Terra Imperia a wanderer off the ice. He tried to rob them instead, and The Wanderer put him in the sea. Now Croxian Mascar stands between that wanderer and the last ferry north.',
    'The Federation keeps a small garrison on the Ross Sea. Captain Rowan Pike does not know whose orders Croxian carries, but he will not hand a survivor over to him.',
    'Hold the pier, force the two ice bridges, and break Pike before the ferry sails.'],
   gear:{weapon:'Four-bladed scythe',about:'Long reach and a wide sweep. One swing clears everything in front of you.',stats:[['Attack',.78],['Reach',.92],['Speed',.55],['Defence',.62]]},
@@ -32,42 +32,42 @@ const BATTLES={
    {v:1,d:4.05,say:'Well. That is one way to settle a debt.',cam:[[5.6,-.95,6.2],[5.2,-.85,5.4],[1.6,-.15,0],[1.5,.0,0],38]},
    {v:2,d:8.36,say:'James Brown owed my people a great deal. He was meant to hand you over to us, not rob you and run for Africa.',cam:[[-1.55,1.72,8.4],[-1.15,1.66,7.4],[.25,1.28,-4],[.15,1.30,-4],27],look:.05},
    {v:3,d:6.2,say:'You have saved me the trouble of dealing with him. That does not mean I am grateful.',cam:[[3.2,1.15,-2.2],[2.4,1.35,-2.5],[-.15,1.35,-4],[-.15,1.42,-4],30],look:.15},
-   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.',cam:[[.85,1.12,-1.75],[.50,1.45,-2.35],[.10,1.60,-4],[.20,1.64,-4],27],card:1,look:.0},
+   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.',cam:[[.85,1.12,-1.75],[.50,1.45,-2.35],[.10,1.60,-4],[.20,1.64,-4],27],card:1,look:.0},
    {v:5,d:5.57,say:'The ferry will not wait for you. And I will not let you reach it.',cam:[[1.55,2.5,-8.2],[1.15,2.15,-7.0],[-.5,1.15,6],[-.5,1.2,6],33],men:1,hold:1.3,glint:1}]}};
-/* The same battle from the other pier: the wanderer and the Federation garrison take the player's side. */
+/* The same battle from the other pier: The Wanderer and the Federation garrison take the player's side. */
 BATTLES.ross.units.forEach(u=>u.army=u.side==='b'?'ti':'fed');
 BATTLES.rossW=(R=>({name:R.name,when:R.when,clock:R.clock,clockName:R.clockName,
   blue:R.red,red:R.blue,lists:['The Federation','Terra Imperia'],key:['Federation','Terra Imperia'],
   units:[...R.units.filter(u=>u.side==='r'),...R.units.filter(u=>u.side==='b')].map(u=>({...u,side:u.side==='b'?'r':'b',you:u.model==='wanderer'?1:0})),
   beacons:R.beacons.map(([x,z,b])=>[x,z,b?0:1]),
-  victory:['The wanderer reaches the ferry.','Defeat General Croxian Mascar.'],
-  defeat:['The wanderer falls.','The ferry sails without you.'],
+  victory:['The Wanderer reaches the ferry.','Defeat General Croxian Mascar.'],
+  defeat:['The Wanderer falls.','The ferry sails without you.'],
   intro:['James Brown found you collapsing on the Antarctic ice and kept you alive through the blizzard. At the ferry pier he turned on you, and you put him in the sea.',
    'He was meant to hand you to Terra Imperia. Now their general, Croxian Mascar, holds the pier, and the last ferry north is tied up behind him.',
    'Captain Rowan Pike will not hand a survivor over to Terra Imperia. Cross the ice bridges with his garrison, break through to the pier, and get aboard before the ferry sails.'],
   gear:{weapon:'Survival knife',about:'Short, quick and always to hand. You will have to get close, so do not let them surround you.',stats:[['Attack',.48],['Reach',.22],['Speed',.92],['Defence',.40]]},
   foe:1,  /* Croxian speaks as the enemy here: his name is shown in red */
-  /* the confrontation again, seen from where the wanderer stands; Croxian's lines are the same recordings */
+  /* the confrontation again, seen from where The Wanderer stands; Croxian's lines are the same recordings */
   cut:[
    {d:4.2,cam:[[-3.4,4.4,11.2],[-2.9,3.9,10.2],[.9,.2,-1.0],[.7,.4,-1.6],34],wind:1.4},
    {v:1,d:4.05,say:'Well. That is one way to settle a debt.',cam:[[-.42,1.64,4.95],[-.40,1.64,4.70],[-.05,1.55,-4],[0,1.58,-4],30]},
    {v:2,d:8.36,say:'James Brown owed my people a great deal. He was meant to hand you over to us, not rob you and run for Africa.',cam:[[.25,1.50,2.0],[.05,1.55,2.7],[-.55,1.45,5.2],[-.55,1.48,5.2],30],look:.05},
    {v:3,d:6.2,say:'You have saved me the trouble of dealing with him. That does not mean I am grateful.',cam:[[-1.45,1.80,7.0],[-1.20,1.76,6.4],[.05,1.35,-4],[.0,1.42,-4],28],look:.12},
-   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.',cam:[[-.40,1.62,4.9],[-.35,1.62,4.3],[0,1.62,-4],[0,1.66,-4],16],card:1,look:.0},
+   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.',cam:[[-.40,1.62,4.9],[-.35,1.62,4.3],[0,1.62,-4],[0,1.66,-4],16],card:1,look:.0},
    {v:5,d:5.57,say:'The ferry will not wait for you. And I will not let you reach it.',cam:[[-.7,1.62,5.7],[-.55,1.66,6.1],[.8,1.25,14],[.2,1.35,14],36],men:1,hold:1.3}]}))(BATTLES.ross);
-/* The wanderer's second battle: out of Parliament Square after the trial, past Hawthorne and across the Thames.
+/* The Wanderer's second battle: out of Parliament Square after the trial, past Hawthorne and across the Thames.
    The cutscene has no recordings yet, so its lines are text only. */
 BATTLES.london={name:'EXODUS FROM NEW LONDON',title:'Exodus from New London',when:'NEW LONDON, WINTER 2125 A.D.',set:'london',clock:"30'00\"00",clockName:'The city locks down in',
  blue:'The fugitives',red:'Terra Imperia',lists:['Fugitives','Terra Imperia'],key:['Fugitives','Terra Imperia'],
  cast:['thomas','croxian','malia','orion','nico','wanderer','trooper'],
  units:[
-  {side:'b',name:'The wanderer',rank:'Exploration Division',pos:[-.09,-.04],lead:1,you:1,model:'wanderer',morale:5,troops:.35,officers:['Orion Mascar','Nico Brown']},
+  {side:'b',name:'The Wanderer',rank:'Exploration Division',pos:[-.09,-.04],lead:1,you:1,model:'wanderer',morale:5,troops:.35,officers:['Orion Mascar','Nico Brown']},
   {side:'r',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[-.30,-.25],lead:1,model:'thomas',morale:7,troops:1.5,officers:['Croxian Mascar','Malia de Toro','Drusilla Kade','Felix Morrow','Lucan Ashby','Petra Sinclair']},
   {side:'r',name:'Silas Brennan',rank:'Praetorian',pos:[.64,-.22],model:'trooper',morale:4,troops:.9,officers:['Owen Harrow']},
   {side:'r',name:'Marcus Vale',rank:'Centurion',pos:[-.12,.48],model:'trooper',morale:4,troops:.85,officers:['Tamsin Harrow']}],
  beacons:[[-.62,.62,0],[.50,.72,0],[.82,.40,0],[-.80,.30,0]],
- victory:['The wanderer crosses the Thames and escapes New London.'],
- defeat:['The wanderer falls.','The city locks down before you escape.'],
+ victory:['The Wanderer crosses the Thames and escapes New London.'],
+ defeat:['The Wanderer falls.','The city locks down before you escape.'],
  intro:['You and Orion Mascar were put on trial in New London. Nico Brown ended it: she burst into the House of Commons and named Hawthorne’s spies to his face. Then the three of you ran.',
   'Thomas Hawthorne has brought Terra Imperia into Parliament Square to stop you, with Croxian Mascar and Malia de Toro at his side.',
   'Break out of the square, reach a bridge, and get across the Thames before New London locks you in.'],
