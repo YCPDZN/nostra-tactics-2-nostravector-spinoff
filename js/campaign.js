@@ -7,7 +7,7 @@ const BATTLES={
  ross:{name:'THE BATTLE OF THE ROSS SEA',when:'ANTARCTICA, WINTER 2125 A.D.',clock:"45'00\"00",clockName:'The ferry sails in',
   blue:'Terra Imperia',red:'Human Federation of Sol',
   units:[
-   {side:'b',name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[.30,-.33],lead:1,you:1,model:'croxian',morale:5,troops:1,officers:['Drusilla Kade','Felix Morrow']},
+   {side:'b',name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[.30,-.33],lead:1,you:1,model:'croxian',morale:5,troops:1,officers:['Drusilla Kade','Felix Morrow','Lucan Ashby','Petra Sinclair']},
    {side:'b',name:'Silas Brennan',rank:'Praetorian',pos:[.05,-.25],model:'trooper',morale:4,troops:.9,officers:['Owen Harrow']},
    {side:'b',name:'Marcus Vale',rank:'Centurion',pos:[.56,-.26],model:'trooper',morale:4,troops:.85,officers:['Tamsin Harrow']},
    {side:'b',name:'Octavia Rook',rank:'Optio',pos:[.42,-.06],model:'trooper',morale:4,troops:.7,officers:[]},
@@ -125,7 +125,7 @@ function makeCampaign(U){ // U: what the menu lends us
   const cx=Math.round(w/2),X=cx-192,Y=322,bw=384,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
   text(u.name.toUpperCase(),cx-96,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});text(u.rank,cx-96,Y+43,{size:14,fill:u.side==='b'?BLUE:RED,lw:3});text('Morale',cx-96,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<5;i++)star(cx-38+i*16,Y+60,7,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45,Y+76,82*u.troops,9);
-  text('Officers',cx+76,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(u.officers.length?u.officers:['None']).forEach((o,i)=>text(o,cx+76,Y+64+i*18,{size:14,fill:u.officers.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
+  const tall=u.officers.length>2;text('Officers',cx+76,tall?Y+25:Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(u.officers.length?u.officers:['None']).forEach((o,i)=>text(o,cx+76,tall?Y+43+i*15:Y+64+i*18,{size:tall?13:14,fill:u.officers.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='select')selectHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
