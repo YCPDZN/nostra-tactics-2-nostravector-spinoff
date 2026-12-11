@@ -153,7 +153,7 @@ function makeStage(K){
   /* the selected officer's portrait, straight into the picture under the HUD frame */
   if(s.portrait){const[x,y,w,h]=s.portrait.rect,u=s.units[s.focus],A=CAST[u.model],sx=K.W()/640;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(A){const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.15:.68,v=M4.look([Math.sin(t*.5)*.10,hy+.01,dd],[0,hy-.035,0]),vp=M4.mul(M4.persp(26*Math.PI/180,w/h*.9333,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
-    P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:b?TI.map(q=>q*2.2):FED.map(q=>q*1.2),em:0}:{})}
+    P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
  }
  return{draw(t,st){st.stage.view==='map'?drawMap(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(){if(!pier)buildPier();if(!map)buildMap()}}}
