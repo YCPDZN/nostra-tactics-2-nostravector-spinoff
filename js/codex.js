@@ -83,4 +83,26 @@ const CODEX=[
   'He rose through the councils that joined Earth and its colonies into the Human Federation of Sol, and was elected its President. He has spent his career turning xenos into allies: Eris, the Chompy Empire and the Grek.']},
  {h:'THE MAN BESIDE HIM',p:['For years Thomas Hawthorne ran the government from the seat beside him, and Darius never explained why he allowed it.',
   'In 2125 Nico Brown stood up in the House of Commons and exposed what Hawthorne had been doing in his name. Darius took the government back. Hawthorne took Terra Imperia.',
-  'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']}]}];
+  'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']}]},
+{who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',
+ brief:'He ruled through fear, lost his sight, and came back to rule by listening.',
+ pages:[
+ {h:'PROFILE',facts:[['Species','Chompy'],['Born','Janira Prime, 1750 AD'],['Parents','Jakal Chompjak XVI and Hanaxa Chompjak'],['Realm','The Chompy Empire, from Aridaxx'],['Puppet state','The Erisian Empire'],['Alignment','Neutral Good (formerly Chaotic Evil)']],
+  q:'I ruled through fear once. Blind, I learned to listen.'},
+ {h:'THE PRINCE OF JANIRA',p:['Hak Chompjak was born in 1750 AD on Janira Prime, one of the Chompy Empire’s homeworlds, the son of Emperor Jakal Chompjak XVI and Hanaxa Chompjak.',
+  'As a young prince he was ambitious, cruel and impatient for power, and the empire paid for it.']},
+ {h:'CARAX',p:['His turning point came in 1826 AD on Carax, an airless fortress world in the galactic core. There he stood against the Cult of Zark and fought them to the end.',
+  'He won, but the battle took his sight. The prince who had ruled through fear came home to Janira Prime blind, and renounced his old ways completely. For nearly three centuries he led in darkness, learning to rule by listening rather than by watching.']},
+ {h:'THE SECOND GIFT',p:['In time the empire forgave him, and he took the throne as Emperor Hak Chompjak V, the Chompy who swore that their worlds would never be divided again.',
+  'In 2100 AD he met humans for the first time, and through that meeting his sight was restored. He calls it the second gift of his life. He is now humanity’s most patient friend among the stars, and Karribassa, on Janira Prime, is his window on Sol.']}]},
+{who:'vishara',name:'VISHARA ERISCONOS',rank:'Matriarch of Eris',
+ brief:'The oldest living ruler known to any species. She keeps every oath she makes.',
+ pages:[
+ {h:'PROFILE',facts:[['Species','Erisian'],['Born','c. 1,000,000,000 BC'],['Homeworld','Eris, outer Sol system'],['Realm','The Erisian Empire, under the Chompy Empire'],['Alignment','Lawful Neutral'],['Fights with','Ice magic']],
+  q:'An oath outlives the one who swore it. Mine have outlived stars.'},
+ {h:'THE CHILD OF ERIS',p:['Vishara Erisconos was born roughly a billion years before the common era, when Eris was young and the outer Sol system had no names at all. Her mother, Lianna, died of a plague the year she was born.',
+  'She is the oldest living ruler known to any species, so old that Erisian scholars divide their history into the ages before and after her birth. Her sisters are Alexia and Nyrexia.']},
+ {h:'THE OLD ALLIANCE',p:['In the deep past an alien force swept into the region and threatened every world it touched. Vishara met it in a long series of campaigns, side by side with Shakhak Chompjak, an ancestor of today’s Emperor Hak Chompjak.',
+  'The alliance between Eris and the house of Chompjak was forged in that war. Few Erisians will speak the enemy’s name, even now.']},
+ {h:'MATRIARCH',p:['After the war she turned Eris inward, sending her people out as wandering merchants and sworn bodyguards. Every great Erisian house answers to her, and one word from the Matriarch can end a feud ten thousand years old.',
+  'Her own word answers to the Chompy Empire. Eris is its puppet state now: it keeps its houses and its rites, but its wars are decided on Aridaxx, and Vishara rules with the Emperor’s blessing.']}]}];

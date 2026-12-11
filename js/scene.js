@@ -8,7 +8,7 @@ const CASTDATA={}; // filled by assets/<id>.js, fetched when the Codex needs the
 function makeScene(G){
  const gl=G.gl;
  const VS=`
- layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in float aM;
+ layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in float aM;layout(location=4) in vec4 aB;uniform mat4 uBone[17];uniform float uSkin;
  uniform mat4 uVP,uM,uV;uniform int uMode;uniform float uT,uPh,uShadow,uGl,uUnit;uniform vec3 uUp;uniform vec3 uLook;uniform vec4 uRig;uniform float uPv;uniform vec3 uLD[3],uLC[3],uAmb,uSun;uniform float uRep;
  out vec2 vU;out vec3 vC;out vec2 vE;out float vF;out float vFade;
  vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
@@ -21,13 +21,15 @@ function makeScene(G){
    float hd=uLook.x*smoothstep(uRig.x,uRig.y,y)*(1.-smoothstep(uRig.z,uRig.w,abs(p.x)));p.z-=uPv;p=ry(p,hd);p.z+=uPv;n=ry(n,hd);
    p.x+=pow(smoothstep(.05,1.,y),1.5)*.006*sin(uT*.85);
   }
+  /* skinning: two bones a vertex, set by rig.js */
+  if(uSkin>0.){mat4 B=uBone[int(aB.x+.5)]*(aB.z/255.)+uBone[int(aB.y+.5)]*(1.-aB.z/255.);p=(B*vec4(p,1.)).xyz;n=mat3(B)*n;}
   if(uMode==2){p.x+=uGl*(fract(sin(floor(p.y*34.+uT*24.)*12.99)*437.5)-.5)*.34;float k=-p.y*.75;float w=uT*2.6+uPh;p.z+=k*(.05*sin(w+p.y*5.5+p.x*3.)+.02*sin(w*1.7-p.x*8.+p.y*9.));p.x+=k*.03*sin(w*.8);
    n=normalize(vec3(-.38*k*cos(w+p.y*5.5+p.x*3.)-.4*k*cos(w*1.7-p.x*8.+p.y*9.),.25,1.));}
   vec4 w=uM*vec4(p,1.);vec3 N=normalize(mat3(uM)*n);vFade=1.;
   if(uShadow>0.){float h=max(w.y-uShadow,0.);w.xz-=uSun.xz/uSun.y*h;w.y=uShadow+.003;vFade=clamp(1.-h*.42,0.,1.);}
   vec3 c=uAmb;for(int i=0;i<3;i++)c+=uLC[i]*max(dot(N,uLD[i]),0.);vC=c+uUp*smoothstep(1.5,.05,w.y)*(.55+.45*dot(N,vec3(0.,-.35,.94)));
   vec3 e=mat3(uV)*N;vE=e.xy*vec2(.48,-.48)+.5;
-  gl_Position=uVP*w;vF=gl_Position.w;vU=aU*uRep;}`;
+  gl_Position=uVP*w;vF=gl_Position.w;vU=aU*uRep;if(uSkin>0.&&aB.w>.5)gl_Position=vec4(0.,0.,-2.,1.);}`;
  const FS=`
  in vec2 vU;in vec3 vC;in vec2 vE;in float vF;in float vFade;out vec4 o;
  uniform sampler2D uTex,uEnvT;uniform vec3 uTint,uFog,uGlow;uniform float uEnv,uCut,uAlpha;uniform vec4 uFlat;uniform vec2 uFogR;uniform float uHolo,uT,uEdge,uEm,uIn;
@@ -140,7 +142,7 @@ function makeScene(G){
    const sun=V3.nrm([.14,.78,-.62]);
    const LD=[...V3.nrm([-.55,.62,.75]),...V3.nrm([.4,.45,-1]),...V3.nrm([1,.1,.35])],fl=st.flare,NO=[0,0,0];
    const A=CAST[st.who],Mhero=A.m,Thero=A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
-   const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0};
+   const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0,uSkin:0};
    const I=M4.trs(0,0,0),OM=M4.trs(0,TABLE_Y,0,st.turn,OH),order=[1,2,0,3];P.use().set(base);
    const LIT=i=>{const s=st.sel[i],h=st.hit[i];return[lerp(1.0,.25,s)+h,lerp(.16,.72,s)+h,lerp(.14,1.1,s)+h]};
    const hero=(lining=0)=>{P.set({uM:OM,uMode:1,uTex:Thero,uLook:st.look,uEnv:st.veil?0:A.d.shine,uTint:st.veil?[.04,.05,.07]:A.d.tint,uGlow:[.15*sw1,.7*sw1,1.5*sw1],uGl:sw1,uUnit:A.d.unit||1,uEm:st.veil?0:A.d.em||0,uIn:lining,uUp:[.02,.14,.28]});Mhero.draw();P.set({uMode:0,uUp:NO,uGl:0,uGlow:NO,uUnit:1,uEm:0,uIn:0})};
@@ -212,7 +214,9 @@ function makeScene(G){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,out.width,out.height);
    Ptv.use().set({uA:fb.frame.t,uRes:[W,LINES],uOut:[out.width,out.height],uT:st.calm?0:t,uTv:st.tv});G.quad()},
 
+  /* rig a character the first time it has to move: bone weights go into a second buffer on its mesh */
+  rig(id){const A=CAST[id];if(!A||A.rig===false)return null;if(!A.rig){try{A.rig=Rig.build(id,A.d,b64(A.d.mesh))}catch(e){console.warn('rig',id,e);A.rig=false;return null}gl.bindVertexArray(A.m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,A.rig.W,gl.STATIC_DRAW);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,false,4,0);gl.bindVertexArray(null)}return A.rig},
   /* one red area on the war table turns blue */
   flipTile(){const reds=Paint.MAP.filter(m=>!m.blue&&Paint.MAP.some(n=>n.blue&&Math.hypot(n.x-m.x,n.y-m.y)<48));if(reds.length)reds[Math.random()*reds.length|0].blue=true;else Paint.MAP.forEach(m=>m.blue=m.y>280);Paint.table(tableCv);G.retex(T.table,tableCv);Paint.holo(holoCv);G.retex(T.holo,holoCv)}};
- S.stage=makeStage({gl,G,P,Pspr,T,CAST,mesh,Mrim,Mdisc,Mwall,W:()=>W,fb:()=>fb,setVP:v=>VP=v,project:p=>S.project(p)});
+ S.stage=makeStage({rig:id=>S.rig(id),gl,G,P,Pspr,T,CAST,mesh,Mrim,Mdisc,Mwall,W:()=>W,fb:()=>fb,setVP:v=>VP=v,project:p=>S.project(p)});
  return S}

@@ -4,7 +4,7 @@
 const tv=document.getElementById('tv'),say=document.getElementById('say');
 const ITEMS=[
  {id:'campaign',name:'CAMPAIGN',desc:'Fight the war from the first battle to the last.'},
- {id:'free',name:'FREE',desc:'Replay any battle you have won, with any officer.'},
+ {id:'free',name:'FREE',desc:'Fight any battle that is ready, on either side, as any officer.'},
  {id:'options',name:'OPTIONS',desc:'Change the sound, picture and screen settings.'},
  {id:'codex',name:'CODEX',desc:'Read about the officers, armies and battles of the war.'}];
 const COPY='©2003 NOSTRAVECTOR';
@@ -171,13 +171,13 @@ async function boot(){
   plateName(a,HERO);
   x.globalAlpha=1}
 
- const C=makeCampaign({x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,cfg,cY,cS,exit:toMenu,W:()=>W,big:()=>big});
+ const C=makeCampaign({pos,x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,cfg,cY,cS,exit:toMenu,W:()=>W,big:()=>big});
 
  /* --- loop --- */
  let last=performance.now(),tile=4,due=0;const T0=last;
  const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
  function frame(ms){requestAnimationFrame(frame);if(touch){if(ms<due)return;due=ms+12}const dt=Math.min(.05,(ms-last)/1000);last=ms;now=(ms-T0)/1000;pads();
-  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'?'camp':'sub');if(id==='campaign')C.open();if(id==='codex'){if(touch)fetchCast();row=0;beam(CODEX[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CODEX[0].name:''))}
+  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'||id==='free'?'camp':'sub');if(id==='campaign')C.open();if(id==='free')C.openFree();if(id==='codex'){if(touch)fetchCast();row=0;beam(CODEX[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CODEX[0].name:''))}
   const inMenu=mode==='menu',sub=!inMenu&&mode!=='title',conf=pending!==null;
   if(cur!==lastCur){lastCur=cur;descT=now;lockK=0}
   for(let i=0;i<4;i++){const on=inMenu&&i===cur&&now-modeT>.5;st.sel[i]=ease(st.sel[i],on?1:0,9,dt);const want=inMenu&&!(conf&&i!==cur)&&now-modeT>.12+i*.09;st.rise[i]=ease(st.rise[i],want?1:0,want?6:7,dt);st.spin[i]=ease(st.spin[i],on?Math.PI:0,8,dt);st.hit[i]*=Math.exp(-3*dt)}
