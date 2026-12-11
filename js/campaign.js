@@ -3,7 +3,7 @@
    unit info, introduction). Battle data is kept apart from the screens so later stages only need a new BATTLES entry.
    The Ross Sea follows NOSTRAVECTOR Chapter I, "The betrayal at the pier"; the Federation garrison and its officers'
    names are new to this game, and Terra Imperia's junior officers use that game's own name list.
-   In every battle side 'b' is the player's (drawn blue) and 'r' the enemy's; army says whose uniform a unit wears. */
+   In every battle side 'b' is the player's and 'r' the enemy's: the player's troops are drawn blue, the enemy's red. */
 const BATTLES={
  ross:{name:'THE BATTLE OF THE ROSS SEA',when:'ANTARCTICA, WINTER 2125 A.D.',clock:"45'00\"00",clockName:'The ferry sails in',
   blue:'Terra Imperia',red:'Human Federation of Sol',lists:['Terra Imperia','The Federation'],key:['Terra Imperia','Federation'],
@@ -35,7 +35,6 @@ const BATTLES={
    {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.',cam:[[.85,1.12,-1.75],[.50,1.45,-2.35],[.10,1.60,-4],[.20,1.64,-4],27],card:1,look:.0},
    {v:5,d:5.57,say:'The ferry will not wait for you. And I will not let you reach it.',cam:[[1.55,2.5,-8.2],[1.15,2.15,-7.0],[-.5,1.15,6],[-.5,1.2,6],33],men:1,hold:1.3,glint:1}]}};
 /* The same battle from the other pier: the wanderer and the Federation garrison take the player's side. */
-BATTLES.ross.units.forEach(u=>u.army=u.side==='b'?'ti':'fed');
 BATTLES.rossW=(R=>({name:R.name,when:R.when,clock:R.clock,clockName:R.clockName,
   blue:R.red,red:R.blue,lists:['The Federation','Terra Imperia'],key:['Federation','Terra Imperia'],
   units:[...R.units.filter(u=>u.side==='r'),...R.units.filter(u=>u.side==='b')].map(u=>({...u,side:u.side==='b'?'r':'b',you:u.model==='wanderer'?1:0})),
@@ -72,7 +71,7 @@ function makeCampaign(U){ // U: what the menu lends us
  function enter(){stopVoice();panel='';
   if(scr==='select'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=!!CAMPAIGNS[row].lock;beam(CAMPAIGNS[row].who)}
   if(scr==='card'){st.stage=s;s.view='pier';dim=.30;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';dim=0;shot=-1;Sound.wind(1)}
+  if(scr==='cut'){st.stage=s;s.view='pier';dim=0;shot=-1;s.foe=!!B.foe;Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const stopVoice=()=>Sound.shut();
  const say=n=>Sound.say('assets/voice/croxian_pier_'+n+'.mp3');

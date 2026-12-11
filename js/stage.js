@@ -108,7 +108,7 @@ function makeStage(K){
   for(const[id,M]of[['croxian',CX],['wanderer',WN]]){const A=CAST[id];if(A){P.set({uShadow:.004,uFlat:[0,.005,.015,.6],uM:M,uMode:1,uUnit:A.d.unit||1});A.m.draw()}}
   gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);P.set({uShadow:0,uFlat:[0,0,0,0],uMode:0,uUnit:1});
   actor('croxian',CX,{look:[s.clook||0,0,0],up:[.02,.05,.07]});actor('wanderer',WN,{tint:[.62,.68,.78],env:.4});
-  for(const[x,z]of men)actor('trooper',M4.trs(x,-.05,z,Math.PI,1.84),{tint:TI,em:0});
+  for(const[x,z]of men)actor('trooper',M4.trs(x,-.05,z,Math.PI,1.84),{tint:s.foe?FED:TI,em:0});
   /* where James went in: rings, and the last of his air */
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);P.set({uTex:T.white,uTint:NO});
   for(let i=0;i<4;i++){const f=(t*.16+i*.25)%1,r=.15+f*2.4,k=(1-f)*.22;P.set({uM:new Float32Array([r,0,0,0,0,1,0,0,0,0,r,0,2.9,-1.49,1.4,1]),uGlow:[k*.5,k*.9,k]});pier.ring.draw()}
@@ -153,7 +153,7 @@ function makeStage(K){
   /* the selected officer's portrait, straight into the picture under the HUD frame */
   if(s.portrait){const[x,y,w,h]=s.portrait.rect,u=s.units[s.focus],A=CAST[u.model],sx=K.W()/640;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(A){const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.15:.68,v=M4.look([Math.sin(t*.5)*.10,hy+.01,dd],[0,hy-.035,0]),vp=M4.mul(M4.persp(26*Math.PI/180,w/h*.9333,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
-    P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
+    P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:b?TI.map(q=>q*2.2):FED.map(q=>q*1.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
  }
  return{draw(t,st){st.stage.view==='map'?drawMap(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(){if(!pier)buildPier();if(!map)buildMap()}}}
