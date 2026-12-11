@@ -88,7 +88,7 @@ const Rig=(()=>{
    else{G[i]=mul3(G[p],L);const d=ap(G[p],[J[i][0]-J[p][0],J[i][1]-J[p][1],J[i][2]-J[p][2]]);Pp[i]=[Pp[p][0]+d[0],Pp[p][1]+d[1],Pp[p][2]+d[2]]}
    const g=G[i],t=ap(g,J[i]),o=i*16;out[o]=g[0];out[o+1]=g[1];out[o+2]=g[2];out[o+3]=0;out[o+4]=g[3];out[o+5]=g[4];out[o+6]=g[5];out[o+7]=0;out[o+8]=g[6];out[o+9]=g[7];out[o+10]=g[8];out[o+11]=0;
    out[o+12]=Pp[i][0]-t[0];out[o+13]=Pp[i][1]-t[1];out[o+14]=Pp[i][2]-t[2];out[o+15]=1}
-  out.hand=[Pp[7],Pp[10]];return out}
+  out.hand=[Pp[7],Pp[10]];out.handR=G[10];return out}
  return{build,mats,rot}})();
 
 /* ---------- poses ---------- */

@@ -92,12 +92,12 @@ const CAMPAIGNS=[
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
  /* the fighting: START hands the battle to battle.js, which hands back 'next', 'retry' or 'brief' */
- const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode,save:saveGame,peek:readSave,load:loadGame});
+ const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':r==='brief'?'brief':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode,save:saveGame,peek:readSave,load:loadGame});
  /* ---------- saving: one slot, written only when the player chooses SAVE in the pause menu ---------- */
  const SAVE='nostra-tactics-2-save';let pending=null,saveCache;
  function readSave(){if(saveCache!==undefined)return saveCache;try{const v=JSON.parse(localStorage.getItem(SAVE)||'null');saveCache=v&&v.v===1&&BATTLES[v.base]&&v.state?v:null}catch(e){saveCache=null}return saveCache}
  function saveGame(state){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
-   label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
+   label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}${me.sub?' under '+me.sub:''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
   const base=freeMode?(fa?'rossW':'ross'):fightKey,rec={v:1,base,key:fightKey,free:freeMode,row,mis,fa,fb,who:me.model||'croxian',label,
    units:freeMode?B.units:null,gear:freeMode?B.gear:null,state};
   try{localStorage.setItem(SAVE,JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));saveCache=rec;return true}catch(e){return false}}
@@ -125,30 +125,43 @@ function makeCampaign(U){ // U: what the menu lends us
  const say=n=>Sound.say('assets/voice/croxian_pier_'+n+'.mp3');
  /* ---------- FREE MODE: any battle that is ready, either army, any officer; Hak and Vishara come as guests ---------- */
  const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},{key:'london',name:'EXODUS FROM NEW LONDON',lock:'This battlefield is not built yet.'}];
- const GUESTS=[{name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',model:'hak',morale:6,troops:.8,officers:[],guest:1},{name:'Vishara Erisconos',rank:'Matriarch of Eris',model:'vishara',morale:6,troops:.8,officers:[],guest:1}];
+ /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
+ const NAMEFIX={malia:'Malia de Toro'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+ const GUESTS=CODEX.filter(c=>!BATTLES.ross.units.some(u=>u.model===c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
   hak:{weapon:'The blade of the Chompjaks',about:'Measured strokes, a thrust that throws a wave of light, and the stars of Shakhak.',stats:[['Attack',.74],['Reach',.6],['Speed',.62],['Defence',.72]]},
-  vishara:{weapon:'Staff of Eris',about:'Bolts of frost that slow, rings of ice, and the winter of Eris.',stats:[['Attack',.7],['Reach',.8],['Speed',.55],['Defence',.5]]}};
+  vishara:{weapon:'Staff of Eris',about:'Bolts of frost that slow, rings of ice, and the winter of Eris.',stats:[['Attack',.7],['Reach',.8],['Speed',.55],['Defence',.5]]},
+  orion:{weapon:'Energy sword',about:'His thermal sabre, a blade of light: quick one-handed cuts, a thrust that throws a wave of light, and a wheel of blades in every direction.',stats:[['Attack',.76],['Reach',.62],['Speed',.6],['Defence',.74]]},
+  malia:{weapon:'Fencing sabre and field guns',about:'Lunging thrusts and a sweeping cut, then artillery that lands where she points, exactly on schedule.',stats:[['Attack',.7],['Reach',.64],['Speed',.72],['Defence',.62]]},
+  james:{weapon:'Crimson sickle and reactor heart',about:'A hooked blade that drags enemies in, and a reactor where his heart was that pulls the whole field to him.',stats:[['Attack',.74],['Reach',.7],['Speed',.52],['Defence',.68]]},
+  thomas:{weapon:'Imperarch\u2019s heavy sidearm',about:'One hand behind his back. Piercing shots, and when he points, every soldier near him fires.',stats:[['Attack',.72],['Reach',.5],['Speed',.58],['Defence',.72]]},
+  nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
+  darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]}};
  let fb=0,fa=0,fr=2,freeMode=false,fightKey='';
  const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
+ const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
+ const fLead=()=>(fa?BATTLES.rossW:BATTLES.ross).units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
  function fShow(){const o=fPick();if(o)beam(o.model);st.veil=false}
- function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.guest?'. Guest.':''):'Back')}
+ function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.guest?'. Joins as a sub-officer under '+fLead().name+'.':''):'Back')}
  function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fx('move');tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''))}else if(fr===1){fa^=1;fx('move');tell(fa?'Federation':'Terra Imperia');fShow()}}
  function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}lock=now+9;
   /* the Ross Sea from the chosen army's side, with the chosen officer as you */
-  const base=fa?BATTLES.rossW:BATTLES.ross,units=base.units.map(u=>({...u,you:0})),lead=units.find(u=>u.side==='b'&&u.lead);
-  if(o.guest)units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]});else units.find(u=>u.name===o.name).you=1;
-  B={...base,units,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';fx('start');Sound.ready();
-  const ms=[...new Set(units.map(u=>u.model))];Promise.all(ms.map(S.load)).then(()=>{S.stage.prepare('ross');ms.forEach(S.rig);goto('battle',.6)},()=>goto('battle',.6))}
+  const base=fa?BATTLES.rossW:BATTLES.ross,units=base.units.map(u=>({...u,you:0,officers:[...(u.officers||[])]})),lead=units.find(u=>u.side==='b'&&u.lead);
+  if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]})}else units.find(u=>u.name===o.name).you=1;
+  B={...base,units,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
+  const ms=[...new Set(units.map(u=>u.model))];Promise.all(ms.map(S.load)).then(()=>{S.stage.prepare('ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
-  const row=(i,lab,val,col)=>{const y=fY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
+  const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
   const arrows=i=>{if(i!==fr)return;const y=fY(i)+1;x.fillStyle='#bfe6ff';for(const[X,s]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s*6,y);x.lineTo(X-s*3,y-6);x.lineTo(X-s*3,y+6);x.fill()}};
   row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fa?'FEDERATION':'TERRA IMPERIA',fa?(fr===1?'#ffb0a4':RED):(fr===1?'#cfe8ff':BLUE));arrows(1);
-  fList().forEach((u,k)=>{const i=k+2;row(i,'',u.name.toUpperCase());text(u.guest?'Guest':u.lead?'Commander':u.rank,L+346,fY(i)+6,{size:touch?14:12,al:'right',fill:u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
-  if(!touch){const i=fN()-1,y=fY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
-  if(f.lock&&!touch)text(f.lock,L+4,fY(fN())+18,{size:14,fill:'#ffb0a4',lw:3});
+  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase());text(u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
+  if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
+  {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
+  if(o&&o.guest)text('Joins as a sub-officer under '+fLead().name,L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
+  else if(f.lock&&!touch)text(f.lock,L+4,fY(2+FV())+16,{size:14,fill:'#ffb0a4',lw:3});
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
  function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();Promise.all((B.cast||['croxian','trooper','wanderer']).map(S.load)).then(()=>{(B.cast||['croxian','trooper','wanderer']).forEach(S.rig);S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio('assets/voice/croxian_pier_'+c.v+'.mp3');c.got.preload='auto'}item=0;goto('card',.6)}
@@ -168,7 +181,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(a==='rotl'||a==='rotr'){rotT+=a==='rotl'?-.5:.5;return}
   if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const o=mates(a==='left'?'b':'r');pick(o[Math.min(k,o.length-1)])}else closePanel();return}
   if(panel){if(panel==='todo'&&a==='ok'){fx('start');nextB()?begin(mis+1):goto('select')}else if(a==='ok'||a==='back')closePanel();return}
-  if(a==='up'){item=(item+4)%5;fx('move');tell(BTN[item])}else if(a==='down'){item=(item+1)%5;fx('move');tell(BTN[item])}else if(a==='left')rotT-=.5;else if(a==='right')rotT+=.5;else if(a==='ok')press();else if(a==='back'){fx('back');goto('select')}}
+  if(a==='up'){item=(item+4)%5;fx('move');tell(BTN[item])}else if(a==='down'){item=(item+1)%5;fx('move');tell(BTN[item])}else if(a==='left')rotT-=.5;else if(a==='right')rotT+=.5;else if(a==='ok')press();else if(a==='back'){fx('back');goto(freeMode?'free':'select')}}
  function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief))}else tell('Back')}
  function leave(){st.veil=false;exit()}
 
@@ -206,7 +219,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(c.card){let a=0;for(let i=0;i<shot;i++)a+=len(B.cut[i]);const q=sstep(1.0,1.7,t-a)*(1-sstep(6.6,7.2,t-a)),X=w-36;x.globalAlpha=q;const g=x.createLinearGradient(X-300,0,X,0);const hue=foeSpeaks(c)?'255,110,96':'90,180,255',nc=c.card.name?c.card:{name:'CROXIAN MASCAR',rank:'General of Terra Imperia'};g.addColorStop(0,`rgba(${hue},0)`);g.addColorStop(1,`rgba(${hue},.9)`);x.fillStyle=g;x.fillRect(X-300,322,300,2);text(nc.name,X+(1-q)*24,312,{f:'Nostra',size:24,al:'right',fill:chrome(312,17),lw:6,track:1});text(nc.rank,X+(1-q)*24,345,{size:17,al:'right',fill:ICE,lw:4});x.globalAlpha=1}
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
  function head(){const w=W();plate(22,18,316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';const a=x.measureText(B.blue).width;text(B.blue,38,67,{size:15,fill:BLUE,lw:3});text('vs',38+a+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});text(B.red,38+a+32,67,{size:15,fill:RED,lw:3});
-  text('CAMPAIGN',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5})}
+  text(freeMode?'FREE MODE':'CAMPAIGN',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5})}
  function briefHud(){const w=W();
   if(panel==='units'){unitsHud();return}
   head();
@@ -228,20 +241,20 @@ function makeCampaign(U){ // U: what the menu lends us
   const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
   text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});text(u.rank,cx-96-d,Y+43,{size:14,fill:u.side==='b'?BLUE:RED,lw:3});text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
-  const grid=u.officers.length>2,tall=u.officers.length>4,ox=grid?cx+40:cx+76;text('Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(u.officers.length?u.officers:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(tall?Y+60:Y+64)+(grid?i>>1:i)*(tall?15:18),{size:grid?13:14,fill:u.officers.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
+  const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(tall?Y+60:Y+64)+(grid?i>>1:i)*(tall?15:18),{size:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
  const inR=(X,Y,r)=>X>=r[0]&&X<=r[0]+r[2]&&Y>=r[1]&&Y<=r[1]+r[3];
- function spot(X,Y){if(scr==='free'){const i=Math.round((Y-fY(0)-2)/(touch?31:25));return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/U.cS);return X>24&&X<400&&i>=0&&i<ROWS().length+!touch?['row',i]:null}
+ function spot(X,Y){if(scr==='free'){let i=Math.round((Y-fY(0)-2)/(touch?31:25));if(i>=2){if(i-2>=FV())return null;i+=ftop}return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/U.cS);return X>24&&X<400&&i>=0&&i<ROWS().length+!touch?['row',i]:null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
   if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
  function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
- function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');goto('select')}else if(h[0]==='map')drag={x:X,r:rotT}}
+ function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');goto(freeMode?'free':'select')}else if(h[0]==='map')drag={x:X,r:rotT}}
  return{open(){scr='select';row=0;t0=now;fade=1;want=1;then=null;lock=0;enter();tell('Campaign. '+CAMPAIGNS[0].name)},act,frame,hud,move,down,up(){drag=null},
   close(){BT.stop();Sound.fight(0);st.stage=null;st.veil=false;stopVoice();Sound.wind(0);Sound.war(0);war=0;Sound.duck(1);duck=1},
   get fade(){return fade},get canBack(){return scr==='select'||scr==='brief'||scr==='free'},get staged(){return!!st.stage},get screen(){return scr+(panel?':'+panel:'')},
   hints(){return scr==='free'?['Arrows: choose','Esc: back']:scr==='select'?['Arrows: choose','Esc: back']:scr==='brief'?(panel==='units'?['Arrows: choose','Esc: back']:panel?['','Esc: back']:['Q and E: rotate map','Esc: back']):null},
   get footer(){return scr==='select'||scr==='brief'||scr==='free'},
-  openFree(){scr='free';fr=2;t0=now;fade=1;want=1;then=null;lock=0;enter()}}}
+  openFree(){scr='free';fr=2;ftop=0;t0=now;fade=1;want=1;then=null;lock=0;enter()}}}
