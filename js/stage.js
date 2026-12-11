@@ -106,7 +106,7 @@ function makeStage(K){
   ring=mesh(o=>{const n=40;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=(t,q)=>[Math.sin(t)*q,0,Math.cos(t)*q];Build.quad(o,p(a,.94),p(b,.94),p(b,1),p(a,1),[0,0],[1,0],[1,1],[0,1],[0,1,0])}});
   pier={deck,steel,ferry,hull,door,lit,shore,ice,sea,ring}}
 
- /* ---------- Parliament Square, New London: the palace and its clock tower to the north (-z), Whitehall behind the wanderer (+z) ---------- */
+ /* ---------- Parliament Square, New London: the palace and its clock tower to the north (-z), Whitehall behind The Wanderer (+z) ---------- */
  let square=null;
  function buildSquare(){
   const box=(o,x,y,z,w,h,d)=>Build.plaque(o,x,y,z,w,h,d,Math.min(.03,w*.2,h*.2));
