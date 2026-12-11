@@ -50,7 +50,7 @@ const CODEX=[
  brief:'Orion’s only son, and Hawthorne’s best soldier.',
  pages:[
  {h:'PROFILE',facts:[['Born','Kaliningrad, 2094 AD'],['Raised','England'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Weapon','Four-bladed scythe'],['Family','Orion and Talina Mascar']],
-  q:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.'},
+  q:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.'},
  {h:'BORN IN A SIEGE',p:['Croxian was born in the winter of 2094, in a field hospital the Pact had cut off at Kaliningrad. His mother, Talina, said this one would see the war end. He was months old when his father ended it at Harbin.',
   'He grew up in a rebuilt England as the son of a hero, and joined the army young. Orion had warned him not to.']},
  {h:'HAWTHORNE’S GENERAL',p:['He rose to general under Thomas Hawthorne, the boy his father once trained. He believes in his soldiers more than in the cause, and they would follow him anywhere.',

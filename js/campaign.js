@@ -32,7 +32,7 @@ const BATTLES={
    {v:1,d:4.05,say:'Well. That is one way to settle a debt.',cam:[[5.6,-.95,6.2],[5.2,-.85,5.4],[1.6,-.15,0],[1.5,.0,0],38]},
    {v:2,d:8.36,say:'James Brown owed my people a great deal. He was meant to hand you over to us, not rob you and run for Africa.',cam:[[-1.55,1.72,8.4],[-1.15,1.66,7.4],[.25,1.28,-4],[.15,1.30,-4],27],look:.05},
    {v:3,d:6.2,say:'You have saved me the trouble of dealing with him. That does not mean I am grateful.',cam:[[3.2,1.15,-2.2],[2.4,1.35,-2.5],[-.15,1.35,-4],[-.15,1.42,-4],30],look:.15},
-   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.',cam:[[.85,1.12,-1.75],[.50,1.45,-2.35],[.10,1.60,-4],[.20,1.64,-4],27],card:1,look:.0},
+   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.',cam:[[.85,1.12,-1.75],[.50,1.45,-2.35],[.10,1.60,-4],[.20,1.64,-4],27],card:1,look:.0},
    {v:5,d:5.57,say:'The ferry will not wait for you. And I will not let you reach it.',cam:[[1.55,2.5,-8.2],[1.15,2.15,-7.0],[-.5,1.15,6],[-.5,1.2,6],33],men:1,hold:1.3,glint:1}]}};
 /* The same battle from the other pier: The Wanderer and the Federation garrison take the player's side. */
 BATTLES.ross.units.forEach(u=>u.army=u.side==='b'?'ti':'fed');
@@ -53,7 +53,7 @@ BATTLES.rossW=(R=>({name:R.name,when:R.when,clock:R.clock,clockName:R.clockName,
    {v:1,d:4.05,say:'Well. That is one way to settle a debt.',cam:[[-.42,1.64,4.95],[-.40,1.64,4.70],[-.05,1.55,-4],[0,1.58,-4],30]},
    {v:2,d:8.36,say:'James Brown owed my people a great deal. He was meant to hand you over to us, not rob you and run for Africa.',cam:[[.25,1.50,2.0],[.05,1.55,2.7],[-.55,1.45,5.2],[-.55,1.48,5.2],30],look:.05},
    {v:3,d:6.2,say:'You have saved me the trouble of dealing with him. That does not mean I am grateful.',cam:[[-1.45,1.80,7.0],[-1.20,1.76,6.4],[.05,1.35,-4],[.0,1.42,-4],28],look:.12},
-   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, Wanderer. It is the last name you are going to learn.',cam:[[-.40,1.62,4.9],[-.35,1.62,4.3],[0,1.62,-4],[0,1.66,-4],16],card:1,look:.0},
+   {v:4,d:8.28,say:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.',cam:[[-.40,1.62,4.9],[-.35,1.62,4.3],[0,1.62,-4],[0,1.66,-4],16],card:1,look:.0},
    {v:5,d:5.57,say:'The ferry will not wait for you. And I will not let you reach it.',cam:[[-.7,1.62,5.7],[-.55,1.66,6.1],[.8,1.25,14],[.2,1.35,14],36],men:1,hold:1.3}]}))(BATTLES.ross);
 /* The Wanderer's second battle: out of Parliament Square after the trial, past Hawthorne and across the Thames.
    The cutscene has no recordings yet, so its lines are text only. */
