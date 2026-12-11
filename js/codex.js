@@ -61,7 +61,7 @@ const CODEX=[
  {h:'PROFILE',facts:[['Hometown','New London'],['Alignment','Lawful Evil'],['Service','Pontifex Maximus, Terra Imperia'],['Cover','Explorer, Human Federation of Sol'],['Weapon','Scythe'],['Died','Antarctica, 2125 AD']],
   q:'Kindness is a very convincing disguise when someone is desperate enough to need it.'},
  {h:'THE EXPLORER',p:['James was a good-humoured explorer from New London, handy with a rifle. In 2125 he found a wanderer collapsing on the Antarctic ice and kept them alive through a blizzard.',
-  'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on The Wanderer, who pushed him into the sea. He drowned.']},
+  'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on the wanderer, who pushed him into the sea. He drowned.']},
  {h:'THE HEART',p:['Hawthorne’s men winched his frozen body out of the black water. Every Pontifex carries the heart of Terra Imperia, Hawthorne said, and this one had stopped. He gave James a better one: a reactor that never tires.',
   'Now James holds the old research station on the ice, in crimson armour, and remembers every second under that water.',
   'He is no relation to Nico or Daniel Brown.']}]},
