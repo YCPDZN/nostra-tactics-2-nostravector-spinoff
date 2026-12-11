@@ -1,6 +1,7 @@
 'use strict';
-/* Campaign scenery, drawn with the menu's renderer: the Ross Sea pier (title card and cutscene) and the 3D briefing map.
-   A stage is a plain object on st.stage; its `view` says which of the two to draw. */
+/* Campaign scenery, drawn with the menu's renderer: the set for each battle's title card and cutscene (the Ross Sea pier,
+   Parliament Square in New London) and the 3D briefing map. A stage is a plain object on st.stage: its `view` says
+   whether to draw the set or the map, and its `set` which battle's. */
 
 /* ---------- the Ross Sea, in map units: x -1..1 west to east, z -1..1 sea to ice ---------- */
 const ROSS={
@@ -28,7 +29,44 @@ const ROSS={
    const t=Math.max(Math.abs(x-.30)/.15,Math.abs(z+.40)/.085);mix([70,78,92],(1-sstep(.94,1.02,t))*.85);mix([222,160,60],(1-sstep(.01,.03,Math.abs(t-.93)))*.6);
    if(s>.0){const fl=sstep(.60,.66,nz(n2,x*1.2+.3,z*1.2)*.75+nz(n1,x*2,z*2)*.35);mix([10,26,44],s);mix([170,196,216],s*fl*.9);mix([206,224,238],sstep(.2,.5,s)*sstep(.8,.5,s)*.8)}
    const k=s>.6?1:lit*1.05;im.data.set([col[0]*k,col[1]*k,col[2]*k,255],(j*N+i)*4)}
-  X.putImageData(im,0,0);ROSS.tex=c;return c}};
+  X.putImageData(im,0,0);ROSS.tex=c;return c},
+ /* pier, ferry, terminal, station, rover and the ice bridges */
+ marks(put){put(.30,-.60,.035,.02,.26,[.35,.38,.44],.004);put(.365,-.70,.075,.05,.22,[.20,.24,.34],-.01);put(.365,-.72,.06,.05,.12,[.72,.76,.82],.04);put(.365,-.74,.025,.05,.025,[.8,.25,.2],.09);
+  put(.22,-.41,.06,.05,.05,[.62,.66,.74]);put(.39,-.42,.05,.035,.06,[.5,.55,.64]);put(.23,-.36,.012,.16,.012,[.7,.3,.25]);put(.10,.88,.09,.05,.07,[.78,.45,.25]);put(.0,.90,.05,.04,.05,[.62,.66,.74]);put(-.03,.84,.012,.14,.012,[.7,.7,.75]);put(.74,.60,.06,.035,.04,[.75,.6,.25],0,.5);
+  for(const bx of ROSS.bridges)put(bx,.13+.09*Math.sin(bx*2.7+.5),.07,.012,.13,[.62,.74,.86],.0)}};
+
+/* ---------- New London around Parliament Square, same units: the Thames runs across the far side, the south bank beyond it ---------- */
+const LONDON={
+ roads:[[[-.26,-.20],[.08,-.20],[.08,.12],[-.26,.12],[-.26,-.20]],[[-.10,.12],[-.13,.55],[-.10,1]],[[-.26,.04],[-.60,.24],[-1,.30]],[[-1,-.36],[-.30,-.28],[-.26,-.20]],
+  [[.08,-.20],[.62,-.20],[.70,-.30]],[[.08,.12],[.55,.34],[1,.40]],[[-.13,.55],[-.62,.62],[-1,.70]],[[-.13,.55],[.40,.70],[1,.78]],[[.55,.34],[.50,.70]],[[-.60,.24],[-.62,.62]],
+  [[-.32,-.28],[-.32,-.84]],[[.70,-.30],[.70,-.86]],[[-1,-.80],[-.32,-.84],[.70,-.86],[1,-.84]]],
+ river:x=>-.56+.05*Math.sin(x*2.4+.3),
+ bridges:[-.32,.70],
+ make(){
+  const n1=Paint.fbm(128,7,4),nz=(u,v)=>{u=((u%1)+1)%1*127;v=((v%1)+1)%1*127;return n1[(v|0)*128+(u|0)]};
+  const seg=(x,z,a,b)=>{const ux=b[0]-a[0],uz=b[1]-a[1],t=clamp(((x-a[0])*ux+(z-a[1])*uz)/(ux*ux+uz*uz));return Math.hypot(x-a[0]-ux*t,z-a[1]-uz*t)};
+  const road=(x,z)=>{let d=9;for(const r of LONDON.roads)for(let i=0;i<r.length-1;i++)d=Math.min(d,seg(x,z,r[i],r[i+1]));return d};
+  const wet=(x,z)=>Math.abs(z-LONDON.river(x))<.10,green=(x,z)=>Math.abs(x+.09)<.13&&Math.abs(z+.04)<.11,
+   park=(x,z)=>z<-.70&&z>-.80&&Math.abs(x-.2)<.35,pal=(x,z)=>Math.abs(x-.19)<.36&&Math.abs(z+.33)<.07;
+  /* city blocks: one flat roof per cell, kept back from the streets and the river */
+  const cell=.075,roof=(x,z)=>{const i=Math.floor(x/cell),j=Math.floor(z/cell),k=nz(i*.131+.05,j*.173+.07);return .035+.075*k*k+(Math.abs(i*7+j*3)%5===0?.04:0)};
+  const H=(x,z)=>{if(wet(x,z))return -.07;const r=road(x,z);if(r<.026||green(x,z)||park(x,z)||pal(x,z)||Math.abs(z-LONDON.river(x))<.125)return .012;
+   const fx=((x/cell)%1+1)%1,fz=((z/cell)%1+1)%1;if(fx<.12||fz<.12)return .012;return roof(x,z)};
+  LONDON.h=H;LONDON.road=road;
+  const N=384,c=document.createElement('canvas');c.width=c.height=N;const X=c.getContext('2d'),im=X.createImageData(N,N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,z=(j+.5)/N*2-1,h=H(x,z),b=nz(x*3.1,z*3.1),r=road(x,z);
+   let col=[92,96,108];const mix=(q,k)=>{k=clamp(k);col=col.map((v,m)=>lerp(v,q[m],k))};
+   if(h>.02){const k=nz(Math.floor(x/cell)*.37,Math.floor(z/cell)*.41);mix([150,148,150],k);mix([196,204,216],.35+.3*b);mix([120,84,70],k>.62?.5:0)}
+   else{mix([58,62,72],1);mix([84,88,100],(1-sstep(.010,.024,r)));mix([226,190,120],(1-sstep(.002,.004,Math.abs(r-.017)))*.55)}
+   if(green(x,z)||park(x,z))mix([70,104,74],.9);
+   if(wet(x,z)){const d=Math.abs(z-LONDON.river(x))/.10;mix([28,62,104],1);mix([96,140,184],sstep(.7,1,d)*.6+sstep(.55,.8,nz(x*6,z*20))*.35)}
+   im.data.set([col[0],col[1],col[2],255],(j*N+i)*4)}
+  X.putImageData(im,0,0);LONDON.tex=c;return c},
+ /* the Palace of Westminster and its clock tower, the bridges, and the transport waiting on the south bank */
+ marks(put){put(.20,-.33,.62,.06,.08,[.78,.64,.44]);put(-.08,-.33,.05,.22,.05,[.84,.70,.48]);put(-.08,-.33,.065,.02,.065,[1,.85,.5],.18);put(.48,-.33,.06,.13,.06,[.78,.64,.44]);
+  for(const bx of LONDON.bridges)put(bx,LONDON.river(bx),.06,.014,.28,[.58,.62,.70],.0);
+  put(.20,-.75,.16,.03,.06,[.62,.68,.78],.012);put(.20,-.75,.03,.05,.03,[.3,.9,.55],.04)}};
+const TERRAIN={ross:ROSS,london:LONDON};
 
 function makeStage(K){
  const{gl,G,P,Pspr,T,CAST,mesh}=K,NO=[0,0,0];
@@ -36,7 +74,10 @@ function makeStage(K){
  /* polar night with an aurora, or the briefing room's dark */
  const Psky=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uN;uniform float uT,uHz,uAsp,uYaw;uniform int uRoom;
  float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
- void main(){if(uRoom==1){vec2 d=(u-vec2(.58,.52))*vec2(uAsp,1.);float r=length(d);vec3 c=mix(vec3(.030,.075,.15),vec3(.004,.008,.022),smoothstep(.05,.85,r));float g=step(.965,fract(u.y*28.))*.5+step(.97,fract(u.x*uAsp*21.))*.4;c+=vec3(.02,.06,.12)*g*smoothstep(.9,.2,r);o=vec4(c,1.);return;}
+ void main(){if(uRoom==2){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(vec3(.16,.09,.08),vec3(.012,.016,.040),smoothstep(-.02,.42,y));
+   float n=texture(uN,vec2(x*.12+uT*.004,y*.6)).r;c+=vec3(.05,.04,.05)*smoothstep(.45,.8,n)*smoothstep(.5,.05,y);vec2 s=floor(vec2(x*190.,y*190.));c+=step(.997,h2(s))*smoothstep(.15,.4,y)*vec3(.5,.55,.7);
+   if(y<0.)c=vec3(.05,.04,.05);o=vec4(c,1.);return;}
+  if(uRoom==1){vec2 d=(u-vec2(.58,.52))*vec2(uAsp,1.);float r=length(d);vec3 c=mix(vec3(.030,.075,.15),vec3(.004,.008,.022),smoothstep(.05,.85,r));float g=step(.965,fract(u.y*28.))*.5+step(.97,fract(u.x*uAsp*21.))*.4;c+=vec3(.02,.06,.12)*g*smoothstep(.9,.2,r);o=vec4(c,1.);return;}
   float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(vec3(.030,.070,.11),vec3(.004,.008,.024),smoothstep(0.,.5,y));
   vec2 s=floor(vec2(x*190.,y*190.));float st=step(.994,h2(s))*h2(s+3.);c+=st*smoothstep(.02,.2,y)*vec3(.7,.8,1.);
   for(int i=0;i<2;i++){float f=float(i);float n=texture(uN,vec2(x*.20+uT*.006+f*.37,.13+f*.4)).r,b=.10+f*.12+n*.26;float ray=texture(uN,vec2(x*1.5+n*.6-uT*.012,.5+f*.2)).r;
@@ -65,10 +106,63 @@ function makeStage(K){
   ring=mesh(o=>{const n=40;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=(t,q)=>[Math.sin(t)*q,0,Math.cos(t)*q];Build.quad(o,p(a,.94),p(b,.94),p(b,1),p(a,1),[0,0],[1,0],[1,1],[0,1],[0,1,0])}});
   pier={deck,steel,ferry,hull,door,lit,shore,ice,sea,ring}}
 
+ /* ---------- Parliament Square, New London: the palace and its clock tower to the north (-z), Whitehall behind the wanderer (+z) ---------- */
+ let square=null;
+ function buildSquare(){
+  const box=(o,x,y,z,w,h,d)=>Build.plaque(o,x,y,z,w,h,d,Math.min(.03,w*.2,h*.2));
+  const c=document.createElement('canvas');c.width=c.height=256;const X=c.getContext('2d');let r=11;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  X.fillStyle='#2c2c30';X.fillRect(0,0,256,256);for(let j=0;j<8;j++){const off=j%2*16;for(let i=-1;i<8;i++){const g=120+rr()*40|0;X.fillStyle=`rgb(${g},${g-4},${g-8})`;X.fillRect(i*32+off+1,j*32+1,30,30)}}
+  const paving=G.tex(c,{rep:true,mip:true});
+  const ground=mesh(o=>Build.quad(o,[-80,0,60],[80,0,60],[80,0,-80],[-80,0,-80],[0,70],[80,70],[80,0],[0,0],[0,1,0])),
+  road=mesh(o=>{box(o,0,.01,-12.5,90,.02,4.2);box(o,0,.01,13,90,.02,4.2);for(const s of[-1,1])box(o,s*13,.012,0,4.2,.02,22);box(o,0,.012,36,9,.02,42)}),
+  lawn=mesh(o=>{box(o,16.5,.06,0,14,.12,15)}),
+  stone=mesh(o=>{box(o,0,7,-22,66,14,10);for(let x=-30;x<=30;x+=3)box(o,x,7.6,-16.8,.62,15.2,.7);for(const y of[5.3,9.2,13])box(o,0,y,-16.8,66,.24,.4);box(o,6,18,-22,4.4,9,4.4);box(o,-26,18,-14,5,36,5);box(o,-26,39,-14,6.4,6,6.4);
+   for(const[y,w]of[[43.5,4.8],[46.5,3.2],[49.5,1.8],[52.2,.6]])box(o,-26,y,-14,w,3,w);
+   for(const[x,z]of[[12,-4],[20,3],[13,5]]){box(o,x,1,z,1.6,2,1.6);box(o,x,2.9,z,.7,1.8,.6)}}),
+  roofs=mesh(o=>{box(o,0,14.8,-22,63,1.6,8);for(let x=-30;x<=30;x+=6)box(o,x,16,-17.1,.5,3.4,.5);box(o,6,23.6,-22,2.4,2.2,2.4);box(o,6,26,-22,.8,2.8,.8)}),
+  city=mesh(o=>{for(const[x,w,h]of[[-34,16,18],[-17,14,15],[17,14,16],[34,16,20]])box(o,x,h/2,44,w,h,10);for(const s of[-1,1])for(const[z,h]of[[24,16],[36,19]])box(o,s*13,h/2,z,8,h,10);for(const s of[-1,1])for(const[z,h]of[[-4,13],[10,17],[22,15]])box(o,s*36,h/2,z,10,h,12);
+   for(const x of[-12,-6,6,12])for(const z of[-9.5,9.5])Build.tube(o,x,z,0,5,.09,.06);for(const s of[-1,1])Build.tube(o,s*10.4,0,0,5,.09,.06)}),
+  lit=mesh(o=>{let q=3;const on=()=>((q=(q*9301+49297)%233280)/233280)>.22;for(let x=-28.5;x<=28.5;x+=3)for(const y of[3.3,7.2,11])if(on())box(o,x,y,-16.75,.72,2.4,.06);
+   box(o,-26,39,-10.76,4.2,4.2,.08);box(o,-22.76,39,-14,.08,4.2,4.2);
+   for(const[x,w]of[[-34,16],[-17,14],[17,14],[34,16]])for(let i=-w/2+1.5;i<w/2-1;i+=2.4)for(let y=2.5;y<14;y+=3.2)if(on())box(o,x+i,y,38.95,1.1,1.5,.06);
+   for(const s of[-1,1])for(const z of[-4,10,22])for(let i=-4.5;i<5;i+=2.4)for(let y=2.5;y<12;y+=3.2)if(on())box(o,s*30.95,y,z+i,.06,1.5,1.1);
+   for(const s of[-1,1])for(const z of[24,36])for(let i=-3.6;i<4;i+=2.4)for(let y=2.5;y<14;y+=3.2)if(on())box(o,s*8.95,y,z+i,.06,1.5,1.1);
+   for(const x of[-12,-6,6,12])for(const z of[-9.5,9.5])box(o,x,5.05,z,.5,.16,.5);for(const s of[-1,1])box(o,s*10.4,5.05,0,.5,.16,.5)});
+  square={ground,paving,road,lawn,stone,roofs,city,lit}}
+ const LAMPS=[...[-12,-6,6,12].flatMap(x=>[[x,-9.5],[x,9.5]]),[-10.4,0],[10.4,0]];
+ /* who stands where: id, x, z, facing */
+ const SQUARE=[['thomas',0,-5,0],['croxian',-2.3,-6,.2],['malia',2.3,-6,-.2],['wanderer',0,5,Math.PI],['orion',-1.9,5.5,2.97],['nico',1.9,5.5,-2.97]];
+ function drawSquare(t,st){
+  if(!square)buildSquare();const s=st.stage,c=s.cam;begin(c.e,c.l,c.f||32);
+  const yaw=Math.atan2(c.l[0]-c.e[0],c.e[2]-c.l[2]),far=M4.pt(VP,[c.e[0]+Math.sin(yaw)*400,c.e[1],c.e[2]-Math.cos(yaw)*400]),hz=far[1]/far[3]*.5+.5;
+  gl.disable(gl.DEPTH_TEST);Psky.use().set({uN:T.noise,uT:t,uHz:hz,uAsp:K.W()/480,uYaw:yaw*1.7,uRoom:2});G.quad();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  const sun=V3.nrm([-.3,.75,.55]),LD=[...sun,...V3.nrm([.4,.5,-.75]),...V3.nrm([-.7,.3,-.4])],I=M4.trs(0,0,0);
+  P.use().set({...base({t,sun,LD,LC:[1.25,.98,.70,.16,.26,.48,.55,.40,.30],amb:[.15,.15,.19],fog:[.040,.032,.036],fogR:[22,110]}),uM:I,uTex:square.paving,uTint:[.56,.57,.62]});square.ground.draw();
+  P.set({uTex:T.noise,uTint:[.16,.17,.20]});square.road.draw();P.set({uTint:[.16,.26,.15]});square.lawn.draw();
+  P.set({uTex:T.noise,uTint:[.92,.80,.60],uGlow:[.09,.065,.035],uEnv:.05});square.stone.draw();P.set({uTex:T.iron,uTint:[.34,.36,.40],uGlow:[.02,.02,.025]});square.roofs.draw();
+  P.set({uTex:T.steel,uTint:[.34,.33,.36],uGlow:[.015,.012,.012]});square.city.draw();P.set({uTex:T.white,uTint:NO,uGlow:[1.2,.86,.44],uEnv:0});square.lit.draw();P.set({uGlow:NO,uTint:[1,1,1]});
+  /* people, with soft shadows laid on the paving */
+  const men=[];for(let r=0;r<2;r++)for(let i=0;i<6;i++)men.push([-5+i*2+(r?1:0),-10.2-r*1.7,0]);
+  if(s.men>0)for(const k of[-1,1])for(let i=0;i<6;i++)men.push([k*8.6,-5+i*2.2,k<0?Math.PI/2:-Math.PI/2]);
+  const who=SQUARE.filter(([id])=>CAST[id]).map(([id,x,z,r])=>[id,M4.trs(x,0,z,r,CAST[id].d.height)]);
+  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  for(const[id,M]of who){const A=CAST[id];P.set({uShadow:.004,uFlat:[0,.005,.015,.6],uM:M,uMode:1,uUnit:A.d.unit||1});A.m.draw()}
+  gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);P.set({uShadow:0,uFlat:[0,0,0,0],uMode:0,uUnit:1});
+  for(const[id,M]of who)actor(id,M,id==='wanderer'?{tint:[.62,.68,.78],env:.4}:{up:[.03,.03,.04]});
+  for(const[x,z,r]of men)actor('trooper',M4.trs(x,0,z,r,1.84),{tint:TI,em:0});
+  /* lamps and the clock faces */
+  for(const[x,z]of LAMPS){push(x,4.9,z,1.6,1,.72,.38,.30);push(x,4.95,z,.42,1,.9,.7,.8)}
+  push(-26,39,-10.6,3.4,1,.85,.5,.28);push(-22.6,39,-14,3.4,1,.85,.5,.22);
+  for(const[x,z,r]of men)push(x+Math.sin(r)*.16,1.63,z+Math.cos(r)*.16,.10,1,.14,.10,.85);
+  flush(T.glow,true);
+  const wind=s.wind||.6;for(const m of snow){const w=9,ph=t*m.v*wind,f=k=>((k%1)+1)%1,dx=(f(m.x+ph*.42)-.5)*w,dy=(f(m.y-ph*.16)-.5)*6,dz=-1.2-m.z*11,fx=-(V[2]),fy=-(V[6]),fz=-(V[10]);push(c.e[0]+right[0]*dx+up[0]*dy-fx*dz,c.e[1]+right[1]*dx+up[1]*dy-fy*dz,c.e[2]+right[2]*dx+up[2]*dy-fz*dz,m.s*(2.4+wind),.8,.85,.95,.45,-.36,m.s)}
+  flush(T.glow,false);
+ }
+
  /* ---------- the briefing map ---------- */
- let map=null;const MS=1.2,MH=.72;
- function buildMap(){
-  ROSS.make();const n=88,h=(i,j)=>ROSS.h(i/n*2-1,j/n*2-1)*MH,H=[];for(let j=0;j<=n;j++){H.push([]);for(let i=0;i<=n;i++)H[j].push(h(i,j))}
+ let map=null,TR=ROSS;const maps={},MS=1.2,MH=.72;
+ function buildMap(set='ross'){
+  TR=TERRAIN[set];if(maps[set]){map=maps[set];return}TR.make();const n=88,h=(i,j)=>TR.h(i/n*2-1,j/n*2-1)*MH,H=[];for(let j=0;j<=n;j++){H.push([]);for(let i=0;i<=n;i++)H[j].push(h(i,j))}
   const pt=(i,j)=>[(i/n*2-1)*MS,H[j][i],(j/n*2-1)*MS],nm=(i,j)=>{const a=H[j][Math.max(0,i-1)],b=H[j][Math.min(n,i+1)],c=H[Math.max(0,j-1)][i],d=H[Math.min(n,j+1)][i],s=4*MS/n;return V3.nrm([a-b,s,c-d])};
   const land=mesh(o=>{for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=(a,b)=>o.push(...pt(a,b),...nm(a,b),a/n,b/n);v(i,j+1);v(i+1,j+1);v(i+1,j);v(i,j+1);v(i+1,j);v(i,j)}}),
   skirt=mesh(o=>{const B=-.20;for(let k=0;k<n;k++){const S=(i,j,I,J,N)=>{const a=pt(i,j),b=pt(I,J);Build.quad(o,[a[0],B,a[2]],[b[0],B,b[2]],b,a,[k/10,1],[(k+1)/10,1],[(k+1)/10,0],[k/10,0],N)};S(k,n,k+1,n,[0,0,1]);S(k+1,0,k,0,[0,0,-1]);S(n,k+1,n,k,[1,0,0]);S(0,k,0,k+1,[-1,0,0])}}),
@@ -78,8 +172,8 @@ function makeStage(K){
   dia=mesh(o=>{for(let i=0;i<4;i++){const a=i*Math.PI/2,b=a+Math.PI/2,p=t=>[Math.sin(t)*.028,0,Math.cos(t)*.028];for(const s of[1,-1]){const A=p(a),B=p(b),C=[0,s*.045,0],N=V3.nrm(V3.cross(V3.sub(B,A),V3.sub(C,A))).map(v=>v*s);for(const q of[A,B,C])o.push(...q,...N,0,0)}}});
   /* strata for the slab's cut edges */
   const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');for(let y=0;y<64;y++){const k=y/64,j=Math.sin(y*1.7)*.5+Math.sin(y*.63)*.5;x.fillStyle=`rgb(${lerp(206,20,k)+j*10|0},${lerp(226,44,k)+j*10|0},${lerp(244,86,k)+j*12|0})`;x.fillRect(0,y,64,1)}
-  map={land,skirt,base,tee,pin,box,dia,tex:G.tex(ROSS.tex),strata:G.tex(c,{rep:true})}}
- const at=(p)=>{const h=Math.max(ROSS.h(p[0],p[1])*MH,0);return[p[0]*MS,h,p[1]*MS]};
+  map=maps[set]={land,skirt,base,tee,pin,box,dia,tex:G.tex(TR.tex),strata:G.tex(c,{rep:true})}}
+ const at=(p)=>{const h=Math.max(TR.h(p[0],p[1])*MH,0);return[p[0]*MS,h,p[1]*MS]};
 
  /* ---------- shared helpers ---------- */
  let V,VP,right,up,q=[];
@@ -128,18 +222,16 @@ function makeStage(K){
 
  const BLUE=[.10,.42,1.15],RED=[1.1,.13,.12];
  function drawMap(t,st){
-  if(!map)buildMap();const s=st.stage,c=s.cam;begin(c.e,c.l,c.f||34);
+  const s=st.stage,c=s.cam;buildMap(s.set);begin(c.e,c.l,c.f||34);
   gl.disable(gl.DEPTH_TEST);Psky.use().set({uN:T.noise,uT:t,uHz:.5,uAsp:K.W()/480,uYaw:0,uRoom:1});G.quad();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   const LD=[...V3.nrm([-.55,.8,.35]),...V3.nrm([.5,.4,-.8]),...V3.nrm([0,-.3,1])],R=M4.trs(0,s.lift||0,0,s.rot),at3=(p,y=0)=>{const a=at(p);return M4.pt(R,[a[0],a[1]+y,a[2],1])};
   P.use().set({...base({t,LD,LC:[.40,.41,.43,.05,.12,.24,.05,.10,.18],amb:[.20,.22,.27]}),uM:R,uTex:map.tex});map.land.draw();P.set({uTex:map.strata,uTint:[.75,.85,1.05]});map.skirt.draw();P.set({uTex:T.steel,uTint:[.45,.5,.6],uEnv:.35});map.base.draw();
   /* the war table under it */
   const D=(k,y)=>new Float32Array([k,0,0,0,0,1,0,0,0,0,k,0,0,y,0,1]);P.set({uM:D(1.62,-.62),uTex:T.steel,uTint:[.3,.34,.42],uEnv:.3});K.Mrim.draw();P.set({uTex:T.table,uTint:[.14,.14,.16],uGlow:[.10,.10,.11],uEnv:0});K.Mdisc.draw();P.set({uGlow:NO});
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);P.set({uTint:NO,uTex:T.grad,uEdge:1,uM:new Float32Array([1.9,0,0,0,0,.5,0,0,0,0,1.9,0,0,-.55,0,1]),uGlow:[.02,.10,.22]});K.Mwall.draw();P.set({uEdge:0,uGlow:NO,uTint:[1,1,1]});gl.depthMask(true);gl.disable(gl.BLEND);
-  /* landmarks: pier, ferry, terminal, station, rover */
+  /* landmarks */
   const put=(x,z,w,h,d,col,y=0,r=0)=>{const a=at3([x,z],y);P.set({uM:M4.mul(M4.trs(a[0],a[1],a[2],s.rot+r),new Float32Array([w,0,0,0,0,h,0,0,0,0,d,0,0,0,0,1])),uTint:col});map.box.draw()};
-  P.set({uTex:T.white});put(.30,-.60,.035,.02,.26,[.35,.38,.44],.004);put(.365,-.70,.075,.05,.22,[.20,.24,.34],-.01);put(.365,-.72,.06,.05,.12,[.72,.76,.82],.04);put(.365,-.74,.025,.05,.025,[.8,.25,.2],.09);
-  put(.22,-.41,.06,.05,.05,[.62,.66,.74]);put(.39,-.42,.05,.035,.06,[.5,.55,.64]);put(.23,-.36,.012,.16,.012,[.7,.3,.25]);put(.10,.88,.09,.05,.07,[.78,.45,.25]);put(.0,.90,.05,.04,.05,[.62,.66,.74]);put(-.03,.84,.012,.14,.012,[.7,.7,.75]);put(.74,.60,.06,.035,.04,[.75,.6,.25],0,.5);
-  for(const bx of ROSS.bridges)put(bx,.13+.09*Math.sin(bx*2.7+.5),.07,.012,.13,[.62,.74,.86],.0);
+  P.set({uTex:T.white});TR.marks(put);
   /* reinforcement beacons */
   for(const[x,z,b]of s.beacons||[]){const a=at3([x,z],.10+Math.sin(t*2+x*9)*.01),k=b?BLUE:RED;P.set({uM:M4.trs(a[0],a[1],a[2],t*1.4),uTint:k.map(v=>v*.7),uGlow:k.map(v=>v*.35+.12)});map.dia.draw()}
   /* officers' standards */
@@ -156,4 +248,4 @@ function makeStage(K){
     P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
  }
- return{draw(t,st){st.stage.view==='map'?drawMap(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(){if(!pier)buildPier();if(!map)buildMap()}}}
+ return{draw(t,st){const s=st.stage;s.view==='map'?drawMap(t,st):s.set==='london'?drawSquare(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(set='ross'){if(set==='london'){if(!square)buildSquare()}else if(!pier)buildPier();buildMap(set)}}}
