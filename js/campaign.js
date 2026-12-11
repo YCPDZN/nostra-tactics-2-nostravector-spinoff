@@ -97,14 +97,14 @@ function makeCampaign(U){ // U: what the menu lends us
  const SAVE='nostra-tactics-2-save';let pending=null,saveCache;
  function readSave(){if(saveCache!==undefined)return saveCache;try{const v=JSON.parse(localStorage.getItem(SAVE)||'null');saveCache=v&&v.v===1&&BATTLES[v.base]&&v.state?v:null}catch(e){saveCache=null}return saveCache}
  function saveGame(state){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
-   label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}${me.sub?' under '+me.sub:''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
+   label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}${me.sub?' under '+me.sub:me.lead&&me.guest?' in command':''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
   const base=freeMode?(fa?'rossW':'ross'):fightKey,rec={v:1,base,key:fightKey,free:freeMode,row,mis,fa,fb,who:me.model||'croxian',label,
-   units:freeMode?B.units:null,gear:freeMode?B.gear:null,state};
+   units:freeMode?B.units:null,gear:freeMode?B.gear:null,defeat:freeMode?B.defeat:null,state};
   try{localStorage.setItem(SAVE,JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));saveCache=rec;return true}catch(e){return false}}
  /* load: rebuild the battle the save came from, then put everyone back where they stood */
  function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=sv.row|0;mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;
-  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,free:1}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
-  const ms=[...new Set([...(B.cast||[]),...B.units.map(u=>u.model),'trooper'])];
+  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
+  const ms=[...new Set([...(B.cast||[]),...battleModels(B.units)])];
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
  const ROWS=()=>{const v=readSave();return v?[...CAMPAIGNS,{who:v.who,name:'CONTINUE',rank:'Saved battle',brief:v.label,load:1}]:CAMPAIGNS};
  const MORALE=8;  /* morale is out of 8 stars; troops past 1 fill the bar again in gold */
@@ -126,8 +126,8 @@ function makeCampaign(U){ // U: what the menu lends us
  /* ---------- FREE MODE: any battle that is ready, either army, any officer; Hak and Vishara come as guests ---------- */
  const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},{key:'london',name:'EXODUS FROM NEW LONDON',lock:'This battlefield is not built yet.'}];
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
- const NAMEFIX={malia:'Malia de Toro'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
- const GUESTS=CODEX.filter(c=>!BATTLES.ross.units.some(u=>u.model===c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
+ const NAMEFIX={malia:'Malia de Toro'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+ const GUESTS=CODEX.filter(c=>!BATTLES.ross.units.some(u=>u.model===c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
   hak:{weapon:'The blade of the Chompjaks',about:'Measured strokes, a thrust that throws a wave of light, and the stars of Shakhak.',stats:[['Attack',.74],['Reach',.6],['Speed',.62],['Defence',.72]]},
@@ -142,17 +142,24 @@ function makeCampaign(U){ // U: what the menu lends us
  const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
+ /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
+ const TAKES={thomas:'ti'},fTakes=o=>!!(o&&o.guest&&TAKES[o.model]===fArmy());
+ const fRole=o=>fTakes(o)?'Takes command of '+(fa?'the Federation':'Terra Imperia')+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
  const fLead=()=>(fa?BATTLES.rossW:BATTLES.ross).units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
  function fShow(){const o=fPick();if(o)beam(o.model);st.veil=false}
- function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.guest?'. Joins as a sub-officer under '+fLead().name+'.':''):'Back')}
+ function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.guest?'. '+fRole(o)+'.':''):'Back')}
  function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fx('move');tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''))}else if(fr===1){fa^=1;fx('move');tell(fa?'Federation':'Terra Imperia');fShow()}}
  function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}lock=now+9;
   /* the Ross Sea from the chosen army's side, with the chosen officer as you */
   const base=fa?BATTLES.rossW:BATTLES.ross,units=base.units.map(u=>({...u,you:0,officers:[...(u.officers||[])]})),lead=units.find(u=>u.side==='b'&&u.lead);
-  if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]})}else units.find(u=>u.name===o.name).you=1;
-  B={...base,units,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
-  const ms=[...new Set(units.map(u=>u.model))];Promise.all(ms.map(S.load)).then(()=>{S.stage.prepare('ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
+  let defeat=base.defeat;
+  if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
+   units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
+   defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
+  else if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]})}else units.find(u=>u.name===o.name).you=1;
+  B={...base,units,defeat,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
+  const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare('ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
   const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
   const arrows=i=>{if(i!==fr)return;const y=fY(i)+1;x.fillStyle='#bfe6ff';for(const[X,s]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s*6,y);x.lineTo(X-s*3,y-6);x.lineTo(X-s*3,y+6);x.fill()}};
@@ -160,11 +167,11 @@ function makeCampaign(U){ // U: what the menu lends us
   fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase());text(u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
   if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
   {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
-  if(o&&o.guest)text('Joins as a sub-officer under '+fLead().name,L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
+  if(o&&o.guest)text(fRole(o),L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
   else if(f.lock&&!touch)text(f.lock,L+4,fY(2+FV())+16,{size:14,fill:'#ffb0a4',lw:3});
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
- function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();Promise.all((B.cast||['croxian','trooper','wanderer']).map(S.load)).then(()=>{(B.cast||['croxian','trooper','wanderer']).forEach(S.rig);S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio('assets/voice/croxian_pier_'+c.v+'.mp3');c.got.preload='auto'}item=0;goto('card',.6)}
+ function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio('assets/voice/croxian_pier_'+c.v+'.mp3');c.got.preload='auto'}item=0;goto('card',.6)}
  const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side);
  function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of '+MORALE+'.')}
  function press(){const b=BTN[item];fx('ok');
@@ -239,7 +246,7 @@ function makeCampaign(U){ // U: what the menu lends us
   for(const side of['b','r']){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+m.length*H,{edge:side==='b'?'#4f8fd8':'#c05048'});text(B.lists[side==='b'?0:1],X+14,Y+21,{f:'HerosIt',size:15,fill:side==='b'?BLUE:RED,lw:3});m.forEach((i,k)=>{const y=Y+30+k*H,on=i===unit;if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=side==='b'?'44,120,236':'214,44,50';g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}if(B.units[i].lead){star(X+14,y+H/2,5,'#ffd970')}text(B.units[i].name,X+(B.units[i].lead?24:14),y+H/2+5,{size:touch?18:16,fill:on?'#fff':side==='b'?'#a9cdf6':'#f6b4aa',lw:3})})}
   if(s.pin){const p=s.pin(unit);if(p[1]>70&&p[1]<300)text(u.name,p[0],p[1]-8,{f:'HerosIt',size:15,al:'center',fill:'#fff',lw:4})}
   const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
-  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});text(u.rank,cx-96-d,Y+43,{size:14,fill:u.side==='b'?BLUE:RED,lw:3});text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
+  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(u.officers.length>2||u.sub?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:u.side==='b'?BLUE:RED,lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
   const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(tall?Y+60:Y+64)+(grid?i>>1:i)*(tall?15:18),{size:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
