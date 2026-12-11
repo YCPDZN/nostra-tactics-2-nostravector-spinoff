@@ -92,7 +92,21 @@ const CAMPAIGNS=[
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
  /* the fighting: START hands the battle to battle.js, which hands back 'next', 'retry' or 'brief' */
- const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode});
+ const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode,save:saveGame,peek:readSave,load:loadGame});
+ /* ---------- saving: one slot, written only when the player chooses SAVE in the pause menu ---------- */
+ const SAVE='nostra-tactics-2-save';let pending=null,saveCache;
+ function readSave(){if(saveCache!==undefined)return saveCache;try{const v=JSON.parse(localStorage.getItem(SAVE)||'null');saveCache=v&&v.v===1&&BATTLES[v.base]&&v.state?v:null}catch(e){saveCache=null}return saveCache}
+ function saveGame(state){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
+   label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
+  const base=freeMode?(fa?'rossW':'ross'):fightKey,rec={v:1,base,key:fightKey,free:freeMode,row,mis,fa,fb,who:me.model||'croxian',label,
+   units:freeMode?B.units:null,gear:freeMode?B.gear:null,state};
+  try{localStorage.setItem(SAVE,JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));saveCache=rec;return true}catch(e){return false}}
+ /* load: rebuild the battle the save came from, then put everyone back where they stood */
+ function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=sv.row|0;mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;
+  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,free:1}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
+  const ms=[...new Set([...(B.cast||[]),...B.units.map(u=>u.model),'trooper'])];
+  Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
+ const ROWS=()=>{const v=readSave();return v?[...CAMPAIGNS,{who:v.who,name:'CONTINUE',rank:'Saved battle',brief:v.label,load:1}]:CAMPAIGNS};
  const MORALE=8;  /* morale is out of 8 stars; troops past 1 fill the bar again in gold */
  const fx=n=>Sound.fx(n),BTN=['EQUIPMENT','CONDITIONS','UNIT INFO','INTRODUCTION','START'],BLUE='#6db4ff',RED='#ff8070',ICE='#d5e4f0';
  let scr='select',row=0,mis=0,item=0,panel='',unit=0,t0=0,now=0,shot=-1,fade=1,want=1,duck=1,war=0,dim=0,lock=0,ready=false,then=null,B=null,rot=.35,rotT=.35,drag=null;
@@ -102,8 +116,8 @@ function makeCampaign(U){ // U: what the menu lends us
  let thenAt=0,thenTo='';
  function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+(fa?'Federation':'Terra Imperia'));return}
-  if(scr==='battle'){st.stage=BT.start(B,fightKey);dim=0;Sound.wind(.35);Sound.fight(1);return}
-  if(scr==='select'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=!!CAMPAIGNS[row].lock;beam(CAMPAIGNS[row].who)}
+  if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){BT.restore(pending);tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1);return}
+  if(scr==='select'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';dim=.30;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
   if(scr==='cut'){st.stage=s;s.view='pier';s.set=B.set||'ross';dim=0;shot=-1;Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
@@ -149,13 +163,13 @@ function makeCampaign(U){ // U: what the menu lends us
  function skip(){if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
   if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
-  if(scr==='select'){const n=CAMPAIGNS.length+!touch;if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){const c=CAMPAIGNS[row];if(!c)leave();else if(c.lock)fx('back');else{fx('start');begin()}}else if(a==='back')leave();return}
+  if(scr==='select'){const n=ROWS().length+!touch;if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){const c=ROWS()[row];if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame();else{fx('start');begin()}}else if(a==='back')leave();return}
   if(scr==='card'||scr==='cut'){if(a==='ok'||a==='back')skip();return}
   if(a==='rotl'||a==='rotr'){rotT+=a==='rotl'?-.5:.5;return}
   if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const o=mates(a==='left'?'b':'r');pick(o[Math.min(k,o.length-1)])}else closePanel();return}
   if(panel){if(panel==='todo'&&a==='ok'){fx('start');nextB()?begin(mis+1):goto('select')}else if(a==='ok'||a==='back')closePanel();return}
   if(a==='up'){item=(item+4)%5;fx('move');tell(BTN[item])}else if(a==='down'){item=(item+1)%5;fx('move');tell(BTN[item])}else if(a==='left')rotT-=.5;else if(a==='right')rotT+=.5;else if(a==='ok')press();else if(a==='back'){fx('back');goto('select')}}
- function hop(i){if(i===row)return;row=i;fx('move');const c=CAMPAIGNS[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.brief))}else tell('Back')}
+ function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief))}else tell('Back')}
  function leave(){st.veil=false;exit()}
 
  function frame(dt,n){now=n;const e=(a,b,r)=>a+(b-a)*(1-Math.exp(-r*dt));
@@ -180,9 +194,9 @@ function makeCampaign(U){ // U: what the menu lends us
  const panelR=()=>touch?[246,92,W()-268,290]:[232,96,W()-254,300],skipR=()=>[W()-118,8,96,42],uH=()=>touch?36:25,uK=()=>U.big()?1.12:1;
  function tee(X,Y,k,col){x.fillStyle='#050a16';x.fillRect(X-7*k-1,Y-6*k-1,14*k+2,5*k+2);x.fillRect(X-2.4*k-1,Y-2*k,4.8*k+2,8*k+1);x.fillStyle=col;x.fillRect(X-7*k,Y-6*k,14*k,5*k);x.fillRect(X-2.4*k,Y-2*k,4.8*k,8*k)}
  function star(X,Y,r,col){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fillStyle=col;x.fill()}
- function selectHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,c=CAMPAIGNS[row];text('CAMPAIGN',L,72,{f:'Nostra',size:34,fill:chrome(72,25),lw:6,track:2});rule(L,86,330);
-  [...CAMPAIGNS,...(touch?[]:[{name:'Back'}])].forEach((q,i)=>{const y=U.cY(i)+8,on=i===row;if(on)bar(L,y,352,touch?19:14);text(q.name,L+4,y+6,q.who?{f:'Nostra',size:touch?19:16,fill:q.lock?(on?'#b9c4d0':'#66727f'):on?'#fff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#fff':'#b4c4d4'});if(q.lock)text('Locked',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#ffb0a4':'#8a5a56',lw:3})});
-  if(c){const z=U.big()?20:16;para(c.lock||c.brief,L+4,300,z*20,z*1.25,{size:z,fill:ICE,lw:3});if(!c.lock)text('First battle: the Ross Sea, Antarctica',L+4,300+z*3.2,{size:z-1,fill:'#8fb2d0',lw:3});plateName(a,c)}x.globalAlpha=1}
+ function selectHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,c=ROWS()[row];text('CAMPAIGN',L,72,{f:'Nostra',size:34,fill:chrome(72,25),lw:6,track:2});rule(L,86,330);
+  [...ROWS(),...(touch?[]:[{name:'Back'}])].forEach((q,i)=>{const y=U.cY(i)+8,on=i===row;if(on)bar(L,y,352,touch?19:14);text(q.name,L+4,y+6,q.who?{f:'Nostra',size:touch?19:16,fill:q.lock?(on?'#b9c4d0':'#66727f'):q.load?(on?'#fff':'#9dff9a'):on?'#fff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#fff':'#b4c4d4'});if(q.load)text('Saved',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#c8ffc0':'#5f9a5c',lw:3});if(q.lock)text('Locked',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#ffb0a4':'#8a5a56',lw:3})});
+  if(c){const z=U.big()?20:16,dy=Math.max(300,U.cY(ROWS().length+!touch)+16);para(c.lock||c.brief,L+4,dy,z*20,z*1.25,{size:z,fill:ICE,lw:3});if(!c.lock&&!c.load)text('First battle: the Ross Sea, Antarctica',L+4,dy+z*3.2,{size:z-1,fill:'#8fb2d0',lw:3});plateName(a,c)}x.globalAlpha=1}
  function cardHud(){const t=now-t0,w=W(),g=x.createRadialGradient(w/2,235,60,w/2,235,w*.56);g.addColorStop(0,'rgba(2,4,10,0)');g.addColorStop(.6,'rgba(2,4,10,.15)');g.addColorStop(1,'rgba(2,4,10,1)');x.fillStyle=g;x.fillRect(0,0,w,448);
   const line=(y,k,left)=>{const q=x.createLinearGradient(0,0,w,0),A='rgba(226,40,46,1)',Z='rgba(226,40,46,0)';q.addColorStop(left?0:1,A);q.addColorStop(left?.55:.45,A);q.addColorStop(left?1:0,Z);x.fillStyle=q;const W1=w*k;x.fillRect(left?0:w-W1,y,W1,2);x.fillStyle='rgba(255,255,255,.55)';if(k<1)x.fillRect(left?W1-18:w-W1,y,18,2)};
   line(118,sstep(.5,1.5,t),true);line(388,sstep(1.1,2.1,t),false);const k=sstep(.8,1.7,t),m=sstep(1.5,2.4,t);x.globalAlpha=k;if(CAMPAIGNS[row].battles.length>1)text('MISSION '+(mis+1),30-(1-k)*26,70,{f:'Nostra',size:15,fill:'#ff9a8c',lw:4,track:1.2});text(B.name,30-(1-k)*26,102,{f:'Nostra',size:27,fill:chrome(102,19),lw:6,track:1+(1-k)*5});x.globalAlpha=m;text(B.when,w-30+(1-m)*26,372,{f:'Nostra',size:17,al:'right',fill:chrome(372,12),lw:5,track:.8});x.globalAlpha=1;
@@ -219,7 +233,7 @@ function makeCampaign(U){ // U: what the menu lends us
 
  /* ---------- pointer ---------- */
  const inR=(X,Y,r)=>X>=r[0]&&X<=r[0]+r[2]&&Y>=r[1]&&Y<=r[1]+r[3];
- function spot(X,Y){if(scr==='free'){const i=Math.round((Y-fY(0)-2)/(touch?31:25));return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/U.cS);return X>24&&X<400&&i>=0&&i<CAMPAIGNS.length+!touch?['row',i]:null}
+ function spot(X,Y){if(scr==='free'){const i=Math.round((Y-fY(0)-2)/(touch?31:25));return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/U.cS);return X>24&&X<400&&i>=0&&i<ROWS().length+!touch?['row',i]:null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
   if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
