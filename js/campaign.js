@@ -62,7 +62,7 @@ BATTLES.london={name:'EXODUS FROM NEW LONDON',title:'Exodus from New London',whe
  cast:['thomas','croxian','malia','orion','nico','wanderer','trooper'],
  units:[
   {side:'b',name:'The wanderer',rank:'Exploration Division',pos:[-.09,-.04],lead:1,you:1,model:'wanderer',morale:5,troops:.35,officers:['Orion Mascar','Nico Brown']},
-  {side:'r',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[-.30,-.25],lead:1,model:'thomas',morale:5,troops:1,officers:['Croxian Mascar','Malia de Toro']},
+  {side:'r',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[-.30,-.25],lead:1,model:'thomas',morale:7,troops:1.5,officers:['Croxian Mascar','Malia de Toro','Drusilla Kade','Felix Morrow','Lucan Ashby','Petra Sinclair']},
   {side:'r',name:'Silas Brennan',rank:'Praetorian',pos:[.64,-.22],model:'trooper',morale:4,troops:.9,officers:['Owen Harrow']},
   {side:'r',name:'Marcus Vale',rank:'Centurion',pos:[-.12,.48],model:'trooper',morale:4,troops:.85,officers:['Tamsin Harrow']}],
  beacons:[[-.62,.62,0],[.50,.72,0],[.82,.40,0],[-.80,.30,0]],
@@ -91,6 +91,7 @@ const CAMPAIGNS=[
 
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
+ const MORALE=8;  /* morale is out of 8 stars; troops past 1 fill the bar again in gold */
  const fx=n=>Sound.fx(n),BTN=['EQUIPMENT','CONDITIONS','UNIT INFO','INTRODUCTION','START'],BLUE='#6db4ff',RED='#ff8070',ICE='#d5e4f0';
  let scr='select',row=0,mis=0,item=0,panel='',unit=0,t0=0,now=0,shot=-1,fade=1,want=1,duck=1,war=0,dim=0,lock=0,ready=false,then=null,B=null,rot=.35,rotT=.35,drag=null;
  const s={view:'pier',cam:{e:[8,3,12],l:[0,1,-5],f:32},units:[],focus:-1,rot:0,men:0,wind:1.2};
@@ -106,7 +107,7 @@ function makeCampaign(U){ // U: what the menu lends us
  const say=n=>Sound.say('assets/voice/croxian_pier_'+n+'.mp3');
  function begin(m=0){mis=m;B=BATTLES[CAMPAIGNS[row].battles[m]];ready=false;Sound.ready();Promise.all((B.cast||['croxian','trooper','wanderer']).map(S.load)).then(()=>{S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio('assets/voice/croxian_pier_'+c.v+'.mp3');c.got.preload='auto'}item=0;goto('card',.6)}
  const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side);
- function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of 5.')}
+ function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of '+MORALE+'.')}
  function press(){const b=BTN[item];fx('ok');
   if(b==='UNIT INFO'){unit=Math.max(0,B.units.findIndex(u=>u.you));panel='units';s.focus=unit;tell('Unit info. '+B.units[unit].name)}
   else{panel={EQUIPMENT:'gear',CONDITIONS:'cond',INTRODUCTION:'intro',START:'todo'}[b];tell(b+'. '+(panel==='intro'?B.intro.join(' '):panel==='cond'?'Victory: '+B.victory.join(' ')+' Defeat: '+B.defeat.join(' '):panel==='todo'?'The fighting itself is not built yet.'+(nextB()?' Press Enter to go on to mission '+(mis+2)+', '+nextB().name+'.':''):B.gear.weapon+'. '+B.gear.about))}}
@@ -170,15 +171,15 @@ function makeCampaign(U){ // U: what the menu lends us
   if(panel==='gear'){const g=B.gear;text('Weapon',X+18,y,{size:P,fill:'#8fb2d0',lw:3});text(g.weapon,X+100,y,{f:'HerosIt',size:P+3,fill:'#fff',lw:3});y=para(g.about,X+100,y+Q+2,bw-120,Q,{size:P,fill:ICE,lw:3})+12;for(const[n,v]of g.stats){text(n,X+18,y,{size:P,fill:'#8fb2d0',lw:3});x.fillStyle='rgba(0,0,0,.6)';x.fillRect(X+100,y-10,200,10);const q=x.createLinearGradient(X+100,0,X+300,0);q.addColorStop(0,'#2a6ccc');q.addColorStop(1,'#9adcff');x.fillStyle=q;x.fillRect(X+100,y-10,200*v,10);y+=P>15?26:23}y+=8;text('Items',X+18,y,{size:P,fill:'#8fb2d0',lw:3});text('None yet. Items are found in battle.',X+100,y,{size:P,fill:ICE,lw:3})}
   if(panel==='todo'){y=para('The fighting itself is not built yet.',X+18,y,bw-36,24,{size:20,fill:'#fff',lw:4})+8;para('Everything up to this point is ready: the battlefield, both armies and the orders. The battle comes next.',X+18,y,bw-36,Q+1,{size:P+1,fill:ICE,lw:3});const n=nextB();if(n){button(nextR(),'NEXT MISSION');text('Mission '+(mis+2)+': '+n.title,X+18,Y+bh-66,{size:P,fill:'#bfe6ff',lw:3})}}
   if(!touch)text('Back',X+18,Y+bh-16,{f:'HerosIt',size:17,fill:'#cfe6f8',lw:3})}
- const cardPad=u=>u&&u.officers.length>2?16:0;  /* officers in two columns need a wider unit card */
+ const cardPad=u=>!u||u.officers.length<3?0:u.officers.length>4?28:16;  /* officers in two columns need a wider unit card, three rows wider still */
  const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:[W()-22-w,y,w]};
  function unitsHud(){const w=W(),u=B.units[unit];plate(22,touch?12:18,158,40);text('UNIT INFO',38,touch?38:44,{f:'Nostra',size:17,fill:chrome(touch?38:44,12),lw:5,track:.8});
   for(const side of['b','r']){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+m.length*H,{edge:side==='b'?'#4f8fd8':'#c05048'});text(B.lists[side==='b'?0:1],X+14,Y+21,{f:'HerosIt',size:15,fill:side==='b'?BLUE:RED,lw:3});m.forEach((i,k)=>{const y=Y+30+k*H,on=i===unit;if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=side==='b'?'44,120,236':'214,44,50';g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}if(B.units[i].lead){star(X+14,y+H/2,5,'#ffd970')}text(B.units[i].name,X+(B.units[i].lead?24:14),y+H/2+5,{size:touch?18:16,fill:on?'#fff':side==='b'?'#a9cdf6':'#f6b4aa',lw:3})})}
   if(s.pin){const p=s.pin(unit);if(p[1]>70&&p[1]<300)text(u.name,p[0],p[1]-8,{f:'HerosIt',size:15,al:'center',fill:'#fff',lw:4})}
   const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
-  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});text(u.rank,cx-96-d,Y+43,{size:14,fill:u.side==='b'?BLUE:RED,lw:3});text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<5;i++)star(cx-38-d+i*16,Y+60,7,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
-  text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*u.troops,9);
-  const grid=u.officers.length>2,ox=grid?cx+40:cx+76;text('Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(u.officers.length?u.officers:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*80:ox,Y+64+(grid?i>>1:i)*18,{size:grid?13:14,fill:u.officers.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
+  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});text(u.rank,cx-96-d,Y+43,{size:14,fill:u.side==='b'?BLUE:RED,lw:3});text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
+  text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
+  const grid=u.officers.length>2,tall=u.officers.length>4,ox=grid?cx+40:cx+76;text('Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(u.officers.length?u.officers:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(tall?Y+60:Y+64)+(grid?i>>1:i)*(tall?15:18),{size:grid?13:14,fill:u.officers.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='select')selectHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
