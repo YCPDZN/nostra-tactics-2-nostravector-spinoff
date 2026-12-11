@@ -53,7 +53,7 @@ function makeGL(canvas){
   const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,true,14,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,14,6);
   gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.UNSIGNED_BYTE,true,14,9);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.UNSIGNED_SHORT,true,14,10);
-  const n=buf.byteLength/14;return{draw(){gl.bindVertexArray(v);gl.drawArrays(gl.TRIANGLES,0,n)}}};
+  const n=buf.byteLength/14;return{vao:v,n,draw(){gl.bindVertexArray(v);gl.drawArrays(gl.TRIANGLES,0,n)}}};
  G.full=gl.createVertexArray();
  G.quad=()=>{gl.bindVertexArray(G.full);gl.drawArrays(gl.TRIANGLES,0,3)};
  const sv=gl.createVertexArray(),sb=gl.createBuffer();gl.bindVertexArray(sv);gl.bindBuffer(gl.ARRAY_BUFFER,sb);

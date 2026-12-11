@@ -177,12 +177,12 @@ function makeStage(K){
 
  /* ---------- shared helpers ---------- */
  let V,VP,right,up,q=[];
- const base=o=>({uVP:VP,uV:V,uT:o.t,uSun:o.sun||[.14,.78,-.62],uLD:o.LD,uLC:o.LC,uAmb:o.amb,uFog:o.fog||NO,uFogR:o.fogR||[500,900],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[.8,.84,.08,.1],uPv:0,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0});
+ const base=o=>({uVP:VP,uV:V,uT:o.t,uSun:o.sun||[.14,.78,-.62],uLD:o.LD,uLC:o.LC,uAmb:o.amb,uFog:o.fog||NO,uFogR:o.fogR||[500,900],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[.8,.84,.08,.1],uPv:0,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0,uSkin:0});
  function begin(e,l,fov){V=M4.look(e,l);VP=M4.mul(M4.persp(fov*Math.PI/180,K.W()/480,.08,220),V);K.setVP(VP);right=[V[0],V[4],V[8]];up=[V[1],V[5],V[9]];
   gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);K.fb().scene.bind();gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT)}
  const push=(x,y,z,s,r,g,b,a,rot=0,h=s)=>{const c=Math.cos(rot),n=Math.sin(rot),v=(i,j,u,w)=>{const X=i*s*c-j*h*n,Y=i*s*n+j*h*c;q.push(x+right[0]*X+up[0]*Y,y+right[1]*X+up[1]*Y,z+right[2]*X+up[2]*Y,u,w,r,g,b,a)};v(-1,-1,0,1);v(1,-1,1,1);v(1,1,1,0);v(-1,-1,0,1);v(1,1,1,0);v(-1,1,0,0)};
  const flush=(tex,add)=>{if(!q.length)return;gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);Pspr.use().set({uVP:VP,uTex:tex});G.stream(q);q.length=0;gl.depthMask(true);gl.disable(gl.BLEND)};
- const actor=(id,M,o={})=>{const A=CAST[id];if(!A)return;const r=A.d.rig;P.set({uM:M,uMode:1,uTex:A.t,uLook:o.look||NO,uRig:[...r.neck,...r.half],uPv:r.pivot,uEnv:(A.d.shine||0)*(o.env==null?1:o.env),uTint:o.tint||A.d.tint||[1,1,1],uGlow:o.glow||NO,uUnit:A.d.unit||1,uEm:o.em==null?A.d.em||0:o.em,uIn:o.in==null?1:o.in,uUp:o.up||NO});A.m.draw();P.set({uMode:0,uUnit:1,uEm:0,uIn:0,uGlow:NO,uUp:NO,uTint:[1,1,1],uEnv:0})};
+ const actor=(id,M,o={})=>{const A=CAST[id];if(!A)return;const r=A.d.rig;P.set({uM:M,uMode:1,uTex:A.t,uLook:o.look||NO,uRig:[...r.neck,...r.half],uPv:r.pivot,uEnv:(A.d.shine||0)*(o.env==null?1:o.env),uTint:o.tint||A.d.tint||[1,1,1],uGlow:o.glow||NO,uUnit:A.d.unit||1,uEm:o.em==null?A.d.em||0:o.em,uIn:o.in==null?1:o.in,uUp:o.up||NO,uSkin:o.bones?1:0,uAlpha:o.alpha||1});if(o.bones)P.set({uBone:o.bones});A.m.draw();P.set({uMode:0,uUnit:1,uEm:0,uIn:0,uGlow:NO,uUp:NO,uTint:[1,1,1],uEnv:0,uSkin:0,uAlpha:1})};
  const TI=[.30,.42,.62],FED=[1.05,.62,.50];
 
  const snow=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:Math.random(),v:.7+Math.random()*.6,s:.008+Math.random()*.016}));
@@ -248,4 +248,6 @@ function makeStage(K){
     P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
  }
- return{draw(t,st){const s=st.stage;s.view==='map'?drawMap(t,st):s.set==='london'?drawSquare(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(set='ross'){if(set==='london'){if(!square)buildSquare()}else if(!pier)buildPier();buildMap(set)}}}
+ /* the battle draws itself with these */
+ const BR=makeBattleRender(K,{begin,base,actor,push,flush,q,snow,Psky,Psea,pier:()=>{if(!pier)buildPier();return pier},VP:()=>VP,V:()=>V,right:()=>right,up:()=>up});
+ return{draw(t,st){const s=st.stage;s.view==='battle'?BR.draw(t,st):s.view==='map'?drawMap(t,st):s.set==='london'?drawSquare(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(set='ross'){if(set==='london'){if(!square)buildSquare()}else if(!pier)buildPier();buildMap(set)}}}

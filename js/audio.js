@@ -3,7 +3,7 @@
    both by cheafpicproductions, and synthesised sound effects.
    The synthesised score below plays only if the theme file is missing. */
 const Sound=(()=>{
- let ac=null,music,sfx,verb,sverb,timer=0,step=0,next=0,playing=false,vol={music:6,sfx:8};
+ let ac=null,music,sfx,verb,sverb,timer=0,step=0,next=0,playing=false,vol={music:6,sfx:8},fightK=0,lastFx={};
  /* a plain audio element: pages opened from disk may not route media files through Web Audio */
  const theme=new Audio('assets/main_menu_theme.mp3');theme.loop=true;theme.preload='auto';let missing=false,duck=1;
  theme.addEventListener('error',()=>{missing=true;if(playing)synth()});
@@ -29,7 +29,7 @@ const Sound=(()=>{
   nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let k=0;k<2;k++){const a=ir.getChannelData(k);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3}
   const room=to=>{const v=c.createConvolver(),g=c.createGain();v.buffer=ir;g.gain.value=.25;v.connect(g);g.connect(to);return v};verb=room(music);sverb=room(sfx);apply()}
- function apply(){stuck=false;lev(theme,loud()*duck);lev(march,loud()*war);lev(speech,(vol.sfx/10)**1.6*1.25);theme.muted=march.muted=!vol.music;speech.muted=!vol.sfx;if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55*duck,ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
+ function apply(){stuck=false;lev(theme,loud()*duck);lev(march,loud()*war);lev(speech,(vol.sfx/10)**1.6*1.25);theme.muted=march.muted=!vol.music;speech.muted=!vol.sfx;if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,fightK),ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
  /* howling wind for the ice, 0 to 1 */
  let gale=null;
  function wind(k){if(!ac||!nz)return;if(!gale){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();n.buffer=nz;n.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=1.6;l.frequency.value=.13;lg.gain.value=210;l.connect(lg).connect(f.frequency);g.gain.value=0;n.connect(f).connect(g);g.connect(sfx);n.start();l.start();gale=g}gale.gain.setTargetAtTime(k*.5,ac.currentTime,.6)}
@@ -70,17 +70,32 @@ const Sound=(()=>{
   move(){const t=ac.currentTime;const g=env(t,.001,.07,.16);g.connect(sfx);osc('square',1320,t,.05,g);const h=env(t+.045,.001,.12,.16);h.connect(sfx);h.connect(sverb);osc('square',1980,t+.045,.1,h);noise(t,.14,'bandpass',3200,5,.28,sfx,7800)},
   ok(){const t=ac.currentTime;noise(t,.28,'bandpass',1800,1.4,.75,sfx,8200);const G=env(t+.02,.004,1.7,.36);G.connect(sfx);G.connect(sverb);for(const[f,x]of[[98,1],[147.5,.7],[233,.45],[371,.28],[590,.16]]){const g=ac.createGain();g.gain.value=x;g.connect(G);osc('sine',f*1.01,t+.02,1.7,g,f)}noise(t+.02,.4,'highpass',5200,1,.16,sfx);const z=env(t,.01,.5,.22),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;z.connect(lp);lp.connect(sfx);lp.connect(sverb);osc('sawtooth',110,t,.42,z,1760);const b=env(t+.4,.004,.8,.8);b.connect(sfx);osc('sine',120,t+.4,.8,b,32)},
   back(){const t=ac.currentTime;const g=env(t,.002,.2,.4);g.connect(sfx);osc('square',880,t,.16,g,220);noise(t,.16,'bandpass',4200,4,.3,sfx,900)},
-  start(){E.ok();const t=ac.currentTime;taikoTo(t+.02);taikoTo(t+.22);taikoTo(t+.34)}};
+  start(){E.ok();const t=ac.currentTime;taikoTo(t+.02);taikoTo(t+.22);taikoTo(t+.34)},
+  /* battle */
+  swing(){const t=ac.currentTime;noise(t,.16,'bandpass',900,2.2,.5,sfx,4200)},
+  hit(){const t=ac.currentTime;const g=env(t,.002,.14,.7);g.connect(sfx);osc('sine',150,t,.14,g,55);noise(t,.09,'lowpass',2400,1,.55,sfx,600)},
+  ko(){const t=ac.currentTime;noise(t,.2,'bandpass',500,1.5,.35,sfx,180)},
+  shot(){const t=ac.currentTime;const g=env(t,.001,.12,.12);g.connect(sfx);osc('square',1400,t,.12,g,300)},
+  gong(){const t=ac.currentTime;taikoTo(t);const G=env(t,.005,1.6,.3);G.connect(sfx);G.connect(sverb);for(const[f,x]of[[196,1],[293,.6],[466,.35]]){const g=ac.createGain();g.gain.value=x;g.connect(G);osc('triangle',f,t,1.6,g,f*.98)}},
+  lvl(){const t=ac.currentTime;[0,4,7,12].forEach((n,i)=>{const g=env(t+i*.07,.003,.25,.18);g.connect(sfx);g.connect(sverb);osc('square',hz(76+n),t+i*.07,.25,g)})},
+  latent(){E.ok();const t=ac.currentTime;const g=env(t,.05,1.2,.3);g.connect(sfx);g.connect(sverb);osc('sawtooth',55,t,1.2,g,220)},
+  pick(){const t=ac.currentTime;[0,7].forEach((n,i)=>{const g=env(t+i*.08,.002,.2,.2);g.connect(sfx);osc('sine',hz(84+n),t+i*.08,.2,g)})},
+  capture(){E.lvl();taikoTo(ac.currentTime+.1)},
+  meet(){const t=ac.currentTime;taikoTo(t);taikoTo(t+.18);noise(t,.6,'highpass',3000,1,.15,sfx)},
+  win(){E.start();const t=ac.currentTime;[0,4,7,12,16].forEach((n,i)=>{const g=env(t+.3+i*.12,.004,.6,.16);g.connect(sfx);g.connect(sverb);osc('sawtooth',hz(62+n),t+.3+i*.12,.6,g)})},
+  lose(){const t=ac.currentTime;taikoTo(t);[0,-3,-7].forEach((n,i)=>{const g=env(t+.2+i*.3,.01,.9,.16);g.connect(sfx);g.connect(sverb);osc('sawtooth',hz(50+n),t+.2+i*.3,.9,g)})}};
  const taikoTo=t=>{const g=env(t,.003,.6,.8);g.connect(sfx);g.connect(sverb);osc('sine',130,t,.6,g,50)};
  return{init,E,vol,apply,build,
-  fx(n){if(ac&&ac.state==='running')try{E[n]()}catch(e){}},
+  fx(n){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(t-(lastFx[n]||0)<.045)return;lastFx[n]=t;try{E[n]()}catch(e){}},
+  /* the battle's music: the synthesised score, which otherwise only stands in for a missing menu theme */
+  fight(k){fightK=k;if(!ac)return;if(k>0&&!timer){step=0;next=ac.currentTime+.3;timer=setInterval(tick,40)}if(!k&&timer&&!missing){clearInterval(timer);timer=0}apply()},
   unlock,
   say(src){speech.src=src;apply();speech.play().catch(()=>{})},shut(){speech.pause()},
   play(){if(playing){if(!missing&&duck>.01&&theme.paused&&!document.hidden)run(theme);return}playing=true;apply();if(missing)synth();else theme.play().catch(()=>{if(!missing)playing=false})},
   hush(h){if(ac)h?ac.suspend():ac.resume();if(h){theme.pause();march.pause()}else{if(playing&&!missing&&duck>.01)run(theme);if(war>.01&&!noMarch)run(march)}},
   theme,march,wind,get noMarch(){return noMarch},
   /* fade the menu theme; silent, it pauses and later picks up where it stopped */
-  duck(k){if(Math.abs(k-duck)>.004||k===1){duck=k<.01?0:k;lev(theme,loud()*duck);if(missing&&ac)music.gain.setTargetAtTime((vol.music/10)**1.6*.55*duck,ac.currentTime,.05)}
+  duck(k){if(Math.abs(k-duck)>.004||k===1){duck=k<.01?0:k;lev(theme,loud()*duck);if(ac)music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,fightK),ac.currentTime,.05)}
    if(!playing||missing||stuck||document.hidden)return;if(duck<=.01){if(!theme.paused)theme.pause()}else if(theme.paused)run(theme)},
   /* fade the pre-battle theme; it starts from the top each time */
   ready(){march.preload='auto'},
