@@ -4,6 +4,11 @@
    news of the battle crosses a band low on the screen. Meeting an enemy officer cuts to a short letterboxed scene.
    The field is the briefing map at full size: map units -1..1 become metres times FIELD_SC; heights are map heights x 40. */
 const FIELD_SC=150,FIELD_N=300;
+/* named officers who are also characters: they take the field in their own body, with their own rank */
+const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
+ 'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris']};
+/* every model a battle will need: its units, and the named officers under them */
+const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
 
 /* ---------- the Ross Sea at full size ---------- */
 ROSS.pier={x0:43.4,x1:46.6,z0:-99.5,z1:-69,at:[45,-83]};  /* the pier's deck, in metres; its height is the terminal's */
@@ -319,7 +324,7 @@ function makeBattleRender(K,H){
 
 /* ---------- the battle itself ---------- */
 function makeBattle(U){
- const{x,text,chrome,wrap,button,tell,touch,calm,S}=U,W=()=>U.W(),sfx=n=>Sound.fx(n),BLUE='#6db4ff',RED='#ff8070',GOLD='#ffd970',tv=document.getElementById('tv');
+ const{x,text,chrome,wrap,button,tell,touch,calm,S}=U,CAST_OK=m=>!!(S.def&&S.def(m)),W=()=>U.W(),sfx=n=>Sound.fx(n),BLUE='#6db4ff',RED='#ff8070',GOLD='#ffd970',tv=document.getElementById('tv');
  /* what each enemy officer says when you meet them; the first line is their title, as DW3 shows it */
  const MEET={
   'Rowan Pike':'So Terra Imperia sends its general. You will not take one more step north.',
@@ -339,7 +344,7 @@ function makeBattle(U){
     Hak and Vishara keep the lines they already had. */
  const GREET={
   orion:{ti:['Croxian Mascar','Father. I did not ask for you. Stay out of my way, and stay alive.'],fed:['Rowan Pike','Commander Mascar? The man who ended the war? Then this garrison has a chance.']},
-  thomas:{ti:['Croxian Mascar','Imperarch. You honour the field. The men will fight twice as hard with you watching.'],fed:['Rowan Pike','Head of Government Hawthorne, on the ice? With respect, sir, the garrison is yours.']},
+  thomas:{ti:['Silas Brennan','Grand Imperarch, on the ice! The Praetorians are yours, sir. General Mascar\u2019s company stands ready.'],fed:['Rowan Pike','Head of Government Hawthorne, on the ice? With respect, sir, the garrison is yours.']},
   malia:{ti:['Croxian Mascar','Malia. I wondered when you would catch up. Take the left; I have the right.'],fed:['Rowan Pike','General de Toro? A Terra Imperia general, on our side of the bridges?']},
   james:{ti:['Croxian Mascar','Pontifex Brown. Hawthorne said you would be waiting on the ice.'],fed:['Rowan Pike','James Brown, the explorer! Good to have a friendly face out here.']},
   nico:{ti:['Croxian Mascar','Lady Luck. Fight well, and I will forget whose company you keep.'],fed:['Rowan Pike','Lady Luck herself! Garrison, we have just got lucky.']},
@@ -351,6 +356,15 @@ function makeBattle(U){
   james:{open:'Kindness is a very convincing disguise. Shall we take it off?',meet:'Ah, a friendly face. Come here, let me keep you warm.',latent:'Every second under that water... now you feel it!',ko:['Your oath is broken. So are you.','Rest now. The sea is patient.'],low:'I have drowned once already. This is nothing.',win:'The oath is kept. Hawthorne will hear of it.',lose:'The water... it is so cold again...'},
   nico:{open:'I slept through one century. I am not losing this fight too.',meet:'Draw, or walk away. Your call, sweetheart.',latent:'Feeling lucky? I am!',ko:['Bad luck, sweetheart.','Heads I win, tails you lose.'],low:'Luck, don\u2019t you dare run out on me now.',win:'Told you. Never bet against Lady Luck.',lose:'Little Orion... Mummy\u2019s sorry...'},
   darius:{open:'We cleared the rubble once. Nobody makes more of it while I am here.',meet:'You serve the people of this Federation. Act like it.',latent:'Hold the line! For the Federation!',ko:['The law still stands, and so do I.','Lay down your arms. You will be treated fairly.'],low:'I have rebuilt worse than this.',win:'Now we rebuild. Together, this time.',lose:'Build it again... without me...'}};
+ /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
+ const VOICE=Object.fromEntries([
+  ['Kindness is a very convincing disguise. Shall we take it off?','james_1',5.25],['Ah, a friendly face. Come here, let me keep you warm.','james_2',5.25],
+  ['Every second under that water... now you feel it!','james_3',4.75],['Your oath is broken. So are you.','james_4',3.63],['Rest now. The sea is patient.','james_5',3.4],
+  ['I have drowned once already. This is nothing.','james_6',4.05],['The oath is kept. Hawthorne will hear of it.','james_7',3.55],['The water... it is so cold again...','james_8',3.97],
+  ['Rules exist to protect our own. Today, we enforce them.','thomas_1',5.64],['Stand aside. I will not ask a second time.','thomas_2',4.36],['By order of the Imperarch!','thomas_3',2.51],
+  ['I bled for this peace. You will not take it.','thomas_4',4.13],['Order is restored.','thomas_5',2.35],['I crawled out of the rubble once. I can do it again.','thomas_6',4.44],
+  ['Then it’s over. It’s actually over.','thomas_7',3.47],['This... was not the peace I bled for...','thomas_8',3.55]
+ ].map(([t,f,d])=>[t,{src:'assets/voice/'+f+'.mp3',d}]));
  const dl=(k,arm)=>{const d=s&&DLG[s.p.model];if(!d||!d[k])return null;const v=d[k];return Array.isArray(v)?v[(Math.random()*v.length)|0]:typeof v==='object'?v[arm||s.p.army]||v.ti:v};
  const ARMY={ti:'Terra Imperia',fed:'Federation'},FALL={mine:['I cannot hold here... forgive me.','I must fall back... I am sorry.'],fed:['Fall back! Fall back to the station!','I underestimated you...','I can’t... hold them...'],ti:['Pull back to the terminal!','Impossible... beaten here?','The General will not forgive this...']};
  const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'atk',Space:'atk',Enter:'atk',NumpadEnter:'atk',KeyZ:'atk',KeyK:'chg',KeyX:'chg',KeyL:'mus',KeyC:'mus',KeyQ:'cl',KeyE:'cr',Escape:'pause',KeyP:'pause'};
@@ -375,6 +389,16 @@ function makeBattle(U){
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
     q.men.push(man({side:u.side,army:u.army,x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
    s.squads.push(q)});
+  /* each unit's named officers take the field round their commander, with a few men each; a name that is already a unit is not doubled */
+  const onField=new Set(b.units.map(u=>u.name));
+  for(const P of s.squads.slice()){const u=P.u;if(!u||!u.officers)continue;let k=0;
+   for(const name of u.officers){if(onField.has(name))continue;onField.add(name);const om=OFFICER_MODEL[name],model=om&&CAST_OK(om[0])?om[0]:'trooper',rank=om?om[1]:'Officer',st=Math.max(1,(u.morale|0)-1);
+    const a=P.home[1]===undefined?0:k*1.9+.6,r=7+(k%2)*2.5,[hx,hz]=F.free(P.home[0]+Math.sin(a)*r,P.home[1]+Math.cos(a)*r),face=P.o?P.o.yaw:0;
+    const q={u:{name,rank,side:u.side,army:u.army,morale:st,troops:.4,officers:[]},side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:P.hunt,
+     wait:u.you?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal};
+    const hp=(om?320:160)+st*60;q.o=man({kind:1,side:u.side,model,army:u.army,name,rank,x:hx,z:hz,yaw:face,ry:face,hp,max:hp,sq:q,spd:3.9,stars:st,sub:1});
+    for(let j=0;j<4;j++){const aa=j/4*6.2832,ox=Math.sin(aa)*2.2,oz=Math.cos(aa)*2.2,[mx,mz]=F.free(hx+ox,hz+oz);q.men.push(man({side:u.side,army:u.army,x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:j===3,spd:4.5+Math.random()*.4}))}
+    s.squads.push(q);k++}}
   for(const a of s.actors)a.style=styleOf(a.model);
   s.p=s.squads.find(q=>q.u.you).o;Object.assign(s.p,{trail:[],act:null,queue:0,atkK:g.Attack,R:1.6+2.2*g.Reach,dmg:12+48*g.Attack,run:5.6+3*g.Speed,dur:.46-.22*g.Speed,def:1.35-g.Defence});s.camYaw=s.p.yaw;
   /* the reinforcement beacons, each with a small guard */
@@ -394,7 +418,7 @@ function makeBattle(U){
   tell(b.name+'. Battle start.');return s}
 
  /* ----- messages ----- */
- const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{s.band.push({who:a,parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
+ const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{s.band.push({who:a,voice:VOICE[txt],parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
   note=(...parts)=>{s.band.push({parts:parts.map(p=>typeof p==='string'?{t:p}:p)});tell(parts.map(p=>typeof p==='string'?p:p.t).join(''))};
  const fx=(kind,x0,y,z,o={})=>s.fx.push({kind,x:x0,y,z,t:0,life:.4,s:.6,col:[1,.9,.6],...o});
 
@@ -423,7 +447,7 @@ function makeBattle(U){
  function die(v,from){v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=v.side==='b'?'mb':'mr',L1=v.side==='b'?'mr':'mb';
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
-  if(v.kind===1){s[L1]=clamp(s[L1]+.12,.05,1);s[W1]=clamp(s[W1]-.12,.05,1);if(from===s.p)s.kills++;sfx('gong');
+  if(v.kind===1){const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
    const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0]);note(nm(v),' has been defeated!');
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
@@ -584,9 +608,11 @@ function makeBattle(U){
   /* items */
   for(const it of s.items)if(!it.got&&Math.hypot(it.x-p.x,it.z-p.z)<1.6){it.got=1;const h=it.big?.4:.15;p.hp=Math.min(p.max,p.hp+p.max*h);sfx('pick');note('Ration pack: health restored.')}s.items=s.items.filter(i=>!i.got);
   /* meeting an enemy officer for the first time: a short scene */
-  if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name))m=a});if(m){s.met.add(m.name);meet(m)}}}
+  if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
+ /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
+ const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>a.model!=='trooper'||SCENE_ALSO.has(a.name);
  function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:MEET[a.name]||'You have come a long way to die here.'};tell(title+'. '+s.meet.line);sfx('meet')}
- function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0};s.slow=.25;s.big={t:win?'VICTORY':'DEFEAT',k:0,win};Sound.fx(win?'win':'lose');tell((win?'Victory. ':'Defeat. ')+why)}
+ function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};s.slow=.25;s.big={t:win?'VICTORY':'GAME OVER',k:0,win};Sound.fx(win?'win':'lose');tell(win?'Victory. '+why:'Game over. '+epitaph(s.end)+' '+why)}
 
  /* ----- the camera ----- */
  function camera(dt,I){const p=s.p,F=s.F;
@@ -710,7 +736,7 @@ function makeBattle(U){
   const q=x.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);q.addColorStop(0,'#ffb070');q.addColorStop(.45,'#b8501c');q.addColorStop(1,'#3a1206');x.fillStyle=q;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#1a0602';x.stroke();
   const n=String(s.ko),sz=n.length>3?r*.82:n.length>2?r*1.0:r*1.25;text(n,cx-r*.2,cy+sz*.36,{f:'Nostra',size:sz,al:'center',fill:'#ffffff',line:'#30303a',lw:5});
   text('K.O.COUNT',cx+r*.4,cy+r+(touch?14:12),{f:'HerosIt',size:touch?13:16,al:'right',fill:'#7dff5a',line:'#06300c',lw:4})}
- function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>5)s.band.splice(0,s.band.length-5);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now}if(!s.cur)return;const c=s.cur,dur=c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
+ function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>5)s.band.splice(0,s.band.length-5);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
   const a=Math.min(1,life*6)*Math.min(1,(dur+.4-life)*4);x.globalAlpha=a;x.fillStyle='rgba(30,34,44,.62)';x.fillRect(0,Y,w,h);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,Y,w,1);
   const L=c.who?76:0,room=w-L-24;let z=19,tw=0;for(;z>=12;z--){x.font=z+'px Heros';tw=c.parts.reduce((n,p)=>n+x.measureText(p.t).width,0);if(tw<=room)break}let X=c.who?L+8:Math.max(12,w/2-tw/2);
   for(const p of c.parts){text(p.t,X,Y+19+z*.32,{size:z,fill:p.c==='b'?'#8f9cff':p.c==='r'?'#ff7a72':p.c==='g'?'#ffd970':'#eef0f4',lw:3});x.font=z+'px Heros';X+=x.measureText(p.t).width}
@@ -740,12 +766,39 @@ function makeBattle(U){
   const BX=L0,BW=MX-BX-18;if(BW<150)return;plate(BX,MY-26,BW,sz+52,{top:'rgba(14,26,48,.92)',bot:'rgba(5,9,20,.92)'});
   let y=MY-8;text('BRIEFING',BX+14,y,{f:'Nostra',size:13,fill:chrome(y,10),lw:4,track:.8});y+=22;const TW=BW-28,z=touch?14:13,lh=z+4;
   y=U.para(B.name,BX+14,y,TW,lh+1,{f:'Nostra',size:z,fill:'#fff',lw:4})+4;
-  {const me=B.units.find(u=>u.you);if(me&&me.sub)y=U.para('Under '+me.sub,BX+14,y,TW,lh,{f:'HerosIt',size:z,fill:'#ffd970',lw:3})+4}
+  {const me=B.units.find(u=>u.you),cmd=me&&B.free&&me.lead&&me.guest;if(me&&(me.sub||cmd))y=U.para(me.sub?'Under '+me.sub:'In command of '+(me.army==='fed'?'the Federation':'Terra Imperia'),BX+14,y,TW,lh,{f:'HerosIt',size:z,fill:'#ffd970',lw:3})+4}
   text('VICTORY',BX+14,y,{f:'Nostra',size:11,fill:BLUE,lw:3,track:.6});y+=lh;for(const v of B.victory||[])y=U.para(v,BX+14,y,TW,lh,{size:z,fill:'#eef5fb',lw:3});y+=6;
   text('DEFEAT',BX+14,y,{f:'Nostra',size:11,fill:RED,lw:3,track:.6});y+=lh;for(const v of B.defeat||[])y=U.para(v,BX+14,y,TW,lh,{size:z,fill:'#eef5fb',lw:3});y+=8;
   const T=Math.max(0,s.clock),own=s.beacons.filter(b=>b.own===s.p.side).length,rows=[[(B.clockName||'Time left').replace(/ in$/,''),`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],...(s.beacons.length?[['Beacons held',own+' of '+s.beacons.length]]:[])];
   for(const[a,b]of rows){if(y>MY+sz+18)break;text(a,BX+14,y,{size:z,fill:'#8fb2d0',lw:3});text(b,BX+BW-14,y,{f:'Nostra',size:z,al:'right',fill:'#fff',lw:4});y+=lh+2}}
- function endHud(){const w=W(),e=s.end,t=e.t,k=sstep(0,.6,t);x.fillStyle=`rgba(3,6,14,${.55*sstep(1.2,2.4,t)})`;x.fillRect(0,0,w,448);
+ /* ----- GAME OVER: the one you played, and the last word on them ----- */
+ const EPITAPH={
+  croxian:['The ice keeps Croxian Mascar. Far to the north, a father never hears the news.','The ferry slips into the dark without him. Hawthorne will want to know why his best general came home empty-handed.'],
+  wanderer:['The wanderer never reaches the ferry. Whatever they were running from, the ice keeps the secret.','The last ferry north sails without them. The ice closes in, and no one comes looking.'],
+  orion:['Orion Mascar falls far from London. The man who ended one war does not live to end another.','Orion carries everyone he can, and it is not enough. He kneels in the snow and counts who was left behind.'],
+  thomas:['The Grand Imperarch falls in the snow. Terra Imperia loses the one man it was sworn to.','Thomas Hawthorne watches the night slip out of his grasp. He has lost before. He has never forgiven it.'],
+  malia:['For once, the plan does not hold. Malia de Toro does not come home.','Behind schedule, and beaten. Malia calls the retreat, and starts planning the next one.'],
+  james:['James Brown sinks into the cold a second time. This time, no one winches him out.','The oath is broken. Somewhere, Hawthorne is told, and the reactor in James\u2019s chest beats a little faster.'],
+  nico:['Lady Luck\u2019s luck runs out. A farmhouse east of Ad-Nostra waits for a mother who is not coming home.','Not her night. Nico holsters her pistols and swears it will not happen twice.'],
+  darius:['President Ancin falls on the ice. The Federation he rebuilt will have to go on without him.','Darius has rebuilt from worse. He walks off the ice already counting what it will take.'],
+  hak:['The Emperor hears the battle end, and nothing after. The Chompy Empire mourns its patient ruler.','Hak Chompjak V listens to the retreat sound across the ice, and learns something he did not want to know.'],
+  vishara:['The oldest oath in the galaxy is broken. Vishara Erisconos falls, and Eris grieves.','An oath sworn and not kept. For the first time in an age, Vishara has something to atone for.']};
+ const epitaph=e=>{const p=s.p,E=EPITAPH[p.model];if(E)return E[e.fell?0:1];return e.fell?p.name+' falls on the Ross Sea. The battle is lost.':'The battle is lost, and '+p.name+' with it.'};
+ function gameOverHud(){const w=W(),e=s.end,t=e.t,p=s.p;
+  {const sz=124,PX=Math.round(w/2)-224,PY=146;x.save();if(t>1.3){x.beginPath();x.rect(0,0,w,448);x.arc(PX+sz/2,PY+sz/2,sz/2-1,0,7);x.clip('evenodd')}x.fillStyle=`rgba(2,2,6,${.88*sstep(.4,2.0,t)})`;x.fillRect(0,0,w,448);x.restore()}
+  /* a red bar behind the words, then the words */
+  const k=sstep(.6,1.4,t),gy=96;x.globalAlpha=k;{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(140,10,16,0)');g.addColorStop(.5,'rgba(140,10,16,.55)');g.addColorStop(1,'rgba(140,10,16,0)');x.fillStyle=g;x.fillRect(0,gy-44,w,62)}
+  text('GAME OVER',w/2,gy+(1-k)*-14,{f:'Nostra',size:52,al:'center',fill:'#ff4a3c',line:'#2a0004',lw:9,track:9});x.globalAlpha=1;
+  /* the one who fell, and their last word */
+  const a=sstep(1.3,2.1,t);if(a<=0)return;x.globalAlpha=a;const sz=124,cx=Math.round(w/2),PX=cx-224,PY=146,TX=PX+sz+22,TW=Math.min(330,w-TX-24);
+  face2(PX,PY,sz,p,['#ffd0c8','#8a1a16','#f0a090']);
+  text(p.name.toUpperCase(),TX,PY+20,{f:'Nostra',size:18,fill:chrome(PY+20,13),lw:5,track:.8});text(p.rank||'',TX,PY+40,{size:14,fill:'#ff9a8c',lw:3});
+  let y=U.para(epitaph(e),TX,PY+66,TW,20,{size:16,fill:'#eef0f4',lw:3});U.para(e.why,TX,y+4,TW,17,{f:'HerosIt',size:13,fill:'#9fb6cc',lw:3});
+  /* how far they got */
+  const T=s.t,st=[['TIME',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O.',String(s.ko)],['OFFICERS',String(s.kills)],['LEVEL',String(s.lvl)]];
+  st.forEach(([l,v],i)=>{const X=cx-210+i*140;text(l,X,312,{f:'Nostra',size:11,fill:'#8f7a80',lw:3,track:.8});text(v,X,330,{f:'Nostra',size:17,fill:'#fff',lw:4})});x.globalAlpha=1;
+  if(t>2.4)menuRects().forEach(([a2,b,c,d],i)=>{const on=i===s.sel;plate(a2,b,c,d,on?{edge:'#ffd0c8',top:'rgba(200,40,40,.95)',bot:'rgba(90,10,14,.95)'}:{edge:'#8a3a36',top:'rgba(50,12,16,.9)',bot:'rgba(20,4,8,.92)'});text(endOpts()[i][0],a2+c/2,b+26,{f:'Nostra',size:15,al:'center',fill:on?'#fff':'#e0b4ae',lw:4,track:.5})})}
+ function endHud(){if(!s.end.win){gameOverHud();return}const w=W(),e=s.end,t=e.t,k=sstep(0,.6,t);x.fillStyle=`rgba(3,6,14,${.55*sstep(1.2,2.4,t)})`;x.fillRect(0,0,w,448);
   const y=lerp(200,120,sstep(1.6,2.4,t));x.globalAlpha=k;text(e.win?'VICTORY':'DEFEAT',w/2,y,{f:'Nostra',size:46,al:'center',fill:e.win?chrome(y,32):'#ff8a7a',line:e.win?'#0a3a8c':'#4a0a10',lw:8,track:6});
   x.globalAlpha=sstep(1.6,2.4,t);text(e.why,w/2,y+34,{size:17,al:'center',fill:'#eef5fb',lw:3});
   if(t>2.0){const T=s.t,rows=[['Time',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],['Level',String(s.lvl)]];
