@@ -589,7 +589,9 @@ function makeCampaign(U){ // U: what the menu lends us
    ['mid','If Eris can be broken, who is to say the Grek cannot be? Or the Chompy, for that matter.',6.4],
    ['close','After all, the Grek capital sits in the middle of a supermassive black hole. Carax, it is called.',6.8],
    ['close','Lead me there, Am Grek. I long to see that world fall under a human’s hands.',6.4],
-   ['xclose','It is a Crown Jewel.',4]]},
+   ['xclose','It is a Crown Jewel.',4],
+   ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6],
+   ['xclose','Me.',3.4]]},
   mercuryB:{who:'orion',name:'ORION MASCAR',outfit:'ti',red:1,pose:'cross',lines:[
    ['mid','They’re gone…',4.2],
    ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',6.6]]}};
