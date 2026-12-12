@@ -13,7 +13,7 @@ const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Ma
 /* every commander's men are their own people: Chompy under the Chompjaks, Erisians under the house of Erisconos,
    Grek under the Grek, humans under everyone else. The races' soldiers are the Ad-Nostra race models; a third wear the women's sculpt */
 const RACE_OF={hak:'chompy',vishara:'erisian',nyrexia:'erisian',alexia:'erisian',chompy:'chompy',chompyf:'chompy',erisian:'erisian',erisianf:'erisian',grek:'grek',grekf:'grek'};
-const RACE_MEN={chompy:['chompy','chompyf'],erisian:['erisian','erisianf'],grek:['grek','grekf']},RACE_NAME={chompy:'Chompy',erisian:'Erisian',grek:'Grek'};
+const RACE_MEN={chompy:['chompy','chompyf'],erisian:['erisian','erisianf'],grek:['grek','grekf']};
 const raceOf=u=>u&&(u.race||RACE_OF[u.model])||'human',menModel=(race,k)=>RACE_MEN[race]?RACE_MEN[race][k%3===1?1:0]:'trooper';
 /* the rank and file, human or not: they fall in silence, stop no battle for a scene and are not playable */
 const GENERIC=new Set(['trooper',...Object.values(RACE_MEN).flat()]),generic=m=>GENERIC.has(m);
@@ -929,10 +929,12 @@ function makeBattle(U){
   const lx=X+12,ly=Y+sz-6;x.beginPath();x.arc(lx,ly,14,0,7);const q=x.createRadialGradient(lx-4,ly-4,2,lx,ly,14);q.addColorStop(0,'#4a5a70');q.addColorStop(1,'#0c1220');x.fillStyle=q;x.fill();x.lineWidth=2.5;x.strokeStyle='#c9a45a';x.stroke();text(String(s.lvl),lx,ly+6,{f:'Nostra',size:16,al:'center',fill:'#fff',lw:3})}
  function targetHud(){const a=s.target,X=14,Y=touch?84:12,sz=58,k=Math.min(1,s.targetT*2);x.globalAlpha=k;face2(X,Y,sz,a,a.side==='b'?RIM.b:RIM.r);
   const nx=X+sz+4,g=x.createLinearGradient(nx,0,nx+290,0);g.addColorStop(0,'rgba(220,232,246,.8)');g.addColorStop(.75,'rgba(220,232,246,.45)');g.addColorStop(1,'rgba(220,232,246,0)');x.fillStyle=g;x.fillRect(nx,Y+16,290,40);
-  barH(nx+8,Y+5,220,8,a.hp/a.max,'#ff7a6a','#a8141c');const nmT=a.kind===1?a.name:(RACE_NAME[RACE_OF[a.model]]||(a.army==='fed'?'Federation':'Imperial'))+(a.gun?' Gunner':' Trooper');
-  /* the commander on top, then the one you are fighting: a leader twice over, a sub officer under their leader, a soldier under whoever leads them */
-  const cmd=a.sq&&a.sq.cmd,top=topQ(a.sq),n=Math.min(MOR,top&&top.mo!=null?top.mo:a.kind===1?a.stars|0:1);
-  text(cmd||nmT,nx+14,Y+34,{f:'HerosIt',size:17,fill:'#5c1a3a',lw:0,sh:false});text(cmd?(a.kind===1?a.name:nmT):a.kind===1?a.rank:'Private',nx+14,Y+52,{f:'HerosIt',size:15,fill:'#5c1a3a',lw:0,sh:false});
+  barH(nx+8,Y+5,220,8,a.hp/a.max,'#ff7a6a','#a8141c');
+  /* two names, never a rank: the commander on top, then the officer. A leader is named twice, a sub officer comes under their leader,
+     a soldier under their unit's leader and the officer whose squad they are in; a beacon's guard, with no officer, under their army's commander */
+  const top=topQ(a.sq),n=Math.min(MOR,top&&top.mo!=null?top.mo:a.kind===1?a.stars|0:1),chief=(B.units.find(u=>u.side===a.side&&u.lead)||{}).name||'';
+  const nm2=a.kind?a.name:(a.sq&&a.sq.u&&a.sq.u.name)||chief,nm1=(a.sq&&a.sq.cmd)||(a.kind?a.name:nm2);
+  text(nm1,nx+14,Y+34,{f:'HerosIt',size:17,fill:'#5c1a3a',lw:0,sh:false});text(nm2,nx+14,Y+52,{f:'HerosIt',size:15,fill:'#5c1a3a',lw:0,sh:false});
   for(let i=0;i<n;i++)star(nx+200+(i%4)*11,Y+28+(i>>2)*10,5.5,GOLD);x.globalAlpha=1}
  function koHud(){const w=W(),cx=w-50,cy=touch?224:394,r=touch?24:30;
   if(!touch){const g=x.createLinearGradient(w-230,0,cx,0);g.addColorStop(0,'rgba(230,120,40,0)');g.addColorStop(1,'rgba(230,120,40,.95)');x.fillStyle=g;x.fillRect(w-230,cy+8,180,3)}
