@@ -233,11 +233,11 @@ BATTLES.eris={name:'THE ERISIAN RESTORATION',title:'The Erisian Restoration',whe
 BATTLES.mercury={name:'THE IMPERARCH IS DEAD',title:'The Imperarch is Dead',when:'CALORIS BASIN, MERCURY, WINTER 2125 A.D.',set:'mercury',clock:"30'00\"00",clockName:'Hawthorne escapes in',place:'Mercury',
  blue:'The Wanderer',red:'Terra Imperia',lists:['The Wanderer','Terra Imperia'],key:['Allies','Terra Imperia'],cast:['wanderer','orion','josiah2','thomas','trooper'],
  units:[
-  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
-  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[.22,.62],model:'josiah2',morale:6,troops:.8,officers:[]}),
-  ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.22,.62],model:'khazglar',morale:6,troops:.3,officers:[]}),
-  ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[-.46,.40],model:'hak',morale:7,troops:.9,officers:[]}),
-  ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.46,.40],model:'vishara',morale:7,troops:.8,officers:[]}),
+  /* the last battle: everyone the wanderer has gathered, and the generals who turned on Hawthorne, under one banner */
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Croxian Mascar','Orion Mascar','Malia de Toro','Nico Brown','Charon','Khazglar','James Brown']}),
+  ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[.24,.60],model:'darius',morale:7,troops:1,officers:['Josiah Williams II']}),
+  ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[-.30,.52],model:'hak',morale:7,troops:.9,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']}),
+  ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.46,.40],model:'vishara',morale:7,troops:.8,officers:['Nyrexia Erisconos']}),
   FOE({name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,-.70],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Drusilla Kade','Felix Morrow']}),
   FOE({name:'Silas Brennan',rank:'Praetorian',pos:[0,-.50],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']}),
   FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.34,-.36],model:'trooper',morale:4,troops:.9,officers:[]}),
@@ -491,7 +491,7 @@ function makeCampaign(U){ // U: what the menu lends us
   const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
   text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(u.officers.length>2||u.sub?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:u.side==='b'?BLUE:RED,lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
-  const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(tall?Y+60:Y+64)+(grid?i>>1:i)*(tall?15:18),{size:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
+  const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,four=offs.length>6,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */

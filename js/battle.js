@@ -7,7 +7,9 @@ const FIELD_SC=150,FIELD_N=300;
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
- 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command']};
+ 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
+ /* Hak's own guard keep their title when they serve under him */
+ 'Kiv Chompjak':['trooper','Chompy Guard'],'Zhar Chompjak':['trooper','Chompy Guard'],'Ulma Chompjak':['trooper','Chompy Guard']};
 /* every model a battle will need: its units, and the named officers under them */
 const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
 
@@ -254,9 +256,10 @@ function makeField(set){
   while(out.length>2&&F.clear(ax,az,...out[1]))out.shift();return out};
  /* nearest walkable spot to a point */
  F.free=(x,z)=>{if(F.walk(x,z))return[x,z];for(let r=1;r<30;r++)for(let a=0;a<12;a++){const X=x+Math.sin(a*.5236)*r,Z=z+Math.cos(a*.5236)*r;if(F.walk(X,Z))return[X,Z]}return[x,z]};
- /* the map in the corner: walkable ice pale, water blue, edges dark, as on a 2003 battle map */
+ /* the map in the corner: walkable ice pale, water blue, edges dark, as on a 2003 battle map.
+    It is drawn the way the briefing table shows the field, +x to the right and +z towards the bottom, so a unit is where the briefing said */
  const S=160,c=document.createElement('canvas');c.width=c.height=S;const cx=c.getContext('2d'),im=cx.createImageData(S,S),cls=new Uint8Array(S*S);
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const X=((i+.5)/S*2-1)*SC,Z=(1-(j+.5)/S*2)*SC,u=gi(X)|0,v=gi(Z)|0;cls[j*S+i]=F.walk(X,Z)?2:sea[v*M+u]?1:hg[v*M+u]<-2?3:0}
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const X=((i+.5)/S*2-1)*SC,Z=((j+.5)/S*2-1)*SC,u=gi(X)|0,v=gi(Z)|0;cls[j*S+i]=F.walk(X,Z)?2:sea[v*M+u]?1:hg[v*M+u]<-2?3:0}
  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const k=cls[j*S+i],edge=k===2&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>cls[clamp(j+b,0,S-1)*S+clamp(i+a,0,S-1)]!==2);
   im.data.set(k===2?(edge?[18,26,44,235]:[206,198,170,215]):k===1?[34,92,168,170]:k===3?[54,132,224,235]:[0,0,0,0],(j*S+i)*4)}
  cx.putImageData(im,0,0);F.mini=c;
@@ -890,18 +893,18 @@ function makeBattle(U){
   const lw=92,lx=X+bw/2-lw/2;plateP(lx,Y-2,lw,h+4,5);g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#e8eef6');g.addColorStop(.5,'#9aa8ba');g.addColorStop(1,'#d8e0ea');x.fillStyle=g;x.fill();x.lineWidth=1.5;x.strokeStyle='#2a3446';x.stroke();
   text('MORALE',X+bw/2,Y+h-3,{f:'Nostra',size:14,al:'center',fill:'#1a2230',lw:0,sh:false,track:.6})}
  function mapHud(){const w=W(),sz=touch?128:150;drawMap(w-sz-14,touch?36:40,sz)}
- function drawMap(X,Y,sz,big){const F=s.F,p=s.p,P=(wx,wz)=>[X+(wx/F.SC+1)/2*sz,Y+(1-(wz/F.SC+1)/2)*sz],K=big?sz/150:1;
+ function drawMap(X,Y,sz,big){const F=s.F,p=s.p,P=(wx,wz)=>[X+(wx/F.SC+1)/2*sz,Y+(wz/F.SC+1)/2*sz],K=big?sz/150:1;
   x.globalAlpha=big?1:.9;x.drawImage(F.mini,X,Y,sz,sz);x.globalAlpha=1;
   /* the lens round you */
   const[px,py]=P(p.x,p.z);const g=x.createRadialGradient(px,py,2,px,py,15);g.addColorStop(0,'rgba(255,255,230,.35)');g.addColorStop(.8,'rgba(255,250,200,.18)');g.addColorStop(1,'rgba(255,250,200,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,15,0,7);x.fill();x.strokeStyle='rgba(255,255,230,.7)';x.lineWidth=1.5;x.beginPath();x.arc(px,py,13,0,7);x.stroke();
-  const ca=s.camYaw;x.fillStyle='rgba(255,255,230,.22)';x.beginPath();x.moveTo(px,py);x.arc(px,py,13,-Math.PI/2+ca-.55,-Math.PI/2+ca+.55);x.closePath();x.fill();
+  const ca=s.camYaw;x.fillStyle='rgba(255,255,230,.22)';x.beginPath();x.moveTo(px,py);x.arc(px,py,13,Math.PI/2-ca-.55,Math.PI/2-ca+.55);x.closePath();x.fill();
   if(F.TR.goal){const[gx,gy]=P(...F.TR.goal);x.fillStyle='#ffd970';x.strokeStyle='#3a2a08';x.lineWidth=1;x.beginPath();x.moveTo(gx,gy-4);x.lineTo(gx+4,gy);x.lineTo(gx,gy+4);x.lineTo(gx-4,gy);x.closePath();x.fill();x.stroke()}
   for(const b of s.beacons){const[bx,by]=P(b.x,b.z);x.fillStyle=b.own==='b'?'#5aa8ff':'#ff4a40';x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.moveTo(bx,by-5);x.lineTo(bx+4,by);x.lineTo(bx,by+5);x.lineTo(bx-4,by);x.closePath();x.fill();x.stroke()}
   for(const a of s.actors){if(a.dead||a.kind)continue;const[ax,ay]=P(a.x,a.z);x.fillStyle=a.side==='b'?'#2a58ff':'#ff2a2a';x.fillRect(ax-1.5,ay-1.5,3,3)}
   for(const a of s.actors){if(a.dead||a.kind!==1)continue;const[ax,ay]=P(a.x,a.z),run=s.runner&&s.runner.a===a,blink=run&&Math.sin(now*8)>0,r=big?4:3;x.fillStyle=run?(blink?'#ffffff':'#ffd970'):a.side==='b'?'#4fa6ff':'#ff6a5a';x.strokeStyle='#000';x.lineWidth=1;x.fillRect(ax-r,ay-r,2*r,2*r);x.strokeRect(ax-r,ay-r,2*r,2*r);
    if(big&&(a.lead||run))text(a.name,ax,ay-7,{f:'HerosIt',size:12,al:'center',fill:a.side==='b'?BLUE:RED,lw:3})}
   /* you: the green arrow */
-  x.save();x.translate(px,py);x.rotate(p.yaw);if(big)x.scale(1.3,1.3);x.beginPath();x.moveTo(0,-7);x.lineTo(5,5);x.lineTo(0,2.5);x.lineTo(-5,5);x.closePath();x.fillStyle='#3cff7a';x.fill();x.lineWidth=1.2;x.strokeStyle='#033a14';x.stroke();x.restore()}
+  x.save();x.translate(px,py);x.rotate(Math.PI-p.yaw);if(big)x.scale(1.3,1.3);x.beginPath();x.moveTo(0,-7);x.lineTo(5,5);x.lineTo(0,2.5);x.lineTo(-5,5);x.closePath();x.fillStyle='#3cff7a';x.fill();x.lineWidth=1.2;x.strokeStyle='#033a14';x.stroke();x.restore()}
  function playerHud(){const p=s.p,Y=touch?10:358,X=14,sz=64;face2(X,Y,sz,p,RIM.me);
   const nx=X+sz+4;const g=x.createLinearGradient(nx,0,nx+300,0);g.addColorStop(0,'rgba(220,232,246,.82)');g.addColorStop(.75,'rgba(220,232,246,.5)');g.addColorStop(1,'rgba(220,232,246,0)');x.fillStyle=g;x.fillRect(nx,Y+3,300,24);
   text(p.name,nx+14,Y+21,{f:'HerosIt',size:19,fill:'#2a1e5c',lw:0,sh:false});
