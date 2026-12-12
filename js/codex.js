@@ -129,7 +129,9 @@ const CODEX=[
  {h:'CARAX',p:['His turning point came in 1826 AD on Carax, an airless fortress world in the galactic core. There he stood against the Cult of Zark and fought them to the end.',
   'He won, but the battle took his sight. The prince who had ruled through fear came home to Janira Prime blind, and renounced his old ways completely. For nearly three centuries he led in darkness, learning to rule by listening rather than by watching.']},
  {h:'THE SECOND GIFT',p:['In time the empire forgave him, and he took the throne as Emperor Hak Chompjak V, the Chompy who swore that their worlds would never be divided again.',
-  'In 2100 AD he met humans for the first time, and through that meeting his sight was restored. He calls it the second gift of his life. He is now humanity’s most patient friend among the stars, and Karribassa, on Janira Prime, is his window on Sol.']}]},
+  'In 2100 AD he met humans for the first time, and through that meeting his sight was restored. He calls it the second gift of his life. He is now humanity’s most patient friend among the stars, and Karribassa, on Janira Prime, is his window on Sol.']},
+ {h:'THE SONS OF ARIXAL',p:['Hak’s guard answers to three brothers: Kiv, Zhar and Ulma Chompjak, the sons of Arixal Chompjak, Hak’s cousin.',
+  'In 1790 AD their father took the field against the Dark Lord Sevirrus on the Plain of Kesh. What became of Sevirrus, the brothers will not say, and the Chompy who remember that war do not speak of it to outsiders.']}]},
 {who:'vishara',name:'VISHARA ERISCONOS',rank:'Matriarch of Eris',
  brief:'The oldest living ruler known to any species. She keeps every oath she makes.',
  pages:[

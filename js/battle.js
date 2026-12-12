@@ -9,7 +9,7 @@ const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Ma
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
  'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
  /* Hak's own guard keep their title, and their own bodies, when they serve under him */
- 'Kiv Chompjak':['chompy','Chompy Guard'],'Zhar Chompjak':['chompy','Chompy Guard'],'Ulma Chompjak':['chompy','Chompy Guard']};
+ 'Kiv Chompjak':['chompy','Son of Arixal'],'Zhar Chompjak':['chompy','Son of Arixal'],'Ulma Chompjak':['chompy','Son of Arixal']};
 /* every commander's men are their own people: Chompy under the Chompjaks, Erisians under the house of Erisconos,
    Grek under the Grek, humans under everyone else. The races' soldiers are the Ad-Nostra race models; a third wear the women's sculpt */
 const RACE_OF={hak:'chompy',vishara:'erisian',nyrexia:'erisian',alexia:'erisian',chompy:'chompy',chompyf:'chompy',erisian:'erisian',erisianf:'erisian',grek:'grek',grekf:'grek'};
@@ -284,11 +284,11 @@ const envOf=TR=>{const e=TR&&TR.env||{};const o={...DEF_ENV,...e,tints:{...DEF_E
 function makeBattleRender(K,H){
  const{gl,G,P,T,CAST}=K,NO=[0,0,0];
  const Pt=G.program(`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP;out vec3 w;out vec3 n;out float d;void main(){w=aP;n=aN;gl_Position=uVP*vec4(aP,1.);d=gl_Position.w;}`,
- `in vec3 w;in vec3 n;in float d;out vec4 o;uniform sampler2D uMap,uN;uniform vec3 uFog,uMoon,uLc,uL[12];uniform float uSC,uNL,uSpark;uniform vec2 uFogR;
- void main(){vec3 c=texture(uMap,w.xz/uSC*.5+.5).rgb;float a=texture(uN,w.xz*.07).r,b=texture(uN,w.xz*.33).r,e=texture(uN,w.xz*1.4).r;c*=.62+.55*(a*.5+b*.35+e*.15);
+ `in vec3 w;in vec3 n;in float d;out vec4 o;uniform sampler2D uMap,uN;uniform vec3 uFog,uMoon,uLc,uL[12];uniform float uSC,uNL,uSpark,uLava,uT;uniform vec2 uFogR;
+ void main(){vec3 c=texture(uMap,w.xz/uSC*.5+.5).rgb,c0=c;float a=texture(uN,w.xz*.07).r,b=texture(uN,w.xz*.33).r,e=texture(uN,w.xz*1.4).r;c*=.62+.55*(a*.5+b*.35+e*.15);
   vec3 N=normalize(n);vec3 lc=uLc*(.52+.70*max(dot(N,uMoon),0.));
   for(int i=0;i<12;i++){if(float(i)>=uNL)break;vec3 q=uL[i]-w;float r=length(q);lc+=vec3(1.,.72,.46)*.62*pow(max(0.,1.-r/20.),2.)*(.3+.7*max(dot(N,q/r),0.));}
-  c*=lc;float sp=step(.997,fract(sin(dot(floor(w.xz*16.),vec2(12.9898,78.233)))*43758.55));c+=sp*.4*uSpark*smoothstep(.4,.7,c.b)*(1.-smoothstep(8.,30.,d));
+  c*=lc;if(uLava>0.){float lv=uLava*smoothstep(.55,.70,c0.r-c0.b)*step(.75,c0.r);float pu=.85+.15*sin(uT*1.3+a*9.)+.1*b;c=mix(c,c0*vec3(1.35,1.05,.9)*pu,lv);}float sp=step(.997,fract(sin(dot(floor(w.xz*16.),vec2(12.9898,78.233)))*43758.55));c+=sp*.4*uSpark*smoothstep(.4,.7,c.b)*(1.-smoothstep(8.,30.,d));
   o=vec4(mix(c,uFog,smoothstep(uFogR.x,uFogR.y,d)),1.);}`);
  const FOG=[.030,.070,.11],FOGR=[30,140],MOON=V3.nrm([.35,.7,-.6]);
  const pose=(x,y,z,yaw,p,s)=>{const c=Math.cos(yaw),n=Math.sin(yaw),cp=Math.cos(p),sp=Math.sin(p);return new Float32Array([c*s,0,-n*s,0,sp*n*s,cp*s,sp*c*s,0,cp*n*s,-sp*s,cp*c*s,0,x,y,z,1])};
@@ -312,7 +312,7 @@ function makeBattleRender(K,H){
   if(E.sea){H.Psea.use().set({uVP:VP,uN:T.noise,uT:t});R.sea.draw()}
   /* the twelve lamps nearest the camera light the snow */
   const L=F.lamps.map(p=>[p,Math.hypot(p[0]-c.e[0],p[2]-c.e[2])]).sort((a,b)=>a[1]-b[1]).slice(0,12),LL=new Float32Array(36);L.forEach(([p],i)=>LL.set(p,i*3));
-  Pt.use().set({uVP:VP,uMap:R.map,uN:T.noise,uFog:E.fog,uMoon:E.moonN,uLc:E.lc,uSpark:E.spark,uL:LL,uNL:L.length,uSC:F.SC,uFogR:E.fogR});R.terr.draw();
+  Pt.use().set({uVP:VP,uMap:R.map,uN:T.noise,uFog:E.fog,uMoon:E.moonN,uLc:E.lc,uSpark:E.spark,uLava:E.lava||0,uT:t,uL:LL,uNL:L.length,uSC:F.SC,uFogR:E.fogR});R.terr.draw();
   const LD=[...E.moonN,...V3.nrm([-.5,.4,.7]),...V3.nrm([.2,-.2,1])],I=M4.trs(0,0,0);
   P.use().set({...H.base({t,sun:E.moonN,LD,LC:E.LC,amb:E.amb,fog:E.fog,fogR:E.fogR}),uM:I});
   const pr=R.props,ENV_E={fed:.15,ti:.25,snow:0,iron:.25,stone:.05,gold:.45,dark:.3,rock:0,ice:.6};for(const k of['fed','ti','snow','iron','stone','gold','dark','rock','ice'])if(pr[k]){P.set({uTex:T[E.tex[k]]||T.noise,uTint:E.tints[k],uEnv:ENV_E[k]});pr[k].draw()}
@@ -544,7 +544,38 @@ function makeBattle(U){
   ['Still breathing. Still moving.','wanderer_7',2.77],
   ['So this... is where the road ends...','wanderer_8',3.32],
   ['I put one man in the sea tonight. Do not make me do it twice.','wanderer_9',5.25],
-  ['The ferry is at the end of that pier. I am getting on it.','wanderer_10',4.44]
+  ['The ferry is at the end of that pier. I am getting on it.','wanderer_10',4.44],
+  /* Exodus from New London: the opening lines and Hawthorne's line when you meet him */
+  ['Close the square! Nobody leaves New London tonight.','thomas_london_1',4.21],
+  ['Stay with me. The bridges are our way out.','orion_london_1',3.47],
+  ['The transport is across the river. Go.','wanderer_london_1',3.24],
+  ['You were in my House, wanderer. You will not leave my city.','thomas_london_2',5.07],
+  /* The Martian on Mars */
+  ['Landing formations, advance. We take the summit on schedule.','malia_mars_1',3.97],
+  ['Up here, they will find nothing but my hammer.','khazglar_mars_1',3.40],
+  ['They want the summit. They are not having it.','wanderer_mars_1',3.97],
+  ['Olympus Mons was in my plan, wanderer. You were not.','malia_mars_2',3.32],
+  /* Pontifex Maximus */
+  ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
+  ['I put him in the sea once.','wanderer_ch4_1',2.43],
+  /* James Brown, when you meet him in his fortress */
+  ['YOU! Do you know what drowning feels like, wanderer? The cold locks your throat shut, and the sea pours in anyway. I felt every second of it!','james_boss_1',11.00],
+  ['They winched me out of the black water frozen solid, my lungs still full of the sea. They had to thaw me on a steel table before they could even cut.','james_boss_2',9.33],
+  ['I woke up while they were sawing my breastbone in half. I watched them crank my ribs apart and lift my dead heart out into a tray.','james_boss_3',7.97],
+  ['Then they bolted the reactor to my spine and stitched it into every artery I had left. It burns, wanderer. Every beat, it burns, and it never stops.','james_boss_4',10.27],
+  ['And every beat of it says your name. Hawthorne rebuilt me for one thing, and I am going to tear you apart with it!','james_boss_5',7.55],
+  /* The Blockade of Janira Prime */
+  ['Karribassa, with me! We take back the forecourt.','hak_ch5_1',4.28],
+  ['Hold the forecourt. Nobody crosses the canal.','croxian_ch5_1',3.97],
+  ['Two generals. One forecourt. Let us go.','wanderer_ch5_1',4.52],
+  ['My father chose you over his own son. Let me show him what that choice cost.','croxian_ch5_2',6.43],
+  ['You are eleven minutes ahead of my schedule, wanderer. I will make up the time.','malia_ch5_1',4.21],
+  /* The Erisian Restoration */
+  ['Eris keeps its oaths. Today, I keep mine.','vishara_ch6_1',4.52],
+  ['Eris bows to me now. So will you.','alexia_ch6_1',3.97],
+  ['For the Matriarch.','wanderer_ch6_1',1.72],
+  ['My sister ruled with oaths. I rule with ice.','alexia_ch6_2',4.21],
+  ['No Orion, no Croxian. Just us, then.','nico_ch6_1',3.71]
  ].map(([t,f,d])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:f.split('_')[0]}]));
  /* a recording plays only for the one who owns it: by model, or by name for Pike and Silas, who wear the generic soldier model */
  const VOICE_NAME={pike:'Rowan Pike',silas:'Silas Brennan'},voiceOf=(a,txt)=>{const v=VOICE[txt];return v&&(v.m===a.model||VOICE_NAME[v.m]===a.name)?v:undefined};
@@ -578,10 +609,12 @@ function makeBattle(U){
    for(const name of u.officers){if(onField.has(name))continue;onField.add(name);const om=OFFICER_MODEL[name],model=om&&CAST_OK(om[0])?om[0]:'trooper',rank=om?om[1]:'Officer',st=Math.max(1,(u.morale|0)-1);
     const a=P.home[1]===undefined?0:k*1.9+.6,r=7+(k%2)*2.5,[hx,hz]=F.free(P.home[0]+Math.sin(a)*r,P.home[1]+Math.cos(a)*r),face=P.o?P.o.yaw:0;
     const q={u:{name,rank,side:u.side,army:u.army,morale:st,troops:.4,officers:[]},side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:P.hunt,
-     wait:u.you?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal,top:s.squads.indexOf(P),cmd:P.cmd};
+     wait:u.you||u.sends?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal,top:s.squads.indexOf(P),cmd:P.cmd};
     const hp=(om?320:160)+st*60;q.o=man({kind:1,side:u.side,model,army:u.army,name,rank,x:hx,z:hz,yaw:face,ry:face,hp,max:hp,sq:q,spd:3.9,stars:P.mo,sub:1});
     for(let j=0;j<4;j++){const aa=j/4*6.2832,ox=Math.sin(aa)*2.2,oz=Math.cos(aa)*2.2,[mx,mz]=F.free(hx+ox,hz+oz);q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf({model}),j),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:j===3,spd:4.5+Math.random()*.4}))}
     s.squads.push(q);k++}}
+  /* a unit serving under another (the player as Hak's officer, a Free mode guest) is one of that commander's officers: it shares their morale, as their other officers do */
+  for(const q of s.squads){if(!q.u||!q.u.sub)continue;const t=s.squads.find(z=>z!==q&&z.u&&z.u.name===q.u.sub&&z.side===q.side);if(t){q.top=s.squads.indexOf(t);if(q.o)q.o.stars=t.mo}}
   for(const a of s.actors)a.style=styleOf(a.model);
   s.p=s.squads.find(q=>q.u.you).o;Object.assign(s.p,{trail:[],act:null,queue:0,atkK:g.Attack,R:1.6+2.2*g.Reach,dmg:12+48*g.Attack,run:5.6+3*g.Speed,dur:.46-.22*g.Speed,def:1.35-g.Defence});s.camYaw=s.p.yaw;
   /* the reinforcement beacons, each with a small guard */
@@ -603,7 +636,9 @@ function makeBattle(U){
    say(mine,dl('open')||((mine.style===STYLE.frost||mine.style===STYLE.blackice)?'Eris keeps its oaths. Let us begin.':mine.model==='hak'?'Then let us see who listens.':'All units, with me!'))}
   /* then the warning about the warlord, after the first words */
   if(wr)note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},B.wrath.warn||' is far too strong to fight. Do not face him. Get to the ferry!');
-  note(touch?'Left thumb moves. ATTACK, CHARGE and LATENT are on the right.':'Move with WASD or the arrows. J attacks, K charges.');if(!touch)note('When the yellow gauge fills, L unleashes your Latent Power. Esc pauses.');
+  /* the controls are explained in the first battle only; after that they stay under Pause > Controls */
+  {let seen=false;try{seen=localStorage.getItem('nt2.controlsSeen')==='1';localStorage.setItem('nt2.controlsSeen','1')}catch(e){}
+   if(!seen){note(touch?'Left thumb moves. ATTACK, CHARGE and LATENT are on the right.':'Move with WASD or the arrows. J attacks, K charges.');if(!touch)note('When the yellow gauge fills, L unleashes your Latent Power. Esc pauses.')}}
   tell(b.name+'. Battle start.');return s}
 
  /* ----- messages ----- */
@@ -815,8 +850,11 @@ function makeBattle(U){
   if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
  const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>!generic(a.model)||SCENE_ALSO.has(a.name);
- function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:(B.meet&&B.meet[a.name])||MEET[a.name]||'You have come a long way to die here.',d:3.6};tell(title+'. '+s.meet.line);sfx('meet');
-  /* a recorded encounter line plays in the officer's own voice, and the moment lasts as long as the line */const vo=voiceOf(a,s.meet.line);if(vo){Sound.say(vo.src);s.meet.d=Math.max(3.6,vo.d+.35)}}
+ /* the encounter: an officer stops you and speaks. B.meet may give one line or several; each plays in turn, in the officer's own voice where it was recorded */
+ function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;
+  const lines=[].concat((B.meet&&B.meet[a.name])||MEET[a.name]||'You have come a long way to die here.');s.meet={a,t:0,lt:0,title,lines,i:-1,line:'',d:3.6};tell(title+'.');sfx('meet');meetLine(0)}
+ function meetLine(i){const m=s.meet;m.i=i;m.line=m.lines[i];m.lt=0;m.d=Math.max(3.6,m.line.split(' ').length*.36+1.2);tell(m.a.name+': '+m.line);
+  const vo=voiceOf(m.a,m.line);if(vo){Sound.say(vo.src);m.d=Math.max(3.6,vo.d+.35)}}
  function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};
   if(win&&U.won){try{s.end.unlocks=U.won()||[];if(s.end.unlocks.length)tell('Congratulations, you have now unlocked '+s.end.unlocks.join(', ')+'.')}catch(e){console.error('unlocks',e)}}s.slow=.25;s.big={t:win?'VICTORY':'GAME OVER',k:0,win};Sound.fx(win?'win':'lose');tell(win?'Victory. '+why:'Game over. '+epitaph(s.end)+' '+why)}
 
@@ -835,7 +873,7 @@ function makeBattle(U){
   if(I.pause&&s.paused&&s.showKeys){s.showKeys=0;sfx('back')}
   else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;s.slotMode=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
   if(s.paused){keys.atk=0;return}
-  if(s.meet){s.meet.t+=dt;if((I.atk&&s.meet.t>.5)||s.meet.t>s.meet.d){s.meet=null;s.camInit=0;const l=dl('meet');if(l)say(s.p,l)}camera(dt,I);return}
+  if(s.meet){const m=s.meet;m.t+=dt;m.lt+=dt;if(((I.atk&&m.lt>.5)||m.lt>m.d)&&m.i<m.lines.length-1)meetLine(m.i+1);else if((I.atk&&m.lt>.5)||m.lt>m.d){s.meet=null;s.camInit=0;const l=dl('meet');if(l)say(s.p,l)}camera(dt,I);return}
   if(s.hitStop>0){s.hitStop-=dt;dt*=.15}
   dt*=s.slow;s.t+=dt;if(s.intro>0)s.intro-=dt;if(s.hint>0)s.hint-=dt;if(s.shake>0)s.shake-=dt;if(s.targetT>0)s.targetT-=dt;if(s.flashK>0)s.flashK-=dt;
   rehash();if(!s.end||s.end.t<1.5)player(dt,s.end?{mx:0,my:0,cam:0}:I);
@@ -959,8 +997,12 @@ function makeBattle(U){
   for(const p of c.parts){text(p.t,X,Y+19+z*.32,{size:z,fill:p.c==='b'?'#8f9cff':p.c==='r'?'#ff7a72':p.c==='g'?'#ffd970':'#eef0f4',lw:3});x.font=z+'px Heros';X+=x.measureText(p.t).width}
   if(c.who)face2(14,Y-22,56,c.who,c.who.side==='b'?RIM.b:RIM.r);x.globalAlpha=1}
  function meetHud(){const w=W(),m=s.meet,k=Math.min(1,m.t*4);x.fillStyle='#000';x.fillRect(0,0,w,22*k);x.fillRect(0,448-104*k,w,104*k);
-  x.globalAlpha=Math.min(1,Math.max(0,(m.t-.3)*3));text(m.title,w/2,448-66,{size:20,al:'center',fill:'#e8e8ec',lw:3});text(m.line,w/2,448-36,{size:20,al:'center',fill:'#e8e8ec',lw:3});x.globalAlpha=1;
-  if(!touch)text('J: skip',w-16,16,{size:12,al:'right',fill:'#9fb6cc',lw:3})}
+  x.globalAlpha=Math.min(1,Math.max(0,(m.t-.3)*3));text(m.title,w/2,448-78,{size:17,al:'center',fill:'#9fb6cc',lw:3});
+  /* long lines wrap inside the bar, smaller if they need three rows */
+  const wrap=(sz)=>{x.font=sz+'px Heros';const out=[];let cur='';for(const wd of m.line.split(' ')){const t=cur?cur+' '+wd:wd;if(x.measureText(t).width>w-70&&cur){out.push(cur);cur=wd}else cur=t}if(cur)out.push(cur);return out};
+  let sz=20,L=wrap(sz);if(L.length>2){sz=16;L=wrap(sz)}const lh=sz+4,y0=448-50+(L.length<2?10:0);
+  x.globalAlpha=Math.min(1,Math.max(0,(m.i?m.lt*4:(m.t-.3)*3)));L.slice(0,3).forEach((l,r)=>text(l,w/2,y0+r*lh,{size:sz,al:'center',fill:'#e8e8ec',lw:3}));x.globalAlpha=1;
+  if(!touch)text(m.i<m.lines.length-1?'J: next':'J: skip',w-16,16,{size:12,al:'right',fill:'#9fb6cc',lw:3})}
  function touchHud(){const b=tB();x.globalAlpha=.55;for(const[k,[bx,by,r]]of Object.entries(b)){x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=k==='mus'&&s.gauge>=100?'rgba(255,200,60,.7)':'rgba(20,40,80,.6)';x.fill();x.lineWidth=2;x.strokeStyle='#cfe6f8';x.stroke();
    text({atk:'ATTACK',chg:'CHARGE',mus:'LATENT',pause:'II'}[k],bx,by+5,{f:'Nostra',size:k==='atk'?13:k==='pause'?14:10,al:'center',fill:'#fff',lw:3})}
   if(stick){x.beginPath();x.arc(stick.x,stick.y,46,0,7);x.strokeStyle='#cfe6f8';x.stroke();x.beginPath();x.arc(stick.x+stick.dx*46,stick.y-stick.dy*46,18,0,7);x.fillStyle='rgba(200,230,255,.5)';x.fill()}x.globalAlpha=1}
@@ -1037,16 +1079,21 @@ function makeBattle(U){
  const plain=o=>{const r={};for(const k in o){const v=o[k];if(v==null||typeof v!=='object'){if(typeof v!=='function')r[k]=v}else if(Array.isArray(v)&&v.every(e=>e==null||typeof e!=='object'||Array.isArray(e)&&e.every(f=>typeof f!=='object')))r[k]=v}return r};
  function snapshot(){const A=s.actors,ai=a=>a?A.indexOf(a):-1,Q=s.squads,qi=q=>Q.indexOf(q);
   const actors=A.map(a=>{const o=plain(a);delete o.bm;o.sqI=qi(a.sq);return o});
-  const squads=Q.map(q=>{const o=plain(q);o.uI=B.units.indexOf(q.u);if(o.uI<0)o.u={name:q.u.name,side:q.u.side,army:q.u.army};o.o=ai(q.o);o.men=q.men.map(ai).filter(i=>i>=0);o.foe=ai(q.foe);return o});
+  const squads=Q.map(q=>{const o=plain(q);o.uI=B.units.indexOf(q.u);o.uN=q.u&&q.u.name;if(o.uI<0)o.u={name:q.u.name,side:q.u.side,army:q.u.army};o.o=ai(q.o);o.men=q.men.map(ai).filter(i=>i>=0);o.foe=ai(q.foe);return o});
   const keep=['t','mb','mr','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items'];
-  return{actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go},
+  return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go},
    met:[...s.met],clash:[...s.clash],...Object.fromEntries(keep.filter(k=>s[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(s[k]))]))}}
- function restore(d){if(!s)return;const A=d.actors.map(o=>({...o})),Q=d.squads.map(o=>({...o}));
-  Q.forEach(q=>{q.u=q.uI>=0?B.units[q.uI]:q.u;q.o=q.o>=0?A[q.o]:null;q.men=q.men.map(i=>A[i]);q.foe=q.foe>=0?A[q.foe]:null;delete q.uI});
+ /* a save only fits the battle it was made in: one made before its line-up changed (units added, removed or reordered) cannot be put back, so the battle starts fresh instead of breaking */
+ function fits(d){try{if(d.roster)return d.roster.length===B.units.length&&d.roster.every((n,i)=>B.units[i].name===n);
+   const me=d.actors[d.p],mq=me&&d.squads[me.sqI];if(!mq)return false;if(mq.uI>=0&&!(B.units[mq.uI]&&B.units[mq.uI].you))return false;
+   return d.squads.every(q=>q.uI<0||(B.units[q.uI]&&B.units[q.uI].side===q.side&&(!q.uN||B.units[q.uI].name===q.uN)))}catch(e){return false}}
+ function restore(d){if(!s)return false;if(!fits(d)){s.paused=true;s.sel=0;pmsg('This save was made before this battle changed, so it starts again from the beginning. Choose RESUME.',1);return false}
+  const A=d.actors.map(o=>({...o})),Q=d.squads.map(o=>({...o}));
+  Q.forEach(q=>{q.u=q.uI>=0?B.units[q.uI]:q.u;delete q.uN;q.o=q.o>=0?A[q.o]:null;q.men=q.men.map(i=>A[i]);q.foe=q.foe>=0?A[q.foe]:null;delete q.uI});
   A.forEach(a=>{a.sq=Q[a.sqI]||null;delete a.sqI;a.style=styleOf(a.model);a.tgt=null;a.re=0});
   Object.assign(s,{actors:A,squads:Q,p:A[d.p],met:new Set(d.met),clash:new Set(d.clash),bolts:[],fx:[],pend:[],band:[],cur:null,big:null,target:null,targetT:0,intro:0,shake:0,slow:1,hitStop:0,flashK:0,camInit:0,meet:null,end:null,left:0,showKeys:0,paused:true,sel:0});
   for(const k of['t','mb','mr','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items'])if(d[k]!==undefined)s[k]=d[k];
   s.beacons=d.beacons.map(b=>({...b,q:Q[b.q]}));s.runner=d.runner&&{...d.runner,q:Q[d.runner.q],a:A[d.runner.a]};
-  Object.assign(s.p,{trail:[],act:null,queue:0,hurt:0});rehash();camera(1,{cam:0});pmsg('Saved game loaded. Choose RESUME to carry on.',1)}
+  Object.assign(s.p,{trail:[],act:null,queue:0,hurt:0});rehash();camera(1,{cam:0});pmsg('Saved game loaded. Choose RESUME to carry on.',1);return true}
 
  return{press(k){hit[k]=1},canFight,start,snapshot,restore,frame,hud,act,mouseDown,mouseMove,get s(){return s},stop(){s=null;stick=null;keys={}},get over(){return!!(s&&s.end&&endT()>2.4)}}}
