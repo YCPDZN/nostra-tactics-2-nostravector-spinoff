@@ -300,16 +300,89 @@ BATTLES.mercuryB=(R=>({...R,cast:['wanderer','nico','josiah2','thomas','orion','
  scene:[['wanderer',0,4,Math.PI],['nico',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',.9,-5,-.1],['orion',-1.1,-4.4,.15,{outfit:'ti'}],...RANKS(-10)],
  cut:[
   {d:4.6,cam:WIDE(),wind:.8},
-  {by:'orion',foe:1,d:7.2,say:'You cut my son down in Karribassa while he knelt in the dust. I buried him there with my own hands.',cam:CU(-1.1,-4.4,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
-  {by:'thomas',foe:1,d:6.4,say:'Orion came home, wanderer. Grief is a better recruiter than I will ever be.',cam:CU(.9,-5,0,4,{h:1.68})},
-  {by:'josiah2',foe:0,d:6.6,say:'Terra Imperia took my father. Whatever stands in front of Hawthorne, I am going through it.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
-  {by:'orion',foe:1,d:6.0,say:'Hawthorne can wait. You cannot. Watch me, Croxian.',cam:CU(-1.1,-4.4,0,4,{h:1.74,fov:30}),men:1,hold:1.3}]}))(BATTLES.mercury);
+  {by:'orion',foe:1,v:'orion_7b_1',d:8.13,say:'You cut my son down in Karribassa while he knelt in the dust. I buried him there with my own hands.',cam:CU(-1.1,-4.4,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
+  {by:'thomas',foe:1,v:'orion_7b_2',d:6.46,say:'Orion came home, wanderer. Grief is a better recruiter than I will ever be.',cam:CU(.9,-5,0,4,{h:1.68})},
+  {by:'josiah2',foe:0,v:'orion_7b_3',d:6.85,say:'Terra Imperia took my father. Whatever stands in front of Hawthorne, I am going through it.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
+  {by:'orion',foe:1,v:'orion_7b_4',d:6.0,say:'Hawthorne can wait. You cannot. Watch me, Croxian.',cam:CU(-1.1,-4.4,0,4,{h:1.74,fov:30}),men:1,hold:1.3}]}))(BATTLES.mercury);
 
 /* each campaign chapter from the other side, for Free mode: Terra Imperia's commander as the player's */
 const SWAP=k=>{const R=BATTLES[k],lead=R.units.find(u=>u.side==='r'&&u.lead),wl=R.units.find(u=>u.side==='b'&&u.lead);return{...R,
  blue:R.red,red:R.blue,lists:[R.lists[1],R.lists[0]],key:[R.key[1],R.key[0]],units:[...R.units.filter(u=>u.side==='r'),...R.units.filter(u=>u.side==='b')].map(u=>({...u,side:u.side==='b'?'r':'b',you:0})),
  beacons:R.beacons.map(([x,z,b])=>[x,z,b?0:1]),victory:['Defeat '+wl.name+'.'],defeat:[lead.name+' falls.'],bosses:null,win:null,open:null,epitaph:null,foe:1}};
 for(const k of['london','mars','luna','janira','eris','mercury'])BATTLES[k+'_ti']=SWAP(k);
+/* ---------- Croxian Mascar's campaign: the Ross Sea, then three of the Wanderer's battles from where Croxian stood.
+   Each one keeps its chapter's cutscene and recorded lines; Croxian is the player, as a unit of his own beside his commander ---------- */
+const CROX=(R,at,army)=>{const i=R.units.findIndex(u=>u.name===at),l=R.units[i];
+  return[...R.units.slice(0,i+1).map(u=>({...u,you:0})),{side:'b',army,name:'Croxian Mascar',rank:'General of Terra Imperia',model:'croxian',morale:6,troops:.6,officers:[],you:1,sub:at,pos:[l.pos[0]+.05,l.pos[1]+.06]},...R.units.slice(i+1).map(u=>({...u,you:0}))]},
+ /* in a cutscene from the other side, the speakers who were the enemy are now his own */
+ FLIP=cut=>cut.map(c=>c.foe==null?c:{...c,foe:c.foe?0:1});
+/* Chapter 2: New London from Hawthorne's side. Croxian stops the wanderer by beating them before they reach the transport */
+BATTLES.londonC=(({win,...R})=>({...R,units:CROX(R,'Thomas Hawthorne','ti'),gear:BATTLES.ross.gear,cut:FLIP(R.cut),clockName:'The wanderer escapes in',
+ intro:['Nico Brown burst into the House of Commons and named Hawthorne’s spies to his face. Now she is running with the wanderer, and with your father, Orion Mascar.',
+  'The Grand Imperarch has brought Terra Imperia into Parliament Square to stop them, with you and Malia de Toro at his side.',
+  'Run the wanderer down before they cross the Thames and reach the transport.'],
+ victory:['Defeat the wanderer before they reach the transport.'],defeat:['Croxian Mascar falls.','The wanderer reaches the transport.','The wanderer escapes New London.'],
+ open:[['Thomas Hawthorne','Close the square! Nobody leaves New London tonight.'],['Orion Mascar','Stay with me. The bridges are our way out.'],['you','Hawthorne wants this finished cleanly. Companies, with me.']],
+ meet:{'Orion Mascar':'I have no quarrel with you. Lower your weapon and walk away.'},
+ epitaph:{croxian:['Croxian Mascar falls in Parliament Square. Orion does not look back.','The wanderer slips out of New London, and Orion Mascar goes with them.']}}))(SWAP('london'));
+/* Chapter 3: Mars from the plain. Croxian takes Hawthorne's legions up Olympus Mons, with Malia as his officer.
+   Khazglar commands the summit; beating him wins it, and he marches with Croxian from then on */
+BATTLES.marsC=(R=>{const malia=R.units.find(u=>u.name==='Malia de Toro');return{...R,cast:[...R.cast,'croxian'],
+ units:R.units.map(u=>u===malia?{...malia,name:'Croxian Mascar',rank:'General of Terra Imperia',model:'croxian',you:1,troops:Math.max(malia.troops,1.2),officers:['Malia de Toro',...malia.officers]}
+  :u.name==='Khazglar'?{...u,lead:1,morale:7,troops:1}:u.name==='The Wanderer'?{...u,lead:0}:{...u,you:0}),
+ gear:BATTLES.ross.gear,cut:FLIP(R.cut),clockName:'The legions are recalled in',
+ intro:['The wanderer has run to Mars, looking for a craftsman who can make their ship faster. He is Khazglar, and he lives alone in a hut at the summit of Olympus Mons, with a station robot called Charon.',
+  'Hawthorne has given you his legions and Malia de Toro. The dropships are landing on the plain below the summit.',
+  'Take the mountain, and break Khazglar before Hawthorne recalls the legions.'],
+ victory:['Defeat Khazglar, Craftsman of Olympus Mons.'],defeat:['Croxian Mascar falls.','Hawthorne recalls the legions from Mars.'],
+ open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.']],
+ meet:{},
+ epitaph:{croxian:['Croxian Mascar falls on the slopes of Olympus Mons. The red dust covers everything by morning.','The dropships lift off empty. Khazglar keeps his summit, and the wanderer keeps running.']}}})(SWAP('mars'));
+/* Chapter 4: Janira Prime from the forecourt. Croxian holds Karribassa against Hak Chompjak and the wanderer */
+BATTLES.janiraC=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of Janira Prime',cast:[...R.cast,'khazglar','james'],
+ /* Khazglar, beaten on Mars, and James Brown fight as Croxian's officers and not for Hak */
+ units:R.units.filter(u=>u.name!=='Khazglar').map(u=>u.name==='Croxian Mascar'?{...u,you:1,officers:['Khazglar','James Brown',...u.officers]}:u.name==='Hak Chompjak V'?{...u,officers:u.officers.filter(n=>n!=='James Brown')}:u),
+ gear:BATTLES.ross.gear,cut:FLIP(R.cut),clockName:'Hak’s reinforcements arrive in',
+ intro:['Terra Imperia holds Karribassa, Emperor Hak Chompjak’s window on Sol. Hak has rallied what is left of his guard at the refuge north of the palace, and the wanderer has come with him.',
+  'You and Malia de Toro hold the Imperial forecourt together. Khazglar, beaten on Olympus Mons, has come to Karribassa with his hammer to fight under you, and James Brown has come to settle his oath with the wanderer.',
+  'Hold the canal bridges, and break Hak Chompjak before his reinforcements reach Karribassa.'],
+ victory:['Defeat Hak Chompjak V, Emperor of the Chompy Empire.'],defeat:['Croxian Mascar falls.','Hak’s reinforcements reach Karribassa.'],
+ open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['you','Hold the forecourt. Nobody crosses the canal.']],
+ epitaph:{croxian:['Croxian Mascar falls in the dust of the forecourt, and Karribassa is the Chompy Empire’s again.','Hak’s reinforcements pour over the canal bridges, and Terra Imperia loses Janira Prime.']}}))(SWAP('janira'));
+/* Chapter 5: Mercury from the bunker. Croxian commands one of Hawthorne's armies, with Khazglar, James Brown, Malia and Orion under him,
+   and the wanderer's alliance is the enemy. Beat its four leaders and the Traveller steps out inside Hawthorne's main camp: beat him to win.
+   Hawthorne's speech and the cutscene are the 7A recordings */
+BATTLES.mercuryC=(R=>{const MINE=['Khazglar','James Brown','Malia de Toro','Orion Mascar'],th=R.units.find(u=>u.name==='Thomas Hawthorne');
+ return{...R,cast:[...R.cast,'croxian','khazglar','james','malia'],
+ units:[...R.units.slice(0,R.units.indexOf(th)+1),
+  {side:'b',army:'ti',name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[th.pos[0]+.16,th.pos[1]+.08],model:'croxian',morale:7,troops:1.2,officers:MINE,you:1},
+  ...R.units.slice(R.units.indexOf(th)+1).map(u=>u.name==='The Wanderer'?{...u,officers:u.officers.filter(n=>n!=='Croxian Mascar'&&!MINE.includes(n))}
+   :u.name==='The Traveller'?{...u,pos:[th.pos[0],th.pos[1]-.12],morale:8,troops:1.2,late:{note:' has stepped out of the heat haze, inside Hawthorne’s main camp!',big:'THE TRAVELLER'}}:u)],
+ bosses:['Darius Ancin','The Wanderer','Hak Chompjak V','Vishara Erisconos'],bossLast:'The Traveller',bossTheme:'assets/the_light_egg.mp3',
+ /* the Grand Imperarch loses his nerve once the Traveller has spoken: he knows exactly who has come for him, and once he says it, the Traveller goes by Archamus */
+ panic:{who:'Thomas Hawthorne',gap:4.5,reveal:{at:0,name:'Archamus'},lines:['No. No, no, no. Archamus. Not him. Anyone but him.',
+  'I know that armour. I saw it once, a long time ago, and I prayed I would never see it again.',
+  'They swore he was gone. They swore to me he would never come back to Sol!',
+  'Seal the bunker! Get my shuttle ready! He has not come for the wanderer. He has come for me!',
+  'Croxian, you do not understand what he is. Stop him. Whatever it costs, stop him!']},
+ /* and once Hawthorne has lost his nerve, Archamus mocks him */
+ mock:{lines:['Listen to him. The Grand Imperarch of Terra Imperia, calling for his shuttle like a child calling for its mother.',
+  'You told them you crawled out of the rubble a hero, Thomas. I remember you crawling. I do not remember the hero.',
+  'All those speeches about protecting your own. And here you are, hiding behind the last of them.',
+  'Sol is yours, you said. Then come out of your bunker and hold it.',
+  'Run if you like, Imperarch. I crossed the dark to find you. A shuttle will not take you far enough.']},
+ bossWin:'Archamus falls in the ashes of Hawthorne’s camp. Whatever he walked out of the dark to do, he will not do it today.',
+ gear:BATTLES.ross.gear,cut:FLIP(R.cut),clockName:'The bunker is overrun in',open:BATTLES.mercury.open,
+ meet:{'The Traveller':['Four commanders, and you broke every one of them. I came all this way to stand beside the wanderer, and you have left me no one to stand beside.',
+  'You do not know me, General. Nobody in Sol does. I walked out of the dark beyond your last star, and I have not stopped walking since.',
+  'The wanderer was going to bring me to the Imperarch. Now I will have to find my own way in.',
+  'Hawthorne sent you to the ice, to London, to Mars and to Karribassa. And here you are, guarding his door. Does he even know your name?',
+  'Stand aside, Croxian Mascar, or fall where you stand. Either way, I am going through that door.']},
+ intro:['The wanderer has gathered every enemy Terra Imperia ever made, and brought them to Mercury: Darius Ancin, Hak Chompjak, Vishara Erisconos and Josiah Williams II.',
+  'Thomas Hawthorne commands what is left of his empire from a bunker in the Caloris Basin. One of its armies is yours, with Khazglar, James Brown, Malia de Toro and your father under you.',
+  'Hold the Caloris Basin, and break the alliance’s four leaders before the bunker is overrun. Something else is out there in the heat haze. Be ready for it.'],
+ victory:['Defeat Darius Ancin, the wanderer, Hak Chompjak V and Vishara Erisconos.','Then defeat the Traveller.'],defeat:['Croxian Mascar falls.','The bunker in the Caloris Basin is overrun.'],
+ epitaph:{croxian:['Croxian Mascar falls on Mercury, defending the man who made him a general.','The alliance overruns the bunker, and the Imperarch’s war ends in the Caloris Basin.']}}})(SWAP('mercury'));
 const SPEAKERS={croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
 /* the Wanderer's chapters: five, then the fork. Route.b, when set, is the fork being replayed from the chapter list */
 const ROOT=['rossW','london','mars','luna','janira'],FORK={A:['eris','mercury'],B:['erisB','mercuryB']},Route={b:''};
@@ -317,7 +390,7 @@ const forkOf=k=>FORK.A.includes(k)?'A':FORK.B.includes(k)?'B':'',wPath=b=>[...RO
 const chapNo=k=>{const f=forkOf(k);return f?(FORK[f].indexOf(k)+6)+f:String(ROOT.indexOf(k)+1)};
 const CAMPAIGNS=[
  {id:'wanderer',who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice and sold out. Now the war follows you across Sol.',get battles(){return wPath()}},
- {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross'],need:'wanderer'},
+ {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC'],need:'wanderer'},
  {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Locked',lock:'Finish Croxian’s campaign to unlock.'},
  {id:'vishara',who:'vishara',name:'VISHARA ERISCONOS',rank:'Locked',lock:'This campaign is not built yet.'},
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'Locked',lock:'This campaign is not built yet.'},
@@ -626,8 +699,8 @@ function makeCampaign(U){ // U: what the menu lends us
    ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6.22,'darius_end_12'],
    ['xclose','Me.',3.4,'darius_end_13']]},
   mercuryB:{who:'orion',name:'ORION MASCAR',outfit:'ti',red:1,pose:'cross',lines:[
-   ['mid','They’re gone…',4.2],
-   ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',6.6]]}};
+   ['mid','They’re gone…',4.0,'orion_7b_9'],
+   ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',8.6,'orion_7b_10']]}};
  let endKey='mercury',enI=-1,enBoom=0;
  const endNext=()=>!freeMode&&!!ENDS[fightKey]&&CAMPAIGNS[row]&&CAMPAIGNS[row].id==='wanderer';
  /* the whole ending as one list of shots: the fight outside (ENDING.shots), then the bridge, then the last card */
@@ -675,7 +748,7 @@ function makeCampaign(U){ // U: what the menu lends us
    /* paused: the war table from the briefing, turning slowly, with each standing commander's standard where they are now and the beacons in their owners' colours */
    const bs=BT.s;if(bs&&bs.paused&&!bs.end&&bs.F){const SC=bs.F.SC,wide=W()>700?.12:0;pm.set=B.set||'ross';pm.focus=-1;pm.yaw=0;if(!calm)pm.rotT=(pm.rotT==null?.35:pm.rotT)+dt*.05;pm.rot=pm.rotT==null?.35:pm.rotT;
     /* everyone standing: you, every commander and every officer, where they are now */
-    pm.units=bs.squads.filter(q=>q.u&&q.u.name&&!q.guard&&q.o&&!q.o.dead).map(q=>({name:q.u.name,rank:q.u.rank,side:q.side,army:q.u.army||q.o.army,model:q.o.model,lead:!!(q.u.lead&&B.units.includes(q.u)),you:q.o===bs.p,officers:[],pos:[q.o.x/SC,q.o.z/SC],q}));
+    pm.units=bs.squads.filter(q=>q.u&&q.u.name&&!q.guard&&q.o&&!q.o.dead).map(q=>({name:q.o.name||q.u.name,rank:q.u.rank,side:q.side,army:q.u.army||q.o.army,model:q.o.model,lead:!!(q.u.lead&&B.units.includes(q.u)),you:q.o===bs.p,officers:[],pos:[q.o.x/SC,q.o.z/SC],q}));
     pm.beacons=bs.beacons.map(b=>[b.x/SC,b.z/SC,b.own===bs.p.side?1:0]);
     /* unit info: the map closes in on the chosen unit, as on the briefing, and its portrait goes in the card */
     const ui=BT.uiPortrait(),f=ui?pm.units.findIndex(u=>u.q===ui.q):-1,u=f>=0?pm.units[f]:null;pm.focus=f;pm.portrait=u?{rect:ui.rect}:null;if(ui)pm.rot=0;
