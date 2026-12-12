@@ -743,11 +743,14 @@ function makeBattle(U){
   else{strike(7.5,7,2,{kb:9,up:7});fx('ring',p.x,p.gy,p.z,{r:9,life:.6,col:st.col})}}
 
  /* ----- everyone else ----- */
+ /* battles are announced between leaders only: when a sub officer engages, it is their leader who has begun battle */
+ const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||null};
  function think(q){const o=q.o,p=s.p,F=s.F;if(q.guard||!o||o.dead||o.kind===2)return;
   const run=s.runner&&s.runner.q===q;if(run&&s.t>s.runner.go){unstick(q,o);if(q.mode!=='run'){q.mode='run';q.path=F.route(o.x,o.z,...F.TR.goal);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
   const foe=nearestFoe(o,24),pd=p.side!==q.side&&!p.dead?dist(o,p):1e9;
   if(pd<32)q.foe=p;else if(foe)q.foe=foe;else q.foe=null;
-  if(q.foe){q.mode='fight';const e=q.foe;if(e.kind===1&&!s.clash.has(o.name+e.name)&&e.side!==o.side){s.clash.add(o.name+e.name);s.clash.add(e.name+o.name);const bb=o.side==='b'?o:e,rr=o.side==='b'?e:o;note(nm(bb),' has begun battle with ',nm(rr),'!!')}return}
+  if(q.foe){q.mode='fight';const e=q.foe;if(e.kind===1&&e.side!==o.side){const A=chiefOf(o),E=chiefOf(e);
+    if(A&&E&&!A.dead&&!E.dead&&!s.clash.has(A.name+E.name)){s.clash.add(A.name+E.name);s.clash.add(E.name+A.name);const bb=A.side==='b'?A:E,rr=A.side==='b'?E:A;note(nm(bb),' has begun battle with ',nm(rr),'!!')}}return}
   if(q.wait>0){q.mode='hold';return}
   unstick(q,o);
   if(q.mode!=='march'||!q.path.length){if(q.hunt){let b=null,d=1e9;for(const z of s.squads)if(z.side!==q.side&&z.o&&!z.o.dead&&z.o.kind===1){const e=dist(o,z.o);if(e<d){d=e;b=z.o}}if(!b){q.mode='hold';return}q.goal=[b.x,b.z]}
