@@ -193,8 +193,12 @@ function makeCampaign(U){ // U: what the menu lends us
  function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief))}else tell('Back')}
  function leave(){st.veil=false;exit()}
 
- function frame(dt,n){now=n;const e=(a,b,r)=>a+(b-a)*(1-Math.exp(-r*dt));
-  if(then&&now>thenAt&&fade<.03){const f=then;then=null;f()}
+ /* one bad frame must never stop the game drawing: report it and carry on */
+ function frame(dt,n){try{frame1(dt,n)}catch(e){console.error('campaign frame',e);if(!then)want=1}}
+ function frame1(dt,n){now=n;const e=(a,b,r)=>a+(b-a)*(1-Math.exp(-r*dt));
+  if(then&&now>thenAt&&fade<.03){const f=then;then=null;try{f()}catch(e){console.error('campaign screen change',e);scr=thenTo;t0=now;lock=now+.35;try{enter()}catch(e2){console.error('campaign enter',e2)}}want=1}
+  /* safety net for every campaign: never sit on a black screen waiting for a screen change that is not coming */
+  if(!then&&want===0&&fade<.03)want=1
   fade=e(fade,want,want?4:9);const br=scr==='brief',to=then?thenTo:scr;duck=e(duck,to==='select'||to==='free'?1:br&&Sound.noMarch?.6:0,to==='select'||to==='free'?1.6:2.2);Sound.duck(duck);war=e(war,br&&to==='brief'?1:0,br&&to==='brief'?3:4);Sound.war(war);
   st.dim=dim;const t=now-t0;
   if(scr==='card'){const k=Math.min(1,t/7),q=B.cardCam||{e:[[12.5,4.2,16],[9.5,3.2,12.5]],l:[.6,1.5,-6]};s.cam={e:mix3(q.e[0],q.e[1],k),l:q.l,f:34};s.wind=1.6;if(t>5.4&&ready&&!then)goto('cut',.5)}
