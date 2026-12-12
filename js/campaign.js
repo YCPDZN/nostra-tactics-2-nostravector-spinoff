@@ -175,8 +175,8 @@ BATTLES.janira={name:'THE BLOCKADE OF JANIRA PRIME',title:'The Blockade of Janir
   ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.14,.82],model:'hak',morale:7,troops:1,officers:['Kiv Chompjak']}),
   ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.30,.60],model:'khazglar',morale:6,troops:.3,officers:[]}),
   ALLY({name:'Nyrexia Erisconos',rank:'Princess of Eris',pos:[.32,.60],model:'nyrexia',morale:6,troops:.5,officers:[]}),
-  ALLY({name:'Zhar Chompjak',rank:'Chompy Guard',pos:[-.56,.36],model:'trooper',morale:4,troops:.9,officers:[]}),
-  ALLY({name:'Ulma Chompjak',rank:'Chompy Guard',pos:[.56,.34],model:'trooper',morale:4,troops:.9,officers:[]}),
+  ALLY({name:'Zhar Chompjak',rank:'Chompy Guard',pos:[-.56,.36],model:'chompy',morale:4,troops:.9,officers:[]}),
+  ALLY({name:'Ulma Chompjak',rank:'Chompy Guard',pos:[.56,.34],model:'chompy',morale:4,troops:.9,officers:[]}),
   FOE({name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[-.10,-.62],lead:1,model:'croxian',morale:7,troops:1.2,officers:['Drusilla Kade','Felix Morrow']}),
   FOE({name:'Malia de Toro',rank:'General of Terra Imperia',pos:[.10,-.62],model:'malia',morale:7,troops:1.1,officers:['Lucan Ashby']}),
   FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.40,-.30],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']}),
@@ -207,10 +207,10 @@ BATTLES.eris={name:'THE ERISIAN RESTORATION',title:'The Erisian Restoration',whe
   ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.22,.62],model:'vishara',morale:7,troops:.8,officers:[]}),
   ALLY({name:'Nyrexia Erisconos',rank:'Princess of Eris',pos:[-.22,.62],model:'nyrexia',morale:6,troops:.6,officers:[]}),
   ALLY({name:'Charon',rank:'Keeper of Charon Station',pos:[.46,.40],model:'charon',morale:5,troops:.25,officers:[]}),
-  ALLY({name:'Ilsa Dorne',rank:'Erisian Resistance',pos:[-.50,.34],model:'trooper',morale:3,troops:.9,officers:[]}),
+  ALLY({name:'Ilsa Dorne',rank:'Erisian Resistance',pos:[-.50,.34],model:'erisianf',morale:3,troops:.9,officers:[]}),
   FOE({name:'Alexia Erisconos',rank:'Usurper of Eris',pos:[0,-.66],lead:1,model:'alexia',morale:7,troops:1.2,officers:['Cassia Wren']}),
-  FOE({name:'Varek Sedris',rank:'Courtier of Eris',pos:[-.30,-.40],model:'trooper',morale:4,troops:.9,officers:[]}),
-  FOE({name:'Selis Morn',rank:'Courtier of Eris',pos:[.30,-.40],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Varek Sedris',rank:'Courtier of Eris',pos:[-.30,-.40],model:'erisian',morale:4,troops:.9,officers:[]}),
+  FOE({name:'Selis Morn',rank:'Courtier of Eris',pos:[.30,-.40],model:'erisianf',morale:4,troops:.85,officers:[]}),
   FOE({name:'Marcus Vale',rank:'Imperial Adviser',pos:[0,-.86],model:'trooper',morale:4,troops:.8,officers:[]}),
   FOE({name:'Bram Holloway',rank:'Sergeant',pos:[-.62,-.20],model:'trooper',morale:3,troops:.75,officers:[]})],
  beacons:[[-.42,-.58,0],[.42,-.58,0],[-.75,-.10,0],[.75,-.10,0],[-.30,.85,1],[.30,.85,1]],
@@ -370,7 +370,7 @@ function makeCampaign(U){ // U: what the menu lends us
   josiah2:{weapon:'His father\u2019s service rifle',about:'Aimed bursts, the rifle butt up close and a grenade to finish. When he gives the order, every rifle near him fires.',stats:[['Attack',.72],['Reach',.7],['Speed',.6],['Defence',.58]]},
   josiah:{weapon:'Service rifle and grenades',about:'The rifle butt up close, aimed bursts at range, and a grenade to finish. When he gives the final order, every rifle near him fires.',stats:[['Attack',.7],['Reach',.68],['Speed',.5],['Defence',.62]]}};
  let fb=0,fa=1,fr=2,freeMode=false,fightKey='';
- const fArmy=()=>fa?'fed':'ti',fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&u.model!=='trooper'),...guests(b)].map(o=>charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ const fArmy=()=>fa?'fed':'ti',fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!generic(u.model)),...guests(b)].map(o=>charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
