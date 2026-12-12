@@ -581,6 +581,10 @@ function makeCampaign(U){ // U: what the menu lends us
   mercury:{who:'darius',name:'DARIUS ANCIN',pose:'steeple',lines:[
    ['mid','Just as I planned.',3.6],
    ['mid','For long enough, I have dealt with loud people such as Hawthorne, and now this wanderer comes strolling in.',7.2],
+   ['close','Thomas Hawthorne was a liability from the day he took office under me. A war hero who never noticed the war was over.',7],
+   ['mid','He snarled at every xeno who landed on Earth and called it patriotism. He was an animal, and animals do not know when they are being kept.',7.6],
+   ['mid','For years I kept him on a chain. An animal on a chain is useful: it frightens the neighbours, and it eats whatever you throw it.',7.2],
+   ['close','But an animal that slips its chain must be put down. Now he lies dead on Mercury, and no one will ever ask who held the leash.',7.4],
    ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6],
    ['xclose','Me.',3.4]]},
   mercuryB:{who:'orion',name:'ORION MASCAR',outfit:'ti',red:1,pose:'cross',lines:[
