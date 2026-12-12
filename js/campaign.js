@@ -123,7 +123,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const stopVoice=()=>Sound.shut();
  const say=n=>Sound.say('assets/voice/croxian_pier_'+n+'.mp3');
- /* ---------- FREE MODE: any battle that is ready, either army, any officer; Hak and Vishara come as guests ---------- */
+ /* ---------- FREE MODE: any battle that is ready, either army, any named character; generic officers are not playable ---------- */
  const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},{key:'london',name:'EXODUS FROM NEW LONDON',lock:'This battlefield is not built yet.'}];
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
  const NAMEFIX={malia:'Malia de Toro'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
@@ -139,7 +139,7 @@ function makeCampaign(U){ // U: what the menu lends us
   nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
   darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]}};
  let fb=0,fa=0,fr=2,freeMode=false,fightKey='';
- const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()&&u.model!=='trooper'),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
