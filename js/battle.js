@@ -737,7 +737,8 @@ function makeBattle(U){
   const n=String(s.ko),sz=n.length>3?r*.82:n.length>2?r*1.0:r*1.25;text(n,cx-r*.2,cy+sz*.36,{f:'Nostra',size:sz,al:'center',fill:'#ffffff',line:'#30303a',lw:5});
   text('K.O.COUNT',cx+r*.4,cy+r+(touch?14:12),{f:'HerosIt',size:touch?13:16,al:'right',fill:'#7dff5a',line:'#06300c',lw:4})}
  function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>5)s.band.splice(0,s.band.length-5);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
-  const a=Math.min(1,life*6)*Math.min(1,(dur+.4-life)*4);x.globalAlpha=a;x.fillStyle='rgba(30,34,44,.62)';x.fillRect(0,Y,w,h);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,Y,w,1);
+  /* the end screen covers this strip: the band fades out as it comes up, and the voice plays on underneath */
+  const a=Math.min(1,life*6)*Math.min(1,(dur+.4-life)*4)*(s.end?1-sstep(.3,1.1,s.end.t):1);if(a<=0)return;x.globalAlpha=a;x.fillStyle='rgba(30,34,44,.62)';x.fillRect(0,Y,w,h);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,Y,w,1);
   const L=c.who?76:0,room=w-L-24;let z=19,tw=0;for(;z>=12;z--){x.font=z+'px Heros';tw=c.parts.reduce((n,p)=>n+x.measureText(p.t).width,0);if(tw<=room)break}let X=c.who?L+8:Math.max(12,w/2-tw/2);
   for(const p of c.parts){text(p.t,X,Y+19+z*.32,{size:z,fill:p.c==='b'?'#8f9cff':p.c==='r'?'#ff7a72':p.c==='g'?'#ffd970':'#eef0f4',lw:3});x.font=z+'px Heros';X+=x.measureText(p.t).width}
   if(c.who)face2(14,Y-22,56,c.who,c.who.side==='b'?RIM.b:RIM.r);x.globalAlpha=1}
