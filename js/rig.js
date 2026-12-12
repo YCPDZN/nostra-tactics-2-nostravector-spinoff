@@ -110,4 +110,10 @@ const Pose={
  /* knocked back, lying, getting up are done by tilting the whole body; the limbs add to it */
  hurt(p,k){Pose.add(p,'spine',-.35*k);Pose.add(p,'head',-.3*k);Pose.add(p,'lUp',-.5*k,0,.4*k);Pose.add(p,'rUp',-.5*k,0,-.4*k);Pose.add(p,'lShin',.3*k);Pose.add(p,'rShin',.3*k);return p},
  flail(p,t){const w=Math.sin(t*14);Pose.add(p,'lUp',-1.2,0,.9+.3*w);Pose.add(p,'rUp',-1.2,0,-.9-.3*w);Pose.add(p,'lThigh',-.5+.3*w);Pose.add(p,'rThigh',-.3-.3*w);Pose.add(p,'lShin',.6);Pose.add(p,'rShin',.6);return p},
+ /* grief, for Close the Channel: k goes from standing (0) to kneeling, folded over with his hands over his eyes (1); r rocks him */
+ grieve(p,t,k,r=0){Pose.idle(p,t,1-k);const w=Math.sin(t*2.4)*r;
+  Pose.add(p,'lThigh',-.55*k);Pose.add(p,'rThigh',-.5*k);Pose.add(p,'lShin',2.0*k);Pose.add(p,'rShin',2.0*k);Pose.add(p,'lFoot',.5*k);Pose.add(p,'rFoot',.5*k);
+  Pose.add(p,'spine',(.35+.12*w)*k);Pose.add(p,'chest',(.25+.06*w)*k);Pose.add(p,'head',(.35+.05*w)*k);
+  Pose.add(p,'lUp',-.6*k,0,.25*k);Pose.add(p,'rUp',-.6*k,0,-.25*k);Pose.add(p,'lFore',-2.1*k);Pose.add(p,'rFore',-2.1*k);
+  p.o[1]-=.27*k;p.o[2]-=.05*k;return p},
  limp(p){Pose.add(p,'lUp',0,0,1.1);Pose.add(p,'rUp',0,0,-1.1);Pose.add(p,'lThigh',-.2);Pose.add(p,'rThigh',-.1);Pose.add(p,'head',-.2);return p}};

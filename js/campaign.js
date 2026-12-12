@@ -390,7 +390,8 @@ function makeCampaign(U){ // U: what the menu lends us
  const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),ez=k=>k*k*(3-2*k);
  function goto(n,f=.45){want=0;thenTo=n;lock=now+9;then=()=>{scr=n;t0=now;want=1;lock=now+.35;enter()};thenAt=now+f}
  let thenAt=0,thenTo='';
- function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;
+ function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;if(scr!=='chan'){st.pose=null;st.shot=null}
+  if(scr==='chan'){st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);chI=-1;ch.k=0;ch.r=0;beam('orion');st.swap=0;st.turn=0;st.pose=t=>Pose.grieve(Pose.make(),t,ch.k,ch.r);st.shot={e:CHAN[0].e,l:CHAN[0].l,f:CHAN[0].f};return}
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+(fa?'Federation':'Terra Imperia'));return}
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){BT.restore(pending);tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1);return}
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
@@ -473,14 +474,14 @@ function makeCampaign(U){ // U: what the menu lends us
   else{panel={EQUIPMENT:'gear',CONDITIONS:'cond',INTRODUCTION:'intro',START:'todo'}[b];tell(b+'. '+(panel==='intro'?B.intro.join(' '):panel==='cond'?'Victory: '+B.victory.join(' ')+' Defeat: '+B.defeat.join(' '):panel==='todo'?'This battlefield is not built yet.'+(nextB()?' Press Enter to go on to mission '+(mis+2)+', '+nextB().name+'.':''):B.gear.weapon+'. '+B.gear.about))}}
  const nextB=()=>{const c=CAMPAIGNS[row],k=c&&c.battles[mis+1];return k&&(c.id!=='wanderer'||wOpen(k))&&BATTLES[k]},fateNext=()=>!freeMode&&fightKey==='janira'&&CAMPAIGNS[row]&&CAMPAIGNS[row].id==='wanderer'&&canChoose(),nextR=()=>{const[X,Y,bw,bh]=panelR();return[X+bw-206,Y+bh-56,188,40]};
  function closePanel(){fx('back');panel='';s.focus=-1}
- function skip(){if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
+ function skip(){if(scr==='chan'){fx('ok');chanDone();return}if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
   if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1);else fDress(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
   if(scr==='select'){const n=ROWS().length+!touch,c=ROWS()[row],many=c&&!c.lock&&!c.load&&c.battles&&c.battles.length>1;
    if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame(c.rec);else if(many){fx('ok');openChap()}else{fx('start');begin(chapOf(c))}}else if(a==='back')leave();return}
   if(scr==='chap'){const n=cItems().length+!touch;if(a==='up'||a==='left')cHop(cc-1);else if(a==='down'||a==='right')cHop(cc+1);else if(a==='ok')cGo();else if(a==='back'){fx('back');goto('select',.3)}return}
   if(scr==='fate'){fateAct(a);return}
-  if(scr==='card'||scr==='cut'){if(a==='ok'||a==='back')skip();return}
+  if(scr==='card'||scr==='cut'||scr==='chan'){if(a==='ok'||a==='back')skip();return}
   if(a==='rotl'||a==='rotr'){rotT+=a==='rotl'?-.5:.5;return}
   if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const o=mates(a==='left'?'b':'r');pick(o[Math.min(k,o.length-1)])}else closePanel();return}
   if(panel){if(panel==='todo'&&a==='ok'){fx('start');nextB()?begin(mis+1):goto('select')}else if(a==='ok'||a==='back')closePanel();return}
@@ -537,7 +538,41 @@ function makeCampaign(U){ // U: what the menu lends us
   else if(a==='back'){fx('back');if(fsure>=0)fsure=-1;else openChap()}}
  /* the choice already made, while it still holds (-1 if Croxian's fate is open) */
  const fNow=()=>canChoose()?-1:Progress.branch()==='B'?1:0;
- function fateGo(){const b=fsel?'B':'A';Progress.setBranch(b);Route.b='';const i=FORK[b].findIndex(k=>!Progress.won(k)),m=ROOT.length+Math.max(0,i);chap.wanderer=m;fx('start');tell(fsel?'You cut Croxian Mascar down.':'You spare Croxian Mascar.');begin(m)}
+ function fateGo(){const b=fsel?'B':'A';Progress.setBranch(b);Route.b='';const i=FORK[b].findIndex(k=>!Progress.won(k)),m=ROOT.length+Math.max(0,i);chap.wanderer=m;fx('start');tell(fsel?'You cut Croxian Mascar down.':'You spare Croxian Mascar.');
+  /* cutting him down plays Close the Channel first */
+  if(b==='B'){chanTo=m;goto('chan',.8)}else begin(m)}
+
+ /* ---------- CLOSE THE CHANNEL: from NOSTRAVECTOR. Croxian's last words reach the Nostra over the comms, and Orion breaks.
+    Played on the deck, the hero's stage; each shot lasts as long as its line (assets/voice), with the camera and Orion's grief set per shot ---------- */
+ const CHAN=[
+  {d:3.4,cap:'MEANWHILE · ABOARD THE NOSTRA',e:[0,1.35,5.2],l:[0,1.0,0],f:30,k:0},
+  {d:6.1,v:'croxian_last_words',by:'CROXIAN MASCAR · OVER THE COMMS',say:'Tell my father… tell him he was right. About all of it.',e:[1.0,1.78,2.7],l:[0,1.62,0],f:24,k:0},
+  {d:8.4,v:'orion_grief_1',say:'Croxian? …Croxian. Son, answer me. Answer me. ANSWER ME!',e:[.45,1.74,1.7],l:[0,1.66,0],f:28,k:0},
+  {d:9.0,v:'orion_grief_2',say:'No. No, no, no, no. Please. Please, not him. Not my boy.',e:[2.6,1.25,2.3],l:[0,.85,0],f:30,k:1,r:.3},
+  {d:9.2,v:'orion_grief_3',say:'I can’t… I can’t breathe. Oh God. Oh God, oh God.',e:[1.6,.6,1.9],l:[0,.85,0],f:30,k:1,r:1},
+  {d:11.8,v:'orion_grief_4',say:'He was four. He fell off the sea wall at Dover and split his chin open, and he didn’t cry. He just looked up at me… to see if he should.',e:[.8,2.9,1.8],l:[0,.7,0],f:34,k:1,r:.8},
+  {d:11.7,v:'orion_grief_5',say:'I should have dragged him home. I should have gone to London and dragged him home by his collar. And I didn’t, because I was proud. I was so proud of him.',e:[-2.4,.85,1.3],l:[0,.8,0],f:30,k:1,r:1},
+  {d:13.0,v:'orion_grief_6',say:'He said I was right. He finally said it. And I wasn’t there. I was up here. Listening. Listening to my boy die.',e:[0,.62,2.6],l:[0,.85,0],f:30,k:1,r:1},
+  {d:13.6,v:'orion_grief_7',say:'And Malia, they spared. They looked at her and chose mercy. And they looked at my son on his knees, and they… they…',e:[.3,1.3,-2.8],l:[0,.85,0],f:32,k:1,r:1.2},
+  {d:10.6,v:'orion_grief_9',say:'Croxian. Croxian. I’m sorry. I’m so sorry. Papa’s sorry. Papa’s so sorry.',e:[1.5,.72,1.5],l:[0,.9,0],f:28,k:1,r:1.4},
+  {d:3.6,v:'orion_grief_10',say:'Nostra. Close the channel.',cold:1,e:[.4,1.0,2.1],l:[0,.95,0],f:28,k:1,r:0},
+  {d:7.3,v:'orion_grief_11',say:'I sat by that bed for two weeks. I held you on that pier. I would have died for you, wanderer.',cold:1,e:[1.7,1.3,3.5],l:[0,1.0,0],f:30,k:0},
+  {d:6.1,v:'orion_grief_12',say:'So I am going to kill you. Not today. Not quickly. But I will.',cold:1,e:[.25,1.73,1.3],l:[0,1.69,0],f:24,k:0},
+  {d:8.2,v:'orion_grief_13',say:'Thomas and I bled together in the war. He told me there would always be a place for me at his side. I’m going to take it.',cold:1,e:[-.9,1.6,2.7],l:[0,1.42,0],f:28,k:0},
+  {d:4.4,cap:'ORION MASCAR HAS GONE TO HAWTHORNE',red:1,e:[0,1.4,6.4],l:[0,1.0,0],f:30,k:0}];
+ let chanTo=0,chI=-1;const ch={k:0,r:0};
+ function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;begin(chanTo)}
+ function chanFrame(dt,t,e){let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],q=ez(clamp((t-a)/c.d));
+  if(i!==chI){chI=i;if(c.v)say(c.v);tell(c.cap||((c.by||'Orion Mascar')+': '+c.say))}
+  ch.k=e(ch.k,c.k,c.k>ch.k?1.3:1.0);ch.r=e(ch.r,c.r||0,c.cold?6:1.5);
+  /* each shot creeps in a little on what it looks at */
+  st.shot={e:c.e.map((v,j)=>v+(c.l[j]-v)*.07*q),l:c.l,f:c.f};
+  if(t>a+c.d-.2&&i===CHAN.length-1&&!then)chanDone()}
+ function chanHud(){const w=W(),t=now-t0,k=sstep(0,.6,t)*44;x.fillStyle='#000';x.fillRect(0,0,w,k);const z=U.big()?21:16,lb=z>16?86:66;x.fillRect(0,448-k/44*lb,w,lb);
+  let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],lt=t-a;
+  if(c.cap){const q=sstep(.3,1.1,lt)*(1-sstep(c.d-.9,c.d-.1,lt));x.globalAlpha=q;text(c.cap,w/2,206,{f:'Nostra',size:c.red?24:19,al:'center',fill:c.red?'#ff8070':chrome(206,14),line:c.red?'#4a0a10':undefined,lw:6,track:2});x.globalAlpha=1}
+  else if(c.say){let zs=z,L=wrap(c.say,zs+'px Heros',w-150);if(L.length>2){zs=Math.round(z*.86);L=wrap(c.say,zs+'px Heros',w-110)}const ny=448-lb+17;text(c.by||'ORION MASCAR',w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:c.by?BLUE:c.cold?RED:'#cfe0f0',lw:4,track:.6});L.forEach((l,j)=>text(l,w/2,(L.length>1?ny+z*1.2:ny+z*1.8)+j*zs*1.1,{size:zs,al:'center',fill:'#fff',lw:3}))}
+  x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
  function fateHud(a){x.globalAlpha=a;const w=W(),L=34,R=Math.min(w,560),g=x.createLinearGradient(0,0,R,0);g.addColorStop(0,'rgba(2,4,10,.85)');g.addColorStop(.7,'rgba(2,4,10,.5)');g.addColorStop(1,'rgba(2,4,10,0)');x.fillStyle=g;x.fillRect(0,0,R,448);
   text(fNow()<0?'CHAPTER 5':'CHANGE YOUR CHOICE',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
   text('THE FATE OF CROXIAN MASCAR',L,78,{f:'Nostra',size:touch?21:24,fill:chrome(78,17),lw:6,track:1});rule(L,90,400);
@@ -549,7 +584,7 @@ function makeCampaign(U){ // U: what the menu lends us
   const[,Y,,bh]=fOptR(1),z=touch?16:14;let y=para(FATE_OPT[fsel].d,L,Y+bh+(touch?26:24),410,z*1.25,{size:z,fill:fsel?'#ffc4b8':'#d6ecff',lw:3});
   para(fsure>=0?(touch?'Tap again':'Press Enter again')+' to confirm. Your path follows this choice until you change it.':(fNow()<0?'This choice locks your path. You can change it later from the chapter list.':'Choose the other path to change your mind.'),L,y+4,410,z*1.2,{size:z-1,fill:fsure>=0?GOLDT:'#8fa6bc',lw:3});
   x.globalAlpha=1}
- function leave(){st.veil=false;st.outfit=null;exit()}
+ function leave(){st.veil=false;st.outfit=null;st.pose=null;st.shot=null;exit()}
 
  /* one bad frame must never stop the game drawing: report it and carry on */
  function frame(dt,n){try{frame1(dt,n)}catch(e){console.error('campaign frame',e);if(!then)want=1}}
@@ -565,6 +600,7 @@ function makeCampaign(U){ // U: what the menu lends us
    s.cam={e:mix3(c.cam[0],c.cam[1],k),l:mix3(c.cam[2],c.cam[3],k),f:c.cam[4]};s.men=c.men?sstep(.8,2.6,t-a):0;s.glint=c.glint?Math.max(0,Math.sin(clamp((t-a-c.d)/1.1)*Math.PI)):0;
    if(t>a+len(c)-.45&&i===B.cut.length-1&&!then)goto('brief',.5)}
   if(scr==='battle')BT.frame(dt,now);
+  if(scr==='chan')chanFrame(dt,t,e);
   if(scr==='fate'){const k=ez(Math.min(1,t/14));s.cam={e:mix3([3.6,1.72,2.4],[3.15,1.62,1.85],k),l:mix3([-.9,1.15,-.6],[-.8,1.2,-.7],k),f:30}}
   if(scr==='brief'){if(!calm&&!panel&&!drag)rotT+=dt*.05;const us=panel==='units';let R=us?0:rotT;rot=e(rot,R,us?5:6);s.rot=rot;s.yaw=0;const u=us?B.units[unit]:null,wide=W()>700?.12:0;
    const E=us?[u.pos[0]*1.2,1.95,u.pos[1]*1.2+1.45]:[-.50-wide,2.95,4.65],L=us?[u.pos[0]*1.2,0,u.pos[1]*1.2+.16]:[-.50-wide,-.10,0];s.cam={e:t<.05?E:s.cam.e.map((v,i)=>e(v,E[i],5)),l:t<.05?L:s.cam.l.map((v,i)=>e(v,L[i],5)),f:34};
@@ -617,7 +653,7 @@ function makeCampaign(U){ // U: what the menu lends us
   text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(u.officers.length>2||u.sub?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:u.side==='b'?BLUE:RED,lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
   const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,four=offs.length>6,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
- function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='chap')chapHud(a);else if(scr==='fate')fateHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
+ function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='chan')chanHud();else if(scr==='chap')chapHud(a);else if(scr==='fate')fateHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
  const inR=(X,Y,r)=>X>=r[0]&&X<=r[0]+r[2]&&Y>=r[1]&&Y<=r[1]+r[3];

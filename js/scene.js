@@ -149,8 +149,9 @@ function makeScene(G){
   menu(t,st){
    /* camera */
    const sw=st.calm?0:1,cx=Math.sin(t*.21)*.16*sw+st.cam.x,cy=1.22+Math.sin(t*.17)*.03*sw+st.cam.y,cz=5.35+st.cam.z;
-   const tx=st.cam.tx,ty=.93+st.cam.ty,e=[cx,cy,cz],V=M4.look(e,[tx,ty,0]);VP=M4.mul(M4.persp(29.5*Math.PI/180,W/480,.1,60),V);
-   const yaw=Math.atan2(cx-tx,cz),pitch=Math.atan2(cy-ty,cz);
+   /* st.shot, when a campaign cutscene plays on the deck: the camera stands where it says ({e: eye, l: look, f: field of view}) */
+   const sh=st.shot,tx=st.cam.tx,ty=.93+st.cam.ty,e=sh?sh.e:[cx,cy,cz],L0=sh?sh.l:[tx,ty,0],V=M4.look(e,L0);VP=M4.mul(M4.persp((sh&&sh.f||29.5)*Math.PI/180,W/480,.1,60),V);
+   const yaw=Math.atan2(e[0]-L0[0],e[2]-L0[2]),pitch=Math.atan2(e[1]-L0[1],Math.hypot(e[0]-L0[0],e[2]-L0[2]));
    const right=[V[0],V[4],V[8]],up=[V[1],V[5],V[9]];
    const hor=this.project([e[0]-Math.sin(yaw)*400,e[1],e[2]-Math.cos(yaw)*400])[1]/LINES;
 
@@ -163,8 +164,10 @@ function makeScene(G){
    const A=CAST[st.who],dr=st.outfit&&st.outfit[st.who]&&S.dress(st.who,st.outfit[st.who]),Mhero=A.m,Thero=dr?dr.t:A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
    const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0,uSkin:0};
    const I=M4.trs(0,0,0),OM=M4.trs(0,TABLE_Y,0,st.turn,OH),order=[1,2,0,3];P.use().set(base);
+   /* st.pose: a pose for the hero (rig.js Pose), so a cutscene on the deck can move them */
+   const rgH=st.pose?S.rig(st.who):null,bones=rgH?(st.bm=Rig.mats(rgH,st.pose(t),st.bm)):null,skin=()=>bones?{uSkin:1,uBone:bones}:{uSkin:0};
    const LIT=i=>{const s=st.sel[i],h=st.hit[i];return[lerp(1.0,.25,s)+h,lerp(.16,.72,s)+h,lerp(.14,1.1,s)+h]};
-   const hero=(lining=0)=>{P.set({uM:OM,uMode:1,uTex:Thero,uLook:st.look,uEnv:st.veil?0:A.d.shine,uTint:st.veil?[.04,.05,.07]:A.d.tint,uGlow:[.15*sw1,.7*sw1,1.5*sw1],uGl:sw1,uUnit:A.d.unit||1,uEm:st.veil?0:A.d.em||0,uIn:lining,uUp:[.02,.14,.28]});Mhero.draw();P.set({uMode:0,uUp:NO,uGl:0,uGlow:NO,uUnit:1,uEm:0,uIn:0})};
+   const hero=(lining=0)=>{P.set({uM:OM,uMode:1,uTex:Thero,uLook:st.look,uEnv:st.veil?0:A.d.shine,uTint:st.veil?[.04,.05,.07]:A.d.tint,uGlow:[.15*sw1,.7*sw1,1.5*sw1],uGl:sw1,uUnit:A.d.unit||1,uEm:st.veil?0:A.d.em||0,uIn:lining,uUp:[.02,.14,.28],...skin()});Mhero.draw();P.set({uMode:0,uUp:NO,uGl:0,uGlow:NO,uUnit:1,uEm:0,uIn:0,uSkin:0})};
    const frames=()=>order.forEach(i=>{if(st.rise[i]<.01)return;const b=BANNERS[i],s=st.sel[i],q=S.bannerPos(b,st,i),k=lerp(.62,.95,s)+st.hit[i]*.6;
     P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s),uTint:[k,k,k],uMode:0,uEnv:.5+.4*s,uTex:T.steel});Mbar.draw();P.set({uTex:T.iron,uEnv:.45,uTint:[k*.8,k*.95,k*1.25]});Mpole.draw();P.set({uEnv:.1,uTint:[k*.4,k*.45,k*.6]});Mplate.draw();
     P.set({uTex:T.white,uEnv:0,uTint:NO,uGlow:LIT(i)});Mlit.draw();P.set({uGlow:NO})});
@@ -183,8 +186,8 @@ function makeScene(G){
 
    /* planar shadows, stencilled so overlaps do not double up */
    gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);
-   P.set({uShadow:TABLE_Y,uFlat:[.01,.01,.04,.6],uM:OM,uMode:1,uLook:st.look,uGl:sw1,uUnit:A.d.unit||1});Mhero.draw();
-   P.set({uMode:0,uGl:0,uUnit:1,uShadow:.004,uFlat:[.02,.01,.04,.5]});order.forEach(i=>{if(st.rise[i]<.2)return;const q=S.bannerPos(BANNERS[i],st,i);P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s)});Mbar.draw()});
+   P.set({uShadow:TABLE_Y,uFlat:[.01,.01,.04,.6],uM:OM,uMode:1,uLook:st.look,uGl:sw1,uUnit:A.d.unit||1,...skin()});Mhero.draw();
+   P.set({uMode:0,uGl:0,uUnit:1,uSkin:0,uShadow:.004,uFlat:[.02,.01,.04,.5]});order.forEach(i=>{if(st.rise[i]<.2)return;const q=S.bannerPos(BANNERS[i],st,i);P.set({uM:M4.trs(q.x,q.y,q.z,0,q.s)});Mbar.draw()});
    gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);P.set({uShadow:0,uFlat:[0,0,0,0]});
 
    hero(1);frames();lights();
@@ -192,8 +195,8 @@ function makeScene(G){
    /* projected light: floating map, table wall, rings scanning the hero */
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);const fk=.9+.1*Math.sin(t*23)*(st.calm?0:1);
    P.set({uTint:NO,uFogR:[50,60],uTex:T.holo});for(const[h,k]of[[.035,.26],[.07,.13]]){P.set({uM:M4.trs(0,TABLE_Y+h,0,st.calm?.3:t*.05),uGlow:[k*fk,k*fk,k*fk]});Mholo.draw()}
-   P.set({uTex:T.grad,uEdge:1});P.set({uM:new Float32Array([1.2,0,0,0,0,.34,0,0,0,0,1.2,0,0,TABLE_Y,0,1]),uGlow:[.03*fk,.13*fk,.26*fk]});Mwall.draw();
-   if(!st.calm)for(let i=0;i<2;i++){const f=(t*.17+i*.5)%1,a=Math.sin(f*Math.PI),r=.66+.03*Math.sin(t*2+i);P.set({uM:new Float32Array([r,0,0,0,0,.10,0,0,0,0,r,0,0,TABLE_Y+f*1.75,0,1]),uGlow:[.06*a,.26*a,.48*a]});Mwall.draw()}
+   P.set({uTex:T.grad,uEdge:1});if(!st.shot){P.set({uM:new Float32Array([1.2,0,0,0,0,.34,0,0,0,0,1.2,0,0,TABLE_Y,0,1]),uGlow:[.03*fk,.13*fk,.26*fk]});Mwall.draw()}
+   if(!st.calm&&!st.shot)for(let i=0;i<2;i++){const f=(t*.17+i*.5)%1,a=Math.sin(f*Math.PI),r=.66+.03*Math.sin(t*2+i);P.set({uM:new Float32Array([r,0,0,0,0,.10,0,0,0,0,r,0,0,TABLE_Y+f*1.75,0,1]),uGlow:[.06*a,.26*a,.48*a]});Mwall.draw()}
    P.set({uGlow:NO,uTint:[1,1,1],uEdge:0});gl.depthMask(true);gl.disable(gl.BLEND);
 
    /* sprites */

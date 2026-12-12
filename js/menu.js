@@ -190,7 +190,8 @@ async function boot(){
   for(let i=0;i<4;i++){const on=inMenu&&i===cur&&now-modeT>.5;st.sel[i]=ease(st.sel[i],on?1:0,9,dt);const want=inMenu&&!(conf&&i!==cur)&&now-modeT>.12+i*.09;st.rise[i]=ease(st.rise[i],want?1:0,want?6:7,dt);st.spin[i]=ease(st.spin[i],on?Math.PI:0,8,dt);st.hit[i]*=Math.exp(-3*dt)}
   const ly=inMenu?[-.50,-.34,.34,.50][cur]:(mode==='options'||mode==='sub')?-.3:0;st.look[0]=ease(st.look[0],ly+S.def(st.who).rig.yaw,4.5,dt);st.look[1]=ease(st.look[1],ly*.28,3,dt);
   const inCodex=mode==='codex'||mode==='entry'||mode==='camp',rig=S.def(st.who).rig;st.swap*=Math.exp(-5*dt);if(st.swap<.01)st.swap=0;readK=ease(readK,mode==='entry'?1:0,9,dt);
-  if(inCodex&&!calm)st.turn=(st.turn+dt*.24)%6.2832;else st.turn=ease(st.turn,st.turn>Math.PI?6.2832:0,5,dt);
+  /* a cutscene on the deck (st.shot) holds the hero still, facing the way the shots expect */
+  if(st.shot)st.turn=0;else if(inCodex&&!calm)st.turn=(st.turn+dt*.24)%6.2832;else st.turn=ease(st.turn,st.turn>Math.PI?6.2832:0,5,dt);
   st.flare*=Math.exp(-2.6*dt);st.flash[3]*=Math.exp(-7*dt);if(!(mode==='title'&&now<.2))introFade=ease(introFade,1,2.2,dt);st.fade=introFade;
   logoK=ease(logoK,inMenu?1:0,5,dt);hudK=ease(hudK,inMenu&&!conf&&now-modeT>.45?1:0,9,dt);subK=ease(subK,sub?1:0,7,dt);st.dim=subK*.28;st.lens=(1-subK)*introFade;if(mode==='camp'){C.frame(dt,now);st.fade=introFade*C.fade}if(inMenu&&now-modeT>.3)lockK=ease(lockK,1,9,dt);
   const view=inCodex&&S.def(st.who).view||[0,0,0],c=st.cam,tg=sub?{x:-.55,y:.12,z:-1.5+view[0],tx:-.62+view[2],ty:.22+view[1]}:mode==='title'?{x:0,y:.05,z:-.1,tx:0,ty:.08}:{x:0,y:0,z:conf?-.5:0,tx:0,ty:conf?.12:0};for(const k in tg)c[k]=ease(c[k],tg[k],sub?3.5:3,dt);
