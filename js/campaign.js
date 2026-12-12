@@ -126,7 +126,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* ---------- FREE MODE: any battle that is ready, either army, any named character; generic officers are not playable ---------- */
  const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},{key:'london',name:'EXODUS FROM NEW LONDON',lock:'This battlefield is not built yet.'}];
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
- const NAMEFIX={malia:'Malia de Toro'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+ const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
  const GUESTS=CODEX.filter(c=>!BATTLES.ross.units.some(u=>u.model===c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
@@ -137,7 +137,8 @@ function makeCampaign(U){ // U: what the menu lends us
   james:{weapon:'Crimson sickle and reactor heart',about:'A hooked blade that drags enemies in, and a reactor where his heart was that pulls the whole field to him.',stats:[['Attack',.74],['Reach',.7],['Speed',.52],['Defence',.68]]},
   thomas:{weapon:'Imperarch\u2019s heavy sidearm',about:'One hand behind his back. Piercing shots, and when he points, every soldier near him fires.',stats:[['Attack',.72],['Reach',.5],['Speed',.58],['Defence',.72]]},
   nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
-  darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]}};
+  darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]},
+  josiah:{weapon:'Service rifle and grenades',about:'The rifle butt up close, aimed bursts at range, and a grenade to finish. When he gives the final order, every rifle near him fires.',stats:[['Attack',.7],['Reach',.68],['Speed',.5],['Defence',.62]]}};
  let fb=0,fa=0,fr=2,freeMode=false,fightKey='';
  const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()&&u.model!=='trooper'),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);

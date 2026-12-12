@@ -84,6 +84,15 @@ const CODEX=[
  {h:'THE MAN BESIDE HIM',p:['For years Thomas Hawthorne ran the government from the seat beside him, and Darius never explained why he allowed it.',
   'In 2125 Nico Brown stood up in the House of Commons and exposed what Hawthorne had been doing in his name. Darius took the government back. Hawthorne took Terra Imperia.',
   'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']}]},
+{who:'josiah',name:'JOSIAH WILLIAMS I',rank:'Chief of Federation Command',
+ brief:'He gave every order of the war, and never once went himself.',
+ pages:[
+ {h:'PROFILE',facts:[['Office','Chief of Federation Command'],['Formerly','Head of British Command'],['Serves','President Darius Ancin'],['Weapon','Service rifle, grenades'],['Alignment','Lawful Neutral'],['Rival','Thomas Hawthorne']],
+  q:'I gave you every order you ever followed. Here is the last one: kneel.'},
+ {h:'BRITISH COMMAND',p:['In the Third World War, Josiah Williams I ran British Command from New London. Every order Orion Mascar and Thomas Hawthorne ever followed came from his desk.',
+  'He sent them to Dover, to Normandy and to Kaliningrad. He never once went himself. When the war ended at Harbin, the men he had sent came home heroes, and he stayed where he had always been.']},
+ {h:'FEDERATION COMMAND',p:['When Earth and its colonies joined into the Human Federation of Sol, British Command was folded into Federation Command, and Josiah came with it. Darius Ancin kept him on: nobody knew the old armies better.',
+  'In 2125 Thomas Hawthorne took Terra Imperia out of the Federation. Josiah has given Hawthorne orders before. He means to give him one more.']}]},
 {who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',
  brief:'He ruled through fear, lost his sight, and came back to rule by listening.',
  pages:[
