@@ -116,4 +116,7 @@ const Pose={
   Pose.add(p,'spine',(.35+.12*w)*k);Pose.add(p,'chest',(.25+.06*w)*k);Pose.add(p,'head',(.35+.05*w)*k);
   Pose.add(p,'lUp',-.6*k,0,.25*k);Pose.add(p,'rUp',-.6*k,0,-.25*k);Pose.add(p,'lFore',-2.1*k);Pose.add(p,'rFore',-2.1*k);
   p.o[1]-=.27*k;p.o[2]-=.05*k;return p},
+ /* the endings: arms folded across the chest (Orion), and the hands brought together before it, fingertips to fingertips (Darius) */
+ cross(p,t){Pose.idle(p,t,.5);Pose.add(p,'lUp',-.55,0,-.3);Pose.add(p,'rUp',-.55,0,.3);Pose.add(p,'lFore',-1.05,-1.35,0);Pose.add(p,'rFore',-1,1.35,0);Pose.add(p,'head',-.04);return p},
+ steeple(p,t){Pose.idle(p,t,.5);const b=Math.sin(t*.8)*.03;Pose.add(p,'lUp',-.3,0,-.25);Pose.add(p,'rUp',-.3,0,.25);Pose.add(p,'lFore',-1.3+b,-.8,0);Pose.add(p,'rFore',-1.3+b,.8,0);Pose.add(p,'head',.08);return p},
  limp(p){Pose.add(p,'lUp',0,0,1.1);Pose.add(p,'rUp',0,0,-1.1);Pose.add(p,'lThigh',-.2);Pose.add(p,'rThigh',-.1);Pose.add(p,'head',-.2);return p}};
