@@ -19,6 +19,50 @@ const NOSTRA={
  LIGHT:{uLD:[...V3.nrm([.15,1,.1]),...V3.nrm([-1,.3,.45]),...V3.nrm([1,.3,-.45])],uLC:[.92,.82,.66,.26,.34,.48,.26,.34,.48],uAmb:[.30,.30,.35],
   uFog:[.02,.024,.036],uFogR:[9,26],uSun:V3.nrm([.08,1,.12])}};
 
+/* mesh shapes shared by the ship's decks, her hull and the ending (js/ending.js): each goes into a vertex list per material,
+   taken whole with take(). Rotations are Euler XYZ, as three.js does them */
+function makeShapes(){let D={},FR=null;
+ const rot=(rx,ry,rz)=>{const[a,b,c]=[rx,ry,rz].map(Math.cos),[d,e,f]=[rx,ry,rz].map(Math.sin);
+  return[b*c,-b*f,e, a*f+d*e*c,a*c-d*e*f,-d*b, d*f-a*e*c,d*c+a*e*f,a*b]};
+ const mv=(M,v)=>[M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M[6]*v[0]+M[7]*v[1]+M[8]*v[2]],mm=(A,B)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(A[r*3]*B[c]+A[r*3+1]*B[3+c]+A[r*3+2]*B[6+c]);return o};
+ /* FR: the group being built into (a turn and a place), as three.js nests a mesh in a group */
+ const put=(m,vs,x,y,z,rx=0,ry=0,rz=0,sc=[1,1,1])=>{const o=D[m]||(D[m]=[]),M=FR?mm(FR.M,rot(rx,ry,rz)):rot(rx,ry,rz),t=FR?V3.sub(mv(FR.M,[x,y,z]),[-FR.t[0],-FR.t[1],-FR.t[2]]):[x,y,z];
+  for(const[p,n,u]of vs){const q=mv(M,[p[0]*sc[0],p[1]*sc[1],p[2]*sc[2]]),k=mv(M,V3.nrm([n[0]/sc[0],n[1]/sc[1],n[2]/sc[2]]));o.push(q[0]+t[0],q[1]+t[1],q[2]+t[2],k[0],k[1],k[2],u[0],u[1])}};
+ const group=(x,y,z,rx,ry,rz,f)=>{const was=FR,M=rot(rx,ry,rz),t=[x,y,z];FR=was?{M:mm(was.M,M),t:V3.sub(mv(was.M,t),[-was.t[0],-was.t[1],-was.t[2]])}:{M,t};f();FR=was};
+ const quad=(vs,a,b,c,d,n,ua,ub,uc,ud)=>vs.push([a,n,ua],[b,n,ub],[c,n,uc],[a,n,ua],[c,n,uc],[d,n,ud]);
+ const U=1.3; /* a panel texture repeats every 1.3 m */
+ function box(w,h,d,m,x,y,z,rx,ry,rz){const X=w/2,Y=h/2,Z=d/2,vs=[];
+  const f=(n,A,B,C,E,s,t)=>quad(vs,A,B,C,E,n,[0,t/U],[s/U,t/U],[s/U,0],[0,0]);
+  f([0,0,1],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z],w,h);f([0,0,-1],[X,-Y,-Z],[-X,-Y,-Z],[-X,Y,-Z],[X,Y,-Z],w,h);
+  f([1,0,0],[X,-Y,Z],[X,-Y,-Z],[X,Y,-Z],[X,Y,Z],d,h);f([-1,0,0],[-X,-Y,-Z],[-X,-Y,Z],[-X,Y,Z],[-X,Y,-Z],d,h);
+  f([0,1,0],[-X,Y,Z],[X,Y,Z],[X,Y,-Z],[-X,Y,-Z],w,d);f([0,-1,0],[-X,-Y,-Z],[X,-Y,-Z],[X,-Y,Z],[-X,-Y,Z],w,d);put(m,vs,x,y,z,rx,ry,rz)}
+ function plane(w,h,m,x,y,z,rx,ry,rz){const vs=[],X=w/2,Y=h/2;quad(vs,[-X,-Y,0],[X,-Y,0],[X,Y,0],[-X,Y,0],[0,0,1],[0,1],[1,1],[1,0],[0,0]);put(m,vs,x,y,z,rx,ry,rz)}
+ function cyl(rt,rb,h,n,m,x,y,z,rx,ry,rz,open){const vs=[],Y=h/2;
+  for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,P=(t,r,y)=>[Math.sin(t)*r,y,Math.cos(t)*r],N=t=>[Math.sin(t),(rb-rt)/h,Math.cos(t)];
+   vs.push([P(a,rb,-Y),N(a),[i/n,1]],[P(b,rb,-Y),N(b),[(i+1)/n,1]],[P(b,rt,Y),N(b),[(i+1)/n,0]],[P(a,rb,-Y),N(a),[i/n,1]],[P(b,rt,Y),N(b),[(i+1)/n,0]],[P(a,rt,Y),N(a),[i/n,0]]);
+   if(!open)for(const[r,yy,s]of[[rt,Y,1],[rb,-Y,-1]])vs.push([[0,yy,0],[0,s,0],[.5,.5]],[P(a,r,yy),[0,s,0],[.5,.5]],[P(b,r,yy),[0,s,0],[.5,.5]])}
+  put(m,vs,x,y,z,rx,ry,rz)}
+ function torus(Rr,r,ns,nt,m,x,y,z,rx,ry,rz,sc){const vs=[],P=(u,v)=>[(Rr+r*Math.cos(v))*Math.cos(u),(Rr+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)],N=(u,v)=>[Math.cos(v)*Math.cos(u),Math.cos(v)*Math.sin(u),Math.sin(v)];
+  for(let i=0;i<nt;i++)for(let j=0;j<ns;j++){const u0=i/nt*6.2832,u1=(i+1)/nt*6.2832,v0=j/ns*6.2832,v1=(j+1)/ns*6.2832,uv=[0,0];
+   vs.push([P(u0,v0),N(u0,v0),uv],[P(u1,v0),N(u1,v0),uv],[P(u1,v1),N(u1,v1),uv],[P(u0,v0),N(u0,v0),uv],[P(u1,v1),N(u1,v1),uv],[P(u0,v1),N(u0,v1),uv])}
+  put(m,vs,x,y,z,rx,ry,rz,sc)}
+ function ball(r,m,x,y,z,sc){const vs=[],n=8,k=6,P=(a,b)=>[Math.cos(b)*Math.sin(a)*r,Math.sin(b)*r,Math.cos(b)*Math.cos(a)*r];
+  for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a0=i/n*6.2832,a1=(i+1)/n*6.2832,b0=-1.5708+j/k*3.1416,b1=-1.5708+(j+1)/k*3.1416,uv=[0,0],q=(a,b)=>{const p=P(a,b);return[p,V3.nrm(p),uv]};
+   vs.push(q(a0,b0),q(a1,b0),q(a1,b1),q(a0,b0),q(a1,b1),q(a0,b1))}put(m,vs,x,y,z,0,0,0,sc)}
+
+ /* a body of revolution round z: prof is [[radius, z], ...]; flat squashes it in y; n sides (6 makes it faceted) */
+ function lathe(prof,n,m,x,y,z,flat=1,a0=0){const vs=[];
+  for(let i=0;i<n;i++){const a=a0+i/n*6.2832,b=a0+(i+1)/n*6.2832,P=(t,r,zz)=>[Math.sin(t)*r,Math.cos(t)*r*flat,zz];
+   for(let j=0;j<prof.length-1;j++){const[r0,z0]=prof[j],[r1,z1]=prof[j+1],nm=(t)=>V3.nrm([Math.sin(t)*(z1-z0),Math.cos(t)*(z1-z0)/flat,-(r1-r0)]),sm=n<10;
+    const na=sm?nm((a+b)/2):nm(a),nb=sm?na:nm(b);vs.push([P(a,r0,z0),na,[i/n,j/prof.length]],[P(b,r0,z0),nb,[(i+1)/n,j/prof.length]],[P(b,r1,z1),nb,[(i+1)/n,(j+1)/prof.length]],[P(a,r0,z0),na,[i/n,j/prof.length]],[P(b,r1,z1),nb,[(i+1)/n,(j+1)/prof.length]],[P(a,r1,z1),na,[i/n,(j+1)/prof.length]])}}
+  put(m,vs,x,y,z)}
+ /* a flat outline [[x,y],...] (convex, either winding) given thickness d in z */
+ function prism(pts,d,m,x,y,z,rx,ry,rz){const vs=[],Z=d/2,c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
+  pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];for(const s of[1,-1])vs.push([[c[0],c[1],s*Z],[0,0,s],[.5,.5]],[[p[0],p[1],s*Z],[0,0,s],[0,0]],[[q[0],q[1],s*Z],[0,0,s],[1,0]]);
+   const e=V3.nrm([q[1]-p[1],p[0]-q[0],0]),o=V3.dot(e,[p[0]-c[0],p[1]-c[1],0])<0?e.map(v=>-v):e;quad(vs,[p[0],p[1],-Z],[q[0],q[1],-Z],[q[0],q[1],Z],[p[0],p[1],Z],o,[0,1],[1,1],[1,0],[0,0])});
+  put(m,vs,x,y,z,rx,ry,rz)}
+ return{rot,quad,put,group,box,plane,cyl,torus,ball,lathe,prism,start(){D={};FR=null},take(){const d=D;D={};return d}}}
+
 function makeNostra({G,gl,P,Pspr,T}){
  /* --- pictures --- */
  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
@@ -53,39 +97,12 @@ function makeNostra({G,gl,P,Pspr,T}){
   glass:[T.white,[.44,.66,.78],[.04,.07,.09],.5,.2]};
  const key=n=>{const k='c'+n;if(!MAT[k])MAT[k]=[tex.panel,lift(hex(n),1.6)];return k};
 
- /* --- shapes, into one vertex list per material per deck. Rotations are Euler XYZ, as three.js does them --- */
- const rot=(rx,ry,rz)=>{const[a,b,c]=[rx,ry,rz].map(Math.cos),[d,e,f]=[rx,ry,rz].map(Math.sin);
-  return[b*c,-b*f,e, a*f+d*e*c,a*c-d*e*f,-d*b, d*f-a*e*c,d*c+a*e*f,a*b]};
- let D=null;
- const put=(m,vs,x,y,z,rx=0,ry=0,rz=0,sc=[1,1,1])=>{const o=D[m]||(D[m]=[]),M=rot(rx,ry,rz);
-  for(const[p,n,u]of vs){const q=[p[0]*sc[0],p[1]*sc[1],p[2]*sc[2]],k=V3.nrm([n[0]/sc[0],n[1]/sc[1],n[2]/sc[2]]);
-   o.push(M[0]*q[0]+M[1]*q[1]+M[2]*q[2]+x,M[3]*q[0]+M[4]*q[1]+M[5]*q[2]+y,M[6]*q[0]+M[7]*q[1]+M[8]*q[2]+z,
-    M[0]*k[0]+M[1]*k[1]+M[2]*k[2],M[3]*k[0]+M[4]*k[1]+M[5]*k[2],M[6]*k[0]+M[7]*k[1]+M[8]*k[2],u[0],u[1])}};
- const quad=(vs,a,b,c,d,n,ua,ub,uc,ud)=>vs.push([a,n,ua],[b,n,ub],[c,n,uc],[a,n,ua],[c,n,uc],[d,n,ud]);
- const U=1.3; /* a panel texture repeats every 1.3 m */
- function box(w,h,d,m,x,y,z,rx,ry,rz){const X=w/2,Y=h/2,Z=d/2,vs=[];
-  const f=(n,A,B,C,E,s,t)=>quad(vs,A,B,C,E,n,[0,t/U],[s/U,t/U],[s/U,0],[0,0]);
-  f([0,0,1],[-X,-Y,Z],[X,-Y,Z],[X,Y,Z],[-X,Y,Z],w,h);f([0,0,-1],[X,-Y,-Z],[-X,-Y,-Z],[-X,Y,-Z],[X,Y,-Z],w,h);
-  f([1,0,0],[X,-Y,Z],[X,-Y,-Z],[X,Y,-Z],[X,Y,Z],d,h);f([-1,0,0],[-X,-Y,-Z],[-X,-Y,Z],[-X,Y,Z],[-X,Y,-Z],d,h);
-  f([0,1,0],[-X,Y,Z],[X,Y,Z],[X,Y,-Z],[-X,Y,-Z],w,d);f([0,-1,0],[-X,-Y,-Z],[X,-Y,-Z],[X,-Y,Z],[-X,-Y,Z],w,d);put(m,vs,x,y,z,rx,ry,rz)}
- function plane(w,h,m,x,y,z,rx,ry,rz){const vs=[],X=w/2,Y=h/2;quad(vs,[-X,-Y,0],[X,-Y,0],[X,Y,0],[-X,Y,0],[0,0,1],[0,1],[1,1],[1,0],[0,0]);put(m,vs,x,y,z,rx,ry,rz)}
- function cyl(rt,rb,h,n,m,x,y,z,rx,ry,rz,open){const vs=[],Y=h/2;
-  for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,P=(t,r,y)=>[Math.sin(t)*r,y,Math.cos(t)*r],N=t=>[Math.sin(t),(rb-rt)/h,Math.cos(t)];
-   vs.push([P(a,rb,-Y),N(a),[i/n,1]],[P(b,rb,-Y),N(b),[(i+1)/n,1]],[P(b,rt,Y),N(b),[(i+1)/n,0]],[P(a,rb,-Y),N(a),[i/n,1]],[P(b,rt,Y),N(b),[(i+1)/n,0]],[P(a,rt,Y),N(a),[i/n,0]]);
-   if(!open)for(const[r,yy,s]of[[rt,Y,1],[rb,-Y,-1]])vs.push([[0,yy,0],[0,s,0],[.5,.5]],[P(a,r,yy),[0,s,0],[.5,.5]],[P(b,r,yy),[0,s,0],[.5,.5]])}
-  put(m,vs,x,y,z,rx,ry,rz)}
- function torus(Rr,r,ns,nt,m,x,y,z,rx,ry,rz,sc){const vs=[],P=(u,v)=>[(Rr+r*Math.cos(v))*Math.cos(u),(Rr+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)],N=(u,v)=>[Math.cos(v)*Math.cos(u),Math.cos(v)*Math.sin(u),Math.sin(v)];
-  for(let i=0;i<nt;i++)for(let j=0;j<ns;j++){const u0=i/nt*6.2832,u1=(i+1)/nt*6.2832,v0=j/ns*6.2832,v1=(j+1)/ns*6.2832,uv=[0,0];
-   vs.push([P(u0,v0),N(u0,v0),uv],[P(u1,v0),N(u1,v0),uv],[P(u1,v1),N(u1,v1),uv],[P(u0,v0),N(u0,v0),uv],[P(u1,v1),N(u1,v1),uv],[P(u0,v1),N(u0,v1),uv])}
-  put(m,vs,x,y,z,rx,ry,rz,sc)}
- function ball(r,m,x,y,z){const vs=[],n=8,k=6,P=(a,b)=>[Math.cos(b)*Math.sin(a)*r,Math.sin(b)*r,Math.cos(b)*Math.cos(a)*r];
-  for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a0=i/n*6.2832,a1=(i+1)/n*6.2832,b0=-1.5708+j/k*3.1416,b1=-1.5708+(j+1)/k*3.1416,uv=[0,0],q=(a,b)=>{const p=P(a,b);return[p,V3.nrm(p),uv]};
-   vs.push(q(a0,b0),q(a1,b0),q(a1,b1),q(a0,b0),q(a1,b1),q(a0,b1))}put(m,vs,x,y,z)}
+ const SH=makeShapes(),{rot,quad,put,box,plane,cyl,torus,ball}=SH;let D;
 
  /* --- the three decks --- */
  const DECKS=[],H=NOSTRA.H,PI=Math.PI;
  for(let d=0;d<3;d++){
-  D={};const glows=[],pools=[],extra={};
+  SH.start();const glows=[],pools=[],extra={};
   const[x0,x1,z0,z1]=NOSTRA.BOUNDS[d],W=x1-x0+.4,L=z1-z0+.4,cx=(x0+x1)/2,cz=(z0+z1)/2;
   /* floor, ceiling, walls with ribs, gold strips, the hull curving in overhead, portholes, lights */
   {const vs=[];quad(vs,[-W/2,0,L/2],[W/2,0,L/2],[W/2,0,-L/2],[-W/2,0,-L/2],[0,1,0],[0,L/1.9],[W/1.9,L/1.9],[W/1.9,0],[0,0]);put('grate',vs,cx,0,cz)}
@@ -135,12 +152,11 @@ function makeNostra({G,gl,P,Pspr,T}){
    box(2,.8,2,'panel',0,.4,.1);torus(.95,.06,6,32,'gold',0,.82,.1,PI/2);pools.push([0,.1,2.6,[.08,.26,.36]]);extra.holo=[0,1.35,.1];
    box(.8,.5,.8,'leather2',0,.45,5.2);box(.8,1.2,.14,'leather2',0,1.2,5.6);box(.85,.05,.85,'gold',0,.72,5.2);
    MAT.name=[sign('NV1 · NOSTRA','#d8a840','#0c0d10','900 64px Arial Black, Arial',512,96),[0,0,0],[1,1,1]];plane(2.4,.45,'name',0,2.6,z1+.08,0,PI,0)}
-  const parts=[];for(const m in D)if(m!=='glass')parts.push([m,G.mesh(D[m])]);
-  D={};if(extra.glass){cyl(.8,.8,H,24,'glass',extra.glass[0],H/2,0,0,0,0,true)}const glass=G.mesh(D.glass);
+  D=SH.take();const parts=[];for(const m in D)parts.push([m,G.mesh(D[m])]);
+  if(extra.glass){cyl(.8,.8,H,24,'glass',extra.glass[0],H/2,0,0,0,0,true)}const glass=G.mesh(SH.take().glass);
   /* pools of light on the floor, one mesh per colour */
-  D={};for(const[x,z,r,c]of pools){const vs=[];quad(vs,[-r,0,r],[r,0,r],[r,0,-r],[-r,0,-r],[0,1,0],[0,1],[1,1],[1,0],[0,0]);put(c.join(),vs,x,.006,z)}const pool=Object.keys(D).map(k=>[k.split(',').map(Number),G.mesh(D[k])]);
+  for(const[x,z,r,c]of pools){const vs=[];quad(vs,[-r,0,r],[r,0,r],[r,0,-r],[-r,0,-r],[0,1,0],[0,1],[1,1],[1,0],[0,0]);put(c.join(),vs,x,.006,z)}D=SH.take();const pool=Object.keys(D).map(k=>[k.split(',').map(Number),G.mesh(D[k])]);
   DECKS.push({parts,glass,pool,pools,glows,extra})}
- D=null;
  /* the galaxy over the holo-table: three arms of points */
  const GAL=Array.from({length:420},(_,i)=>{const arm=i%3,r=R()*.8,a=r*5+arm*2.1+(R()-.5)*.5;return[Math.cos(a)*r,(R()-.5)*.06,Math.sin(a)*r]});
 
