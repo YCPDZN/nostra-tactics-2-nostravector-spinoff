@@ -269,7 +269,7 @@ BATTLES.mercury={name:'THE IMPERARCH IS DEAD',title:'The Imperarch is Dead',when
 /* 6B: the same fight for Eris, but Croxian is dead and Orion has walked away */
 BATTLES.erisB=(R=>({...R,
  units:R.units.map(u=>u.you?{...u,officers:['Nico Brown']}:u),cast:[...R.cast,'nico'],
- intro:['Croxian Mascar is dead, cut down in the forecourt of Karribassa. Orion buried his brother on Janira Prime and walked away without a word.',
+ intro:['Croxian Mascar is dead, cut down in the forecourt of Karribassa. Orion buried his son on Janira Prime and walked away without a word.',
   'Now Vishara Erisconos has come home to take Eris back from her sister Alexia, the usurper Terra Imperia crowned while she was away.',
   'Take the approach to the citadel, break Alexia’s court, and defeat the usurper.'],
  open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Nico Brown','No Orion, no Croxian. Just us, then.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','For the Matriarch.']],
@@ -284,16 +284,16 @@ BATTLES.mercuryB=(R=>({...R,cast:['wanderer','nico','josiah2','thomas','orion','
   FOE({name:'Orion Mascar',rank:'Avenger of Croxian Mascar',pos:[-.16,-.14],model:'orion',outfit:'ti',morale:8,troops:1,officers:[]}),
   ...R.units.slice(5)],
  wrath:{name:'Orion Mascar',might:5,warn:' wants you dead for Croxian, and he hits five times harder than anyone here. Do not face him. Go around him and bring down Hawthorne!',near:' will wreck you. Do not fight him. Get away!'},
- intro:['You cut Croxian Mascar down in Karribassa. His brother Orion has gone back to Thomas Hawthorne, and he has come to Mercury for one thing: you.',
+ intro:['You cut Croxian Mascar down in Karribassa. His father Orion has gone back to Thomas Hawthorne, and he has come to Mercury for one thing: you.',
   'Hawthorne commands what is left of his empire from a bunker in the Caloris Basin. Josiah Williams II has come to answer for his father.',
   'Do not fight Orion Mascar. Grief has made him five times the soldier he was. Go around him and bring down the Grand Imperarch.'],
- open:[['Orion Mascar','Wanderer! You cut my brother down while he knelt. Now it is your turn.'],['Thomas Hawthorne','Rules exist to protect our own. Today, we enforce them.'],['you','Stay clear of Orion. Hawthorne is the one we want.']],
+ open:[['Orion Mascar','Wanderer! You cut my son down while he knelt. Now it is your turn.'],['Thomas Hawthorne','Rules exist to protect our own. Today, we enforce them.'],['you','Stay clear of Orion. Hawthorne is the one we want.']],
  meet:{...R.meet,'Orion Mascar':'Croxian knelt to you. You will not get the chance to kneel to me.'},
- epitaph:{wanderer:['The wanderer falls on Mercury. Orion Mascar kneels beside the body and says his brother’s name, once.','Hawthorne’s shuttle lifts off from the Caloris Basin, with Orion Mascar beside him. The Imperarch will rule another day.']},
+ epitaph:{wanderer:['The wanderer falls on Mercury. Orion Mascar kneels beside the body and says his son’s name, once.','Hawthorne’s shuttle lifts off from the Caloris Basin, with Orion Mascar beside him. The Imperarch will rule another day.']},
  scene:[['wanderer',0,4,Math.PI],['nico',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',.9,-5,-.1],['orion',-1.1,-4.4,.15,{outfit:'ti'}],...RANKS(-10)],
  cut:[
   {d:4.6,cam:WIDE(),wind:.8},
-  {by:'orion',foe:1,d:7.2,say:'You cut my brother down in Karribassa while he knelt in the dust. I buried him there with my own hands.',cam:CU(-1.1,-4.4,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
+  {by:'orion',foe:1,d:7.2,say:'You cut my son down in Karribassa while he knelt in the dust. I buried him there with my own hands.',cam:CU(-1.1,-4.4,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
   {by:'thomas',foe:1,d:6.4,say:'Orion came home, wanderer. Grief is a better recruiter than I will ever be.',cam:CU(.9,-5,0,4,{h:1.68})},
   {by:'josiah2',foe:0,d:6.6,say:'Terra Imperia took my father. Whatever stands in front of Hawthorne, I am going through it.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
   {by:'orion',foe:1,d:6.0,say:'Hawthorne can wait. You cannot. Watch me, Croxian.',cam:CU(-1.1,-4.4,0,4,{h:1.74,fov:30}),men:1,hold:1.3}]}))(BATTLES.mercury);
@@ -526,7 +526,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* ---------- THE FATE OF CROXIAN MASCAR: after Chapter 5, the choice that locks the Wanderer onto 6A and 7A or onto 6B and 7B ---------- */
  let fsel=0,fsure=-1;
  const FATE_CAST=[['croxian',0,-1.1,.35],['orion',-3.4,-5.4,.55]];
- const FATE_OPT=[{t:'SPARE HIM',s:'Chapters 6A and 7A',d:'Croxian Mascar lives. In time, he and his brother Orion will fight beside you.'},
+ const FATE_OPT=[{t:'SPARE HIM',s:'Chapters 6A and 7A',d:'Croxian Mascar lives. In time, he and his father Orion will fight beside you.'},
   {t:'CUT HIM DOWN',s:'Chapters 6B and 7B',d:'Croxian Mascar dies in the dust of Karribassa. Orion will never forgive you.'}];
  const fOptR=i=>touch?[22,206+i*64,360,56]:[22,214+i*56,330,48];
  function openFate(i=0){row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id==='wanderer'));freeMode=false;fsel=i;fsure=-1;Route.b='';const ms=['croxian','wanderer','orion'];
@@ -541,7 +541,7 @@ function makeCampaign(U){ // U: what the menu lends us
  function fateHud(a){x.globalAlpha=a;const w=W(),L=34,R=Math.min(w,560),g=x.createLinearGradient(0,0,R,0);g.addColorStop(0,'rgba(2,4,10,.85)');g.addColorStop(.7,'rgba(2,4,10,.5)');g.addColorStop(1,'rgba(2,4,10,0)');x.fillStyle=g;x.fillRect(0,0,R,448);
   text(fNow()<0?'CHAPTER 5':'CHANGE YOUR CHOICE',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
   text('THE FATE OF CROXIAN MASCAR',L,78,{f:'Nostra',size:touch?21:24,fill:chrome(78,17),lw:6,track:1});rule(L,90,400);
-  para(fNow()<0?'Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His brother Orion is watching.':'You chose to '+FATE[fNow()?'B':'A']+'. You can change your mind: the chapters you have won stay won, and your path follows the new choice.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
+  para(fNow()<0?'Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His father Orion is watching.':'You chose to '+FATE[fNow()?'B':'A']+'. You can change your mind: the chapters you have won stay won, and your path follows the new choice.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
   FATE_OPT.forEach((o,i)=>{const[X,Y,bw,bh]=fOptR(i),on=i===fsel,red=i===1;
    plate(X,Y,bw,bh,on?{edge:red?'#ffb0a0':'#e8f6ff',top:red?'rgba(226,50,52,.95)':'rgba(44,120,236,.95)',bot:red?'rgba(110,10,20,.95)':'rgba(12,50,140,.95)'}:red?{edge:'#b4433f',top:'rgba(84,18,24,.9)',bot:'rgba(34,6,12,.92)'}:{});
    if(fNow()===i)text('Your choice',X+bw-14,Y+bh/2-1,{size:touch?14:13,al:'right',fill:GOLDT,lw:3});text(fsure===i?'CONFIRM: '+o.t:o.t,X+16,Y+bh/2-1,{f:'Nostra',size:touch?19:17,fill:on?'#fff':red?'#ffb9ae':'#b4c8dc',lw:4,track:.6});
