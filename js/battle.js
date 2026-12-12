@@ -332,7 +332,7 @@ function makeBattleRender(K,H){
   const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}H.actor(a.model,M,o)};
   /* the energy sword sits in the right fist, angled forward out of the grip */
   const hilt=(M,bm)=>{const h=bm.hand[1],l=bm.hand[0],g=bm.handR,d0=[g[6]-g[3]*.35,g[7]-g[4]*.35,g[8]-g[5]*.35],X=v=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2],M[1]*v[0]+M[5]*v[1]+M[9]*v[2],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]],b=X(h),d=V3.nrm(X(d0)),c=X(l);return{p:[b[0]+M[12],b[1]+M[13],b[2]+M[14]],d,l:[c[0]+M[12],c[1]+M[13],c[2]+M[14]]}};
-  P.use();for(const a of vis){const o=look(a);if(a.flash>0)o.glow=[a.flash*1.2,a.flash*1.1,a.flash];if(a.frz>0){o.tint=[.55,.8,1.25];o.glow=[.15,.35,.6];o.env=2}body(a,o)}
+  P.use();for(const a of vis){const o=look(a);if(a.wrath&&!a.dead){const k=.9+.4*Math.sin(t*5);o.glow=[k,.08,.04]}if(a.flash>0)o.glow=[a.flash*1.2,a.flash*1.1,a.flash];if(a.frz>0){o.tint=[.55,.8,1.25];o.glow=[.15,.35,.6];o.env=2}body(a,o)}
   /* afterimages */
   const gh=s.fx.filter(f=>f.kind==='ghost');if(gh.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);for(const f of gh){const k=1-f.t/f.life;body(f.a,{tint:f.col.map(v=>v*.5),glow:f.col.map(v=>v*.6*k),alpha:.55*k,em:0})}gl.depthMask(true);gl.disable(gl.BLEND)}
   /* light: lamps, mast beacons, beacons, items, glows under officers */
@@ -341,6 +341,8 @@ function makeBattleRender(K,H){
   for(const b of s.beacons){const k=b.own==='b'?[.25,.6,1.2]:[1.2,.22,.18],y=b.y+4.2+Math.sin(t*2+b.x)*.15;push(b.x,y,b.z,1.3,...k,.9);push(b.x,y,b.z,3.6,...k,.25);push(b.x,b.y+2,b.z,.7,...k,.35,0,3)}
   for(const it of s.items)push(it.x,it.y+.7+Math.sin(t*4+it.x)*.12,it.z,.55,.4,1,.5,.9);
   for(const a of vis)if(a.kind===1&&!a.dead)flat(a.x,a.gy+.09,a.z,1.4,...(a.side==='b'?[.2,.5,1.1]:[1.1,.25,.2]),.35);
+  for(const a of vis)if(a.wrath&&!a.dead){const k=.75+.25*Math.sin(t*5);flat(a.x,a.gy+.1,a.z,3.6*k,1.4,.12,.06,.6);push(a.x,a.gy+1.1,a.z,2.8,1.3,.1,.05,.34*k);push(a.x,a.gy+2.5,a.z,1.5*k,1.5,.16,.06,.6);push(a.x,a.gy+3.3,a.z,.7,1.6,.3,.12,.8*k);
+   for(let i=0;i<10;i++){const ph=(t*.7+i*.1)%1,an=i*2.4+t*1.3,r=.55+.25*Math.sin(i*1.7);push(a.x+Math.sin(an)*r,a.gy+ph*2.6,a.z+Math.cos(an)*r,.32*(1-ph)+.1,1.5,.2,.08,.9*(1-ph))}}
   for(const b of s.bolts){const k=b.col||(b.side==='b'?[.4,.7,1.2]:[1.2,.35,.2]),z0=b.big?2.4:1;for(let i=0;i<4;i++)push(b.x-b.vx*.012*i,b.y,b.z-b.vz*.012*i,(.28-i*.05)*z0,...k,.9)}
   for(const f of s.fx)if(f.kind==='meteor'){const k=f.t/f.life,h=12*(1-k);for(let i=0;i<6;i++)push(f.x+h*.25+i*.18,f.y+h+i*.7,f.z,.5-i*.06,...f.col,.9-i*.12);push(f.x,f.y+.1,f.z,1.2*k,...f.col,.5*k)}
   for(const a of vis)if(a.frz>0&&!a.dead)push(a.x,a.y+1,a.z,1.1,.5,.8,1.2,.35);
@@ -588,10 +590,13 @@ function makeBattle(U){
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
   /* who has to get where */
   s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:W0.you?0:150}}
+  /* a warlord the player must not fight: three times the strength, wrapped in a red aura (B.wrath) */
+  if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */
   s.intro=3.2;const lead=s.squads.find(q=>q.side==='r'&&q.u.lead).o,mine=s.p;
   if(bkey==='ross'){say(lead,'Garrison, to the bridges! Nobody crosses the crevasse tonight.');say(s.squads.find(q=>q.u.name==='Silas Brennan').o,'The ice bridges are the only way north, General. Lead and we follow.');say(mine,'Then follow me. We break Pike before that ferry sails.')}
   else if(bkey==='rossW'){say(s.squads.find(q=>q.u.name==='Rowan Pike').o,'Stay close to us! We will open the road to the pier.');say(lead,'Find the wanderer. I want them alive.');say(mine,'The ferry is at the end of that pier. I am getting on it.')}
+  if(B.wrath&&s.actors.some(a=>a.wrath))note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},' is far too strong to fight. Do not face him. Get to the ferry!');
   else if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
   else{if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
    const g=GREET[mine.model]&&GREET[mine.model][mine.army],boss=g&&s.squads.find(q=>q.side===mine.side&&q.o&&q.o.name===g[0]);if(boss&&boss.o!==mine)say(boss.o,g[1]);
@@ -618,7 +623,7 @@ function makeBattle(U){
 
  /* ----- hurting ----- */
  const mor=side=>side==='b'?s.mb:s.mr;
- function hurt(v,dmg,from,o={}){if(v.dead||(v.kind===2&&(s.latent>0||s.end)))return false;if(v.kind===2)dmg*=s.p.def;else if(from!==s.p)dmg*=v.kind===1?(s.runner&&s.runner.a===v?.06:.16):.6;v.hp-=dmg;v.flash=1;if(v.kind===2){s.gauge=Math.min(100,s.gauge+dmg*.25);s.shake=.25}
+ function hurt(v,dmg,from,o={}){if(v.dead||(v.kind===2&&(s.latent>0||s.end)))return false;if(from&&from.might)dmg*=from.might;if(v.kind===2)dmg*=s.p.def;else if(from!==s.p)dmg*=v.kind===1?(s.runner&&s.runner.a===v?.06:.16):.6;v.hp-=dmg;v.flash=1;if(v.kind===2){s.gauge=Math.min(100,s.gauge+dmg*.25);s.shake=.25}
   if(from===s.p){s.target=v;s.targetT=4;s.gauge=Math.min(100,s.gauge+(s.latent>0?0:1.6))}
   if(v.kind===2&&v.hp>0&&v.hp<v.max*.25&&!s.said.low){s.said.low=1;const l=dl('low');if(l)say(v,l)}
   if(o.kb){const dx=v.x-from.x,dz=v.z-from.z,l=Math.hypot(dx,dz)||1;v.vx=dx/l*o.kb;v.vz=dz/l*o.kb}if(o.frz&&v.kind!==2)v.frz=Math.max(v.frz||0,o.frz);
@@ -791,6 +796,7 @@ function makeBattle(U){
  function rules(dt){const F=s.F,p=s.p;
   s.clock-=dt;for(const[m,txt]of[[600,'10 minutes'],[300,'5 minutes'],[60,'1 minute']])if(s.clock<m&&!s.warn[m]){s.warn[m]=1;note({t:B.clockName.replace(/ in$/,''),c:'r'},' in '+txt+'!')}
   if(s.clock<=0){s.clock=0;finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
+  {const w=s.actors.find(a=>a.wrath&&!a.dead);if(w&&!s.p.dead&&w.side!==s.p.side&&dist(w,s.p)<20&&s.t>(s.wrathT||0)){s.wrathT=s.t+25;note({t:'WARNING: ',c:'r'},{t:w.name,c:'r'},' will wreck you. Do not fight him. Get away!');sfx('meet')}}
   if(s.runner){const a=s.runner.a,g=F.TR.goal;if(!a.dead&&Math.hypot(a.x-g[0],a.z-g[1])<3.5){if(s.runner.lose)finish(false,B.goalLose||'The wanderer reached the ferry.');else finish(true,s.runner.you?(B.goalWin||'You made it aboard. The ferry casts off into the dark.'):(B.goalWinOther||'The wanderer made it aboard. The ferry casts off into the dark.'))}
    if(s.runner.lose&&!a.dead&&!s.said.near&&Math.hypot(a.x-g[0],a.z-g[1])<70){s.said.near=1;const m=s.squads.find(q=>q.side===p.side&&!q.u.you&&q.o&&!q.o.dead);if(m&&!B.goalWord)say(m.o,'General! The wanderer is nearly at the pier!')}}
   /* morale news */

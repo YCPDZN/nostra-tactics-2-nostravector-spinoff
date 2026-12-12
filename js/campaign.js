@@ -40,11 +40,14 @@ BATTLES.rossW=(R=>({name:R.name,when:R.when,clock:R.clock,clockName:R.clockName,
   blue:R.red,red:R.blue,lists:['The Federation','Terra Imperia'],key:['Federation','Terra Imperia'],
   units:[...R.units.filter(u=>u.side==='r'),...R.units.filter(u=>u.side==='b')].map(u=>({...u,side:u.side==='b'?'r':'b',you:u.model==='wanderer'?1:0})),
   beacons:R.beacons.map(([x,z,b])=>[x,z,b?0:1]),
-  victory:['The wanderer reaches the ferry.','Defeat General Croxian Mascar.'],
+  victory:['The wanderer reaches the ferry.'],
   defeat:['The wanderer falls.','The ferry sails without you.'],
+  /* from this side Croxian is the field's unbeatable warlord: a red aura, three times the strength, and beating him wins nothing */
+  win:'goal',wrath:{name:'Croxian Mascar',might:3},
   intro:['James Brown found you collapsing on the Antarctic ice and kept you alive through the blizzard. At the ferry pier he turned on you, and you put him in the sea.',
    'He was meant to hand you to Terra Imperia. Now their general, Croxian Mascar, holds the pier, and the last ferry north is tied up behind him.',
-   'Captain Rowan Pike will not hand a survivor over to Terra Imperia. Cross the ice bridges with his garrison, break through to the pier, and get aboard before the ferry sails.'],
+   'Captain Rowan Pike will not hand a survivor over to Terra Imperia. Cross the ice bridges with his garrison, break through to the pier, and get aboard before the ferry sails.',
+   'Do not fight Croxian Mascar. He is far stronger than you, and he will cut you down. Go around him and make for the ferry.'],
   gear:{weapon:'Survival knife',about:'Short, quick and always to hand. You will have to get close, so do not let them surround you.',stats:[['Attack',.48],['Reach',.22],['Speed',.92],['Defence',.40]]},
   foe:1,  /* Croxian speaks as the enemy here: his name is shown in red */
   /* the confrontation again, seen from where the wanderer stands; Croxian's lines are the same recordings */
