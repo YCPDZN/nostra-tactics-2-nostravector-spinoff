@@ -3,7 +3,7 @@
    the enemy you are striking top left, your portrait, health and Latent Power gauge bottom left, the K.O. count bottom right, and
    news of the battle crosses a band low on the screen. Meeting an enemy officer cuts to a short letterboxed scene.
    The field is the briefing map at full size: map units -1..1 become metres times FIELD_SC; heights are map heights x 40. */
-const FIELD_SC=150,FIELD_N=300;
+const FIELD_SC=150,FIELD_N=300,MOR=8;  /* morale is out of eight stars, as on the briefing */
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
@@ -564,8 +564,8 @@ function makeBattle(U){
    const k=b.units.filter((v,j)=>j<i&&v.side===u.side&&!v.lead&&!v.you&&v.model!=='wanderer').length,mine=u.side==='b',me=b.units.find(v=>v.you);
    const q={u,side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:mine,
     wait:u.lead||u.you||u.model==='wanderer'?1e9:mine?28+k*22+Math.random()*8:k%2===0?1e9:70+k*35,goal:mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
-   const hpO=(220+u.morale*110)*(u.lead?1.5:1);
-   q.o=u.you?man({kind:2,side:u.side,model:u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:u.morale}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:u.morale,lead:u.lead});
+   const hpO=(220+u.morale*110)*(u.lead?1.5:1);q.mo=clamp(u.morale|0,1,MOR);q.cmd=u.sub||u.name;
+   q.o=u.you?man({kind:2,side:u.side,model:u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead});
    const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
     q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf(u),k),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
@@ -576,8 +576,8 @@ function makeBattle(U){
    for(const name of u.officers){if(onField.has(name))continue;onField.add(name);const om=OFFICER_MODEL[name],model=om&&CAST_OK(om[0])?om[0]:'trooper',rank=om?om[1]:'Officer',st=Math.max(1,(u.morale|0)-1);
     const a=P.home[1]===undefined?0:k*1.9+.6,r=7+(k%2)*2.5,[hx,hz]=F.free(P.home[0]+Math.sin(a)*r,P.home[1]+Math.cos(a)*r),face=P.o?P.o.yaw:0;
     const q={u:{name,rank,side:u.side,army:u.army,morale:st,troops:.4,officers:[]},side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:P.hunt,
-     wait:u.you?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal};
-    const hp=(om?320:160)+st*60;q.o=man({kind:1,side:u.side,model,army:u.army,name,rank,x:hx,z:hz,yaw:face,ry:face,hp,max:hp,sq:q,spd:3.9,stars:st,sub:1});
+     wait:u.you?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal,top:s.squads.indexOf(P),cmd:P.cmd};
+    const hp=(om?320:160)+st*60;q.o=man({kind:1,side:u.side,model,army:u.army,name,rank,x:hx,z:hz,yaw:face,ry:face,hp,max:hp,sq:q,spd:3.9,stars:P.mo,sub:1});
     for(let j=0;j<4;j++){const aa=j/4*6.2832,ox=Math.sin(aa)*2.2,oz=Math.cos(aa)*2.2,[mx,mz]=F.free(hx+ox,hz+oz);q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf({model}),j),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:j===3,spd:4.5+Math.random()*.4}))}
     s.squads.push(q);k++}}
   for(const a of s.actors)a.style=styleOf(a.model);
@@ -626,10 +626,15 @@ function makeBattle(U){
   if(v.kind===2){if(!v.act||v.act.k!=='c'){v.act=null;v.hurt=.3}}else if(v.kind!==1||Math.random()<.6){v.hurt=.32;v.atk=0}
   if(from===s.p||v.kind===2)fx('stars',v.x,v.y+2.05,v.z,{life:.55});
   if(v.hp<=0)die(v,from);return true}
+ /* morale out of eight, as the briefing showed it: a unit's leader and its sub officers share their unit's.
+    Losing an officer costs the unit heart, beating one gives it heart, and an army that loses its commander loses heart everywhere */
+ const topQ=q=>q&&(q.top>=0?s.squads[q.top]:q),lift=(q,d)=>{const t=topQ(q);if(!t||t.mo==null)return;t.mo=clamp(t.mo+d,1,MOR);for(const a of s.actors)if(a.kind&&topQ(a.sq)===t)a.stars=t.mo};
  function die(v,from){if(s.target===v)s.targetT=Math.min(s.targetT,1.1);/* the beaten officer's panel shows the empty bar, then goes */v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=v.side==='b'?'mb':'mr',L1=v.side==='b'?'mr':'mb';
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
-  if(v.kind===1){const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
+  if(v.kind===1){lift(v.sq,v.sub?-1:-2);if(from&&from.side!==v.side)lift(from.sq,1);
+   if(v.lead){const seen=new Set();for(const q of s.squads){const t=topQ(q);if(!t||t.mo==null||seen.has(t))continue;seen.add(t);if(t!==topQ(v.sq))lift(t,t.side===v.side?-1:1)}}
+   const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
    /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
@@ -925,8 +930,10 @@ function makeBattle(U){
  function targetHud(){const a=s.target,X=14,Y=touch?84:12,sz=58,k=Math.min(1,s.targetT*2);x.globalAlpha=k;face2(X,Y,sz,a,a.side==='b'?RIM.b:RIM.r);
   const nx=X+sz+4,g=x.createLinearGradient(nx,0,nx+290,0);g.addColorStop(0,'rgba(220,232,246,.8)');g.addColorStop(.75,'rgba(220,232,246,.45)');g.addColorStop(1,'rgba(220,232,246,0)');x.fillStyle=g;x.fillRect(nx,Y+16,290,40);
   barH(nx+8,Y+5,220,8,a.hp/a.max,'#ff7a6a','#a8141c');const nmT=a.kind===1?a.name:(RACE_NAME[RACE_OF[a.model]]||(a.army==='fed'?'Federation':'Imperial'))+(a.gun?' Gunner':' Trooper');
-  text(nmT,nx+14,Y+34,{f:'HerosIt',size:17,fill:'#5c1a3a',lw:0,sh:false});text(a.kind===1?a.rank:'Private',nx+14,Y+52,{f:'HerosIt',size:15,fill:'#5c1a3a',lw:0,sh:false});
-  const n=a.kind===1?Math.min(5,Math.ceil(a.stars/1.6)):1;for(let i=0;i<n;i++)star(nx+190+(i%3)*11,Y+28+(i/3|0)*10,5.5,GOLD);x.globalAlpha=1}
+  /* the commander on top, then the one you are fighting: a leader twice over, a sub officer under their leader, a soldier under whoever leads them */
+  const cmd=a.sq&&a.sq.cmd,top=topQ(a.sq),n=Math.min(MOR,top&&top.mo!=null?top.mo:a.kind===1?a.stars|0:1);
+  text(cmd||nmT,nx+14,Y+34,{f:'HerosIt',size:17,fill:'#5c1a3a',lw:0,sh:false});text(cmd?(a.kind===1?a.name:nmT):a.kind===1?a.rank:'Private',nx+14,Y+52,{f:'HerosIt',size:15,fill:'#5c1a3a',lw:0,sh:false});
+  for(let i=0;i<n;i++)star(nx+200+(i%4)*11,Y+28+(i>>2)*10,5.5,GOLD);x.globalAlpha=1}
  function koHud(){const w=W(),cx=w-50,cy=touch?224:394,r=touch?24:30;
   if(!touch){const g=x.createLinearGradient(w-230,0,cx,0);g.addColorStop(0,'rgba(230,120,40,0)');g.addColorStop(1,'rgba(230,120,40,.95)');x.fillStyle=g;x.fillRect(w-230,cy+8,180,3)}
   const q=x.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);q.addColorStop(0,'#ffb070');q.addColorStop(.45,'#b8501c');q.addColorStop(1,'#3a1206');x.fillStyle=q;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#1a0602';x.stroke();
