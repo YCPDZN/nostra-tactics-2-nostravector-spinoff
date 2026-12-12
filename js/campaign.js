@@ -245,6 +245,9 @@ BATTLES.mercury={name:'THE IMPERARCH IS DEAD',title:'The Imperarch is Dead',when
   ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[.24,.60],model:'darius',morale:7,troops:1,officers:['Josiah Williams II']}),
   ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[-.30,.52],model:'hak',morale:7,troops:.9,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']}),
   ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.46,.40],model:'vishara',morale:7,troops:.8,officers:['Nyrexia Erisconos']}),
+  /* a reinforcement nobody expected: he marches in from the north once the battle turns, or after four minutes */
+  ALLY({name:'The Traveller',rank:'Stranger from beyond Sol',pos:[.10,.90],model:'traveller',race:'grek',morale:7,troops:.8,officers:[],
+   late:{t:240,kills:3,note:' has come out of the heat haze, with soldiers no one here has seen before!',say:'I have walked a long way to stand with you, wanderer. Show me the Imperarch.'}}),
   FOE({name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,-.70],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Drusilla Kade','Felix Morrow']}),
   FOE({name:'Silas Brennan',rank:'Praetorian',pos:[0,-.50],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']}),
   FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.34,-.36],model:'trooper',morale:4,troops:.9,officers:[]}),
@@ -257,17 +260,17 @@ BATTLES.mercury={name:'THE IMPERARCH IS DEAD',title:'The Imperarch is Dead',when
  intro:['Terra Imperia occupied Earth, and Josiah Williams I died in New London when it fell. His son, Josiah Williams II, has come to Mercury to answer for him.',
   'Thomas Hawthorne commands what is left of his empire from a bunker in the Caloris Basin, under the biggest sun in Sol.',
   'Cross the lava fields with every ally you have made, break the Praetorians, and bring down the Grand Imperarch.'],
- gear:WANDERER_GEAR(),open:[['Thomas Hawthorne','Rules exist to protect our own. Today, we enforce them.'],['Josiah Williams II','For my father. For New London.'],['you','It ends here.']],
+ gear:WANDERER_GEAR(),open:[['Thomas Hawthorne','Do you trust your allies, wanderer? Look at them. Really look.'],['Thomas Hawthorne','Your Hak is a butcher. Ask him what he was before he went blind. Ask him how many he put in the ground.'],['Thomas Hawthorne','And Ancin. Ancin smiles at you the way a man smiles at a tool he has not finished using.'],['Thomas Hawthorne','You think you came here to end a tyrant. You came here because someone pointed you at me.'],['Thomas Hawthorne','Go on, then. Kill me. And watch which of them picks up my crown.'],['Thomas Hawthorne','SOL IS MINE! MINE! MINE!']],
  meet:{'Thomas Hawthorne':'You crossed the whole of Sol to find me, wanderer. Was it worth it?'},
  epitaph:{wanderer:['The wanderer falls on Mercury. Hawthorne steps over the body and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
  cardCam:{e:[[26,14,32],[20,11,26]],l:[0,6,-42]},
  scene:[['wanderer',0,4,Math.PI],['orion',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-5,0],...RANKS(-10)],
  cut:[
   {d:4.6,cam:WIDE(),wind:.8},
-  {by:'thomas',foe:1,d:7.0,say:'You crossed the whole of Sol to find me, wanderer. On Mercury, where nothing grows and nothing hides.',cam:CU(0,-5,0,4,{h:1.68}),card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
-  {by:'josiah2',foe:0,d:7.4,say:'Terra Imperia took Earth, and my father with it. I am Josiah Williams, and I have come for you.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
-  {by:'orion',foe:0,d:4.6,say:'It ends here, Tom. No more speeches.',cam:CU(-1.9,4.6,0,-5,{h:1.74})},
-  {by:'thomas',foe:1,d:6.2,say:'Then come, Orion. Let us see which of us the war made stronger.',cam:CU(0,-5,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]};
+  {by:'thomas',foe:1,v:'final_1',d:7.11,say:'You crossed the whole of Sol to find me, wanderer. On Mercury, where nothing grows and nothing hides.',cam:CU(0,-5,0,4,{h:1.68}),card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
+  {by:'josiah2',foe:0,v:'final_2',d:7.5,say:'Terra Imperia took Earth, and my father with it. I am Josiah Williams, and I have come for you.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
+  {by:'orion',foe:0,v:'final_3',d:4.6,say:'It ends here, Tom. No more speeches.',cam:CU(-1.9,4.6,0,-5,{h:1.74})},
+  {by:'thomas',foe:1,v:'final_4',d:6.2,say:'Then come, Orion. Let us see which of us the war made stronger.',cam:CU(0,-5,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]};
 
 /* ---------- the Wanderer's campaign forks after Chapter 5: spare Croxian Mascar (6A, 7A) or cut him down (6B, 7B) ---------- */
 /* 6B: the same fight for Eris, but Croxian is dead and Orion has walked away */
@@ -406,6 +409,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.scene||null;dim=.30;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
   if(scr==='cut'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.scene||null;dim=0;shot=-1;Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
+ const pm={view:'map',units:[],beacons:[],cam:{e:[0,3,4],l:[0,0,0],f:34}};  /* the briefing's war table, shown behind the pause screen */
  const stopVoice=()=>Sound.shut();
  /* a shot's voice: a number is one of Croxian's pier lines, a name is any file in assets/voice */
  const voiceSrc=v=>'assets/voice/'+(typeof v==='number'?'croxian_pier_'+v:v)+'.mp3',say=v=>Sound.say(voiceSrc(v));
@@ -438,7 +442,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a unit's named officers (Orion and Nico under the Wanderer, say) can be played too: they take the field in their own place, under their own commander */
  /* anyone named in the other army can cross over: they leave it, and fight on your side under your commander */
  const named=m=>m&&!generic(m);
- const defectors=b=>b.units.filter(u=>u.side==='r').flatMap(u=>[...(named(u.model)?[{name:u.name,rank:u.rank,model:u.model,from:u.name}]:[]),
+ const defectors=b=>b.units.filter(u=>u.side==='r'&&!u.late).flatMap(u=>[...(named(u.model)?[{name:u.name,rank:u.rank,model:u.model,from:u.name}]:[]),
    ...(u.officers||[]).filter(n=>OFFICER_MODEL[n]&&named(OFFICER_MODEL[n][0])&&!b.units.some(v=>v.name===n)).map(n=>({name:n,rank:OFFICER_MODEL[n][1],model:OFFICER_MODEL[n][0],from:u.name,off:1}))])
   .map(o=>{const left=crossOver(b,o);return{...o,morale:o.model==='thomas'||o.model==='orion'||o.model==='vishara'?7:6,troops:.6,officers:[],defect:1,...(left?{}:{locked:'The other army would have nobody left to fight.'})}});
  /* the other army without the defector: their unit passes to its first officer, or is gone; returns the new units, the name that replaces theirs (if any), or null if nobody is left */
@@ -449,7 +453,7 @@ function makeCampaign(U){ // U: what the menu lends us
    else{units.splice(i,1);if(u.lead){const nx=units.find(v=>v.side==='r');if(!nx)return null;nx.lead=1;heir=nx.name}}}
   return units.some(v=>v.side==='r')?{units,heir}:null}
  const officersOf=(b,u)=>(u.officers||[]).filter(n=>OFFICER_MODEL[n]&&!generic(OFFICER_MODEL[n][0])&&!b.units.some(v=>v.name===n)).map(n=>{const m=OFFICER_MODEL[n][0];return{name:n,rank:OFFICER_MODEL[n][1],model:m,morale:m==='thomas'||m==='orion'||m==='vishara'?7:6,troops:.6,officers:[],officer:1,owner:u.name}});
- const fArmy=()=>fa?'fed':'ti',fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b').flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ const fArmy=()=>fa?'fed':'ti',fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
@@ -497,7 +501,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(CAMPAIGNS[row].id==='wanderer'&&m>=ROOT.length&&!Route.b&&!Progress.branch()){openFate(0);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;goto('card',.6)}
  /* the units listed in the briefing: someone serving under another unit is one of its officers, not a unit of their own */
  const isSub=u=>!!u.sub&&B.units.some(v=>v.name===u.sub&&v.side===u.side);
- const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side&&!isSub(B.units[i]));
+ const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side&&!isSub(B.units[i])&&!B.units[i].late);
  function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of '+MORALE+'.')}
  function press(){const b=BTN[item];fx('ok');
   if(b==='UNIT INFO'){{const me=B.units.find(u=>u.you);unit=Math.max(0,B.units.findIndex(u=>me&&isSub(me)?u.name===me.sub&&u.side===me.side:u.you))}panel='units';s.focus=unit;tell('Unit info. '+B.units[unit].name)}
@@ -608,29 +612,29 @@ function makeCampaign(U){ // U: what the menu lends us
     The wanderer gets away in the pod; then the black ship's bridge, and who sent it. 7A: Darius Ancin. 7B: Orion Mascar ---------- */
  const ENDS={
   mercury:{who:'darius',name:'DARIUS ANCIN',pose:'steeple',lines:[
-   ['mid','Just as I planned.',3.6],
-   ['mid','For long enough, I have dealt with loud people such as Hawthorne, and now this wanderer comes strolling in.',7.2],
-   ['close','Thomas Hawthorne was a liability from the day he took office under me. A war hero who never noticed the war was over.',7],
-   ['mid','He snarled at every xeno who landed on Earth and called it patriotism. He was an animal, and animals do not know when they are being kept.',7.6],
-   ['mid','For years I kept him on a chain. An animal on a chain is useful: it frightens the neighbours, and it eats whatever you throw it.',7.2],
-   ['close','But an animal that slips its chain must be put down. Now he lies dead on Mercury, and no one will ever ask who held the leash.',7.4],
-   ['close','Do you know how long I have waited to watch this happen? A very long time.',5.6],
-   ['mid','If Eris can be broken, who is to say the Grek cannot be? Or the Chompy, for that matter.',6.4],
-   ['close','After all, the Grek capital sits in the middle of a supermassive black hole. Carax, it is called.',6.8],
-   ['close','Lead me there, Am Grek. I long to see that world fall under a human’s hands.',6.4],
-   ['xclose','It is a Crown Jewel.',4],
-   ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6],
-   ['xclose','Me.',3.4]]},
+   ['mid','Just as I planned.',3.6,'darius_end_1'],
+   ['mid','For long enough, I have dealt with loud people such as Hawthorne, and now this wanderer comes strolling in.',8.13,'darius_end_2'],
+   ['close','Thomas Hawthorne was a liability from the day he took office under me. A war hero who never noticed the war was over.',8.55,'darius_end_3'],
+   ['mid','He snarled at every xeno who landed on Earth and called it patriotism. He was an animal, and animals do not know when they are being kept.',9.98,'darius_end_4'],
+   ['mid','For years I kept him on a chain. An animal on a chain is useful: it frightens the neighbours, and it eats whatever you throw it.',9.33,'darius_end_5'],
+   ['close','But an animal that slips its chain must be put down. Now he lies dead on Mercury, and no one will ever ask who held the leash.',9.83,'darius_end_6'],
+   ['close','Do you know how long I have waited to watch this happen? A very long time.',6.3,'darius_end_7'],
+   ['mid','If Eris can be broken, who is to say the Grek cannot be? Or the Chompy, for that matter.',7.19,'darius_end_8'],
+   ['close','After all, the Grek capital sits in the middle of a supermassive black hole. Carax, it is called.',7.81,'darius_end_9'],
+   ['close','Lead me there, Am Grek. I long to see that world fall under a human’s hands.',6.77,'darius_end_10'],
+   ['xclose','It is a Crown Jewel.',4.0,'darius_end_11'],
+   ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6.22,'darius_end_12'],
+   ['xclose','Me.',3.4,'darius_end_13']]},
   mercuryB:{who:'orion',name:'ORION MASCAR',outfit:'ti',red:1,pose:'cross',lines:[
    ['mid','They’re gone…',4.2],
    ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',6.6]]}};
  let endKey='mercury',enI=-1,enBoom=0;
  const endNext=()=>!freeMode&&!!ENDS[fightKey]&&CAMPAIGNS[row]&&CAMPAIGNS[row].id==='wanderer';
  /* the whole ending as one list of shots: the fight outside (ENDING.shots), then the bridge, then the last card */
- const endShots=()=>{const E=ENDS[endKey];return[...ENDING.shots.map(c=>({...c,out:1})),{d:4.2,b:'pan'},...E.lines.map(([b,say,d])=>({d,b,say,by:E.name,red:E.red})),{d:5,b:'mid',fin:1}]};
+ const endShots=()=>{const E=ENDS[endKey];return[...ENDING.shots.map(c=>({...c,out:1})),{d:4.2,b:'pan'},...E.lines.map(([b,say,d,v])=>({d,b,say,v,by:E.name,red:E.red})),{d:5,b:'mid',fin:1}]};
  function endDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;st.outfit=null;goto('select',.6)}
  function endFrame(dt,t){const L=endShots();let a=0,i=0;while(i<L.length-1&&t>a+L[i].d){a+=L[i].d;i++}const c=L[i];
-  if(i!==enI){enI=i;tell(c.cap?c.cap+(c.sub?'. '+c.sub:''):c.say?(c.by?c.by+': ':'')+c.say:c.fin?'To be continued.':'')}
+  if(i!==enI){enI=i;if(c.v)say(c.v);tell(c.cap?c.cap+(c.sub?'. '+c.sub:''):c.say?(c.by?c.by+': ':'')+c.say:c.fin?'To be continued.':'')}
   if(c.out){st.set={space:1,empty:1,t};st.shot=c.cam(t)}else{st.set={bridge:1,t:t-a};st.shot=ENDING.bcam(c.b,t-a,S.def(st.who).height||1.8)}
   if(!enBoom&&t>ENDING.ARRIVE){enBoom=1;fx('meet')}if(enBoom===1&&t>ENDING.FIRE){enBoom=2;fx('capture')}if(enBoom===2&&t>ENDING.BOOM){enBoom=3;fx('lose')}
   if(t>a+c.d-.2&&i===L.length-1&&!then)endDone()}
@@ -667,7 +671,17 @@ function makeCampaign(U){ // U: what the menu lends us
    if(i!==shot){shot=i;if(c.v)say(c.v);s.wind=c.wind||1.1;s.clook=c.look||0;if(c.v===5)fx('ok');if(c.say)tell(speaker(c)+': '+c.say)}
    s.cam={e:mix3(c.cam[0],c.cam[1],k),l:mix3(c.cam[2],c.cam[3],k),f:c.cam[4]};s.men=c.men?sstep(.8,2.6,t-a):0;s.glint=c.glint?Math.max(0,Math.sin(clamp((t-a-c.d)/1.1)*Math.PI)):0;
    if(t>a+len(c)-.45&&i===B.cut.length-1&&!then)goto('brief',.5)}
-  if(scr==='battle')BT.frame(dt,now);
+  if(scr==='battle'){BT.frame(dt,now);
+   /* paused: the war table from the briefing, turning slowly, with each standing commander's standard where they are now and the beacons in their owners' colours */
+   const bs=BT.s;if(bs&&bs.paused&&!bs.end&&bs.F){const SC=bs.F.SC,wide=W()>700?.12:0;pm.set=B.set||'ross';pm.focus=-1;pm.yaw=0;if(!calm)pm.rotT=(pm.rotT==null?.35:pm.rotT)+dt*.05;pm.rot=pm.rotT==null?.35:pm.rotT;
+    /* everyone standing: you, every commander and every officer, where they are now */
+    pm.units=bs.squads.filter(q=>q.u&&q.u.name&&!q.guard&&q.o&&!q.o.dead).map(q=>({name:q.u.name,rank:q.u.rank,side:q.side,army:q.u.army||q.o.army,model:q.o.model,lead:!!(q.u.lead&&B.units.includes(q.u)),you:q.o===bs.p,officers:[],pos:[q.o.x/SC,q.o.z/SC],q}));
+    pm.beacons=bs.beacons.map(b=>[b.x/SC,b.z/SC,b.own===bs.p.side?1:0]);
+    /* unit info: the map closes in on the chosen unit, as on the briefing, and its portrait goes in the card */
+    const ui=BT.uiPortrait(),f=ui?pm.units.findIndex(u=>u.q===ui.q):-1,u=f>=0?pm.units[f]:null;pm.focus=f;pm.portrait=u?{rect:ui.rect}:null;if(ui)pm.rot=0;
+    const E=u?[u.pos[0]*1.2,1.95,u.pos[1]*1.2+1.45]:[-.50-wide,2.95,4.65],L=u?[u.pos[0]*1.2,0,u.pos[1]*1.2+.16]:[-.50-wide,-.10,0];
+    pm.cam={e:pm.e0?pm.cam.e.map((v,i)=>e(v,E[i],5)):E,l:pm.e0?pm.cam.l.map((v,i)=>e(v,L[i],5)):L,f:34};pm.e0=1;st.stage=pm}
+   else if(bs&&st.stage!==bs){st.stage=bs;pm.e0=0}}
   if(scr==='chan')chanFrame(dt,t,e);
   if(scr==='end')endFrame(dt,t);
   if(scr==='fate'){const k=ez(Math.min(1,t/14));s.cam={e:mix3([3.6,1.72,2.4],[3.15,1.62,1.85],k),l:mix3([-.9,1.15,-.6],[-.8,1.2,-.7],k),f:30}}
@@ -730,7 +744,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){const n=cItems().length+!touch;if(X<24||X>400)return null;for(let i=0;i<n;i++)if(Math.abs(Y-cRY(i)+5)<cSp()/2)return['crow',i];return null}
   if(scr==='fate'){for(let i=0;i<2;i++)if(inR(X,Y,fOptR(i)))return['fopt',i];return null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
-  if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if(isSub(B.units[i]))continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
+  if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if(isSub(B.units[i])||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
  function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
  function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else if(X>290&&fPick()&&!fPick().locked&&dressList(fPick().model).length>1)fDress(1);else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
