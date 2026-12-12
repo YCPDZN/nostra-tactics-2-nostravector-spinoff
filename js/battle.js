@@ -6,7 +6,7 @@
 const FIELD_SC=150,FIELD_N=300;
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
- 'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris']};
+ 'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris']};
 /* every model a battle will need: its units, and the named officers under them */
 const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
 
@@ -124,6 +124,14 @@ const STYLE={
    ()=>kf(p,k,[['rUp',[-.4,0,-1.4],[-.4,0,-1.4]],['lUp',[-.4,0,1.4],[-.4,0,1.4]],['head',[0,0,0],[-.2,0,0]]])][i]()},
   chg(p,k){stance(p,1.3);kf(p,k,[['spine',[.6,0,0],[.15,0,0]],['rUp',[-1.0,0,-.2],[-1.55,0,.1]],['lUp',[-1.0,0,.2],[-1.55,0,-.1]],['rFore',[-.8,0,0],[0,0,0]],['lFore',[-.8,0,0],[0,0,0]]])},
   lpPose(p,t){stance(p,.8);const a=Math.sin(t*28);Pose.add(p,'rUp',-1.55+.15*a,.6*Math.sin(t*3),-.05);Pose.add(p,'lUp',-1.55-.15*a,.6*Math.sin(t*3+2),.05);Pose.add(p,'chest',0,.5*Math.sin(t*3),0)}},
+ /* Josiah Williams I: the service rifle he made every soldier carry. Aimed bursts, the butt up close, and a grenade to end it */
+ rifle:{lp:'Final Order',col:[1.3,1.0,.38],
+  hits:[{at:.4,r:.95,arc:1.1,mul:1,kb:3.2,sw:[.35,-.35],lunge:2},{at:.32,proj:{n:3,spread:.045,speed:38,mul:.5}},{at:.32,proj:{n:3,spread:.045,speed:38,mul:.5}},{at:.45,r:1,arc:1,mul:1.05,kb:5,lunge:2.5,shell:{n:1,d:7,r:3.2,mul:1.4},long:1.2}],
+  atk(p,i,k){stance(p,.7);[()=>kf(p,k,[['rUp',[-1.0,0,-.7],[-1.4,0,.15]],['rFore',[-1.2,0,0],[-.4,0,0]],['lUp',[-.9,0,.3],[-1.2,0,.2]],['lFore',[-1.2,0,0],[-.8,0,0]],['chest',[0,.6,0],[0,-.45,0]]]),
+   ()=>{aim(p);Pose.add(p,'chest',.08*Math.sin(k*40))},()=>{aim(p);Pose.add(p,'chest',.08*Math.sin(k*40))},
+   ()=>kf(p,k,[['rUp',[.3,0,-.3],[-2.4,0,-.2]],['rFore',[-1.4,0,0],[-.2,0,0]],['lUp',[-1.2,0,.3],[-.6,0,.4]],['spine',[-.15,0,0],[.3,0,0]]])][i]()},
+  chg(p,k){stance(p,.8);kf(p,k,[['rUp',[.4,0,-.3],[-2.6,0,-.25]],['rFore',[-1.5,0,0],[-.2,0,0]],['lUp',[-1.3,0,.2],[-1.0,0,.4]],['spine',[-.2,0,0],[.35,0,0]]])},
+  lpPose(p,t){stance(p,.8);aim(p);Pose.add(p,'chest',.06*Math.sin(t*36))}},
  /* Darius Ancin: a riot shield of hard light and a baton; he protects, and what he protects heals */
  bulwark:{lp:'Rebuild',col:[.45,1.3,.85],
   hits:[{at:.4,r:1,arc:1.1,mul:.95,kb:3.5,sw:[.4,-.4],lunge:2},{at:.4,r:1,arc:1.1,mul:.95,kb:3.5,sw:[-.4,.4],lunge:2},{at:.42,r:1.25,arc:.9,mul:1.15,kb:8,lunge:6.5},{at:.5,nova:{r:3.8,mul:1.05},kb:7,up:3,long:1.3}],
@@ -141,7 +149,7 @@ const STYLE={
    ()=>kf(p,k,[['rUp',[-.6,0,-.4],[-.5,0,-1.5]],['lUp',[-.6,0,.4],[-.5,0,1.5]],['head',[0,0,0],[-.3,0,0]]])][i]()},
   chg(p,k){stance(p,.5);kf(p,k,[['lUp',[-2.9,0,.2],[-1.0,0,.6]],['rUp',[-2.9,0,-.2],[-1.0,0,-.6]],['spine',[-.2,0,0],[.25,0,0]]])},
   lpPose(p,t){Pose.add(p,'lUp',-2.8,0,.45);Pose.add(p,'rUp',-2.8,0,-.45);Pose.add(p,'lFore',-.2);Pose.add(p,'rFore',-.2);Pose.add(p,'spine',-.2);Pose.add(p,'head',-.45);p.o[1]+=.05+.03*Math.sin(t*3)}}};
-const STYLE_OF={croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark'};
+const STYLE_OF={croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark',josiah:'rifle'};
 const styleOf=m=>STYLE[STYLE_OF[m]||'trooper'];
 /* gear the renderer draws on top of the model: blades in the right fist, a shield on the left arm, a reactor in the chest */
 const SWORD={orion:{len:1.05,col:[.4,.8,1.5],w:1},malia:{len:.85,col:[.8,.85,1],w:.38},darius:{shield:1,col:[.45,1.3,.85]},james:{heart:1,col:[1.45,.28,.22]}};
@@ -163,6 +171,9 @@ const PERSONA={
  /* Lady Luck: easy hip-shot stance, hand resting on her holster, a pistol twirled now and then */
  nico:{idle(p,t){const w=win_(t,6,1.1);A_(p,'lUp',.12,0,.12);A_(p,'lFore',-.35);A_(p,'spine',0,-.06,-.05);A_(p,'head',0,.08,-.12);A_(p,'rUp',-.3*w,0,-.05);A_(p,'rFore',-.6-.7*w,0,0);A_(p,'rHand',0,w*6.28,0)},
   run(p){A_(p,'head',0,0,-.08);p.o[1]+=.01}},
+ /* the old chief of command: a soldier's stance he learned behind a desk, chin up, looking over the field as if it were a map */
+ josiah:{idle(p,t){const w=win_(t,9,2.6);A_(p,'spine',-.05);A_(p,'head',-.09,.3*w-.15*win_(t+4.5,9,2.6));A_(p,'lUp',.45,0,.1);A_(p,'lFore',-1.2);A_(p,'rUp',-.2,0,-.08);A_(p,'rFore',-.7);A_(p,'lThigh',-.03,0,.06);A_(p,'rThigh',.03,0,-.06)},
+  run(p){A_(p,'spine',-.04);A_(p,'rFore',-.4)}},
  /* the President: arms folded, feet planted wide, patient */
  darius:{idle(p,t){A_(p,'lUp',-.6,0,-.28);A_(p,'lFore',-1.75);A_(p,'rUp',-.6,0,.28);A_(p,'rFore',-1.75);A_(p,'lThigh',0,0,.07);A_(p,'rThigh',0,0,-.07);A_(p,'head',.05*Math.sin(t*.7))}},
  /* the Emperor who learned to rule by listening: head turned to catch every sound, hands resting forward */
@@ -348,14 +359,17 @@ function makeBattle(U){
   malia:{ti:['Croxian Mascar','Malia. I wondered when you would catch up. Take the left; I have the right.'],fed:['Rowan Pike','General de Toro? A Terra Imperia general, on our side of the bridges?']},
   james:{ti:['Croxian Mascar','Pontifex Brown. Hawthorne said you would be waiting on the ice.'],fed:['Rowan Pike','James Brown, the explorer! Good to have a friendly face out here.']},
   nico:{ti:['Croxian Mascar','Lady Luck. Fight well, and I will forget whose company you keep.'],fed:['Rowan Pike','Lady Luck herself! Garrison, we have just got lucky.']},
-  darius:{ti:['Croxian Mascar','President Ancin, with Terra Imperia. Have you finally seen sense?'],fed:['Rowan Pike','Mr President, out here with us? Garrison, you heard the man!']}};
+  darius:{ti:['Croxian Mascar','President Ancin, with Terra Imperia. Have you finally seen sense?'],fed:['Rowan Pike','Mr President, out here with us? Garrison, you heard the man!']},
+  josiah:{ti:['Croxian Mascar','Williams. My father took your orders for fifteen years. Today, you take mine.'],fed:['Rowan Pike','Chief Williams, in person? Garrison, look sharp. Federation Command is watching.']}};
  const DLG={
-  orion:{open:'Keep your heads down and stay close. Nobody gets left on this ice.',meet:'I have no quarrel with you. Lower your weapon and walk away.',latent:'For London!',ko:['Stay down. You have done enough.','Go home. That is an order.'],low:'Not yet... I still have a son to talk sense into.',win:'Ten years of war won\u2019t end tonight. But tonight, the ice breathes.',lose:'Talina... tell the boy I tried...'},
+  orion:{open:'Keep your heads down and stay close. Nobody gets left behind.',meet:'I have no quarrel with you. Lower your weapon and walk away.',latent:'For London!',ko:['Stay down. You have done enough.','Go home. That is an order.'],low:'Not yet... I still have a son to talk sense into.',win:'Ten years of war won\u2019t end tonight. But tonight, we can breathe.',lose:'Talina... tell the boy I tried...'},
   thomas:{open:'Rules exist to protect our own. Today, we enforce them.',meet:'Stand aside. I will not ask a second time.',latent:'By order of the Imperarch!',ko:['I bled for this peace. You will not take it.','Order is restored.'],low:'I crawled out of the rubble once. I can do it again.',win:'Then it\u2019s over. It\u2019s actually over.',lose:'This... was not the peace I bled for...'},
   malia:{open:{ti:'Where he goes, I go. Companies, on my mark.',fed:'Thirty minutes to the ferry. We will be done in twenty.'},meet:'You were in my plan. You were never going to surprise me.',latent:'On schedule. Now!',ko:['Exactly as planned.','Next.'],low:'Two paces back. Regroup. Then strike.',win:'Done, and ahead of schedule. Everyone comes home.',lose:'Sound the retreat... that is an order...'},
   james:{open:'Kindness is a very convincing disguise. Shall we take it off?',meet:'Ah, a friendly face. Come here, let me keep you warm.',latent:'Every second under that water... now you feel it!',ko:['Your oath is broken. So are you.','Rest now. The sea is patient.'],low:'I have drowned once already. This is nothing.',win:'The oath is kept. Hawthorne will hear of it.',lose:'The water... it is so cold again...'},
   nico:{open:'I slept through one century. I am not losing this fight too.',meet:'Draw, or walk away. Your call, sweetheart.',latent:'Feeling lucky? I am!',ko:['Bad luck, sweetheart.','Heads I win, tails you lose.'],low:'Luck, don\u2019t you dare run out on me now.',win:'Told you. Never bet against Lady Luck.',lose:'Little Orion... Mummy\u2019s sorry...'},
-  darius:{open:'We cleared the rubble once. Nobody makes more of it while I am here.',meet:'You serve the people of this Federation. Act like it.',latent:'Hold the line! For the Federation!',ko:['The law still stands, and so do I.','Lay down your arms. You will be treated fairly.'],low:'I have rebuilt worse than this.',win:'Now we rebuild. Together, this time.',lose:'Build it again... without me...'}};
+  darius:{open:'We cleared the rubble once. Nobody makes more of it while I am here.',meet:'You serve the people of this Federation. Act like it.',latent:'Hold the line! For the Federation!',ko:['The law still stands, and so do I.','Lay down your arms. You will be treated fairly.'],low:'I have rebuilt worse than this.',win:'Now we rebuild. Together, this time.',lose:'Build it again... without me...'},
+  croxian:{open:'Hawthorne wants this finished cleanly. Companies, with me.',meet:'You are standing between me and my orders. Move, or be moved.',latent:'Nobody stands in the gale!',ko:['Stay down. It is kinder.','One less in my way.'],low:'I was born in a siege. This is nothing new.',win:'It is done. Count the wounded. Every one of them goes home.',lose:'Father... you told me not to join. You were right...'},
+  josiah:{open:'Federation Command has the field. Advance on my order.',meet:'I have sent better soldiers than you to die. Stand aside.',latent:'Final order. Fire!',ko:['Dismissed.','Kneel. That is an order.'],low:'So this is what I sent them into.',win:'Report to New London. The order was carried out.',lose:'The war... does not end with me...'}};
  /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
  const VOICE=Object.fromEntries([
   ['Kindness is a very convincing disguise. Shall we take it off?','james_1',5.25],['Ah, a friendly face. Come here, let me keep you warm.','james_2',5.25],
@@ -363,8 +377,42 @@ function makeBattle(U){
   ['I have drowned once already. This is nothing.','james_6',4.05],['The oath is kept. Hawthorne will hear of it.','james_7',3.55],['The water... it is so cold again...','james_8',3.97],
   ['Rules exist to protect our own. Today, we enforce them.','thomas_1',5.64],['Stand aside. I will not ask a second time.','thomas_2',4.36],['By order of the Imperarch!','thomas_3',2.51],
   ['I bled for this peace. You will not take it.','thomas_4',4.13],['Order is restored.','thomas_5',2.35],['I crawled out of the rubble once. I can do it again.','thomas_6',4.44],
-  ['Then it’s over. It’s actually over.','thomas_7',3.47],['This... was not the peace I bled for...','thomas_8',3.55]
- ].map(([t,f,d])=>[t,{src:'assets/voice/'+f+'.mp3',d}]));
+  ['Then it’s over. It’s actually over.','thomas_7',3.47],['This... was not the peace I bled for...','thomas_8',3.55],
+  ['Hawthorne wants this finished cleanly. Companies, with me.','croxian_1',4.52],
+  ['You are standing between me and my orders. Move, or be moved.','croxian_2',5.88],
+  ['Nobody stands in the gale!','croxian_3',2.69],
+  ['Stay down. It is kinder.','croxian_4',2.43],
+  ['One less in my way.','croxian_5',2.12],
+  ['I was born in a siege. This is nothing new.','croxian_6',4.13],
+  ['It is done. Count the wounded. Every one of them goes home.','croxian_7',5.33],
+  ['Father... you told me not to join. You were right...','croxian_8',4.75],
+  ['Then follow me. We break Pike before that ferry sails.','croxian_ross_1',4.75],
+  ['Find the wanderer. I want them alive.','croxian_ross_2',3.97],
+  ['Hold the pier. Nobody reaches that ferry.','croxian_ross_3',3.97],
+  ['There you are, wanderer. Come here, and this ends quickly.','croxian_ross_4',5.15],
+  ['Father. I did not ask for you. Stay out of my way, and stay alive.','croxian_ross_5',6.77],
+  ['Malia. I wondered when you would catch up. Take the left; I have the right.','croxian_ross_6',5.15],
+  ['Pontifex Brown. Hawthorne said you would be waiting on the ice.','croxian_ross_7',4.21],
+  ['Lady Luck. Fight well, and I will forget whose company you keep.','croxian_ross_8',5.96],
+  ['President Ancin, with Terra Imperia. Have you finally seen sense?','croxian_ross_9',5.88],
+  ['Keep your heads down and stay close. Nobody gets left behind.','orion_1',4.75],
+  ['I have no quarrel with you. Lower your weapon and walk away.','orion_2',4.83],
+  ['For London!','orion_3',1.88],
+  ['Stay down. You have done enough.','orion_4',3.16],
+  ['Go home. That is an order.','orion_5',3.24],
+  ['Not yet... I still have a son to talk sense into.','orion_6',4.6],
+  ['Ten years of war won’t end tonight. But tonight, we can breathe.','orion_7',5.72],
+  ['Talina... tell the boy I tried...','orion_8',3.55],
+  ['Where he goes, I go. Companies, on my mark.','malia_1',3.55],
+  ['Thirty minutes to the ferry. We will be done in twenty.','malia_2',3.71],
+  ['You were in my plan. You were never going to surprise me.','malia_3',4.21],
+  ['On schedule. Now!','malia_4',1.8],
+  ['Exactly as planned.','malia_5',1.65],
+  ['Next.','malia_6',0.91],
+  ['Two paces back. Regroup. Then strike.','malia_7',3.87],
+  ['Done, and ahead of schedule. Everyone comes home.','malia_8',3.16],
+  ['Sound the retreat... that is an order...','malia_9',3.63]
+ ].map(([t,f,d])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:f.split('_')[0]}]));
  const dl=(k,arm)=>{const d=s&&DLG[s.p.model];if(!d||!d[k])return null;const v=d[k];return Array.isArray(v)?v[(Math.random()*v.length)|0]:typeof v==='object'?v[arm||s.p.army]||v.ti:v};
  const ARMY={ti:'Terra Imperia',fed:'Federation'},FALL={mine:['I cannot hold here... forgive me.','I must fall back... I am sorry.'],fed:['Fall back! Fall back to the station!','I underestimated you...','I can’t... hold them...'],ti:['Pull back to the terminal!','Impossible... beaten here?','The General will not forgive this...']};
  const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'atk',Space:'atk',Enter:'atk',NumpadEnter:'atk',KeyZ:'atk',KeyK:'chg',KeyX:'chg',KeyL:'mus',KeyC:'mus',KeyQ:'cl',KeyE:'cr',Escape:'pause',KeyP:'pause'};
@@ -418,7 +466,7 @@ function makeBattle(U){
   tell(b.name+'. Battle start.');return s}
 
  /* ----- messages ----- */
- const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{s.band.push({who:a,voice:VOICE[txt],parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
+ const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{const vo=VOICE[txt];s.band.push({who:a,voice:vo&&vo.m===a.model?vo:undefined,parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
   note=(...parts)=>{s.band.push({parts:parts.map(p=>typeof p==='string'?{t:p}:p)});tell(parts.map(p=>typeof p==='string'?p:p.t).join(''))};
  const fx=(kind,x0,y,z,o={})=>s.fx.push({kind,x:x0,y,z,t:0,life:.4,s:.6,col:[1,.9,.6],...o});
 
@@ -482,7 +530,7 @@ function makeBattle(U){
  function trailAdd(p,r){p.trail.push({x:p.x,y:p.gy,z:p.z,a:p.ry,r,t:s.t});while(p.trail.length&&s.t-p.trail[0].t>.18)p.trail.shift()}
  /* a strike lands: a swing, bolts, or a ring of ice */
  function land(h){const p=s.p,st=p.style;
-  if(h.proj){const q=h.proj;for(let i=0;i<q.n;i++){const ang=p.yaw+(i-(q.n-1)/2)*q.spread;if(q.luck)lucky(ang,q.speed,p.dmg*q.mul*lvlK());else shoot(p,ang,q.speed,p.dmg*q.mul*lvlK(),{frz:q.frz,col:st.col,big:q.big,life:q.big?.7:.55})}if(st===STYLE.gun||st===STYLE.imperarch)sfx('shot');fx('flash',p.x+Math.sin(p.yaw)*.9,p.gy+1.3,p.z+Math.cos(p.yaw)*.9,{s:.45,life:.15,col:st.col.map(v=>v*.6)});return}
+  if(h.proj){const q=h.proj;for(let i=0;i<q.n;i++){const ang=p.yaw+(i-(q.n-1)/2)*q.spread;if(q.luck)lucky(ang,q.speed,p.dmg*q.mul*lvlK());else shoot(p,ang,q.speed,p.dmg*q.mul*lvlK(),{frz:q.frz,col:st.col,big:q.big,life:q.big?.7:.55})}if(st===STYLE.gun||st===STYLE.imperarch||st===STYLE.rifle)sfx('shot');fx('flash',p.x+Math.sin(p.yaw)*.9,p.gy+1.3,p.z+Math.cos(p.yaw)*.9,{s:.45,life:.15,col:st.col.map(v=>v*.6)});return}
   if(h.nova){strikeAt(p.x,p.z,h.nova.r,h.nova.mul,{kb:h.kb,up:h.up,frz:h.nova.frz});fx('ring',p.x,p.gy,p.z,{r:h.nova.r*1.3,life:.45,col:st.col});if(st===STYLE.frost)ice(p.x,p.z,h.nova.r,10);else fx('flash',p.x,p.gy+1,p.z,{s:1.4,life:.2,col:st.col});return}
   strike(p.R*(h.r||1),h.arc,h.mul,{kb:h.kb,up:h.up});
   if(h.shell)for(let i=0;i<h.shell.n;i++){const d=h.shell.d*(i+1);shell(p.x+Math.sin(p.yaw)*d,p.z+Math.cos(p.yaw)*d,.45+i*.14,h.shell.r,h.shell.mul)}}
@@ -506,6 +554,7 @@ function makeBattle(U){
   else if(sn==='reactor'){/* the reactor vents: a burst that throws everyone back, and a little life back into him */p.ry=p.yaw;if(!A.hit&&k>.42){A.hit=1;sfx('gong');strikeAt(p.x,p.z,5.6,1.3,{kb:8,up:4});fx('ring',p.x,p.gy,p.z,{r:7,life:.5,col:st.col});fx('flash',p.x,p.gy+1.3,p.z,{s:2.6,life:.3,col:st.col});p.hp=Math.min(p.max,p.hp+p.max*.04);s.shake=.3}}
   else if(sn==='tactic'){/* she raises her arm and the guns answer: five shells, on her mark */p.ry=p.yaw;if(!A.hit&&k>.5){A.hit=1;sfx('ok');const f=[Math.sin(p.yaw),Math.cos(p.yaw)],r=[f[1],-f[0]];for(const[a,b]of[[4,0],[8,0],[12,0],[7,-3.5],[7,3.5]])shell(p.x+f[0]*a+r[0]*b,p.z+f[1]*a+r[1]*b,.55+a*.03,3,1.35)}}
   else if(sn==='imperarch'){/* he points, and every rifle near him fires */p.ry=p.yaw;if(!A.hit&&k>.45){A.hit=1;const n=volley(18,.5);shoot(p,p.yaw,36,p.dmg*1.3*lvlK(),{col:st.col,big:1,life:.8});sfx('shot');if(n&&s.t-(s.cmdT||-9)>8){s.cmdT=s.t;note({t:p.name,c:p.side},': ',{t:'Fire!',c:'g'})}}}
+  else if(sn==='rifle'){/* three grenades, thrown in a fan */p.ry=p.yaw;if(!A.hit&&k>.5){A.hit=1;sfx('swing');const f=[Math.sin(p.yaw),Math.cos(p.yaw)],r=[f[1],-f[0]];for(const[a,b]of[[8,0],[6.5,-3],[6.5,3]])shell(p.x+f[0]*a+r[0]*b,p.z+f[1]*a+r[1]*b,.6,3.2,1.3)}}
   else if(sn==='gun'){/* a sliding dash, then she fans the hammer */p.ry=p.yaw;if(k<.4)step(p,Math.sin(p.yaw)*dt*10,Math.cos(p.yaw)*dt*10);if(!A.hit&&k>.45){A.hit=1;sfx('shot');for(let i=0;i<7;i++)lucky(p.yaw+(i-3)*.12,32,p.dmg*.6*lvlK())}}
   else if(sn==='bulwark'){/* the shield comes down like a wall: everyone in front is thrown back, everyone behind is mended */p.ry=p.yaw;if(k<.35)step(p,Math.sin(p.yaw)*dt*6,Math.cos(p.yaw)*dt*6);if(!A.hit&&k>.45){A.hit=1;sfx('gong');strike(p.R*1.7,1.0,1.1,{kb:10,up:2});mend(9,.08);fx('ring',p.x,p.gy,p.z,{r:9,life:.5,col:st.col});s.shake=.25}}
   else if(sn==='blade'){/* an overhead cut that sends a crescent of light ahead */p.ry=p.yaw;if(!A.hit&&k>.48){A.hit=1;sfx('gong');strike(p.R*1.7,.85,1.45,{kb:8,up:6.5});for(const o of[-.18,0,.18])shoot(p,p.yaw+o,26,p.dmg*1.0*lvlK(),{col:st.col,big:1,life:.6});fx('flash',p.x+Math.sin(p.yaw)*1.2,p.gy+1.3,p.z+Math.cos(p.yaw)*1.2,{s:1.2,life:.2,col:st.col});s.shake=.25}trailAdd(p,p.R*1.2)}
@@ -536,6 +585,8 @@ function makeBattle(U){
    if(Math.random()<.8)fx('glow',p.x+(Math.random()-.5)*6,p.gy+.5+Math.random()*2.5,p.z+(Math.random()-.5)*6,{s:.4,life:.4,col:st.col})}
   else if(sn==='tactic'){/* every gun in range, on every enemy she can see, on schedule */move(.35);if(s.lpTick<=0){s.lpTick=.18;const list=[];near(p.x,p.z,15,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const t=list[(Math.random()*list.length)|0],a=Math.random()*6.28,r=3+Math.random()*9;shell(t?t.x:p.x+Math.sin(a)*r,t?t.z:p.z+Math.cos(a)*r,.4,2.8,1.1)}}
   else if(sn==='imperarch'){/* the decree: he fires piercing rounds at whoever is nearest, and his soldiers fire with him */p.ry=p.yaw;if(s.lpTick<=0){s.lpTick=.16;s.lpN++;const t=nearestFoe(p,22);if(t)p.yaw=p.ry=face(p,t);shoot(p,p.yaw+(Math.random()-.5)*.06,38,p.dmg*.9*lvlK(),{col:st.col,big:1,life:.8});sfx('shot');if(s.lpN%3===0)volley(22,.45)}}
+  else if(sn==='rifle'){/* the final order: he fires on whoever is nearest, every rifle near him fires with him, and grenades go into the thick of them */p.ry=p.yaw;move(.25);if(s.lpTick<=0){s.lpTick=.12;s.lpN++;const t=nearestFoe(p,22);if(t)p.yaw=p.ry=face(p,t);shoot(p,p.yaw+(Math.random()-.5)*.08,38,p.dmg*.6*lvlK(),{col:st.col,life:.7});if(s.lpN%2)sfx('shot');
+    if(s.lpN%4===0)volley(20,.4);if(s.lpN%5===0){const list=[];near(p.x,p.z,15,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const v=list[(Math.random()*list.length)|0];if(v)shell(v.x,v.z,.45,3.2,1.2)}}}
   else if(sn==='gun'){/* both guns, every way at once, and luck on every shot */p.ry+=dt*9;p.yaw=p.ry;move(.4);if(s.lpTick<=0){s.lpTick=.06;s.lpN++;const list=[];near(p.x,p.z,14,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const t=list[(Math.random()*list.length)|0];lucky(t?face(p,t):p.ry+(s.lpN%2)*Math.PI,32,p.dmg*.5*lvlK());if(s.lpN%2)sfx('shot')}}
   else if(sn==='bulwark'){/* a dome of hard light: those inside are mended, those at its edge are thrown out */move(.25);if(s.lpTick<=0){s.lpTick=.4;mend(7,.035);sfx('hit');strikeAt(p.x,p.z,6.5,.6,{kb:8,up:2});fx('ring',p.x,p.gy,p.z,{r:7,life:.4,col:st.col})}
    if(Math.random()<.7){const a=Math.random()*6.28,e=Math.random()*1.5;fx('glow',p.x+Math.sin(a)*6.5*Math.cos(e),p.gy+Math.sin(e)*5,p.z+Math.cos(a)*6.5*Math.cos(e),{s:.45,life:.5,col:st.col})}}
@@ -782,6 +833,7 @@ function makeBattle(U){
   james:['James Brown sinks into the cold a second time. This time, no one winches him out.','The oath is broken. Somewhere, Hawthorne is told, and the reactor in James\u2019s chest beats a little faster.'],
   nico:['Lady Luck\u2019s luck runs out. A farmhouse east of Ad-Nostra waits for a mother who is not coming home.','Not her night. Nico holsters her pistols and swears it will not happen twice.'],
   darius:['President Ancin falls on the ice. The Federation he rebuilt will have to go on without him.','Darius has rebuilt from worse. He walks off the ice already counting what it will take.'],
+  josiah:['Josiah Williams I falls on the kind of field he spent a lifetime sending others to. Federation Command will need a new chief.','For once, his order is not carried out. Josiah walks off the field already writing the report.'],
   hak:['The Emperor hears the battle end, and nothing after. The Chompy Empire mourns its patient ruler.','Hak Chompjak V listens to the retreat sound across the ice, and learns something he did not want to know.'],
   vishara:['The oldest oath in the galaxy is broken. Vishara Erisconos falls, and Eris grieves.','An oath sworn and not kept. For the first time in an age, Vishara has something to atone for.']};
  const epitaph=e=>{const p=s.p,E=EPITAPH[p.model];if(E)return E[e.fell?0:1];return e.fell?p.name+' falls on the Ross Sea. The battle is lost.':'The battle is lost, and '+p.name+' with it.'};
