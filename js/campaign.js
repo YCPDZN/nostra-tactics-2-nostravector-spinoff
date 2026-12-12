@@ -383,14 +383,107 @@ BATTLES.mercuryC=(R=>{const MINE=['Khazglar','James Brown','Malia de Toro','Orio
   'Hold the Caloris Basin, and break the alliance’s four leaders before the bunker is overrun. Something else is out there in the heat haze. Be ready for it.'],
  victory:['Defeat Darius Ancin, the wanderer, Hak Chompjak V and Vishara Erisconos.','Then defeat the Traveller.'],defeat:['Croxian Mascar falls.','The bunker in the Caloris Basin is overrun.'],
  epitaph:{croxian:['Croxian Mascar falls on Mercury, defending the man who made him a general.','The alliance overruns the bunker, and the Imperarch’s war ends in the Caloris Basin.']}}})(SWAP('mercury'));
-const SPEAKERS={croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
+/* ---------- Croxian's Chapter 6: The Siege of Archiostal, 2126. Hawthorne takes the war to the Grek's garden station over Malana,
+   where the Traveller came from. Am-Grek, High Hierarch of the Grek, holds the temple city; when he falls, Archamus comes down
+   from his light, with The Light Egg. The station is drawn from NOSTRAVECTOR (worlds.js, ARCHIOSTAL) ---------- */
+/* the Grek wardens drawn up behind their Hierarch, seen only once they are called in */
+const GREKS=(z0,n=5)=>[...Array(n*2)].map((_,i)=>[i%3===1?'grekf':'grek',(i%n-(n-1)/2)*1.9,z0-((i/n)|0)*1.7,0,{men:1}]);
+const GREK=n=>({side:'r',army:'ti',model:'grek',race:'grek',officers:[],...n});
+BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiostal',when:'THE SANCTUM RING, ARCHIOSTAL, OVER MALANA, 2126 A.D.',set:'archiostal',clock:"30'00\"00",clockName:'The Grek fleet arrives in',place:'Archiostal',
+ blue:'Terra Imperia',red:'The Grek Empire',lists:['Terra Imperia','The Grek Empire'],key:['Terra Imperia','Grek'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','trooper'],
+ units:[
+  /* Hawthorne commands the siege; Croxian leads his own company beside him */
+  {side:'b',army:'ti',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,.60],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Orion Mascar','Malia de Toro','James Brown','Alexia Erisconos','Khazglar','Charon']},
+  {side:'b',army:'ti',name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[.07,.67],you:1,sub:'Thomas Hawthorne',model:'croxian',morale:7,troops:1.2,officers:[]},
+  {side:'b',army:'ti',name:'Silas Brennan',rank:'Praetorian',pos:[-.26,.48],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']},
+  {side:'b',army:'ti',name:'Marcus Vale',rank:'Centurion',pos:[.28,.48],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']},
+  {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.14,.78],model:'trooper',morale:4,troops:.85,officers:[]},
+  {side:'b',army:'ti',name:'Lucan Ashby',rank:'Optio',pos:[.18,.80],model:'trooper',morale:4,troops:.8,officers:[]},
+  /* the Grek: Am-Grek and the wardens of Archiostal. Am-Grek has no body of his own in this game yet, so he wears a warden's */
+  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.55],lead:1,morale:8,troops:1.6}),
+  GREK({name:'Ulmavek',rank:'Warden of Archiostal',pos:[-.30,-.40],morale:5,troops:1}),
+  GREK({name:'Ossithar',rank:'Warden of Archiostal',pos:[.30,-.40],morale:5,troops:1}),
+  GREK({name:'Kethrin',rank:'Warden of the Groves',pos:[-.58,-.16],model:'grekf',morale:4,troops:.9}),
+  GREK({name:'Vorgaal',rank:'Warden of the Groves',pos:[.58,-.12],morale:4,troops:.9}),
+  GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[0,-.66],model:'grekf',morale:5,troops:.9}),
+  /* Archamus: he comes down from his light when Am-Grek falls */
+  GREK({name:'Archamus',rank:'The Prime Good',pos:[0,-.72],model:'traveller',morale:9,troops:1.2,late:{note:' has come down from his light!',big:'ARCHAMUS'}})],
+ beacons:[[-.40,-.48,0],[.40,-.48,0],[0,-.62,0],[-.72,.02,0],[.72,.10,0],[-.30,.82,1],[.30,.82,1]],
+ bosses:['Am-Grek'],bossLast:'Archamus',bossTheme:'assets/the_light_egg.mp3',
+ bossWin:'Archamus falls beneath his own Spire, and the gardens of Archiostal go quiet. The siege is over.',
+ victory:['Defeat Am-Grek, High Hierarch of the Grek.','Then defeat Archamus.'],defeat:['Croxian Mascar falls.','The Grek fleet reaches Archiostal.'],
+ intro:['On Mercury, the Traveller walked into Hawthorne’s camp, and Hawthorne knew him: Archamus, the god of the Grek. Now the Grand Imperarch has followed him home.',
+  'Archiostal is the Grek’s garden station over Malana: forest, lawns and a winding river under a glass canopy, a temple city at its heart, and the Spire of Archamus above it all. Am-Grek, High Hierarch of the Grek, holds the temple city with the wardens of the station.',
+  'Land at Dock Seven with Hawthorne, cross the gardens, and break Am-Grek before the Grek fleet arrives. Archamus will not stay in his light for long.'],
+ gear:BATTLES.ross.gear,
+ open:[['Thomas Hawthorne','Dock Seven is ours. Into the gardens. Nobody stops until we reach the Spire.'],['Am-Grek','Wardens of Archiostal! Hold the river!'],['you','Companies, with me. Through the groves.']],
+ meet:{'Archamus':['Hierarch. You held my gardens with your life. Rest now.',
+  'Thomas. Twice now you have come looking for me. On Mercury you ran from me. Here, there is nowhere to run.',
+  'And Croxian Mascar, again. Come, then. Let us finish what we started on Mercury.']},
+ epitaph:{croxian:['Croxian Mascar falls in the gardens of Archiostal, far from the ice where his war began.','The Grek fleet comes out of the dark over Malana, and Terra Imperia’s dropships lift off from Dock Seven, empty.']},
+ cardCam:{e:[[44,24,66],[34,19,54]],l:[0,12,-52]},
+ scene:[['croxian',0,4,Math.PI],['thomas',-1.9,4.6,Math.PI-.2],['orion',1.9,4.6,Math.PI+.2],['grek',0,-5,0],...GREKS(-10)],
+ cut:[
+  {d:4.6,cam:WIDE(),wind:.3},
+  {by:'thomas',foe:0,d:6.2,say:'He walked into my camp on Mercury. Now I am walking into his house.',cam:CU(-1.9,4.6,0,-5,{h:1.68}),card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
+  {by:'grek',foe:1,d:8.2,say:'You bring your war to a holy station, Imperarch. My ancestor held Archiostal against the Prime Evil himself. His blood does not yield.',cam:CU(0,-5,0,4,{h:1.86}),card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}},
+  {by:'croxian',foe:0,d:4.8,say:'Then we will see whose blood yields first.',cam:CU(0,4,0,-5,{h:1.76})},
+  {by:'grek',foe:1,d:5.0,say:'Wardens of Archiostal! Close the gate!',cam:CU(0,-5,0,4,{h:1.86,fov:30}),men:1,hold:1.3}]};
+const SPEAKERS={grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
+/* ---------- Croxian's Chapter 7: The Siege of Carax, 2126. A three-way battle at the Grek capital, circling Sagittarius A*:
+   Terra Imperia (blue) lands at the spaceport; the Grek Empire under Am-Grek and Archamus (red) holds the Bastion; and the
+   Catharsis under Lord Zark (yellow) comes down in the east to take the Bastion for itself. Every army fights both of the others.
+   Beat Am-Grek, Archamus and Lord Zark to take Carax, whoever strikes them down. The world is drawn from NOSTRAVECTOR (worlds.js, CARAX) ---------- */
+const CATH=n=>({side:'y',army:'ti',model:'cathalien',race:'catharsis',officers:[],...n});
+BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2126 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Catharsis takes the Bastion in',place:'Carax',
+ blue:'Terra Imperia',red:'The Grek Empire',yellow:'The Catharsis',lists:['Terra Imperia','The Grek Empire','The Catharsis'],key:['Terra Imperia','Grek','Catharsis'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','zark','cathalien','trooper'],
+ units:[
+  /* Terra Imperia: Hawthorne commands, Croxian leads his own company */
+  {side:'b',army:'ti',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,.62],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Orion Mascar','Malia de Toro','James Brown','Alexia Erisconos','Khazglar','Charon']},
+  {side:'b',army:'ti',name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[.07,.69],you:1,sub:'Thomas Hawthorne',model:'croxian',morale:7,troops:1.2,officers:[]},
+  {side:'b',army:'ti',name:'Silas Brennan',rank:'Praetorian',pos:[-.24,.52],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']},
+  {side:'b',army:'ti',name:'Marcus Vale',rank:'Centurion',pos:[.26,.52],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']},
+  {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.12,.80],model:'trooper',morale:4,troops:.85,officers:[]},
+  /* the Grek Empire: Am-Grek and Archamus hold the Bastion and the Temple */
+  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.62],lead:1,morale:8,troops:1.6}),
+  GREK({name:'Archamus',rank:'The Prime Good',pos:[-.30,-.30],model:'traveller',morale:9,troops:1.3}),
+  GREK({name:'Ulmavek',rank:'Warden of Carax',pos:[-.20,-.44],morale:5,troops:1}),
+  GREK({name:'Ossithar',rank:'Warden of Carax',pos:[.22,-.46],morale:5,troops:1}),
+  GREK({name:'Taravesh',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grekf',morale:5,troops:.9}),
+  /* the Catharsis: Lord Zark and his broods, down from their shard-ships in the east */
+  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:1.8}),
+  CATH({name:'Brood of Ulmira',rank:'Catharsis Spawn',pos:[.56,.10],morale:5,troops:1.1}),
+  CATH({name:'Brood of Tallax',rank:'Catharsis Spawn',pos:[.58,-.22],morale:5,troops:1.1}),
+  CATH({name:'Brood of Xonexi',rank:'Catharsis Spawn',pos:[.80,.18],morale:4,troops:.9})],
+ beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
+ bosses:['Am-Grek','Archamus','Lord Zark'],bossWin:'Am-Grek, Archamus and Lord Zark have all fallen. The Bastion of Carax belongs to Terra Imperia.',
+ victory:['Defeat Am-Grek, Archamus and Lord Zark.','The Grek and the Catharsis fight each other as well as you.'],defeat:['Croxian Mascar falls.','The Catharsis takes the Bastion.'],
+ intro:['Archiostal has fallen. What is left of the Grek has run home to Carax, their capital, circling the black hole at the heart of the galaxy. Am-Grek holds the Bastion, and Archamus stands with him.',
+  'Hawthorne has followed them, and he is not the only one. The Catharsis has come out of the core under Lord Zark, the Prime Evil, to take the Bastion for itself.',
+  'Three armies, one fortress. Land at the spaceport, march up the grand avenue, and bring down Am-Grek, Archamus and Lord Zark. The Grek and the Catharsis will tear at each other as hard as at you.'],
+ gear:BATTLES.ross.gear,
+ open:[['Thomas Hawthorne','Up the avenue! The Bastion is ours by nightfall.'],['Am-Grek','Wardens, to the Bastion! Carax does not fall twice!'],['Lord Zark','Kneel, Hierarch. You knelt to me once before.'],['you','Two armies against us. Good. Companies, with me.']],
+ meet:{'Lord Zark':'Croxian Mascar. Hawthorne’s good dog. I have eaten better generals than you.','Archamus':'You took my gardens, Croxian. You will not take my people’s home.'},
+ epitaph:{croxian:['Croxian Mascar falls on the grand avenue of Carax, under the black sun.','Lord Zark climbs the Bastion of Carax, and the Catharsis holds the heart of the galaxy.']},
+ cardCam:{e:[[40,26,70],[32,21,58]],l:[0,16,-54]},
+ scene:[['croxian',0,6,Math.PI],['thomas',-1.9,6.6,Math.PI-.2],['orion',1.9,6.6,Math.PI+.2],['grek',-2,-5,0],['traveller',2,-5.4,0],['zark',8,0,-Math.PI/2],...GREKS(-10)],
+ cut:[
+  {d:4.8,cam:WIDE(18,6,46),wind:.5},
+  {by:'thomas',foe:0,d:6.4,say:'Carax. The heart of the galaxy, and the last thing the Grek have left.',cam:CU(-1.9,6.6,0,-5,{h:1.68}),card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
+  {by:'grek',foe:1,d:6.6,say:'You burned our gardens, Imperarch. You will not take our home.',cam:CU(-2,-5,0,4,{h:1.86}),card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}},
+  {by:'traveller',foe:1,d:6.2,say:'Wait. Do you feel it? Something else has come out of the dark.',cam:CU(2,-5.4,0,4,{h:2.0})},
+  {by:'zark',foe:1,d:7.4,say:'Hierarch. Prime Good. Imperarch. How kind of you all to gather in one place.',cam:CU(8,0,0,0,{h:3.3,d:5.2,fov:30}),card:{name:'LORD ZARK',rank:'The Prime Evil'}},
+  {by:'croxian',foe:0,d:5.2,say:'Three armies, one tower. Companies, with me.',cam:CU(0,6,0,-5,{h:1.76,fov:30}),men:1,hold:1.3}]};
+
 /* the Wanderer's chapters: five, then the fork. Route.b, when set, is the fork being replayed from the chapter list */
 const ROOT=['rossW','london','mars','luna','janira'],FORK={A:['eris','mercury'],B:['erisB','mercuryB']},Route={b:''};
 const forkOf=k=>FORK.A.includes(k)?'A':FORK.B.includes(k)?'B':'',wPath=b=>[...ROOT,...FORK[b||Route.b||Progress.branch()||'A']];
 const chapNo=k=>{const f=forkOf(k);return f?(FORK[f].indexOf(k)+6)+f:String(ROOT.indexOf(k)+1)};
 const CAMPAIGNS=[
  {id:'wanderer',who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice and sold out. Now the war follows you across Sol.',get battles(){return wPath()}},
- {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC'],need:'wanderer'},
+ {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC','archiostal','carax'],need:'wanderer'},
  {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Locked',lock:'Finish Croxian’s campaign to unlock.'},
  {id:'vishara',who:'vishara',name:'VISHARA ERISCONOS',rank:'Locked',lock:'This campaign is not built yet.'},
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'Locked',lock:'This campaign is not built yet.'},
@@ -464,7 +557,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* which chapter each campaign will start at: the first one not yet won, or any before it */
  const chap={},reach=c=>{const i=c.battles.findIndex(k=>!Progress.won(k));return i<0?c.battles.length-1:i},chapOf=c=>Math.min(chap[c.id]==null?reach(c):chap[c.id],reach(c));
  const MORALE=8;  /* morale is out of 8 stars; troops past 1 fill the bar again in gold */
- const fx=n=>Sound.fx(n),BTN=['EQUIPMENT','CONDITIONS','UNIT INFO','INTRODUCTION','START'],BLUE='#6db4ff',RED='#ff8070',ICE='#d5e4f0';
+ const fx=n=>Sound.fx(n),BTN=['EQUIPMENT','CONDITIONS','UNIT INFO','INTRODUCTION','START'],BLUE='#6db4ff',RED='#ff8070',YEL='#ffd94a',ICE='#d5e4f0';
  let scr='select',row=0,mis=0,item=0,panel='',unit=0,t0=0,now=0,shot=-1,fade=1,want=1,duck=1,war=0,dim=0,lock=0,ready=false,then=null,B=null,rot=.35,rotT=.35,drag=null;
  const s={view:'pier',cam:{e:[8,3,12],l:[0,1,-5],f:32},units:[],focus:-1,rot:0,men:0,wind:1.2};
  const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),ez=k=>k*k*(3-2*k);
@@ -591,7 +684,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='fate'){fateAct(a);return}
   if(scr==='card'||scr==='cut'||scr==='chan'||scr==='end'){if(a==='ok'||a==='back')skip();return}
   if(a==='rotl'||a==='rotr'){rotT+=a==='rotl'?-.5:.5;return}
-  if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const o=mates(a==='left'?'b':'r');pick(o[Math.min(k,o.length-1)])}else closePanel();return}
+  if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const L=sidesIn(),j=clamp(L.indexOf(u.side)+(a==='left'?-1:1),0,L.length-1),o=mates(L[j]);if(o.length)pick(o[Math.min(k,o.length-1)])}else closePanel();return}
   if(panel){if(panel==='todo'&&a==='ok'){fx('start');nextB()?begin(mis+1):goto('select')}else if(a==='ok'||a==='back')closePanel();return}
   if(a==='up'){item=(item+4)%5;fx('move');tell(BTN[item])}else if(a==='down'){item=(item+1)%5;fx('move');tell(BTN[item])}else if(a==='left')rotT-=.5;else if(a==='right')rotT+=.5;else if(a==='ok')press();else if(a==='back'){fx('back');backOut()}}
  function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief+(c.battles?' '+chapterLine(c):'')))}else tell('Back')}
@@ -785,14 +878,15 @@ function makeCampaign(U){ // U: what the menu lends us
   if(c.say){const f=z+'px Heros',L=wrap(c.say,f,w-150),ny=448-lb+17;text(speaker(c),w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:foeSpeaks(c)?RED:BLUE,lw:4,track:.6});L.forEach((l,i)=>text(l,w/2,(L.length>1?ny+z*1.2:ny+z*1.8)+i*z*1.12,{size:z,al:'center',fill:'#fff',lw:3}))}
   if(c.card){let a=0;for(let i=0;i<shot;i++)a+=len(B.cut[i]);const q=sstep(1.0,1.7,t-a)*(1-sstep(6.6,7.2,t-a)),X=w-36;x.globalAlpha=q;const g=x.createLinearGradient(X-300,0,X,0);const hue=foeSpeaks(c)?'255,110,96':'90,180,255',nc=c.card.name?c.card:{name:'CROXIAN MASCAR',rank:'General of Terra Imperia'};g.addColorStop(0,`rgba(${hue},0)`);g.addColorStop(1,`rgba(${hue},.9)`);x.fillStyle=g;x.fillRect(X-300,322,300,2);text(nc.name,X+(1-q)*24,312,{f:'Nostra',size:24,al:'right',fill:chrome(312,17),lw:6,track:1});text(nc.rank,X+(1-q)*24,345,{size:17,al:'right',fill:ICE,lw:4});x.globalAlpha=1}
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
- function head(){const w=W();plate(22,18,316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';const a=x.measureText(B.blue).width;text(B.blue,38,67,{size:15,fill:BLUE,lw:3});text('vs',38+a+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});text(B.red,38+a+32,67,{size:15,fill:RED,lw:3});
+ function head(){const w=W();plate(22,18,316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';/* a three-way battle names the armies short: Terra Imperia vs Grek vs Catharsis */
+  const NM=B.yellow?[B.key[0],B.key[1],B.key[2]]:[B.blue,B.red];let hx=38;NM.forEach((n,i)=>{if(i){text('vs',hx+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});hx+=32}x.font='15px Heros';const wd=x.measureText(n).width;text(n,hx,67,{size:15,fill:[BLUE,RED,YEL][i],lw:3});hx+=wd});
   text(freeMode?'FREE MODE':'CAMPAIGN',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5})}
  function briefHud(){const w=W();
   if(panel==='units'){unitsHud();return}
   head();
   BTN.forEach((b,i)=>{const[X,Y,bw,bh]=btnRect(i),on=i===item,go=i===4;plate(X,Y,bw,bh,on?{edge:go?'#ffb0a0':'#e8f6ff',top:go?'rgba(226,50,52,.95)':'rgba(44,120,236,.95)',bot:go?'rgba(110,10,20,.95)':'rgba(12,50,140,.95)'}:go?{edge:'#b4433f',top:'rgba(84,18,24,.9)',bot:'rgba(34,6,12,.92)'}:{});text(b,X+16,Y+bh/2+(go?6:5),{f:'Nostra',size:go?(touch?19:17):touch?17:14,fill:on?'#fff':go?'#ffb9ae':'#b4c8dc',lw:4,track:.5})});
   /* key to the map */
-  const K=[['#4be58c','You'],['#3f86ff',B.key[0]],['#f0403a',B.key[1]]];K.forEach(([c,n],i)=>{tee(34,(touch?374:366)+i*19,.9,c);text(n,50,(touch?378:370)+i*19,{size:touch?16:14,fill:'#b9cadb',lw:3})});
+  const K=[['#4be58c','You'],['#3f86ff',B.key[0]],['#f0403a',B.key[1]],...(B.key[2]?[['#ffd23a',B.key[2]]]:[])];const ky=K.length>3?19:0;K.forEach(([c,n],i)=>{tee(34,(touch?374:366)-ky+i*19,.9,c);text(n,50,(touch?378:370)-ky+i*19,{size:touch?16:14,fill:'#b9cadb',lw:3})});
   if(!panel){if(touch)text('Drag to turn the map',w/2+60,438,{size:14,al:'center',fill:'#9fb6cc',lw:3});return}
   const[X,Y,bw,bh]=panelR(),P=U.big()?18:15,Q=P>15?22:19;plate(X,Y,bw,bh,{top:'rgba(14,26,48,.95)',bot:'rgba(5,9,20,.95)'});const H={gear:'EQUIPMENT',cond:'CONDITIONS',intro:'INTRODUCTION',todo:'START'}[panel];text(H,X+18,Y+34,{f:'Nostra',size:19,fill:chrome(Y+34,14),lw:5,track:.8});rule(X+18,Y+44,bw-60);let y=Y+72;
   if(panel==='intro'){const[z,q]=touch?fit(B.intro,bw-36,Y+bh+6-y,[21,20,19,18,17,16,15]):[15,19];for(const p of B.intro)y=para(p,X+18,y,bw-36,q,{size:z,fill:'#eef5fb',lw:3})+8}
@@ -801,14 +895,15 @@ function makeCampaign(U){ // U: what the menu lends us
   if(panel==='todo'){y=para('This battlefield is not built yet.',X+18,y,bw-36,24,{size:20,fill:'#fff',lw:4})+8;para('The briefing, both armies and the orders are ready. The Ross Sea can be fought now; this battle comes next.',X+18,y,bw-36,Q+1,{size:P+1,fill:ICE,lw:3});const n=nextB();button(nextR(),n?'NEXT MISSION':'CAMPAIGN SELECT');if(n)text('Mission '+(mis+2)+': '+n.title,X+18,Y+bh-66,{size:P,fill:'#bfe6ff',lw:3})}
   if(!touch)text('Back',X+18,Y+bh-16,{f:'HerosIt',size:17,fill:'#cfe6f8',lw:3})}
  const cardPad=u=>!u||u.officers.length<3?0:u.officers.length>4?28:16;  /* officers in two columns need a wider unit card, three rows wider still */
- const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:[W()-22-w,y,w]};
+ /* a third army's list goes under the enemy's, on the right */
+ const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:side==='y'?[W()-22-w,y+40+mates('r').length*uH(),w]:[W()-22-w,y,w]},sidesIn=()=>SIDES.filter(z=>B.units.some(u=>u.side===z));
  function unitsHud(){const w=W(),u=B.units[unit];plate(22,touch?12:18,158,40);text('UNIT INFO',38,touch?38:44,{f:'Nostra',size:17,fill:chrome(touch?38:44,12),lw:5,track:.8});
-  for(const side of['b','r']){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+m.length*H,{edge:side==='b'?'#4f8fd8':'#c05048'});text(B.lists[side==='b'?0:1],X+14,Y+21,{f:'HerosIt',size:15,fill:side==='b'?BLUE:RED,lw:3});m.forEach((i,k)=>{const y=Y+30+k*H,on=i===unit;if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=side==='b'?'44,120,236':'214,44,50';g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}if(B.units[i].lead){star(X+14,y+H/2,5,'#ffd970')}text(B.units[i].name,X+(B.units[i].lead?24:14),y+H/2+5,{size:touch?18:16,fill:on?'#fff':side==='b'?'#a9cdf6':'#f6b4aa',lw:3})})}
+  for(const side of sidesIn()){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+m.length*H,{edge:sc(side,'#4f8fd8','#c05048','#c0a040')});text(B.lists[side==='b'?0:side==='y'?2:1],X+14,Y+21,{f:'HerosIt',size:15,fill:sc(side,BLUE,RED,YEL),lw:3});m.forEach((i,k)=>{const y=Y+30+k*H,on=i===unit;if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=sc(side,'44,120,236','214,44,50','214,170,40');g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}if(B.units[i].lead){star(X+14,y+H/2,5,'#ffd970')}text(B.units[i].name,X+(B.units[i].lead?24:14),y+H/2+5,{size:touch?18:16,fill:on?'#fff':sc(side,'#a9cdf6','#f6b4aa','#f6e2a0'),lw:3})})}
   if(s.pin){const p=s.pin(unit);if(p[1]>70&&p[1]<300)text(u.name,p[0],p[1]-8,{f:'HerosIt',size:15,al:'center',fill:'#fff',lw:4})}
-  const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:u.side==='b'?'#4f8fd8':'#c05048'});x.restore();x.lineWidth=2;x.strokeStyle=u.side==='b'?'#8fc6ff':'#ff9a8c';x.strokeRect(rx,ry,rw,rh);x.save();zm();
-  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(u.officers.length>2||u.sub?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:u.side==='b'?BLUE:RED,lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
+  const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:sc(u.side,'#4f8fd8','#c05048','#c0a040')});x.restore();x.lineWidth=2;x.strokeStyle=sc(u.side,'#8fc6ff','#ff9a8c','#ffe08c');x.strokeRect(rx,ry,rw,rh);x.save();zm();
+  text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(u.officers.length>2||u.sub?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:sc(u.side,BLUE,RED,YEL),lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
-  const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,four=offs.length>6,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:offs.length?(u.side==='b'?'#a9cdf6':'#f6b4aa'):'#7d8ea0',lw:3}));x.restore()}
+  const offs=u.sub?[u.sub]:u.officers,grid=offs.length>2,tall=offs.length>4,four=offs.length>6,ox=grid?cx+40:cx+76;text(u.sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:offs.length?(sc(u.side,'#a9cdf6','#f6b4aa','#f6e2a0')):'#7d8ea0',lw:3}));x.restore()}
  function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='chan')chanHud();else if(scr==='end')endHud();else if(scr==='chap')chapHud(a);else if(scr==='fate')fateHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
@@ -817,7 +912,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){const n=cItems().length+!touch;if(X<24||X>400)return null;for(let i=0;i<n;i++)if(Math.abs(Y-cRY(i)+5)<cSp()/2)return['crow',i];return null}
   if(scr==='fate'){for(let i=0;i<2;i++)if(inR(X,Y,fOptR(i)))return['fopt',i];return null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
-  if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if(isSub(B.units[i])||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
+  if(panel==='units'){for(const side of sidesIn()){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if(isSub(B.units[i])||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
  function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
  function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else if(X>290&&fPick()&&!fPick().locked&&dressList(fPick().model).length>1)fDress(1);else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}

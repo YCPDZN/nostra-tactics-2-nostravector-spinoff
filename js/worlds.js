@@ -314,4 +314,161 @@ const FORTRESS=makeWorld({seed:37,anchor:[0,-66],
   LC:[1.05,1.10,1.25,.22,.22,.32,.10,.12,.18],amb:[.32,.36,.46],part:[.85,.92,1,.55],
   tints:{ti:[.55,.60,.74],fed:[1.05,.30,.24],dark:[.20,.20,.26],rock:[.40,.40,.44],ice:[.70,.86,1.1]},tex:{ice:'noise'}}});
 
-Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS});
+/* ---------- Croxian's Chapter 6: Archiostal, the Grek's garden station over Malana (NOSTRAVECTOR, Chapters III-V).
+   The field is the floor of the Sanctum Ring: Dock Seven, where Terra Imperia sets down, in the north; a lamp-lit walk
+   through the gardens, the groves and the winding river; the white-and-gold temple city and the Spire of Archamus in
+   the south. Two great hull walls lean in along both sides, the gold ribs of the glass canopy arch between them, and
+   the far side of the ring curves up overhead, with Malana half-lit beyond the glass (stage.js, sky room 4) ---------- */
+const ARCHIOSTAL=(()=>{
+ const ROADS=[[[0,.88],[0,.46],[-.30,.22],[-.30,-.22],[0,-.56]],[[0,.46],[.30,.22],[.30,-.22],[0,-.56]],[[0,.46],[0,-.56]],[[-.30,.22],[-.66,.14]],[[.30,.22],[.62,.16]],[[0,-.56],[0,-.70]]];
+ /* the winding river across the gardens, widening into a lake in the east; the walk and the two garden paths cross it on stone bridges */
+ const BR=[-.30,0,.30],rz=x=>.02+.045*Math.sin(x*4.1+.6)+.015*Math.sin(x*11),
+  rw=x=>.026+.05*Math.exp(-(((x-.62)/.13)**2)),
+  river=x=>Math.abs(x)<.93,
+  wet=(x,z)=>river(x)&&Math.abs(z-rz(x))<rw(x)&&BR.every(b=>Math.abs(x-b)>.04);
+ const W=makeWorld({seed:83,anchor:[0,-70],roads:ROADS,wet,
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.9,z*.9),f=K.b(x*3.1+.2,z*3.1);
+  /* meadows and low hills, never mountains: the gardens are landscaped */
+  let h=.05+.05*(a-.45)+.022*(b-.5)+.006*(f-.5);
+  for(const[cx,cz,r,ht]of[[-.62,.52,.22,.05],[.64,.58,.18,.04],[-.66,-.40,.20,.045],[.70,-.34,.16,.035],[-.50,.02,.12,.025]])h+=ht*Math.exp(-((Math.hypot(x-cx,z-cz)/r)**2));
+  /* the floor rises a little to meet the hull walls */
+  h+=sstep(.80,.95,Math.abs(x))*.07;
+  /* the river bed */
+  if(river(x)){const d=Math.abs(z-rz(x)),w=rw(x);h=lerp(h,-.02,1-sstep(w,w+.02,d))}
+  /* the bridges carry the paths level over the water */
+  for(const bx of BR)if(Math.abs(x-bx)<.04&&Math.abs(z-rz(x))<rw(x)+.03)h=Math.max(h,.05);
+  const r=K.road(x,z);h=lerp(h,.05+.02*(a-.45),(1-sstep(.015,.05,r))*.6);
+  /* Dock Seven, the plaza before the temple gate and the temple city stand on level ground */
+  h=K.flat(h,x,z,0,.70,.15,.05);h=K.flat(h,x,z,0,-.80,.40,.06);h+=.003*(f-.5);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.4,z*2.4),a=K.a(x*1.2+.3,z*1.2),f=K.a(x*5.2,z*5.2+.4);let c=[92,150,84];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  /* lawns, meadow and the darker floor of the groves */
+  m([132,170,96],(b-.5)*1.3);m([60,104,62],sstep(.56,.72,a)*.8);m([150,176,112],sstep(.07,.10,h)*.6);m([112,150,90],(f-.5)*.5);
+  /* flower beds along the walk */
+  const r=K.road(x,z);if(r>.024&&r<.04)m(f>.55?[170,150,72]:[160,104,124],.35);
+  /* the plaza and the temple city: white stone paving with gold inlay */
+  const pl=Math.max(Math.abs(x)/.40,Math.abs(z+.78)/.30);m([184,178,164],1-sstep(.92,1.0,pl));
+  if(pl<1&&(Math.abs(Math.sin(x*60))<.04||Math.abs(Math.sin(z*60))<.04))m([170,140,78],.6);
+  /* Dock Seven's deck, octagonal, steel with teal and gold paint */
+  const dx=Math.abs(x),dz=Math.abs(z-.70),oct=Math.max(dx,dz,(dx+dz)*.72)/.13;if(oct<1){c=[104,110,120];const ring=Math.abs(oct-.78);if(ring<.04)c=[70,196,196];if(Math.abs(oct-.55)<.03||(oct<.4&&(Math.abs(x)<.008||Math.abs(z-.70)<.008)))c=[220,184,90]}
+  m([96,110,96],sstep(.15,.40,steep));
+  if(wet(x,z)){const d=Math.abs(z-rz(x))/rw(x);c=[lerp(40,70,d),lerp(96,150,d),lerp(130,160,d)];if(Math.abs(Math.sin(x*90+z*40+f*6))<.05)c=[150,196,206]}return c},
+ roadCol:[180,172,156],light:[.3,.8,.45],
+ marks(put){put(0,-.84,.36,.10,.10,[.94,.92,.86]);put(0,-.86,.06,.44,.06,[1,.85,.4],.06);for(const q of[-1,1]){put(q*.24,-.76,.05,.18,.05,[.94,.92,.86]);put(q*.14,-.90,.04,.16,.04,[.94,.92,.86])}
+  put(0,.70,.09,.01,.09,[.45,.55,.62]);for(const q of[-1,1])put(q*.93,0,.02,.16,1,[.52,.56,.64])},
+ props(F,Kt){const k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* ---- the hull walls along both sides: they lean in as they climb, forty decks of lit windows, gold-capped buttresses, teal strips ---- */
+  for(const q of[-1,1])for(let z=-150;z<150;z+=30){const zc=z+15;
+   for(let i=0;i<5;i++){const x=q*(147-i*3.2),y=g(q*135,zc)-1+i*15;box('iron',x,y+7.5,zc,6,15,30.2);
+    const fx=x-q*3.02;for(let f=2.5;f<14;f+=3.6)box('lit',fx,y+f,zc,.06,1.1,26);box('ice',fx-q*.02,y+14.6,zc,.06,.35,30)}
+   const bx=q*137,by=g(bx,z);box('iron',bx,by+30,z,4,60,4);box('gold',bx,by+61,z,5,2,5);box('gold',bx-q*.4,by+22,z,4.6,1,4.6);F.lamps.push([bx-q*3,by+8,z]);box('lit',bx-q*2.05,by+8,z,.06,1.4,1.4)}
+  for(const q of[-1,1])block(q*143,0,14,300);
+  /* ---- the canopy: gold ribs arching from wall to wall high over the gardens ---- */
+  for(const z of[-135,-75,-15,45,105]){const N=16;let px=-131,py=76;for(let i=1;i<=N;i++){const a=Math.PI*i/N,x=-131*Math.cos(a),y=76+46*Math.sin(a);
+   box('gold',(px+x)/2,(py+y)/2,z,Math.abs(x-px)+1.4,Math.abs(y-py)+1.4,1.6);px=x;py=y}}
+  /* ---- the Ward transit: a monorail on pylons down the west side of the gardens, a three-car train and its platform ---- */
+  const MX=-112;for(let z=-140;z<=140;z+=28){const y=g(MX,z);tube(MX,z,y-.5,y+13,.45);box('iron',MX,y+12.6,z,3.2,.6,3.2);block(MX,z,1.6,1.6)}
+  box('iron',MX,g(MX,0)+13.6,0,2.4,.9,300);box('ice',MX,g(MX,0)+14.1,0,.5,.15,300);
+  {const y=g(MX,30)+16;for(let i=0;i<3;i++){const z=18+i*13.2;box('stone',MX,y,z,3.4,3.2,12.6);box('ice',MX,y-.6,z,3.46,.4,12.6);for(const s of[-1,1])box('lit',MX+s*1.73,y+.4,z,.06,.9,10.4)}F.masts.push([MX,y+2,18])}
+  {const y=g(MX+8,70);box('stone',MX+7,y+6,70,8,.6,26);for(const z of[60,80])tube(MX+10,z,y,y+6,.3);box('dark',MX+7,y+9.5,70,.3,2.2,10);box('lit',MX+7.2,y+9.5,70,.06,1.6,9);F.lamps.push([MX+7,y+8,70])}
+  /* ---- Dock Seven: an octagonal deck, a ring of light posts, its sign, and Terra Imperia's dropships set down round it ---- */
+  {const cx=0,cz=105,y=g(cx,cz);box('iron',cx,y-.12,cz,30,.3,12.4);box('iron',cx,y-.12,cz,12.4,.3,30);box('iron',cx,y-.12,cz,22,.3,22);
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;k.lamp(cx+Math.sin(a)*17,cz+Math.cos(a)*17,4.5)}
+   const sy=g(0,86);for(const q of[-1,1])tube(q*6,86,sy,sy+6,.25);box('dark',0,sy+5.2,86,13,2.4,.3);box('lit',0,sy+5.2,85.83,11.6,1.2,.06);box('ice',0,sy+3.9,85.83,11.6,.15,.06);block(0,86,13,1)}
+  k.dropship(-34,112,0);k.dropship(34,112,0);k.dropship(-58,90,Math.PI/2);for(const[x,z,r]of[[-16,80,0],[16,80,0],[0,128,1]])k.crate(x,z,'ti',r);
+  /* ---- the walk: lamps all the way from the deck to the temple gate ---- */
+  for(let z=72;z>=-45;z-=19)for(const q of[-1,1])if(Math.abs(z-3)>10)k.lamp(q*6,z,5.5);
+  /* ---- the stone bridges over the river ---- */
+  for(const bx of BR){const X=bx*150,Z=rz(bx)*150,y=g(X,Z);box('stone',X,y-.3,Z,9,1,(rw(bx)*2+.05)*150);for(const s of[-1,1])box('gold',X+s*4.3,y+.6,Z,.4,.8,(rw(bx)*2+.05)*150)}
+  /* ---- the temple city of Archiostal: its wall and gate, the hall of the Hierarchs, white spires, and the Spire of Archamus ---- */
+  {const cy=g(0,-100)-.4;
+   for(const q of[-1,1]){box('stone',q*33,cy+5,-100,54,10,3);box('gold',q*33,cy+10.4,-100,55,.8,3.4);for(let x=10;x<=58;x+=8)box('lit',q*x,cy+6,-98.45,1.2,3,.06);block(q*33,-100,55,4)}
+   for(const q of[-1,1]){box('stone',q*8,cy+9,-100,4,18,4);box('gold',q*8,cy+18.5,-100,4.6,1,4.6)}box('gold',0,cy+16.5,-100,20,2,2);box('fed',0,cy+12.4,-99.4,6,6,.1);
+   const hy=g(0,-124)-.4;box('stone',0,hy+9,-124,58,18,18);box('gold',0,hy+18.6,-124,60,1.2,19);for(let x=-26;x<=26;x+=4.3)box('stone',x,hy+9,-114.6,1.2,18,1.2);
+   for(let x=-24;x<=24;x+=4.3)for(const y of[5,12])box('lit',x+2.1,hy+y,-114.95,1.5,3,.06);box('lit',0,hy+6,-114.9,7,10,.08);F.lamps.push([0,hy+6,-112]);block(0,-124,60,20);
+   k.dome(0,-126,10,'ice',1);for(let i=0;i<4;i++)box('gold',0,hy+20+i*2.2,-126,i%2?.6:21-i*3.2,1.2,i%2?21-i*3.2:.6);
+   for(const[x,z,h]of[[-38,-112,30],[38,-112,30],[-24,-142,38],[24,-142,38],[-50,-134,24],[50,-134,24]])k.tower(x,z,6,h,'stone','gold');
+   /* the Spire: gold-banded, a seven-sided crown and Archamus's light at the tip */
+   const sy=g(0,-146)-.4;box('stone',0,sy+38,-146,9,76,9);for(let y=8;y<74;y+=9)box('gold',0,sy+y,-146,10,1.2,10);box('stone',0,sy+82,-146,5,12,5);
+   for(let i=0;i<7;i++){const a=i/7*Math.PI*2;box('gold',Math.sin(a)*4,sy+78,-146+Math.cos(a)*4,1.4,5,1.4)}box('lit',0,sy+90,-146,3,4,3);F.lamps.push([0,sy+90,-146]);F.masts.push([0,sy+93,-146]);block(0,-146,10,10);
+   /* green banners of the Grek along the plaza */
+   for(const x of[-30,-18,18,30]){const y=g(x,-84);box('gold',x,y+5,-84,.3,10,.3);box('fed',x+1.4,y+8,-84,2.6,3.6,.1)}
+   for(const[x,z]of[[-24,-58],[24,-58],[-40,-76],[40,-76]])k.lamp(x,z,5)}
+  /* ---- groves of old trees, lamps among them ---- */
+  let r=29;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  const tree=(x,z,s)=>{const y=g(x,z);box('dark',x,y+2.2*s,z,.8*s,4.4*s,.8*s);box('rock',x,y+5.8*s,z,5.2*s,3.4*s,5.2*s);box('rock',x+.6*s,y+8*s,z-.4*s,3.4*s,1.8*s,3.4*s);block(x,z,1.2*s,1.2*s)};
+  for(let i=0;i<120;i++){const x=(rr()*2-1)*126,z=(rr()*2-1)*140,s=.8+rr()*.6;
+   if(Math.abs(x)<64&&z<-56)continue;if(Math.hypot(x,z-105)<32||Math.hypot(x+40,z-100)<16||Math.hypot(x-40,z-100)<16)continue;if(Math.abs(x-MX)<6)continue;
+   if(F.TR.road(x/150,z/150)<.045||wet(x/150,z/150)||Math.abs(z/150-rz(x/150))<rw(x/150)+.02)continue;tree(x,z,s);if(i%11===0)k.lamp(x+4,z+3,4)}},
+ env:{room:4,sky0:[.36,.42,.50],sky1:[.02,.025,.05],stars:1,haze:.5,body:[2.2,.42,.16,.5],bodyC:[.42,.70,.52],groundSky:[.24,.28,.33],
+  fog:[.30,.35,.42],fogR:[60,230],moon:[.3,.8,.45],lc:[.86,.82,.74],spark:0,LC:[.92,.88,.80,.22,.26,.34,.10,.11,.14],amb:[.28,.30,.34],sea:false,
+  part:[.95,.92,.78,.3],tints:{stone:[.94,.88,.76],gold:[1.15,.86,.38],iron:[.50,.54,.62],dark:[.24,.21,.19],rock:[.30,.52,.27],ice:[.34,.84,.84],fed:[.26,.70,.38]},tex:{ice:'white',rock:'noise',stone:'white',gold:'white'}}});
+ return W})();
+
+/* ---------- Croxian's Chapter 7: Carax, the Grek capital and fortress world circling Sagittarius A* (NOSTRAVECTOR).
+   Grey rock split by glowing forge-cracks under a red sky, the black hole's accretion disc and photon ring hanging over it
+   (stage.js, sky room 5). Terra Imperia lands at the spaceport in the north; the grand avenue runs south between obelisks and
+   red-lit Grek halls to the Bastion, Am-Grek's black tower of five floors; the Temple of Archamus stands west of the avenue,
+   the Light Egg floating over it in a column of light; and the Catharsis set their black shard-ships down in the east ---------- */
+const CARAX=(()=>{
+ const ROADS=[[[0,.88],[0,.60],[0,-.70]],[[0,.40],[-.40,.30],[-.46,-.10]],[[0,.10],[.42,.04],[.74,-.04]],[[0,-.30],[-.34,-.40]],[[0,-.30],[.36,-.36],[.62,-.20]],[[-.40,.30],[-.70,.40]]];
+ /* forge-cracks: thin glowing seams through the rock, kept off the avenue and the squares */
+ const crack=(x,z,K)=>{const v=Math.abs(K.a(x*1.7+.3,z*1.7)-.5),u=Math.abs(K.b(x*2.9,z*2.9+.4)-.5);return Math.min(v*2.2,u*1.6)};
+ const W=makeWorld({seed:97,anchor:[0,-68],roads:ROADS,
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.8,z*.8),f=K.b(x*3.3,z*3.3);
+  let h=.05+.05*(a-.45)+.03*(b-.5)+.008*(f-.5);
+  /* rock ridges round the city, highest in the corners */
+  const e=Math.pow(Math.pow(Math.abs(x),5)+Math.pow(Math.abs(z),5),.2)+.06*(a-.5);h+=sstep(.72,1.0,e)*.16*(.5+a);
+  /* jagged outcrops on the plain */
+  for(const[cx,cz,r,ht]of[[-.66,.62,.10,.06],[.70,.66,.09,.05],[-.74,-.30,.09,.05],[.32,.70,.06,.03],[-.30,.80,.06,.03]])h+=ht*Math.exp(-((Math.hypot(x-cx,z-cz)/r)**2))*(.7+.6*f);
+  const r=K.road(x,z);h=lerp(h,.05+.02*(a-.45),(1-sstep(.02,.06,r))*.7);
+  /* the spaceport, the city and the Catharsis landing ground are graded level */
+  h=K.flat(h,x,z,0,.72,.18,.05);h=K.flat(h,x,z,0,-.40,.44,.055);h=K.flat(h,x,z,.74,-.04,.16,.05);h+=.004*(f-.5);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.4,z*2.4),a=K.a(x*1.2+.3,z*1.2),f=K.a(x*5.4,z*5.4+.4);let c=[104,98,100];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([132,124,122],(b-.5)*1.2);m([70,64,68],sstep(.56,.74,a)*.8);m([92,86,90],(f-.5)*.6);m([58,52,56],sstep(.15,.38,steep));
+  /* the city's paving: dark basalt in squares, gold seams */
+  const pl=Math.max(Math.abs(x)/.44,Math.abs(z+.40)/.44);if(pl<1){m([78,74,80],.8);if(Math.abs(Math.sin(x*50))<.05||Math.abs(Math.sin(z*50))<.05)m([150,120,60],.5)}
+  /* the spaceport deck and the scorched Catharsis landing */
+  if(Math.max(Math.abs(x)/.16,Math.abs(z-.72)/.14)<1)m([96,100,110],.9);
+  if(Math.hypot((x-.74)/.15,(z+.04)/.15)<1)m([40,34,38],.8);
+  /* forge-cracks glow orange in the rock */
+  const d=crack(x,z,K),r=K.road(x,z);if(pl>1.05&&r>.05&&d<.02){const k=1-d/.02;c=[lerp(c[0],255,k),lerp(c[1],120,k),lerp(c[2],40,k)]}return c},
+ unlit:(x,z)=>false,roadCol:[92,86,94],light:[-.2,.75,-.55],
+ marks(put){put(0,-.78,.10,.20,.10,[.12,.11,.14]);put(0,-.78,.012,.34,.012,[.9,.2,.1]);put(-.30,-.22,.09,.06,.09,[.30,.62,.40]);put(-.30,-.22,.006,.30,.006,[1,.9,.6]);
+  put(0,.72,.10,.01,.10,[.5,.52,.58]);put(.74,-.04,.06,.04,.06,[.14,.12,.16])},
+ props(F,Kt){const k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* ---- the Bastion: Am-Grek's black tower of five floors, red light in its slits, a ledge at every floor, corner spikes, a spire burning red ---- */
+  {const X=0,Z=-118,y=g(X,Z)-.4;let wd=34;
+   for(let f=0;f<5;f++){const y0=y+f*11;box('dark',X,y0+5.5,Z,wd,11,wd);box('iron',X,y0+11.2,Z,wd+4,.8,wd+4);
+    for(const q of[-1,1])for(let s=-wd/2+3;s<wd/2-2;s+=4){box('snow',X+s,y0+6,Z+q*(wd/2+.02),.7,3.2,.06);box('snow',X+q*(wd/2+.02),y0+6,Z+s,.06,3.2,.7)}
+    for(const[a,c]of[[-1,-1],[-1,1],[1,-1],[1,1]])box('dark',X+a*(wd/2+1),y0+12.6,Z+c*(wd/2+1),1.2,3,1.2);wd-=4.5}
+   box('dark',X,y+57,Z,6,6,6);box('dark',X,y+66,Z,2.4,14,2.4);box('snow',X,y+74,Z,1.4,3,1.4);F.masts.push([X,y+76,Z]);F.lamps.push([X,y+74,Z]);
+   box('snow',X,y+4,Z+17.04,7,8,.08);F.lamps.push([X,y+4,Z+20]);block(X,Z,36,36)}
+  /* ---- the Temple of Archamus: a stepped green-and-gold pyramid, the Light Egg floating over it in a column of light, a ring of obelisks, a pylon gate ---- */
+  {const X=-45,Z=-33,y=g(X,Z)-.4;for(let i=0;i<5;i++){const s=26-i*5;box('ice',X,y+1.6+i*3.2,Z,s,3.2,s);box('gold',X,y+3.3+i*3.2,Z,s+.4,.4,s+.4)}
+   box('gold',X,y+17.6,Z,4,1.2,4);for(let i=0;i<5;i++){const r=[1.1,1.7,1.9,1.7,1.1][i];box('lit',X,y+24+i*1.1,Z,r,1.15,r)}
+   box('lit',X,y+60,Z,.5,70,.5);F.lamps.push([X,y+26,Z]);F.lamps.push([X,y+8,Z]);block(X,Z,27,27);
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,ox=X+Math.sin(a)*22,oz=Z+Math.cos(a)*22,oy=g(ox,oz);box('stone',ox,oy+5,oz,1.6,10,1.6);box('gold',ox,oy+10.6,oz,1.2,1.2,1.2);block(ox,oz,1.8,1.8)}
+   for(const q of[-1,1]){const px=X+30,pz=Z+q*7,py=g(px,pz);box('stone',px,py+7,pz,4,14,5);box('gold',px,py+14.4,pz,4.4,.8,5.4);block(px,pz,4,5)}}
+  /* ---- the grand avenue: obelisks and red braziers all the way from the spaceport to the Bastion door ---- */
+  for(let z=88;z>=-96;z-=16)for(const q of[-1,1]){if(Math.abs(z-15)<6||Math.abs(z+45)<6)continue;const x=q*9,y=g(x,z);box('stone',x,y+4,z,1.2,8,1.2);box('gold',x,y+8.4,z,.9,.8,.9);block(x,z,1.4,1.4)}
+  for(let z=80;z>=-90;z-=32)for(const q of[-1,1])k.lamp(q*13,z,4);
+  /* ---- the Grek halls of the city: stepped blocks of dark stone with red-lit windows and green banners ---- */
+  let r=41;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<46;i++){const x=(rr()*2-1)*64,z=-60-(rr()*2-1)*58;if(Math.abs(x)<16)continue;if(Math.hypot(x,z+118)<26||Math.hypot(x+45,z+33)<26)continue;if(F.TR.road(x/150,z/150)<.05)continue;
+   const y=g(x,z),w=6+rr()*6,h=6+rr()*14;box('stone',x,y+h/2,z,w,h,w);box('dark',x,y+h+1,z,w*.7,2,w*.7);for(const q of[-1,1])if(rr()>.4)box('snow',x+q*(w/2+.02),y+h*.6,z,.06,1.4,w*.5);
+   if(rr()>.7){box('gold',x,y+h+4,z,.25,6,.25);box('fed',x+.9,y+h+5.5,z,1.6,2.2,.1)}block(x,z,w+.4,w+.4)}
+  /* ---- the spaceport: landing pads, a control tower, and Terra Imperia's dropships ---- */
+  {const y=g(0,108);box('iron',0,y-.1,108,46,.3,40);for(const q of[-1,1])box('lit',q*22.8,y+.1,108,.4,.15,38);const ty=g(30,96);box('iron',30,ty+9,96,6,18,6);box('snow',30,ty+19,96,9,3,9);box('lit',30,ty+19,91.4,7,1.6,.06);F.masts.push([30,ty+22,96]);block(30,96,7,7)}
+  k.dropship(-14,112,0);k.dropship(14,112,0);k.dropship(-40,98,Math.PI/2);for(const[x,z,r]of[[-18,86,0],[18,86,0]])k.crate(x,z,'ti',r);
+  /* ---- the Catharsis landing: black shard-ships with a cold core and curled spines ---- */
+  for(const[x,z,s]of[[118,-14,1],[104,12,.8],[126,18,.7]]){const y=g(x,z);box('dark',x,y+5*s,z,6*s,10*s,4*s);box('dark',x+2*s,y+11*s,z-1*s,3*s,6*s,2*s);box('dark',x-2.4*s,y+8*s,z+1.2*s,2.4*s,8*s,2*s);
+   for(const q of[-1,1])box('dark',x+q*4.6*s,y+7*s,z,4*s,1*s,1*s);box('lit',x,y+5*s,z+2.04*s,1.4*s,3*s,.06);F.lamps.push([x,y+5*s,z+3]);block(x,z,7*s,5*s)}
+  /* ---- the plain: rock spires and outcrops ---- */
+  for(let i=0;i<40;i++){const x=(rr()*2-1)*128,z=(rr()*2-1)*128;if(Math.abs(x)<70&&z<0&&z>-130)continue;if(Math.abs(x)<26&&z>70)continue;if(Math.hypot(x-111,z+6)<26)continue;if(F.TR.road(x/150,z/150)<.05)continue;
+   if(i%3)k.rock(x,z,1+rr()*2.4);else k.spire(x,z,1.2+rr()*2.2,'rock')}},
+ env:{room:5,sky0:[.62,.12,.06],sky1:[.10,.01,.02],stars:.8,haze:.6,body:[0,.40,.11,1],bodyC:[1.4,.75,.35],groundSky:[.18,.06,.05],
+  fog:[.26,.08,.06],fogR:[50,200],moon:[-.2,.75,-.55],lc:[1.15,.72,.52],spark:0,LC:[1.2,.78,.58,.22,.10,.10,.12,.06,.06],amb:[.30,.22,.22],sea:false,
+  part:[1,.55,.25,.4],tints:{stone:[.46,.43,.46],dark:[.10,.09,.11],iron:[.36,.36,.42],gold:[1.2,.9,.4],rock:[.42,.38,.38],ice:[.30,.62,.40],fed:[.25,.60,.32],snow:[1.5,.18,.08],ti:[.55,.62,.76]},tex:{snow:'white',ice:'steel',dark:'iron'}}});
+ return W})();
+
+Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX});
