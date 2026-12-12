@@ -1,4 +1,7 @@
 'use strict';
+/* sides: 'b' is the player's (blue), 'r' the enemy (red), and 'y' a third army (yellow) that fights both, for three-way battles.
+   sc picks a side's value from the blue, red and yellow ones */
+const SIDES=['b','r','y'],sc=(side,b,r,y)=>side==='b'?b:side==='y'?y:r;
 /* Campaign scenery, drawn with the menu's renderer: the set for each battle's title card and cutscene (the Ross Sea pier,
    Parliament Square in New London) and the 3D briefing map. A stage is a plain object on st.stage: its `view` says
    whether to draw the set or the map, and its `set` which battle's. */
@@ -75,6 +78,39 @@ function makeStage(K){
  const Psky=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uN;uniform float uT,uHz,uAsp,uYaw;uniform int uRoom;uniform vec3 uC0,uC1,uBodyC,uGround;uniform vec4 uBody;uniform float uSt,uHaze;
  float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
  void main(){
+  /* room 4: inside Archiostal's Sanctum Ring. Black space beyond a glass canopy of gold ribs and mullions, Malana
+     half-lit beyond it, and the far side of the ring curving up ahead and behind: gardens, its winding river, the lights
+     of other districts and the hull walls along its edges, fading into the station's blue-grey haze */
+  /* room 5: the red sky of Carax, under Sagittarius A*: the black hole's shadow, its thin photon ring, the accretion disc
+     across it (brighter on the side turning towards you) and the disc's far side lensed up over the top */
+  if(uRoom==5){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;if(y<0.){o=vec4(uGround,1.);return;}
+   vec3 c=mix(uC0,uC1,smoothstep(-.02,.6,y));vec2 s=floor(vec2(x*190.,y*190.));c+=step(.996,h2(s))*h2(s+3.)*smoothstep(.15,.4,y)*uSt*vec3(1.,.8,.7);
+   float n=texture(uN,vec2(x*.10+uT*.003,y*.6)).r;c+=uC0*uHaze*smoothstep(.45,.8,n)*smoothstep(.5,.0,y);
+   float bx=mod(x-uBody.x+3.1416,6.2832)-3.1416;vec2 q=vec2(bx,y-uBody.y);float R=uBody.z,d=length(q);
+   float tilt=.16,dy=q.y+q.x*tilt,dsk=abs(dy)/(R*.22),rr=length(vec2(q.x,dy*4.2));
+   float disc=smoothstep(1.,.0,dsk)*smoothstep(R*1.05,R*1.25,rr)*smoothstep(R*5.2,R*1.6,rr);float dop=1.+.8*clamp(-q.x/(R*3.),-1.,1.);
+   float sw=texture(uN,vec2(atan(dy*4.2,q.x)*.6-uT*.02,rr*1.5)).r;vec3 dc=mix(vec3(1.,.42,.12),vec3(1.,.9,.7),smoothstep(R*2.4,R*1.1,rr))*(.6+.6*sw);
+   float lens=smoothstep(R*1.9,R*1.3,abs(d-R*1.45))*smoothstep(.0,R*.4,q.y-abs(q.x)*.15)*.55;
+   c+=uBodyC*exp(-max(d-R,0.)*7.)*.35*uBody.w;c+=dc*lens*(.7+.5*sw);
+   c=mix(c,vec3(0.),smoothstep(R,R*.97,d));c+=vec3(1.,.85,.6)*smoothstep(R*.07,0.,abs(d-R*1.03))*1.2;
+   c+=dc*disc*dop*1.3*(dy<0.?1.:smoothstep(R*.98,R*1.02,d));
+   o=vec4(c,1.);return;}
+  if(uRoom==4){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;if(y<0.){o=vec4(uGround,1.);return;}
+   vec3 c=mix(vec3(.020,.026,.050),uC1,smoothstep(.0,.6,y));vec2 s=floor(vec2(x*190.,y*190.));c+=step(.995,h2(s))*h2(s+3.)*smoothstep(.06,.3,y)*uSt*vec3(.8,.85,1.);
+   float gb=exp(-pow((y-.46-.10*sin(x*.55))/.07,2.));c+=gb*.06*vec3(.7,.75,1.)*(.5+texture(uN,vec2(x*.25,y*.8)).r);
+   float bx=mod(x-uBody.x+3.1416,6.2832)-3.1416;vec2 bd=vec2(bx,y-uBody.y);float d=length(bd);
+   if(d<uBody.z){float z=sqrt(max(0.,1.-d*d/(uBody.z*uBody.z)));float lit=smoothstep(-.25,.35,bd.x/uBody.z*.8+bd.y/uBody.z*.3+.15);
+    float band=.75+.25*texture(uN,vec2(bx*.6,bd.y*2.2/uBody.z)).r;c=mix(c,uBodyC*band*(.08+.92*lit)*(.45+.55*z),smoothstep(uBody.z,uBody.z*.97,d));}
+   c+=uBodyC*uBody.w*exp(-max(d-uBody.z,0.)*9.)*.35;
+   float a=mod(x/1.7+3.1416,6.2832)-3.1416,sa=abs(a)<1.5708?a:(a>0.?a-3.1416:a+3.1416),rw=.46*(1.-.3*smoothstep(0.,.8,y)),p=sa/rw;
+   if(abs(p)<1.){float n=texture(uN,vec2(sa*2.,y*2.6)).r,m=texture(uN,vec2(sa*7.,y*9.)).r;vec3 g=mix(vec3(.17,.32,.19),vec3(.33,.46,.26),n*.8+m*.3);
+    g=mix(g,vec3(.30,.48,.58),1.-smoothstep(.04,.09,abs(p-.38*sin(y*11.+1.))));
+    g+=step(.985,h2(floor(vec2(p*46.,y*140.))))*vec3(1.,.8,.45)*.9*(1.-smoothstep(.0,.15,abs(abs(p)-.55)));
+    float wall=smoothstep(.80,.86,abs(p));g=mix(g,vec3(.20,.22,.27)+step(.8,h2(floor(vec2(p*90.,y*260.))))*vec3(.9,.75,.4)*.6,wall);g=mix(g,vec3(1.,.8,.4),1.-smoothstep(.0,.02,abs(abs(p)-.80)));
+    float fade=smoothstep(.0,.16,y)*(1.-.55*smoothstep(.35,.9,y))*smoothstep(1.,.92,abs(p));c=mix(c,g,fade);}
+   c=mix(c,uC0,exp(-y*6.)*.85);
+   float rib=smoothstep(.90,.97,abs(fract(.55/(y+.12))-.5)*2.);float mul=smoothstep(.92,.97,abs(fract(sa/(y+.18)*1.4+.5)-.5)*2.);
+   c=mix(c,vec3(.95,.74,.34)*.85,max(rib*.55,mul*.25)*smoothstep(.04,.2,y));o=vec4(c,1.);return;}
   if(uRoom==3){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(uC0,uC1,smoothstep(-.02,.55,y));
    vec2 s=floor(vec2(x*190.,y*190.));c+=step(.995,h2(s))*h2(s+3.)*smoothstep(.02,.25,y)*uSt*vec3(.8,.85,1.);
    float n=texture(uN,vec2(x*.10+uT*.003,y*.5)).r;c+=uC0*uHaze*smoothstep(.45,.8,n)*smoothstep(.45,.0,y);
@@ -238,18 +274,18 @@ function makeStage(K){
   const put=(x,z,w,h,d,col,y=0,r=0)=>{const a=at3([x,z],y);P.set({uM:M4.mul(M4.trs(a[0],a[1],a[2],s.rot+r),new Float32Array([w,0,0,0,0,h,0,0,0,0,d,0,0,0,0,1])),uTint:col});map.box.draw()};
   P.set({uTex:T.white});TR.marks(put);
   /* reinforcement beacons */
-  for(const[x,z,b]of s.beacons||[]){const a=at3([x,z],.10+Math.sin(t*2+x*9)*.01),k=b?BLUE:RED;P.set({uM:M4.trs(a[0],a[1],a[2],t*1.4),uTint:k.map(v=>v*.7),uGlow:k.map(v=>v*.35+.12)});map.dia.draw()}
+  for(const[x,z,b]of s.beacons||[]){const a=at3([x,z],.10+Math.sin(t*2+x*9)*.01),k=b===2?[1.0,.82,.18]:b?BLUE:RED;P.set({uM:M4.trs(a[0],a[1],a[2],t*1.4),uTint:k.map(v=>v*.7),uGlow:k.map(v=>v*.35+.12)});map.dia.draw()}
   /* officers' standards */
   /* a unit serving under another has no pin of its own; the green ring still shows where you start */
-  P.set({uGlow:NO});s.units.forEach((u,i)=>{if(u.late||u.sub&&s.units.some(v=>v.name===u.sub&&v.side===u.side))return;const on=i===s.focus,k=(u.lead?1.45:1)*(on?1.22:1),y=.085+(on?.02+.012*Math.sin(t*5):0)+(u.lead?.015:0),a=at3(u.pos,y),col=u.side==='b'?BLUE:RED,w=u.you?[.25,1.0,.55]:col,f=on?1.5:1;
+  P.set({uGlow:NO});s.units.forEach((u,i)=>{if(u.late||u.sub&&s.units.some(v=>v.name===u.sub&&v.side===u.side))return;const on=i===s.focus,k=(u.lead?1.45:1)*(on?1.22:1),y=.085+(on?.02+.012*Math.sin(t*5):0)+(u.lead?.015:0),a=at3(u.pos,y),col=sc(u.side,BLUE,RED,[1.0,.82,.18]),w=u.you?[.25,1.0,.55]:col,f=on?1.5:1;
    const g=at3(u.pos,0);P.set({uM:new Float32Array([1,0,0,0,0,y,0,0,0,0,1,0,g[0],g[1],g[2],1]),uTint:NO,uGlow:w.map(v=>v*.6)});map.pin.draw();
    P.set({uM:M4.trs(a[0],a[1],a[2],on?t*2.2:(s.yaw||0),k),uTint:w.map(v=>v*.75*f),uGlow:w.map(v=>v*.42*f)});map.tee.draw()});
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);P.set({uTint:NO,uTex:T.white});
-  s.units.forEach((u,i)=>{if(i!==s.focus&&!u.you)return;const f=(t*.7+(u.you?.5:0))%1,g=at3(u.pos,.012),r=.03+f*.10,c=u.side==='b'?(u.you?[.2,.9,.5]:BLUE):RED;P.set({uM:new Float32Array([r,0,0,0,0,1,0,0,0,0,r,0,g[0],g[1],g[2],1]),uGlow:c.map(v=>v*(1-f)*.8)});pier||buildPier();pier.ring.draw()});
+  s.units.forEach((u,i)=>{if(i!==s.focus&&!u.you)return;const f=(t*.7+(u.you?.5:0))%1,g=at3(u.pos,.012),r=.03+f*.10,c=u.side==='b'?(u.you?[.2,.9,.5]:BLUE):u.side==='y'?[1.0,.82,.18]:RED;P.set({uM:new Float32Array([r,0,0,0,0,1,0,0,0,0,r,0,g[0],g[1],g[2],1]),uGlow:c.map(v=>v*(1-f)*.8)});pier||buildPier();pier.ring.draw()});
   gl.depthMask(true);gl.disable(gl.BLEND);
   s.pin=i=>{const a=at3(s.units[i].pos,s.units[i].lead?.30:.24);return K.project([a[0],a[1],a[2]])};
   /* the selected officer's portrait, straight into the picture under the HUD frame */
-  if(s.portrait){const[x,y,w,h]=s.portrait.rect,u=s.units[s.focus],A=CAST[u.model],sx=K.W()/640;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(s.portrait){const[x,y,w,h]=s.portrait.rect,u=s.units[s.focus],A=CAST[u.model],sx=K.W()/640;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';gl.clearColor(...sc(u.side,[.03,.08,.20],[.20,.035,.05],[.18,.15,.03]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(A){const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.15:.68,v=M4.look([Math.sin(t*.5)*.10,hy+.01,dd],[0,hy-.035,0]),vp=M4.mul(M4.persp(26*Math.PI/180,w/h*.9333,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
     P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
