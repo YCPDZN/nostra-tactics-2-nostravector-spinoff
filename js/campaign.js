@@ -581,8 +581,15 @@ function makeCampaign(U){ // U: what the menu lends us
   mercury:{who:'darius',name:'DARIUS ANCIN',pose:'steeple',lines:[
    ['mid','Just as I planned.',3.6],
    ['mid','For long enough, I have dealt with loud people such as Hawthorne, and now this wanderer comes strolling in.',7.2],
-   ['close','Well, guess what, wanderer: do you know who put you in Antarctica to begin with?',6],
-   ['xclose','Me.',3.4]]},
+   ['close','Thomas Hawthorne was a liability from the day he took office under me. A war hero who never noticed the war was over.',7],
+   ['mid','He snarled at every xeno who landed on Earth and called it patriotism. He was an animal, and animals do not know when they are being kept.',7.6],
+   ['mid','For years I kept him on a chain. An animal on a chain is useful: it frightens the neighbours, and it eats whatever you throw it.',7.2],
+   ['close','But an animal that slips its chain must be put down. Now he lies dead on Mercury, and no one will ever ask who held the leash.',7.4],
+   ['close','Do you know how long I have waited to watch this happen? A very long time.',5.6],
+   ['mid','If Eris can be broken, who is to say the Grek cannot be? Or the Chompy, for that matter.',6.4],
+   ['close','After all, the Grek capital sits in the middle of a supermassive black hole. Carax, it is called.',6.8],
+   ['close','Lead me there, Am Grek. I long to see that world fall under a human’s hands.',6.4],
+   ['xclose','It is a Crown Jewel.',4]]},
   mercuryB:{who:'orion',name:'ORION MASCAR',outfit:'ti',red:1,pose:'cross',lines:[
    ['mid','They’re gone…',4.2],
    ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',6.6]]}};
