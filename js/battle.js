@@ -261,7 +261,24 @@ function makeField(set){
  for(const[a,b]of E){const l=Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1]);D[a][b]=D[b][a]=l;nx[a][b]=b;nx[b][a]=a}
  for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(D[i][k]+D[k][j]<D[i][j]){D[i][j]=D[i][k]+D[k][j];nx[i][j]=nx[i][k]}
  const near=(x,z)=>{let b=-1,d=1e9;for(let i=0;i<n;i++){const q=Math.hypot(nodes[i][0]-x,nodes[i][1]-z);if(q<d&&F.clear(x,z,...nodes[i])){d=q;b=i}}return b};
- F.route=(ax,az,bx,bz)=>{if(F.clear(ax,az,bx,bz))return[[bx,bz]];const a=near(ax,az),b=near(bx,bz);if(a<0||b<0)return[[bx,bz]];const out=[];let c=a,guard=0;
+ /* a path round anything in the way: A* over the field in 2 m cells (a cell is open only if all its ground is), then pulled
+    straight wherever a straight line is clear. Used whenever the straight line is blocked; the road graph is kept as a fallback */
+ const CN=N>>1,cOpen=new Uint8Array(CN*CN);for(let j=0;j<CN;j++)for(let i=0;i<CN;i++){const a=j*2*N+i*2;cOpen[j*CN+i]=ok[a]&ok[a+1]&ok[a+N]&ok[a+N+1]}
+ const cAt=v=>clamp(((v/SC+1)*CN/2)|0,0,CN-1),cW=i=>((i+.5)/CN*2-1)*SC;
+ const cSnap=(i,j)=>{if(cOpen[j*CN+i])return j*CN+i;for(let r=1;r<8;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const x=i+di,y=j+dj;if(x>=0&&y>=0&&x<CN&&y<CN&&cOpen[y*CN+x])return y*CN+x}return -1};
+ const gS=new Float32Array(CN*CN),from=new Int32Array(CN*CN),seen=new Uint32Array(CN*CN);let stamp=0;
+ /* at most three searches a frame; past that the road graph answers, and the asker tries again later */
+ F.rb=0;const astar=(ax,az,bx,bz)=>{if(++F.rb>3)return null;const s0=cSnap(cAt(ax),cAt(az)),g0=cSnap(cAt(bx),cAt(bz));if(s0<0||g0<0)return null;if(s0===g0)return[[bx,bz]];
+  stamp++;const gx=g0%CN,gz=(g0/CN)|0,H=k=>{const dx=Math.abs(k%CN-gx),dz=Math.abs(((k/CN)|0)-gz);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
+  const heap=[],push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}},
+   pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  seen[s0]=stamp;gS[s0]=0;from[s0]=-1;push(s0,H(s0));let n=0;
+  while(heap.length&&n++<26000){const[,k]=pop();if(k===g0)break;const x=k%CN,z=(k/CN)|0,gk=gS[k];
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=CN||Z>=CN)continue;const q=Z*CN+X;if(!cOpen[q])continue;
+    if(dx&&dz&&(!cOpen[z*CN+X]||!cOpen[Z*CN+x]))continue;const g=gk+(dx&&dz?1.414:1);if(seen[q]===stamp&&g>=gS[q])continue;seen[q]=stamp;gS[q]=g;from[q]=k;push(q,g+H(q))}}
+  if(seen[g0]!==stamp)return null;const cells=[];for(let k=g0;k>=0;k=from[k])cells.push([cW(k%CN),cW((k/CN)|0)]);cells.reverse();cells.push([bx,bz]);
+  const out=[];let cx=ax,cz=az,i=0;while(i<cells.length-1){let j=cells.length-1;while(j>i+1&&!F.clear(cx,cz,...cells[j]))j--;out.push(cells[j]);[cx,cz]=cells[j];i=j}return out};
+ F.route=(ax,az,bx,bz)=>{if(F.clear(ax,az,bx,bz))return[[bx,bz]];{const p=astar(ax,az,bx,bz);if(p&&p.length)return p}const a=near(ax,az),b=near(bx,bz);if(a<0||b<0)return[[bx,bz]];const out=[];let c=a,guard=0;
   while(c!==b&&c>=0&&guard++<80){out.push(nodes[c]);c=nx[c][b]}out.push(nodes[b],[bx,bz]);
   while(out.length>2&&F.clear(ax,az,...out[1]))out.shift();return out};
  /* nearest walkable spot to a point */
@@ -844,7 +861,9 @@ function makeBattle(U){
   if(q.mode!=='march'||!q.path.length){if(q.hunt){let b=null,d=1e9;for(const z of s.squads)if(z.side!==q.side&&z.o&&!z.o.dead&&z.o.kind===1){const e=dist(o,z.o);if(e<d){d=e;b=z.o}}if(!b){q.mode='hold';return}q.goal=[b.x,b.z]}
    q.mode='march';const g=q.goal;if(!q.hunt&&!s.said['go'+o.name]){s.said['go'+o.name]=1;note(nm(o),' is advancing on your position!')}q.path=F.route(o.x,o.z,g[0]+(Math.random()-.5)*8,g[1]+(Math.random()-.5)*8)}}
  /* stuck on something: try the other way round it, and plan again */
- function unstick(q,o){if(q.mode!=='march'&&q.mode!=='run')return;const m=Math.hypot(o.x-(q.lx||0),o.z-(q.lz||0));q.lx=o.x;q.lz=o.z;if(m<.25&&!o.tgt&&q.path.length){q.stuck=(q.stuck||0)+1;if(q.stuck>3){q.stuck=0;o.sd=-(o.sd||1);const g=q.path[q.path.length-1];q.path=s.F.route(o.x,o.z,...g)}}else q.stuck=0}
+ function unstick(q,o){if(q.mode!=='march'&&q.mode!=='run')return;const m=Math.hypot(o.x-(q.lx||0),o.z-(q.lz||0));q.lx=o.x;q.lz=o.z;if(m<.25&&!o.tgt&&q.path.length){q.stuck=(q.stuck||0)+1;if(q.stuck>2){q.stuck=0;q.stuckN=(q.stuckN||0)+1;o.sd=-(o.sd||1);const g=q.path[q.path.length-1];q.path=s.F.route(o.x,o.z,...g);
+   /* still pinned after several plans: give up on that goal and look again for someone to fight */
+   if(q.stuckN>4){q.stuckN=0;q.path=[];if(q.hunt)q.mode='hold',q.think=0}}}else{q.stuck=0;if(m>2)q.stuckN=0}}
  function npc(a,dt){const q=a.sq,F=s.F;
   if(a.rout){const home=s.squads.find(z=>z.side===a.side&&z.u.lead);a.rt=(a.rt||0)+dt;if(home)toward(a,...home.home,a.spd*1.1,dt);if(a.rt>7)a.gone=1;return}
   if(a.frz>0)return;a.re-=dt;a.cd-=dt;if(a.aim>0)a.aim-=dt;
@@ -862,7 +881,10 @@ function makeBattle(U){
   const L=q.o&&!q.o.dead?q.o:null,cx=L?L.x:q.home[0],cz=L?L.z:q.home[1];
   if(L&&L.kind===2){/* the player's guard falls in behind */const b2=L.yaw+Math.PI,sx=a.slot[0],sz=a.slot[1],tx=cx+Math.sin(b2)*(2+Math.abs(sz))+Math.cos(L.yaw)*sx,tz=cz+Math.cos(b2)*(2+Math.abs(sz))-Math.sin(L.yaw)*sx;
    const d=Math.hypot(tx-a.x,tz-a.z);if(d>1.2)toward(a,tx,tz,d>12?L.run||7:Math.min(a.spd*1.3,7.5),dt,.8);else a.mv=0;return}
-  const tx=cx+a.slot[0],tz=cz+a.slot[1],d=Math.hypot(tx-a.x,tz-a.z);if(d>1)toward(a,tx,tz,d>8?a.spd*1.15:a.spd,dt,.6);else{a.mv=0;if(L)turn(a,L.yaw,dt*2)}}
+  const tx=cx+a.slot[0],tz=cz+a.slot[1],d=Math.hypot(tx-a.x,tz-a.z);
+  /* a trooper who has fallen behind and stopped getting closer to his place finds his own way round what is in the way */
+  if(a.path&&a.path.length){if(d<4){a.path=null}else{const w=a.path[0];if(toward(a,w[0],w[1],a.spd*1.2,dt,.6)<1.5)a.path.shift();return}}
+  if(d>1){toward(a,tx,tz,d>8?a.spd*1.15:a.spd,dt,.6);a.sk=(a.sk||0)+dt;if(a.sk>1.2){a.sk=0;const m=Math.hypot(a.x-(a.px||0),a.z-(a.pz||0));a.px=a.x;a.pz=a.z;if(m<.5&&d>5)a.path=F.route(a.x,a.z,tx,tz)}}else{a.mv=0;if(L)turn(a,L.yaw,dt*2)}}
  /* knockback, flying, falling and getting up again */
  function body(a,dt){const F=s.F;if(a.vx||a.vz){step(a,a.vx*dt,a.vz*dt);const k=Math.exp(-6*dt);a.vx*=k;a.vz*=k;if(Math.abs(a.vx)+Math.abs(a.vz)<.05)a.vx=a.vz=0}
   a.gy=F.ground(a.x,a.z);if(a.air>0){a.vy-=22*dt;a.air+=a.vy*dt;if(a.air<=0){a.air=0;a.vy=0;if(a.down)a.down=.9;fx('puff',a.x,a.gy+.2,a.z,{s:.9,life:.5})}}
@@ -924,7 +946,7 @@ function makeBattle(U){
  /* ----- one frame ----- */
  function frame(dt,n){/* the results screen keeps counting even if a frame fails, so its buttons always come up */if(s&&s.end&&!s.freeze&&s.end.tk!==n){s.end.tk=n;s.end.t2=(s.end.t2||0)+dt}try{frame1(dt,n)}catch(e){oops(e)}}
  let errs=0,lastErr=null;function oops(e){console.error('battle',e);lastErr={msg:String(e&&e.message||e),at:now};if(++errs>30&&s&&!s.end){errs=0;finish(false,'The battle stopped because of an error.')}}
- function frame1(dt,n){now=n;if(!s||s.freeze)return;const I=input();
+ function frame1(dt,n){now=n;if(!s||s.freeze)return;s.F.rb=0;const I=input();
   if(s.end){s.end.t+=dt}
   if(I.pause&&s.paused&&(s.showKeys||s.showCond||s.ui)){s.showKeys=s.showCond=0;s.ui=null;s.resumeT=n;sfx('back')}
   else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;s.slotMode=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
@@ -1104,8 +1126,9 @@ function makeBattle(U){
  function pauseHud(){if(s.ui){unitHud();return}const w=W(),ON={edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'};
   const tee=(X,Y,k,col)=>{x.fillStyle='#050a16';x.fillRect(X-7*k-1,Y-6*k-1,14*k+2,5*k+2);x.fillRect(X-2.4*k-1,Y-2*k,4.8*k+2,8*k+1);x.fillStyle=col;x.fillRect(X-7*k,Y-6*k,14*k,5*k);x.fillRect(X-2.4*k,Y-2*k,4.8*k,8*k)};
   /* top left: the battle */
-  plate(22,18,316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';const bl=B.blue||'',a0=x.measureText(bl).width;
-  text(bl,38,67,{size:15,fill:BLUE,lw:3});text('vs',38+a0+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});text(B.red||'',38+a0+32,67,{size:15,fill:RED,lw:3});
+  plate(22,18,B.yellow?366:316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});
+  /* the armies: in a three-way battle all three, by their short names, as on the briefing */
+  {const NM=B.yellow?(B.key||[]).slice(0,3):[B.blue||'',B.red||''];let hx=38;NM.forEach((n,i)=>{if(i){text('vs',hx+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});hx+=32}x.font='15px Heros';const wd=x.measureText(n).width;text(n,hx,67,{size:15,fill:[BLUE,RED,YEL][i],lw:3});hx+=wd})}
   {const me=B.units.find(u=>u.you);if(me&&me.sub&&!s.slotMode)text('Under '+me.sub,38,96,{f:'HerosIt',size:13,fill:'#ffd970',lw:3})}
   /* top right: paused, and the clock still standing where it stopped */
   const T=Math.max(0,s.clock),clk=`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"${String(Math.floor((T*100)%100)).padStart(2,'0')}`;
@@ -1118,7 +1141,7 @@ function makeBattle(U){
    plate(a,b,c,d,on?(go?{edge:'#ffb0a0',top:'rgba(226,50,52,.95)',bot:'rgba(110,10,20,.95)'}:ON):go?{edge:'#b4433f',top:'rgba(84,18,24,.9)',bot:'rgba(34,6,12,.92)'}:{});
    text(k,a+16,b+d/2+(go?6:5),{f:'Nostra',size:go?(touch?19:17):touch?17:14,fill:on?'#fff':go?'#ffb9ae':dis?'#66788c':'#b4c8dc',lw:4,track:.5})});
   /* the key to the map */
-  [['#4be58c','You'],['#3f86ff',(B.key||[])[0]||'Allies'],['#f0403a',(B.key||[])[1]||'Enemy']].forEach(([c,n],i)=>{tee(34,(touch?374:366)+i*19,.9,c);text(n,50,(touch?378:370)+i*19,{size:touch?16:14,fill:'#b9cadb',lw:3})});
+  {const K=[['#4be58c','You'],['#3f86ff',(B.key||[])[0]||'Allies'],['#f0403a',(B.key||[])[1]||'Enemy'],...((B.key||[])[2]?[['#ffd23a',B.key[2]]]:[])],ky=K.length>3?19:0;K.forEach(([c,n],i)=>{tee(34,(touch?374:366)-ky+i*19,.9,c);text(n,50,(touch?378:370)-ky+i*19,{size:touch?16:14,fill:'#b9cadb',lw:3})})}
   /* bottom right: what just happened, or the last save */
   {const sv=U.peek&&U.peek(),R=w-22;if(s.pmsg&&now-s.pmsg.at<5)U.para(s.pmsg.t,R-300,410,300,16,{size:13,fill:s.pmsg.ok?'#9dff9a':'#ffb0a4',lw:3});
    else if(s.slotMode&&s.ssel<3){const v=(U.slots?U.slots():[])[s.ssel];if(v){text(s.slotMode==='save'?'WILL REPLACE':'SLOT '+(s.ssel+1),R,404,{f:'Nostra',size:11,al:'right',fill:'#7f98b2',lw:3,track:.6});text(v.label.slice(0,70),R,422,{size:12,al:'right',fill:'#cfe0f0',lw:3})}else text('Empty slot.',R,422,{size:13,al:'right',fill:'#7f98b2',lw:3})}

@@ -437,8 +437,8 @@ const SPEAKERS={grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CR
    Beat Am-Grek, Archamus and Lord Zark to take Carax, whoever strikes them down. The world is drawn from NOSTRAVECTOR (worlds.js, CARAX) ---------- */
 const CATH=n=>({side:'y',army:'ti',model:'cathalien',race:'catharsis',officers:[],...n});
 BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2126 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Catharsis takes the Bastion in',place:'Carax',
- blue:'Terra Imperia',red:'The Grek Empire',yellow:'The Catharsis',lists:['Terra Imperia','The Grek Empire','The Catharsis'],key:['Terra Imperia','Grek','Catharsis'],
- cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','zark','cathalien','trooper'],
+ blue:'Terra Imperia',red:'Grek-HFOS',yellow:'Chompy-Catharsis',lists:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],key:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','darius','josiah2','nico','zark','cathalien','hak','chompy','chompyf','vishara','nyrexia','erisian','erisianf','trooper'],
  units:[
   /* Terra Imperia: Hawthorne commands, Croxian leads his own company */
   {side:'b',army:'ti',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,.62],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Orion Mascar','Malia de Toro','James Brown','Alexia Erisconos','Khazglar','Charon']},
@@ -446,23 +446,36 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   {side:'b',army:'ti',name:'Silas Brennan',rank:'Praetorian',pos:[-.24,.52],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']},
   {side:'b',army:'ti',name:'Marcus Vale',rank:'Centurion',pos:[.26,.52],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']},
   {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.12,.80],model:'trooper',morale:4,troops:.85,officers:[]},
-  /* the Grek Empire: Am-Grek and Archamus hold the Bastion and the Temple */
-  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.62],lead:1,morale:8,troops:1.6}),
-  GREK({name:'Archamus',rank:'The Prime Good',pos:[-.30,-.30],model:'traveller',morale:9,troops:1.3}),
-  GREK({name:'Ulmavek',rank:'Warden of Carax',pos:[-.20,-.44],morale:5,troops:1}),
-  GREK({name:'Ossithar',rank:'Warden of Carax',pos:[.22,-.46],morale:5,troops:1}),
-  GREK({name:'Taravesh',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grekf',morale:5,troops:.9}),
-  /* the Catharsis: Lord Zark and his broods, down from their shard-ships in the east */
-  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:1.8}),
-  CATH({name:'Brood of Ulmira',rank:'Catharsis Spawn',pos:[.56,.10],morale:5,troops:1.1}),
-  CATH({name:'Brood of Tallax',rank:'Catharsis Spawn',pos:[.58,-.22],morale:5,troops:1.1}),
-  CATH({name:'Brood of Xonexi',rank:'Catharsis Spawn',pos:[.80,.18],morale:4,troops:.9})],
- beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
- bosses:['Am-Grek','Archamus','Lord Zark'],bossWin:'Am-Grek, Archamus and Lord Zark have all fallen. The Bastion of Carax belongs to Terra Imperia.',
- victory:['Defeat Am-Grek, Archamus and Lord Zark.','The Grek and the Catharsis fight each other as well as you.'],defeat:['Croxian Mascar falls.','The Catharsis takes the Bastion.'],
+  /* Grek-HFOS: the Grek and the Human Federation of Sol. Am-Grek holds the Bastion with his wardens; Archamus holds the Temple;
+     Darius Ancin brings the Federation, with Josiah Williams II and Nico Brown */
+  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.62],lead:1,morale:8,troops:1.6,officers:['Ulmavek','Ossithar','Taravesh']}),
+  GREK({name:'Ulmavek',sub:'Am-Grek',rank:'Warden of Carax',pos:[-.20,-.44],morale:5,troops:1}),
+  GREK({name:'Ossithar',sub:'Am-Grek',rank:'Warden of Carax',pos:[.22,-.46],morale:5,troops:1}),
+  GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grekf',morale:5,troops:.9}),
+  GREK({name:'Archamus',rank:'The Prime Good',pos:[-.34,-.30],model:'traveller',morale:9,troops:1.3}),
+  {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',pos:[.36,-.34],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II','Nico Brown']},
+  /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia */
+  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Brood of Ulmira','Brood of Tallax','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core']}),
+  CATH({name:'Brood of Ulmira',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[.56,.10],morale:6,troops:1.4}),
+  CATH({name:'Brood of Tallax',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[.58,-.22],morale:6,troops:1.4}),
+  CATH({name:'Brood of Xonexi',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[.80,.18],morale:5,troops:1.2}),
+  /* more broods pour out of the shard-ships: the Catharsis comes in waves, and there are many of them */
+  CATH({name:'Brood of the Hollow',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.48,0.24],morale:5,troops:1.3}),
+  CATH({name:'Brood of the Black Sun',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.46,-0.1],morale:5,troops:1.3}),
+  CATH({name:'Brood of the Membrane',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.5,-0.36],morale:5,troops:1.2}),
+  CATH({name:'Brood of the Shard-Ships',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.9,-0.08],morale:5,troops:1.2}),
+  CATH({name:'Brood of Tallax IV',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.88,0.4],morale:5,troops:1.1}),
+  CATH({name:'Brood of the Core',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[0.66,-0.44],morale:5,troops:1.2}),
+
+  {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.64,.32],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']},
+  /* and Eris: Vishara Erisconos, with her sister Nyrexia */
+  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.82,-.30],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos']}],
+ beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[.86,.04,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
+ bosses:['Am-Grek','Archamus','Darius Ancin','Lord Zark','Hak Chompjak V','Vishara Erisconos'],bossWin:'Every leader of Grek-HFOS and Chompy-Catharsis has fallen. The Bastion of Carax belongs to Terra Imperia.',
+ victory:['Defeat Am-Grek, Archamus and Darius Ancin of Grek-HFOS.','Defeat Lord Zark, Hak Chompjak V and Vishara Erisconos of Chompy-Catharsis.','The two alliances fight each other as well as you.'],defeat:['Croxian Mascar falls.','The Catharsis takes the Bastion.'],
  intro:['Archiostal has fallen. What is left of the Grek has run home to Carax, their capital, circling the black hole at the heart of the galaxy. Am-Grek holds the Bastion, and Archamus stands with him.',
-  'Hawthorne has followed them, and he is not the only one. The Catharsis has come out of the core under Lord Zark, the Prime Evil, to take the Bastion for itself.',
-  'Three armies, one fortress. Land at the spaceport, march up the grand avenue, and bring down Am-Grek, Archamus and Lord Zark. The Grek and the Catharsis will tear at each other as hard as at you.'],
+  'Darius Ancin has brought the Human Federation of Sol to stand with them. And Hawthorne is not the only one who has come for the Bastion: Lord Zark, the Prime Evil, has come out of the core with the Catharsis, and Hak Chompjak V and Vishara Erisconos march with him.',
+  'Three armies, one fortress. Land at the spaceport, march up the grand avenue, and bring down every leader of Grek-HFOS and Chompy-Catharsis. The two alliances will tear at each other as hard as at you.'],
  gear:BATTLES.ross.gear,
  open:[['Thomas Hawthorne','Up the avenue! The Bastion is ours by nightfall.'],['Am-Grek','Wardens, to the Bastion! Carax does not fall twice!'],['Lord Zark','Kneel, Hierarch. You knelt to me once before.'],['you','Two armies against us. Good. Companies, with me.']],
  meet:{'Lord Zark':'Croxian Mascar. Hawthorne’s good dog. I have eaten better generals than you.','Archamus':'You took my gardens, Croxian. You will not take my people’s home.'},
@@ -842,7 +855,7 @@ function makeCampaign(U){ // U: what the menu lends us
    const bs=BT.s;if(bs&&bs.paused&&!bs.end&&bs.F){const SC=bs.F.SC,wide=W()>700?.12:0;pm.set=B.set||'ross';pm.focus=-1;pm.yaw=0;if(!calm)pm.rotT=(pm.rotT==null?.35:pm.rotT)+dt*.05;pm.rot=pm.rotT==null?.35:pm.rotT;
     /* everyone standing: you, every commander and every officer, where they are now */
     pm.units=bs.squads.filter(q=>q.u&&q.u.name&&!q.guard&&q.o&&!q.o.dead).map(q=>({name:q.o.name||q.u.name,rank:q.u.rank,side:q.side,army:q.u.army||q.o.army,model:q.o.model,lead:!!(q.u.lead&&B.units.includes(q.u)),you:q.o===bs.p,officers:[],pos:[q.o.x/SC,q.o.z/SC],q}));
-    pm.beacons=bs.beacons.map(b=>[b.x/SC,b.z/SC,b.own===bs.p.side?1:0]);
+    pm.beacons=bs.beacons.map(b=>[b.x/SC,b.z/SC,b.own==='y'?2:b.own===bs.p.side?1:0]);
     /* unit info: the map closes in on the chosen unit, as on the briefing, and its portrait goes in the card */
     const ui=BT.uiPortrait(),f=ui?pm.units.findIndex(u=>u.q===ui.q):-1,u=f>=0?pm.units[f]:null;pm.focus=f;pm.portrait=u?{rect:ui.rect}:null;if(ui)pm.rot=0;
     const E=u?[u.pos[0]*1.2,1.95,u.pos[1]*1.2+1.45]:[-.50-wide,2.95,4.65],L=u?[u.pos[0]*1.2,0,u.pos[1]*1.2+.16]:[-.50-wide,-.10,0];
@@ -878,7 +891,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(c.say){const f=z+'px Heros',L=wrap(c.say,f,w-150),ny=448-lb+17;text(speaker(c),w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:foeSpeaks(c)?RED:BLUE,lw:4,track:.6});L.forEach((l,i)=>text(l,w/2,(L.length>1?ny+z*1.2:ny+z*1.8)+i*z*1.12,{size:z,al:'center',fill:'#fff',lw:3}))}
   if(c.card){let a=0;for(let i=0;i<shot;i++)a+=len(B.cut[i]);const q=sstep(1.0,1.7,t-a)*(1-sstep(6.6,7.2,t-a)),X=w-36;x.globalAlpha=q;const g=x.createLinearGradient(X-300,0,X,0);const hue=foeSpeaks(c)?'255,110,96':'90,180,255',nc=c.card.name?c.card:{name:'CROXIAN MASCAR',rank:'General of Terra Imperia'};g.addColorStop(0,`rgba(${hue},0)`);g.addColorStop(1,`rgba(${hue},.9)`);x.fillStyle=g;x.fillRect(X-300,322,300,2);text(nc.name,X+(1-q)*24,312,{f:'Nostra',size:24,al:'right',fill:chrome(312,17),lw:6,track:1});text(nc.rank,X+(1-q)*24,345,{size:17,al:'right',fill:ICE,lw:4});x.globalAlpha=1}
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
- function head(){const w=W();plate(22,18,316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';/* a three-way battle names the armies short: Terra Imperia vs Grek vs Catharsis */
+ function head(){const w=W();plate(22,18,B.yellow?366:316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';/* a three-way battle names the armies short: Terra Imperia vs Grek vs Catharsis */
   const NM=B.yellow?[B.key[0],B.key[1],B.key[2]]:[B.blue,B.red];let hx=38;NM.forEach((n,i)=>{if(i){text('vs',hx+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});hx+=32}x.font='15px Heros';const wd=x.measureText(n).width;text(n,hx,67,{size:15,fill:[BLUE,RED,YEL][i],lw:3});hx+=wd});
   text(freeMode?'FREE MODE':'CAMPAIGN',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5})}
  function briefHud(){const w=W();
