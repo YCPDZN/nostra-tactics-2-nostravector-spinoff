@@ -196,16 +196,52 @@ const ERIS=makeWorld({seed:59,anchor:[0,-58],
   part:[.85,.92,1,.5],tints:{stone:[.80,.84,.94],ice:[.55,.70,.95]},tex:{ice:'noise',stone:'noise'}}});
 
 /* ---------- Chapter 7: Hawthorne's command post in the Caloris Basin, Mercury ---------- */
-const MERCURY=makeWorld({seed:71,anchor:[0,-62],
- roads:[[[0,.88],[0,.44],[-.24,.14],[-.20,-.22],[0,-.58]],[[0,.44],[.26,.12],[.22,-.24],[0,-.58]],[[-.24,.14],[-.66,.02]],[[.26,.12],[.66,.20]],[[0,-.58],[0,-.72]]],
- wet:(x,z)=>{const f=Math.abs(z-.24-.07*Math.sin(x*4.2))<.022||Math.abs(x+.48+.05*Math.sin(z*5))<.02&&z<.1;return f&&Math.abs(x)>.04&&Math.abs(Math.abs(x)-.25)>.05},
- height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7),rg=1-Math.abs(2*K.b(x*1.1,z*1.1+.3)-1);let h=.05+.08*(a-.45)+.03*(b-.5)+.04*rg*rg;
-  h+=sstep(.64,1.0,Math.max(Math.abs(x),Math.abs(z)))*.16*(.4+a);
-  if(MERCURY.wet(x,z))h=.0;
-  h=K.flat(h,x,z,0,-.62,.30,.07);h=K.flat(h,x,z,0,.70,.14,.06);return h},
- colour(x,z,h,steep,K){const b=K.b(x*2.2,z*2.2);let c=[96,82,74];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
-  m([132,104,84],(b-.5)*1.4);m([56,48,46],sstep(.15,.40,steep));if(MERCURY.wet(x,z))c=[255,120,36];return c},
- unlit:(x,z)=>MERCURY.wet(x,z),roadCol:[140,120,104],light:[0,.35,-.9],
+const MERCURY=(()=>{
+ const ROADS=[[[0,.88],[0,.44],[-.24,.14],[-.20,-.22],[0,-.58]],[[0,.44],[.26,.12],[.22,-.24],[0,-.58]],[[-.24,.14],[-.66,.02]],[[.26,.12],[.66,.20]],[[0,-.58],[0,-.72]]];
+ const seg=(x,z,a,b)=>{const ux=b[0]-a[0],uz=b[1]-a[1],t=clamp(((x-a[0])*ux+(z-a[1])*uz)/(ux*ux+uz*uz));return Math.hypot(x-a[0]-ux*t,z-a[1]-uz*t)};
+ const road=(x,z)=>{let d=9;for(const r of ROADS)for(let i=0;i<r.length-1;i++)d=Math.min(d,seg(x,z,r[i],r[i+1]));return d};
+ /* two lava rifts: their distance from the centre line and their half-width. They narrow and close where a road
+    crosses them, so the armies march over a natural rock bridge, and taper out at their ends */
+ const rift=(x,z)=>{
+  const d1=Math.abs(z-.24-.07*Math.sin(x*4.2)-.018*Math.sin(x*13+1.3)),
+   w1=.020*(.75+.25*Math.sin(x*9.1+.4)+.12*Math.sin(x*23))*sstep(.98,.80,Math.abs(x));
+  const d2=Math.abs(x+.48+.05*Math.sin(z*5)+.015*Math.sin(z*14+2)),
+   w2=.017*(.75+.25*Math.sin(z*8.3+1))*sstep(.16,-.06,z)*sstep(-.92,-.70,z);
+  const r=road(x,z),cl=sstep(.035,.075,r);
+  return d1-w1<d2-w2?[d1,w1*cl]:[d2,w2*cl]};
+ /* craters of the basin floor [x, z, radius, depth], kept off the roads, the command post and the landing */
+ const CR=[[-.62,.52,.15,.075],[.58,.60,.10,.05],[-.70,-.44,.15,.07],[.66,-.32,.12,.06],[.44,-.74,.08,.04],
+  [-.40,.64,.05,.025],[.82,.42,.07,.035],[-.86,-.06,.06,.03],[.38,.48,.045,.02],[-.46,-.08,.035,.015],[.50,-.06,.04,.018],[-.30,.86,.04,.02],[.74,.80,.05,.025]];
+ const W=makeWorld({seed:71,anchor:[0,-62],roads:ROADS,
+ wet:(x,z)=>{const[d,w]=rift(x,z);return w>.004&&d<w},
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7),f=K.b(x*2.6+.3,z*2.6);
+  /* the smooth volcanic plains of the Caloris floor */
+  let h=.05+.045*(a-.45)+.018*(b-.5)+.006*(f-.5);
+  /* lobate scarps: long, low cliffs where the crust shrank, gentle on one side and steep on the other */
+  for(const[ox,oz,ang,len,ht]of[[-.55,.30,.5,.30,.030],[.60,.05,-.35,.28,.026],[-.30,-.55,2.0,.22,.022],[.72,-.55,1.2,.20,.024]]){
+   const c=Math.cos(ang),s=Math.sin(ang),u=(x-ox)*c+(z-oz)*s,v=-(x-ox)*s+(z-oz)*c+.025*Math.sin(u*14);
+   const along=sstep(len,len*.6,Math.abs(u));h+=ht*along*(v<0?Math.exp(-((v/.10)**2)):1-sstep(0,.018,v))*sstep(-.32,-.02,v)}
+  /* the basin rim: blocky massifs of the Caloris Montes, rounded at the corners */
+  const e=Math.pow(Math.pow(Math.abs(x),4)+Math.pow(Math.abs(z),4),.25)+.06*(a-.5);h+=sstep(.70,1.02,e)*.15*(.45+a);
+  /* craters with raised rims, a central peak on the big ones */
+  for(const[cx,cz,r,d]of CR){const q=Math.hypot(x-cx,z-cz)/r;if(q<1.9){h+=-d*(1-Math.min(1,q*q))+d*.6*Math.exp(-(((q-1)/.17)**2))+(q>1?d*.12*Math.exp(-(q-1)*3):0);if(r>.09)h+=d*.45*Math.exp(-((q/.22)**2))}}
+  /* the lava rifts: a sunken channel with a low levee either side, the lava a little below the banks */
+  const[rd,rw]=rift(x,z);if(rw>.002){h+=.006*Math.exp(-(((rd-rw-.012)/.008)**2));h-=.026*(1-sstep(rw*.6,rw+.012,rd))}
+  /* the roads are worn smooth */
+  const r=K.road(x,z);h=lerp(h,.05+.03*(a-.45),(1-sstep(.015,.05,r))*.6);
+  /* the command post and the landing pad sit on graded ground, not polished discs */
+  h=K.flat(h,x,z,0,-.62,.30,.07);h=K.flat(h,x,z,0,.70,.14,.06);h+=.004*(f-.5);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.2,z*2.2),a=K.a(x*1.1+.2,z*1.1),f=K.a(x*4.1,z*4.1+.5);let c=[124,114,106];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([150,132,112],(b-.5)*1.3);m([86,82,84],sstep(.55,.72,a)*.7);m([104,96,92],(f-.5)*.8);
+  /* bright ejecta and rays around the craters, dark shadowed walls inside */
+  for(const[cx,cz,r]of CR){const q=Math.hypot(x-cx,z-cz)/r,an=Math.atan2(z-cz,x-cx),ray=Math.pow(Math.abs(Math.sin(an*7+cx*20)),8);
+   if(q<4)m([186,176,164],(q<1?.15:(1-sstep(1,2.2,q))*.55+ray*(1-sstep(1.2,4,q))*.35));if(q<.9)m([76,70,70],.25*(1-q))}
+  m([62,56,56],sstep(.12,.34,steep));
+  /* scorched ground and a warm glow along the lava */
+  const[rd,rw]=rift(x,z);if(rw>.002){const g=rd-rw;m([44,34,32],(1-sstep(0,.035,g))*.75);m([180,92,46],(1-sstep(0,.014,g))*.45)}
+  if(W.wet(x,z)){const k=rd/rw,cr=Math.abs(Math.sin(x*180+z*130+f*9))*Math.abs(Math.sin(z*170-x*60+b*7));
+   c=[lerp(255,206,k*k),lerp(168,64,k*k),lerp(60,22,k*k)];if(cr<.08)c=[118,34,14]}return c},
+ unlit:(x,z)=>W.wet(x,z),roadCol:[150,138,124],light:[0,.35,-.9],
  marks(put){put(0,-.84,.34,.08,.12,[.30,.42,.62]);put(0,-.84,.012,.30,.012,[.7,.3,.25]);put(-.24,-.82,.08,.06,.08,[.24,.26,.32]);put(.24,-.82,.08,.06,.08,[.24,.26,.32]);put(0,.70,.06,.03,.06,[.4,.4,.45])},
  props(F,Kt){const k=kit(F,Kt),{box,block}=k,g=F.hAt;
   /* the command post: bunkers under heat shields, the comms mast, and the Imperarch's standard */
@@ -216,9 +252,66 @@ const MERCURY=makeWorld({seed:71,anchor:[0,-62],
   k.dropship(-60,-100,Math.PI/2);k.dropship(60,-100,Math.PI/2);
   /* the Wanderer's landing, north */
   const py=g(0,108);box('iron',0,py+.15,108,22,.3,22);box('dark',-6,py+2.4,110,6,2.6,13);box('lit',-6,py+2.6,103.4,3.4,.4,.06);block(-6,110,7,14);
-  let r=23;const rr=()=>((r=(r*9301+49297)%233280)/233280);for(let i=0;i<34;i++){const x=(rr()*2-1)*125,z=(rr()*2-1)*125;if(Math.abs(x)<52&&z<-50)continue;if(F.TR.road(x/150,z/150)<.05||MERCURY.wet(x/150,z/150))continue;if(Math.abs(x)<16&&z>90)continue;k.rock(x,z,1+rr()*2.6)}},
+  let r=23;const rr=()=>((r=(r*9301+49297)%233280)/233280);for(let i=0;i<34;i++){const x=(rr()*2-1)*125,z=(rr()*2-1)*125;if(Math.abs(x)<52&&z<-50)continue;if(F.TR.road(x/150,z/150)<.05||W.wet(x/150,z/150))continue;if(Math.abs(x)<16&&z>90)continue;k.rock(x,z,1+rr()*2.6)}},
  env:{room:3,sky0:[.55,.22,.08],sky1:[.02,.01,.01],stars:.5,haze:.8,body:[0,.08,.35,1.2],bodyC:[1.4,1.1,.7],groundSky:[.10,.05,.03],
   fog:[.30,.12,.05],fogR:[40,170],moon:[0,.35,-.9],lc:[1.3,.95,.7],spark:0,LC:[1.6,1.15,.8,.2,.1,.06,.15,.08,.05],amb:[.30,.20,.16],sea:false,
-  part:[1.2,.55,.2,.55],tints:{rock:[.45,.38,.34],dark:[.2,.18,.18],ti:[.55,.62,.76]}}});
+  part:[1.2,.55,.2,.55],lava:1,tints:{rock:[.52,.46,.42],dark:[.2,.18,.18],ti:[.55,.62,.76]}}});
+ return W})();
 
-Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY});
+/* ---------- Chapter 4: James Brown's fortress on the Antarctic plateau, built round the research station where he took the wanderer in ---------- */
+const FORTRESS=makeWorld({seed:37,anchor:[0,-66],
+ /* marching routes the briefing map does not draw: through the gate and round the parade ground */
+ links:[[[0,-.60],[0,-.74],[0,-.86]],[[0,-.74],[-.12,-.80],[0,-.86]],[[0,-.74],[.12,-.80],[0,-.86]]],
+ roads:[[[0,.88],[0,.40],[-.16,.06],[0,-.30],[0,-.60]],[[0,.40],[.34,.16],[.40,-.20],[0,-.60]],[[-.16,.06],[-.62,0]],[[.40,-.20],[.70,-.36]]],
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7),f=K.b(x*2.4+.2,z*2.4);
+  /* the plateau: long, low swells of wind-packed snow, and sastrugi ridged across them by the katabatic wind */
+  let h=.05+.035*(a-.45)+.015*(b-.5)+.0035*Math.sin((x*.8+z*.6)*95+f*6)*(.4+a);
+  /* nunataks: black rock peaks breaking through the ice along the edges */
+  const e=Math.max(Math.abs(x),Math.abs(z)),rg=1-Math.abs(2*K.a(x*1.3+.4,z*1.3+.1)-1);
+  const lf=K.a(x*.16+.3,z*.16+.7),lg=K.b(x*.22+.1,z*.22+.5);h+=sstep(.68,1.04,e+.14*(lf-.5))*(.08+.14*lg);
+  for(const[cx,cz,r,ht]of[[-.66,.50,.07,.10],[.70,.58,.06,.08],[-.74,-.36,.08,.12],[.62,.06,.05,.06]]){const q=Math.hypot(x-cx,z-cz)/r;if(q<2)h+=ht*Math.exp(-q*q*1.6)*(.7+.6*rg)}
+  /* the crevasse field, east and west of the approach */
+  const cv=Math.abs(Math.sin((x*.9-z*.4)*46+K.a(x*.3,z*.3)*9));if(Math.abs(Math.abs(x)-.48)<.16&&z>-.5&&z<.45)h-=.008*(1-sstep(0,.06,cv));
+  /* the tracks are graded flat; the fortress stands on a levelled platform, the landing on cleared ice */
+  const r=K.road(x,z);h=lerp(h,.05+.02*(a-.45),(1-sstep(.015,.05,r))*.6);
+  h=K.flat(h,x,z,0,-.66,.26,.05);h=K.flat(h,x,z,0,-.86,.24,.05);h=K.flat(h,x,z,0,.72,.14,.05);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.1,z*2.1),a=K.a(x*.9+.3,z*.9),f=K.a(x*5,z*5+.3);let c=[222,230,242];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([178,206,232],sstep(.55,.72,a)*.8);           /* blue ice where the wind has scoured the snow away */
+  m([244,247,252],(b-.55)*1.6);m([200,212,228],(f-.5)*.5);
+  const cv=Math.abs(Math.sin((x*.9-z*.4)*46+K.a(x*.3,z*.3)*9));if(Math.abs(Math.abs(x)-.48)<.16&&z>-.5&&z<.45)m([96,140,190],(1-sstep(0,.22,cv))*.55);m([40,70,110],(1-sstep(0,.07,cv))*.9);
+  m([70,68,74],sstep(.42,.65,steep));m([110,108,114],sstep(.16,.26,h)*sstep(.20,.36,steep)*.8);   /* bare rock on the nunataks */
+  const pl=Math.max(Math.abs(x)/.29,Math.abs(z+.85)/.12);m([176,184,198],(1-sstep(.92,1.0,pl))*.6);return c},
+ roadCol:[186,196,212],light:[-.5,.45,.6],
+ marks(put){put(0,-.85,.30,.06,.10,[.62,.30,.28]);put(0,-.85,.02,.22,.02,[.9,.75,.45]);put(0,.72,.10,.008,.10,[.5,.52,.6]);put(-.28,-.70,.04,.08,.04,[.30,.32,.40]);put(.28,-.70,.04,.08,.04,[.30,.32,.40])},
+ props(F,Kt){const k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* the old research station: red Federation modules on stilts, as at the Ross Sea */
+  const mod=(x,z,r)=>{const w=r?4.4:9.6,d=r?9.6:4.4,y=g(x,z),top=y+2.7;
+   for(const a of[-1,1])for(const b of[-1,0,1]){const ox=r?a*1.6:b*4,oz=r?b*4:a*1.6;tube(x+ox,z+oz,y-2,top,.2)}
+   box('iron',x,top+.12,z,w+.5,.26,d+.5);box('fed',x,top+1.8,z,w,3.2,d);box('snow',x,top+3.5,z,w+.36,.28,d+.36);
+   for(const a of[-1,1])for(let q=-3.3;q<=3.4;q+=2.2)r?box('lit',x+a*(w/2+.04),top+2.2,z+q,.06,.8,1.2):box('lit',x+q,top+2.2,z+a*(d/2+.04),1.2,.8,.06);
+   F.lamps.push([x,top+3,z]);block(x,z,w+1,d+1)};
+  /* Brown's curtain wall round it: Terra Imperia plate, capped with snow, a gate in the north face */
+  const W0=-106,W1=-150,X=42,y0=g(0,W0)-.3,wl=(x,z,w,r)=>{box('ti',x,y0+3,z,r?1.6:w,6,r?w:1.6);box('snow',x,y0+6.15,z,r?1.9:w+.3,.3,r?w+.3:1.9);block(x,z,r?2:w+.3,r?w+.3:2)};
+  wl(-24,W0,36,0);wl(24,W0,36,0);wl(0,W1,2*X,0);wl(-X,(W0+W1)/2,W1-W0,1);wl(X,(W0+W1)/2,W1-W0,1);
+  box('dark',0,y0+7.2,W0,14,2.4,2.2);for(const q of[-1,1])box('dark',q*6.6,y0+3.6,W0,1.8,7.2,2.4);box('lit',0,y0+7.2,W0+1.15,9,.6,.06);F.lamps.push([0,y0+6,W0+3]);
+  for(const[x,z]of[[-X,W0],[X,W0],[-X,W1],[X,W1]])k.tower(x,z,6,14,'dark','iron');
+  /* inside: a parade ground, the station's modules along its sides, and the Pontifex's hall built onto the back of the station */
+  mod(-28,-124,1);mod(28,-124,1);mod(-25,-141,0);mod(25,-141,0);
+  box('ti',0,y0+5,-141,20,10,12);box('fed',0,y0+10.4,-141,21,.8,13);box('dark',0,y0+3.4,-134.9,5,6.8,.2);box('lit',0,y0+3,-134.75,2.4,4.6,.08);F.lamps.push([0,y0+4,-132]);block(0,-141,21,13);
+  for(const q of[-1,1]){box('iron',q*7,y0+12,-136,.3,7,.3);box('fed',q*7+.9*q,y0+13.6,-136,1.8,3.2,.1)}
+  for(const[x,z]of[[-14,-116],[14,-116],[-14,-128],[14,-128]])k.lamp(x,z,4.5);
+  k.mast(34,-144,24);
+  /* braziers up the approach, Imperial dropships on the ice, the Wanderer's landing north */
+  for(const[x,z]of[[-10,-50],[10,-50],[-10,-74],[10,-74],[-10,-96],[10,-96]])k.lamp(x,z,4.5);
+  k.dropship(-62,-34,Math.PI/2);k.dropship(66,-48,Math.PI/2);for(const[x,z,r]of[[-30,-88,0],[30,-88,0],[-50,-62,1],[50,-64,1]])k.crate(x,z,'ti',r);
+  const py=g(0,108);box('iron',0,py+.15,108,26,.3,26);for(const a of[-1,1])for(const b of[-1,1])box('lit',a*12.6,py+.36,108+b*12.6,.6,.12,.6);
+  box('dark',8,py+2.4,112,6,2.6,13);box('iron',8,py+3.9,108,3.4,1.2,5);box('lit',8,py+2.6,105.4,3.4,.4,.06);block(8,112,7,14);k.mast(-14,96,14);
+  /* an abandoned Federation weather post, and boulders of rock and ice across the plateau */
+  mod(-78,18,0);k.mast(-70,26,10);
+  let r=41;const rr=()=>((r=(r*9301+49297)%233280)/233280);for(let i=0;i<30;i++){const x=(rr()*2-1)*125,z=(rr()*2-1)*125;if(Math.abs(x)<50&&(z<-30||z>90))continue;if(F.TR.road(x/150,z/150)<.05)continue;if(Math.hypot(x+78,z-18)<12)continue;
+   if(i%3)k.rock(x,z,.8+rr()*2.2);else k.spire(x,z,1+rr()*1.8,'ice')}},
+ env:{room:0,sea:false,groundSky:[.05,.07,.10],fog:[.10,.14,.20],fogR:[38,160],moon:[-.5,.45,.6],lc:[.72,.80,1.0],spark:1.2,
+  LC:[1.05,1.10,1.25,.22,.22,.32,.10,.12,.18],amb:[.32,.36,.46],part:[.85,.92,1,.55],
+  tints:{ti:[.55,.60,.74],fed:[1.05,.30,.24],dark:[.20,.20,.26],rock:[.40,.40,.44],ice:[.70,.86,1.1]},tex:{ice:'noise'}}});
+
+Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS});

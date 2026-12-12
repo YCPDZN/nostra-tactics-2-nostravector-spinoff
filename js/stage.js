@@ -240,7 +240,8 @@ function makeStage(K){
   /* reinforcement beacons */
   for(const[x,z,b]of s.beacons||[]){const a=at3([x,z],.10+Math.sin(t*2+x*9)*.01),k=b?BLUE:RED;P.set({uM:M4.trs(a[0],a[1],a[2],t*1.4),uTint:k.map(v=>v*.7),uGlow:k.map(v=>v*.35+.12)});map.dia.draw()}
   /* officers' standards */
-  P.set({uGlow:NO});s.units.forEach((u,i)=>{const on=i===s.focus,k=(u.lead?1.45:1)*(on?1.22:1),y=.085+(on?.02+.012*Math.sin(t*5):0)+(u.lead?.015:0),a=at3(u.pos,y),col=u.side==='b'?BLUE:RED,w=u.you?[.25,1.0,.55]:col,f=on?1.5:1;
+  /* a unit serving under another has no pin of its own; the green ring still shows where you start */
+  P.set({uGlow:NO});s.units.forEach((u,i)=>{if(u.sub&&s.units.some(v=>v.name===u.sub&&v.side===u.side))return;const on=i===s.focus,k=(u.lead?1.45:1)*(on?1.22:1),y=.085+(on?.02+.012*Math.sin(t*5):0)+(u.lead?.015:0),a=at3(u.pos,y),col=u.side==='b'?BLUE:RED,w=u.you?[.25,1.0,.55]:col,f=on?1.5:1;
    const g=at3(u.pos,0);P.set({uM:new Float32Array([1,0,0,0,0,y,0,0,0,0,1,0,g[0],g[1],g[2],1]),uTint:NO,uGlow:w.map(v=>v*.6)});map.pin.draw();
    P.set({uM:M4.trs(a[0],a[1],a[2],on?t*2.2:(s.yaw||0),k),uTint:w.map(v=>v*.75*f),uGlow:w.map(v=>v*.42*f)});map.tee.draw()});
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);P.set({uTint:NO,uTex:T.white});
