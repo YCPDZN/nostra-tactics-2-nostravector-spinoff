@@ -159,7 +159,7 @@ async function boot(){
   if(mode==='codex'){text('CODEX',L,72,{f:'Nostra',size:36,fill:chrome(72,26),lw:6,track:2});rule(L,86,330);
    [...CODEX.map(c=>c.name),...(touch?[]:['Back'])].forEach((n,i)=>{if(i<cTop||i>=cTop+cVis)return;const y=cY(i),on=i===row;if(on)bar(L,y,352,touch?19:14);text(n,L+4,y+6,i<CODEX.length?{f:'Nostra',size:touch?19:16,fill:on?'#ffffff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#ffffff':'#b4c4d4'})});
    for(const s of[-1,1]){if(s<0?cTop<=0:cTop>=cMax())continue;const Y=cArrowY(s),C=L+176,k=touch?9:6;x.fillStyle='#bfe6ff';x.beginPath();x.moveTo(C,Y+s*k);x.lineTo(C-k*1.6,Y-s*k);x.lineTo(C+k*1.6,Y-s*k);x.fill()}
-   if(e){if(!touch)para(e.brief,L+4,384,330,20,{size:16,fill:'#d5e4f0',lw:3});plateName(a,e);if(st.who!==e.who)text('Receiving hologram',W-22,touch?328:372,{size:14,al:'right',fill:'#7cc6ff',lw:3})}x.globalAlpha=1;return}
+   if(e){if(!touch)para(e.brief,L+4,384,330,20,{size:16,fill:'#d5e4f0',lw:3});plateName(a,e);if(st.who!==e.who&&!e.decks)text('Receiving hologram',W-22,touch?328:372,{size:14,al:'right',fill:'#7cc6ff',lw:3})}x.globalAlpha=1;return}
   const p=e.pages[page],k=sstep(0,.2,now-pageT);
   text(e.name,L,58,{f:'Nostra',size:24,fill:chrome(58,17),lw:5,track:1});text(e.rank,L,80,{size:15,fill:'#9fc4e4',lw:3});rule(L,90,340);
   x.globalAlpha=a*k;const X=L+(1-k)*12;text(p.h,X,120,{f:'Nostra',size:15,fill:'#7cc6ff',lw:4,track:.8});let y=145;const tw=big?Math.min(W*.5,470):342;
@@ -190,9 +190,13 @@ async function boot(){
   for(let i=0;i<4;i++){const on=inMenu&&i===cur&&now-modeT>.5;st.sel[i]=ease(st.sel[i],on?1:0,9,dt);const want=inMenu&&!(conf&&i!==cur)&&now-modeT>.12+i*.09;st.rise[i]=ease(st.rise[i],want?1:0,want?6:7,dt);st.spin[i]=ease(st.spin[i],on?Math.PI:0,8,dt);st.hit[i]*=Math.exp(-3*dt)}
   const ly=inMenu?[-.50,-.34,.34,.50][cur]:(mode==='options'||mode==='sub')?-.3:0;st.look[0]=ease(st.look[0],ly+S.def(st.who).rig.yaw,4.5,dt);st.look[1]=ease(st.look[1],ly*.28,3,dt);
   const inCodex=mode==='codex'||mode==='entry'||mode==='camp',rig=S.def(st.who).rig;st.swap*=Math.exp(-5*dt);if(st.swap<.01)st.swap=0;readK=ease(readK,mode==='entry'?1:0,9,dt);
-  if(inCodex&&!calm)st.turn=(st.turn+dt*.24)%6.2832;else st.turn=ease(st.turn,st.turn>Math.PI?6.2832:0,5,dt);
+  /* a cutscene on the deck (st.shot) holds the hero still, facing the way the shots expect */
+  if(st.shot)st.turn=0;else if(inCodex&&!calm)st.turn=(st.turn+dt*.24)%6.2832;else st.turn=ease(st.turn,st.turn>Math.PI?6.2832:0,5,dt);
   st.flare*=Math.exp(-2.6*dt);st.flash[3]*=Math.exp(-7*dt);if(!(mode==='title'&&now<.2))introFade=ease(introFade,1,2.2,dt);st.fade=introFade;
-  logoK=ease(logoK,inMenu?1:0,5,dt);hudK=ease(hudK,inMenu&&!conf&&now-modeT>.45?1:0,9,dt);subK=ease(subK,sub?1:0,7,dt);st.dim=subK*.28;st.lens=(1-subK)*introFade;if(mode==='camp'){C.frame(dt,now);st.fade=introFade*C.fade}if(inMenu&&now-modeT>.3)lockK=ease(lockK,1,9,dt);
+  logoK=ease(logoK,inMenu?1:0,5,dt);hudK=ease(hudK,inMenu&&!conf&&now-modeT>.45?1:0,9,dt);subK=ease(subK,sub?1:0,7,dt);st.dim=subK*(st.set&&st.set.codex?.08:.28);st.lens=(1-subK)*introFade;if(mode==='camp'){C.frame(dt,now);st.fade=introFade*C.fade}if(inMenu&&now-modeT>.3)lockK=ease(lockK,1,9,dt);
+  /* the Nostra's Codex page: walk round the deck it describes */
+  const ship=(mode==='codex'||mode==='entry')&&CODEX[row]&&CODEX[row].decks;
+  if(ship){const d=ship[mode==='entry'?page:0];st.set={deck:d,empty:1,codex:1};st.shot=NOSTRA.tour(d,calm?0:now)}else if(st.set&&st.set.codex){st.set=null;st.shot=null}
   const view=inCodex&&S.def(st.who).view||[0,0,0],c=st.cam,tg=sub?{x:-.55,y:.12,z:-1.5+view[0],tx:-.62+view[2],ty:.22+view[1]}:mode==='title'?{x:0,y:.05,z:-.1,tx:0,ty:.08}:{x:0,y:0,z:conf?-.5:0,tx:0,ty:conf?.12:0};for(const k in tg)c[k]=ease(c[k],tg[k],sub?3.5:3,dt);
   tile-=dt;if(tile<0){tile=2.2;S.flipTile()}
 
