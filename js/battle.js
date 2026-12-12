@@ -590,17 +590,19 @@ function makeBattle(U){
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
   /* who has to get where */
   s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:W0.you?0:150}}
-  /* a warlord the player must not fight: three times the strength, wrapped in a red aura (B.wrath) */
+  /* a warlord the player must not fight: B.wrath.might times the strength, wrapped in a red aura (B.wrath) */
   if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */
   s.intro=3.2;const lead=s.squads.find(q=>q.side==='r'&&q.u.lead).o,mine=s.p;
   if(bkey==='ross'){say(lead,'Garrison, to the bridges! Nobody crosses the crevasse tonight.');say(s.squads.find(q=>q.u.name==='Silas Brennan').o,'The ice bridges are the only way north, General. Lead and we follow.');say(mine,'Then follow me. We break Pike before that ferry sails.')}
   else if(bkey==='rossW'){say(s.squads.find(q=>q.u.name==='Rowan Pike').o,'Stay close to us! We will open the road to the pier.');say(lead,'Find the wanderer. I want them alive.');say(mine,'The ferry is at the end of that pier. I am getting on it.')}
-  if(B.wrath&&s.actors.some(a=>a.wrath))note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},' is far too strong to fight. Do not face him. Get to the ferry!');
-  else if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
-  else{if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
+  const wr=B.wrath&&s.actors.some(a=>a.wrath);
+  if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
+  else if(!wr){if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
    const g=GREET[mine.model]&&GREET[mine.model][mine.army],boss=g&&s.squads.find(q=>q.side===mine.side&&q.o&&q.o.name===g[0]);if(boss&&boss.o!==mine)say(boss.o,g[1]);
    say(mine,dl('open')||((mine.style===STYLE.frost||mine.style===STYLE.blackice)?'Eris keeps its oaths. Let us begin.':mine.model==='hak'?'Then let us see who listens.':'All units, with me!'))}
+  /* then the warning about the warlord, after the first words */
+  if(wr)note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},B.wrath.warn||' is far too strong to fight. Do not face him. Get to the ferry!');
   note(touch?'Left thumb moves. ATTACK, CHARGE and LATENT are on the right.':'Move with WASD or the arrows. J attacks, K charges.');if(!touch)note('When the yellow gauge fills, L unleashes your Latent Power. Esc pauses.');
   tell(b.name+'. Battle start.');return s}
 
@@ -796,7 +798,7 @@ function makeBattle(U){
  function rules(dt){const F=s.F,p=s.p;
   s.clock-=dt;for(const[m,txt]of[[600,'10 minutes'],[300,'5 minutes'],[60,'1 minute']])if(s.clock<m&&!s.warn[m]){s.warn[m]=1;note({t:B.clockName.replace(/ in$/,''),c:'r'},' in '+txt+'!')}
   if(s.clock<=0){s.clock=0;finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
-  {const w=s.actors.find(a=>a.wrath&&!a.dead);if(w&&!s.p.dead&&w.side!==s.p.side&&dist(w,s.p)<20&&s.t>(s.wrathT||0)){s.wrathT=s.t+25;note({t:'WARNING: ',c:'r'},{t:w.name,c:'r'},' will wreck you. Do not fight him. Get away!');sfx('meet')}}
+  {const w=s.actors.find(a=>a.wrath&&!a.dead);if(w&&!s.p.dead&&w.side!==s.p.side&&dist(w,s.p)<20&&s.t>(s.wrathT||0)){s.wrathT=s.t+25;note({t:'WARNING: ',c:'r'},{t:w.name,c:'r'},(B.wrath&&B.wrath.near)||' will wreck you. Do not fight him. Get away!');sfx('meet')}}
   if(s.runner){const a=s.runner.a,g=F.TR.goal;if(!a.dead&&Math.hypot(a.x-g[0],a.z-g[1])<3.5){if(s.runner.lose)finish(false,B.goalLose||'The wanderer reached the ferry.');else finish(true,s.runner.you?(B.goalWin||'You made it aboard. The ferry casts off into the dark.'):(B.goalWinOther||'The wanderer made it aboard. The ferry casts off into the dark.'))}
    if(s.runner.lose&&!a.dead&&!s.said.near&&Math.hypot(a.x-g[0],a.z-g[1])<70){s.said.near=1;const m=s.squads.find(q=>q.side===p.side&&!q.u.you&&q.o&&!q.o.dead);if(m&&!B.goalWord)say(m.o,'General! The wanderer is nearly at the pier!')}}
   /* morale news */
@@ -950,7 +952,7 @@ function makeBattle(U){
   const q=x.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);q.addColorStop(0,'#ffb070');q.addColorStop(.45,'#b8501c');q.addColorStop(1,'#3a1206');x.fillStyle=q;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#1a0602';x.stroke();
   const n=String(s.ko),sz=n.length>3?r*.82:n.length>2?r*1.0:r*1.25;text(n,cx-r*.2,cy+sz*.36,{f:'Nostra',size:sz,al:'center',fill:'#ffffff',line:'#30303a',lw:5});
   text('K.O.COUNT',cx+r*.4,cy+r+(touch?14:12),{f:'HerosIt',size:touch?13:16,al:'right',fill:'#7dff5a',line:'#06300c',lw:4})}
- function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>5)s.band.splice(0,s.band.length-5);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
+ function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>6)s.band.splice(0,s.band.length-6);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
   /* the end screen covers this strip: the band fades out as it comes up, and the voice plays on underneath */
   const a=Math.min(1,life*6)*Math.min(1,(dur+.4-life)*4)*(s.end?1-sstep(.3,1.1,s.end.t):1);if(a<=0)return;x.globalAlpha=a;x.fillStyle='rgba(30,34,44,.62)';x.fillRect(0,Y,w,h);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,Y,w,1);
   const L=c.who?76:0,room=w-L-24;let z=19,tw=0;for(;z>=12;z--){x.font=z+'px Heros';tw=c.parts.reduce((n,p)=>n+x.measureText(p.t).width,0);if(tw<=room)break}let X=c.who?L+8:Math.max(12,w/2-tw/2);
