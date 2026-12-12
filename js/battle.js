@@ -7,7 +7,9 @@ const FIELD_SC=150,FIELD_N=300;
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
- 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command']};
+ 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
+ /* Hak's own guard keep their title when they serve under him */
+ 'Kiv Chompjak':['trooper','Chompy Guard'],'Zhar Chompjak':['trooper','Chompy Guard'],'Ulma Chompjak':['trooper','Chompy Guard']};
 /* every model a battle will need: its units, and the named officers under them */
 const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
 
