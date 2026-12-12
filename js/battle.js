@@ -352,7 +352,7 @@ function makeBattle(U){
   'Bram Holloway':'Turn back, and I will forget I ever saw you.',
   'Hak Chompjak V':'I ruled through fear once. Do not make me remember how.','Vishara Erisconos':'I have kept my oaths for a billion years. Today one of them is to stop you.'};
  /* the Codex guests' own words: what their commander says to them, how they open, and what they say as the battle turns.
-    Hak and Vishara keep the lines they already had. */
+    Hak and Vishara open with the lines they already had. */
  const GREET={
   orion:{ti:['Croxian Mascar','Father. I did not ask for you. Stay out of my way, and stay alive.'],fed:['Rowan Pike','Commander Mascar? The man who ended the war? Then this garrison has a chance.']},
   thomas:{ti:['Silas Brennan','Grand Imperarch, on the ice! The Praetorians are yours, sir. General Mascar\u2019s company stands ready.'],fed:['Rowan Pike','Head of Government Hawthorne, on the ice? With respect, sir, the garrison is yours.']},
@@ -369,7 +369,10 @@ function makeBattle(U){
   nico:{open:'I slept through one century. I am not losing this fight too.',meet:'Draw, or walk away. Your call, sweetheart.',latent:'Feeling lucky? I am!',ko:['Bad luck, sweetheart.','Heads I win, tails you lose.'],low:'Luck, don\u2019t you dare run out on me now.',win:'Told you. Never bet against Lady Luck.',lose:'Little Orion... Mummy\u2019s sorry...'},
   darius:{open:'We cleared the rubble once. Nobody makes more of it while I am here.',meet:'You serve the people of this Federation. Act like it.',latent:'Hold the line! For the Federation!',ko:['The law still stands, and so do I.','Lay down your arms. You will be treated fairly.'],low:'I have rebuilt worse than this.',win:'Now we rebuild. Together, this time.',lose:'Build it again... without me...'},
   croxian:{open:'Hawthorne wants this finished cleanly. Companies, with me.',meet:'You are standing between me and my orders. Move, or be moved.',latent:'Nobody stands in the gale!',ko:['Stay down. It is kinder.','One less in my way.'],low:'I was born in a siege. This is nothing new.',win:'It is done. Count the wounded. Every one of them goes home.',lose:'Father... you told me not to join. You were right...'},
-  josiah:{open:'Federation Command has the field. Advance on my order.',meet:'I have sent better soldiers than you to die. Stand aside.',latent:'Final order. Fire!',ko:['Dismissed.','Kneel. That is an order.'],low:'So this is what I sent them into.',win:'Report to New London. The order was carried out.',lose:'The war... does not end with me...'}};
+  josiah:{open:'Federation Command has the field. Advance on my order.',meet:'I have sent better soldiers than you to die. Stand aside.',latent:'Final order. Fire!',ko:['Dismissed.','Kneel. That is an order.'],low:'So this is what I sent them into.',win:'Report to New London. The order was carried out.',lose:'The war... does not end with me...'},
+  hak:{open:'Then let us see who listens.',meet:'Three centuries in the dark taught me to listen. I can hear you hesitate.',latent:'Shakhak, lend me your stars!',ko:['Rest now. You fought well.','Even the proud fall quiet.'],low:'I have fought blind. I can fight wounded.',win:'Let the field fall quiet. It is over.',lose:'The dark again... I know this place...'},
+  vishara:{open:'Eris keeps its oaths. Let us begin.',meet:'You are very young to stand against me.',latent:'Winter of Eris, answer me!',ko:['Be still, little one.','An oath is kept.'],low:'I have outlived stars. I will outlive this.',win:'My word is kept. Eris will remember this day.',lose:'An oath... I could not keep...'},
+  wanderer:{open:'I do not know where I came from. I know where I am going.',meet:'Everyone wants something from me. Get in line.',latent:'Try and keep up!',ko:['Stay down.','You should have let me pass.'],low:'I have outrun worse than you. I will outrun you too.',win:'Still breathing. Still moving.',lose:'So this... is where the road ends...'}};
  /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
  const VOICE=Object.fromEntries([
   ['Kindness is a very convincing disguise. Shall we take it off?','james_1',5.25],['Ah, a friendly face. Come here, let me keep you warm.','james_2',5.25],
@@ -411,8 +414,77 @@ function makeBattle(U){
   ['Next.','malia_6',0.91],
   ['Two paces back. Regroup. Then strike.','malia_7',3.87],
   ['Done, and ahead of schedule. Everyone comes home.','malia_8',3.16],
-  ['Sound the retreat... that is an order...','malia_9',3.63]
+  ['Sound the retreat... that is an order...','malia_9',3.63],
+  ['Federation Command has the field. Advance on my order.','josiah_1',3.71],
+  ['I have sent better soldiers than you to die. Stand aside.','josiah_2',4.13],
+  ['Final order. Fire!','josiah_3',2.43],
+  ['Dismissed.','josiah_4',1.15],
+  ['Kneel. That is an order.','josiah_5',2.85],
+  ['So this is what I sent them into.','josiah_6',3.0],
+  ['Report to New London. The order was carried out.','josiah_7',3.55],
+  ['The war... does not end with me...','josiah_8',2.85],
+  ['Then let us see who listens.','hak_1',2.35],
+  ['Three centuries in the dark taught me to listen. I can hear you hesitate.','hak_2',5.64],
+  ['Shakhak, lend me your stars!','hak_3',3.16],
+  ['Rest now. You fought well.','hak_4',3.16],
+  ['Even the proud fall quiet.','hak_5',2.43],
+  ['I have fought blind. I can fight wounded.','hak_6',3.47],
+  ['Let the field fall quiet. It is over.','hak_7',3.79],
+  ['The dark again... I know this place...','hak_8',3.71],
+  ['I ruled through fear once. Do not make me remember how.','hak_9',4.91],
+  ['Eris keeps its oaths. Let us begin.','vishara_1',3.79],
+  ['You are very young to stand against me.','vishara_2',3.0],
+  ['Winter of Eris, answer me!','vishara_3',2.93],
+  ['Be still, little one.','vishara_4',2.43],
+  ['An oath is kept.','vishara_5',1.8],
+  ['I have outlived stars. I will outlive this.','vishara_6',4.36],
+  ['My word is kept. Eris will remember this day.','vishara_7',4.36],
+  ['An oath... I could not keep...','vishara_8',3.24],
+  ['I have kept my oaths for a billion years. Today one of them is to stop you.','vishara_9',5.96],
+  ['I slept through one century. I am not losing this fight too.','nico_1',5.07],
+  ['Draw, or walk away. Your call, sweetheart.','nico_2',4.21],
+  ['Feeling lucky? I am!','nico_3',2.77],
+  ['Bad luck, sweetheart.','nico_4',2.43],
+  ['Heads I win, tails you lose.','nico_5',3.4],
+  ['Luck, don’t you dare run out on me now.','nico_6',3.47],
+  ['Told you. Never bet against Lady Luck.','nico_7',3.08],
+  ['Little Orion... Mummy’s sorry...','nico_8',3.4],
+  ['We cleared the rubble once. Nobody makes more of it while I am here.','darius_1',4.99],
+  ['You serve the people of this Federation. Act like it.','darius_2',4.21],
+  ['Hold the line! For the Federation!','darius_3',3.0],
+  ['The law still stands, and so do I.','darius_4',3.71],
+  ['Lay down your arms. You will be treated fairly.','darius_5',4.05],
+  ['I have rebuilt worse than this.','darius_6',3.0],
+  ['Now we rebuild. Together, this time.','darius_7',3.87],
+  ['Build it again... without me...','darius_8',3.4],
+  ['So Terra Imperia sends its general. You will not take one more step north.','pike_1',6.61],
+  ['Garrison, to the bridges! Nobody crosses the crevasse tonight.','pike_2',4.75],
+  ['Stay close to us! We will open the road to the pier.','pike_3',3.87],
+  ['Garrison, hold the bridges! Nobody crosses tonight.','pike_4',4.28],
+  ['Get the survivor to the ferry! We will hold them here.','pike_5',3.47],
+  ['Commander Mascar? The man who ended the war? Then this garrison has a chance.','pike_6',6.11],
+  ['Head of Government Hawthorne, on the ice? With respect, sir, the garrison is yours.','pike_7',6.61],
+  ['General de Toro? A Terra Imperia general, on our side of the bridges?','pike_8',5.8],
+  ['James Brown, the explorer! Good to have a friendly face out here.','pike_9',4.83],
+  ['Lady Luck herself! Garrison, we have just got lucky.','pike_10',5.41],
+  ['Mr President, out here with us? Garrison, you heard the man!','pike_11',4.91],
+  ['Chief Williams, in person? Garrison, look sharp. Federation Command is watching.','pike_12',6.43],
+  ['The ice bridges are the only way north, General. Lead and we follow.','silas_1',5.72],
+  ['Grand Imperarch, on the ice! The Praetorians are yours, sir. General Mascar’s company stands ready.','silas_2',7.31],
+  ['Stand aside. The survivor belongs to Terra Imperia.','silas_3',4.75],
+  ['I do not know where I came from. I know where I am going.','wanderer_1',4.44],
+  ['Everyone wants something from me. Get in line.','wanderer_2',3.47],
+  ['Try and keep up!','wanderer_3',1.49],
+  ['Stay down.','wanderer_4',1.41],
+  ['You should have let me pass.','wanderer_5',1.88],
+  ['I have outrun worse than you. I will outrun you too.','wanderer_6',4.52],
+  ['Still breathing. Still moving.','wanderer_7',2.77],
+  ['So this... is where the road ends...','wanderer_8',3.32],
+  ['I put one man in the sea tonight. Do not make me do it twice.','wanderer_9',5.25],
+  ['The ferry is at the end of that pier. I am getting on it.','wanderer_10',4.44]
  ].map(([t,f,d])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:f.split('_')[0]}]));
+ /* a recording plays only for the one who owns it: by model, or by name for Pike and Silas, who wear the generic soldier model */
+ const VOICE_NAME={pike:'Rowan Pike',silas:'Silas Brennan'},voiceOf=(a,txt)=>{const v=VOICE[txt];return v&&(v.m===a.model||VOICE_NAME[v.m]===a.name)?v:undefined};
  const dl=(k,arm)=>{const d=s&&DLG[s.p.model];if(!d||!d[k])return null;const v=d[k];return Array.isArray(v)?v[(Math.random()*v.length)|0]:typeof v==='object'?v[arm||s.p.army]||v.ti:v};
  const ARMY={ti:'Terra Imperia',fed:'Federation'},FALL={mine:['I cannot hold here... forgive me.','I must fall back... I am sorry.'],fed:['Fall back! Fall back to the station!','I underestimated you...','I can’t... hold them...'],ti:['Pull back to the terminal!','Impossible... beaten here?','The General will not forgive this...']};
  const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'atk',Space:'atk',Enter:'atk',NumpadEnter:'atk',KeyZ:'atk',KeyK:'chg',KeyX:'chg',KeyL:'mus',KeyC:'mus',KeyQ:'cl',KeyE:'cr',Escape:'pause',KeyP:'pause'};
@@ -466,7 +538,7 @@ function makeBattle(U){
   tell(b.name+'. Battle start.');return s}
 
  /* ----- messages ----- */
- const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{const vo=VOICE[txt];s.band.push({who:a,voice:vo&&vo.m===a.model?vo:undefined,parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
+ const nm=a=>({t:a.name,c:a.side}),say=(a,txt)=>{s.band.push({who:a,voice:voiceOf(a,txt),parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
   note=(...parts)=>{s.band.push({parts:parts.map(p=>typeof p==='string'?{t:p}:p)});tell(parts.map(p=>typeof p==='string'?p:p.t).join(''))};
  const fx=(kind,x0,y,z,o={})=>s.fx.push({kind,x:x0,y,z,t:0,life:.4,s:.6,col:[1,.9,.6],...o});
 
@@ -492,11 +564,11 @@ function makeBattle(U){
   if(v.kind===2){if(!v.act||v.act.k!=='c'){v.act=null;v.hurt=.3}}else if(v.kind!==1||Math.random()<.6){v.hurt=.32;v.atk=0}
   if(from===s.p||v.kind===2)fx('stars',v.x,v.y+2.05,v.z,{life:.55});
   if(v.hp<=0)die(v,from);return true}
- function die(v,from){v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=v.side==='b'?'mb':'mr',L1=v.side==='b'?'mr':'mb';
+ function die(v,from){if(s.target===v)s.targetT=Math.min(s.targetT,1.1);/* the beaten officer's panel shows the empty bar, then goes */v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=v.side==='b'?'mb':'mr',L1=v.side==='b'?'mr':'mb';
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
   if(v.kind===1){const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
-   const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0]);note(nm(v),' has been defeated!');
+   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(v.model!=='trooper'||v.name==='Rowan Pike'){const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    for(const m of v.sq.men)if(!m.dead)m.rout=1;
@@ -662,7 +734,8 @@ function makeBattle(U){
   if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
  const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>a.model!=='trooper'||SCENE_ALSO.has(a.name);
- function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:MEET[a.name]||'You have come a long way to die here.'};tell(title+'. '+s.meet.line);sfx('meet')}
+ function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:MEET[a.name]||'You have come a long way to die here.',d:3.6};tell(title+'. '+s.meet.line);sfx('meet');
+  /* a recorded encounter line plays in the officer's own voice, and the moment lasts as long as the line */const vo=voiceOf(a,s.meet.line);if(vo){Sound.say(vo.src);s.meet.d=Math.max(3.6,vo.d+.35)}}
  function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};s.slow=.25;s.big={t:win?'VICTORY':'GAME OVER',k:0,win};Sound.fx(win?'win':'lose');tell(win?'Victory. '+why:'Game over. '+epitaph(s.end)+' '+why)}
 
  /* ----- the camera ----- */
@@ -673,14 +746,14 @@ function makeBattle(U){
   const E=[ex+sh,ey+sh,ez],L=[p.x+f[0]*2.2,p.gy+1.3,p.z+f[1]*2.2],k=1-Math.exp(-dt*9);if(!s.camInit){s.camInit=1;s.cam={e:E,l:L,f:46};return}s.cam={e:s.cam.e.map((v,i)=>lerp(v,E[i],k)),l:s.cam.l.map((v,i)=>lerp(v,L[i],k*1.4)),f:46}}
 
  /* ----- one frame ----- */
- function frame(dt,n){try{frame1(dt,n)}catch(e){oops(e)}}
- let errs=0;function oops(e){console.error('battle',e);if(++errs>30&&s&&!s.end){errs=0;finish(false,'The battle stopped because of an error.')}}
+ function frame(dt,n){/* the results screen keeps counting even if a frame fails, so its buttons always come up */if(s&&s.end&&!s.freeze&&s.end.tk!==n){s.end.tk=n;s.end.t2=(s.end.t2||0)+dt}try{frame1(dt,n)}catch(e){oops(e)}}
+ let errs=0,lastErr=null;function oops(e){console.error('battle',e);lastErr={msg:String(e&&e.message||e),at:now};if(++errs>30&&s&&!s.end){errs=0;finish(false,'The battle stopped because of an error.')}}
  function frame1(dt,n){now=n;if(!s||s.freeze)return;const I=input();
   if(s.end){s.end.t+=dt}
   if(I.pause&&s.paused&&s.showKeys){s.showKeys=0;sfx('back')}
   else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
   if(s.paused){keys.atk=0;return}
-  if(s.meet){s.meet.t+=dt;if((I.atk&&s.meet.t>.5)||s.meet.t>3.6){s.meet=null;s.camInit=0;const l=dl('meet');if(l)say(s.p,l)}camera(dt,I);return}
+  if(s.meet){s.meet.t+=dt;if((I.atk&&s.meet.t>.5)||s.meet.t>s.meet.d){s.meet=null;s.camInit=0;const l=dl('meet');if(l)say(s.p,l)}camera(dt,I);return}
   if(s.hitStop>0){s.hitStop-=dt;dt*=.15}
   dt*=s.slow;s.t+=dt;if(s.intro>0)s.intro-=dt;if(s.hint>0)s.hint-=dt;if(s.shake>0)s.shake-=dt;if(s.targetT>0)s.targetT-=dt;if(s.flashK>0)s.flashK-=dt;
   rehash();if(!s.end||s.end.t<1.5)player(dt,s.end?{mx:0,my:0,cam:0}:I);
@@ -699,7 +772,7 @@ function makeBattle(U){
  const PAUSE=['RESUME','SAVE','LOAD','CONTROLS','RETREAT'];
  const pmsg=(t,ok)=>{s.pmsg={t,ok,at:now};tell(t)};
  function act(a){if(!s)return;
-  if(s.end&&s.end.t>2.4){const o=endOpts();if(a==='up'||a==='left')s.sel=(s.sel+o.length-1)%o.length,sfx('move');else if(a==='down'||a==='right')s.sel=(s.sel+1)%o.length,sfx('move');else if(a==='ok'&&!s.left){s.left=1;sfx('ok');U.done(o[s.sel][1])}return}
+  if(s.end&&endT()>2.4){const o=endOpts();if(a==='up'||a==='left')s.sel=(s.sel+o.length-1)%o.length,sfx('move');else if(a==='down'||a==='right')s.sel=(s.sel+1)%o.length,sfx('move');else if(a==='ok'&&!s.left){s.left=1;sfx('ok');U.done(o[s.sel][1])}return}
   if(!s.paused)return;
   if(s.showKeys){if(a==='ok'||a==='back'){s.showKeys=0;sfx('back')}return}
   const N=PAUSE.length;if(s.left)return;
@@ -710,20 +783,20 @@ function makeBattle(U){
    else if(k==='LOAD'){const sv=U.peek&&U.peek();if(!sv){sfx('back');pmsg('No saved game yet. Choose SAVE first.')}else{s.left=1;sfx('ok');pmsg('Loading your saved game...',1);U.load(sv)}}
    else if(k==='CONTROLS'){s.showKeys=1;sfx('ok')}
    else{s.left=1;sfx('back');U.done('brief')}}}
- const endOpts=()=>U.free&&U.free()?(s.end.win?[['OFFICER SELECT','next'],['RETRY','retry']]:[['RETRY','retry'],['OFFICER SELECT','next']]):s.end.win?[[U.hasNext()?'NEXT MISSION':'CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']];
+ const endT=()=>s&&s.end?Math.max(s.end.t,s.end.t2||0):0,endOpts=()=>{try{return endOpts1()}catch(e){if(!endOpts.said){endOpts.said=1;console.error('endOpts',e)}return s.end&&s.end.win?[['CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']]}},endOpts1=()=>U.free&&U.free()?(s.end.win?[['OFFICER SELECT','next'],['RETRY','retry']]:[['RETRY','retry'],['OFFICER SELECT','next']]):s.end.win?[[U.hasNext()?'NEXT MISSION':'CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']];
 
  /* ----- touch: a stick wherever the left thumb lands, three buttons for the right ----- */
  const tB=()=>{const w=W();return{atk:[w-76,372,40],chg:[w-162,398,28],mus:[w-92,290,28],pause:[w/2,26,20]}};
  const pts=new Map();
- const tdown=e=>{if(!s||e.pointerType!=='touch')return;const[X,Y]=U.pos(e);if(s.paused||(s.end&&s.end.t>2.4)){menuTap(X,Y);return}if(s.meet){tbt.atk=1;return}
+ const tdown=e=>{if(!s||e.pointerType!=='touch')return;const[X,Y]=U.pos(e);if(s.paused||(s.end&&endT()>2.4)){menuTap(X,Y);return}if(s.meet){tbt.atk=1;return}
   for(const[k,[bx,by,r]]of Object.entries(tB()))if(Math.hypot(X-bx,Y-by)<r+10){tbt[k]=1;pts.set(e.pointerId,{btn:k});return}
   if(X<W()*.5){stick={id:e.pointerId,x:X,y:Y,dx:0,dy:0,X,Y};pts.set(e.pointerId,{stick:1})}};
  const tmove=e=>{if(!stick||e.pointerId!==stick.id)return;const[X,Y]=U.pos(e);let dx=(X-stick.x)/46,dy=-(Y-stick.y)/46;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.dx=dx;stick.dy=dy;stick.X=X;stick.Y=Y};
  const tup=e=>{if(stick&&e.pointerId===stick.id)stick=null;pts.delete(e.pointerId)};
  tv.addEventListener('pointerdown',tdown);tv.addEventListener('pointermove',tmove);addEventListener('pointerup',tup);addEventListener('pointercancel',tup);
  function menuTap(X,Y){const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){s.sel=i;act('ok');return}}if(s.showKeys)act('back')}
- function mouseDown(X,Y){if(!s)return;if(s.paused||(s.end&&s.end.t>2.4))menuTap(X,Y);else if(s.meet)tbt.atk=1}
- function mouseMove(X,Y){if(!s||!(s.paused||(s.end&&s.end.t>2.4))||s.showKeys)return'default';const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.sel!==i){s.sel=i;sfx('move')}return'pointer'}}return'default'}
+ function mouseDown(X,Y){if(!s)return;if(s.paused||(s.end&&endT()>2.4))menuTap(X,Y);else if(s.meet)tbt.atk=1}
+ function mouseMove(X,Y){if(!s||!(s.paused||(s.end&&endT()>2.4))||s.showKeys)return'default';const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.sel!==i){s.sel=i;sfx('move')}return'pointer'}}return'default'}
  const menuRects=()=>{const w=W();if(s.end)return endOpts().map((o,i)=>[w/2-150+i*156,356,144,40]);if(s.showKeys)return[];return PAUSE.map((p,i)=>pauseBtn(i))};
  const pauseBtn=i=>touch?[22,70+i*52,186,42]:[22,74+i*44,176,36];
 
@@ -734,10 +807,12 @@ function makeBattle(U){
  function barH(X,Y,w,h,k,c0,c1,glow){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(X-1,Y-1,w+2,h+2);const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(X,Y,w*clamp(k),h);x.fillStyle='rgba(255,255,255,.28)';x.fillRect(X,Y,w*clamp(k),h*.35);if(glow){x.fillStyle=`rgba(255,255,220,${glow})`;x.fillRect(X,Y,w,h)}x.strokeStyle='#050a16';x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,w+3,h+3)}
  function star(X,Y,r,col){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fillStyle=col;x.fill();x.lineWidth=1;x.strokeStyle='#3a2a08';x.stroke()}
  /* a round portrait: the 3D head is drawn into the square, the HUD rings it */
- function face2(X,Y,sz,a,rim){s.ports.push({r:[Math.round(X),Math.round(Y),sz,sz],a});const cx=X+sz/2,cy=Y+sz/2,r=sz/2;x.save();x.beginPath();x.rect(X-1,Y-1,sz+2,sz+2);x.arc(cx,cy,r-1,0,7);x.clip('evenodd');x.fillStyle='#0a0d16';x.fillRect(X-1,Y-1,sz+2,sz+2);x.restore();
+ function face2(X,Y,sz,a,rim){/* the 3D head is drawn straight into the picture and cannot fade with the frame, so it is left out while the frame fades in or out */if(x.globalAlpha>.98)s.ports.push({r:[Math.round(X),Math.round(Y),sz,sz],a});const cx=X+sz/2,cy=Y+sz/2,r=sz/2;x.save();x.beginPath();x.rect(X-1,Y-1,sz+2,sz+2);x.arc(cx,cy,r-1,0,7);x.clip('evenodd');x.fillStyle='#0a0d16';x.fillRect(X-1,Y-1,sz+2,sz+2);x.restore();
   x.lineWidth=5;x.strokeStyle='#050a16';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();const g=x.createLinearGradient(X,Y,X+sz,Y+sz);g.addColorStop(0,rim[0]);g.addColorStop(.5,rim[1]);g.addColorStop(1,rim[2]);x.lineWidth=3;x.strokeStyle=g;x.stroke()}
  const RIM={b:['#dff2ff','#3f78b4','#a9d2f2'],r:['#ffd8cc','#a8382e','#f2a99a'],me:['#fff0c0','#b07a2a','#ffe39a']};
- function hud(){try{hud1()}catch(e){oops(e)}}
+ function hud(){try{hud1()}catch(e){oops(e);try{x.globalAlpha=1;if(s&&s.end)endHud()}catch(e2){console.error('endHud',e2)}}
+  /* if something has gone wrong, say so on screen for a few seconds, so it can be reported */
+  if(lastErr&&now-lastErr.at<6){try{x.globalAlpha=1;text('Error: '+lastErr.msg.slice(0,90),12,440,{size:12,fill:'#ff9a8c',lw:3})}catch(e){}}}
  function hud1(){if(!s)return;const w=W(),p=s.p;s.ports=[];
   if(s.meet){meetHud();return}
   /* labels over officers in view */
@@ -837,7 +912,7 @@ function makeBattle(U){
   hak:['The Emperor hears the battle end, and nothing after. The Chompy Empire mourns its patient ruler.','Hak Chompjak V listens to the retreat sound across the ice, and learns something he did not want to know.'],
   vishara:['The oldest oath in the galaxy is broken. Vishara Erisconos falls, and Eris grieves.','An oath sworn and not kept. For the first time in an age, Vishara has something to atone for.']};
  const epitaph=e=>{const p=s.p,E=EPITAPH[p.model];if(E)return E[e.fell?0:1];return e.fell?p.name+' falls on the Ross Sea. The battle is lost.':'The battle is lost, and '+p.name+' with it.'};
- function gameOverHud(){const w=W(),e=s.end,t=e.t,p=s.p;
+ function gameOverHud(){const w=W(),e=s.end,t=endT(),p=s.p;
   {const sz=124,PX=Math.round(w/2)-224,PY=146;x.save();if(t>1.3){x.beginPath();x.rect(0,0,w,448);x.arc(PX+sz/2,PY+sz/2,sz/2-1,0,7);x.clip('evenodd')}x.fillStyle=`rgba(2,2,6,${.88*sstep(.4,2.0,t)})`;x.fillRect(0,0,w,448);x.restore()}
   /* a red bar behind the words, then the words */
   const k=sstep(.6,1.4,t),gy=96;x.globalAlpha=k;{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(140,10,16,0)');g.addColorStop(.5,'rgba(140,10,16,.55)');g.addColorStop(1,'rgba(140,10,16,0)');x.fillStyle=g;x.fillRect(0,gy-44,w,62)}
@@ -851,7 +926,7 @@ function makeBattle(U){
   const T=s.t,st=[['TIME',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O.',String(s.ko)],['OFFICERS',String(s.kills)],['LEVEL',String(s.lvl)]];
   st.forEach(([l,v],i)=>{const X=cx-210+i*140;text(l,X,312,{f:'Nostra',size:11,fill:'#8f7a80',lw:3,track:.8});text(v,X,330,{f:'Nostra',size:17,fill:'#fff',lw:4})});x.globalAlpha=1;
   if(t>2.4)menuRects().forEach(([a2,b,c,d],i)=>{const on=i===s.sel;plate(a2,b,c,d,on?{edge:'#ffd0c8',top:'rgba(200,40,40,.95)',bot:'rgba(90,10,14,.95)'}:{edge:'#8a3a36',top:'rgba(50,12,16,.9)',bot:'rgba(20,4,8,.92)'});text(endOpts()[i][0],a2+c/2,b+26,{f:'Nostra',size:15,al:'center',fill:on?'#fff':'#e0b4ae',lw:4,track:.5})})}
- function endHud(){if(!s.end.win){gameOverHud();return}const w=W(),e=s.end,t=e.t,k=sstep(0,.6,t);x.fillStyle=`rgba(3,6,14,${.55*sstep(1.2,2.4,t)})`;x.fillRect(0,0,w,448);
+ function endHud(){if(!s.end.win){gameOverHud();return}const w=W(),e=s.end,t=endT(),k=sstep(0,.6,t);x.fillStyle=`rgba(3,6,14,${.55*sstep(1.2,2.4,t)})`;x.fillRect(0,0,w,448);
   const y=lerp(200,120,sstep(1.6,2.4,t));x.globalAlpha=k;text(e.win?'VICTORY':'DEFEAT',w/2,y,{f:'Nostra',size:46,al:'center',fill:e.win?chrome(y,32):'#ff8a7a',line:e.win?'#0a3a8c':'#4a0a10',lw:8,track:6});
   x.globalAlpha=sstep(1.6,2.4,t);text(e.why,w/2,y+34,{size:17,al:'center',fill:'#eef5fb',lw:3});
   if(t>2.0){const T=s.t,rows=[['Time',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],['Level',String(s.lvl)]];
@@ -874,4 +949,4 @@ function makeBattle(U){
   s.beacons=d.beacons.map(b=>({...b,q:Q[b.q]}));s.runner=d.runner&&{...d.runner,q:Q[d.runner.q],a:A[d.runner.a]};
   Object.assign(s.p,{trail:[],act:null,queue:0,hurt:0});rehash();camera(1,{cam:0});pmsg('Saved game loaded. Choose RESUME to carry on.',1)}
 
- return{press(k){hit[k]=1},canFight,start,snapshot,restore,frame,hud,act,mouseDown,mouseMove,get s(){return s},stop(){s=null;stick=null;keys={}},get over(){return!!(s&&s.end&&s.end.t>2.4)}}}
+ return{press(k){hit[k]=1},canFight,start,snapshot,restore,frame,hud,act,mouseDown,mouseMove,get s(){return s},stop(){s=null;stick=null;keys={}},get over(){return!!(s&&s.end&&endT()>2.4)}}}
