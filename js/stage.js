@@ -72,9 +72,14 @@ function makeStage(K){
  const{gl,G,P,Pspr,T,CAST,mesh}=K,NO=[0,0,0];
  const FQ=`out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,.9999,1.);}`;
  /* polar night with an aurora, or the briefing room's dark */
- const Psky=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uN;uniform float uT,uHz,uAsp,uYaw;uniform int uRoom;
+ const Psky=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uN;uniform float uT,uHz,uAsp,uYaw;uniform int uRoom;uniform vec3 uC0,uC1,uBodyC,uGround;uniform vec4 uBody;uniform float uSt,uHaze;
  float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
- void main(){if(uRoom==2){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(vec3(.16,.09,.08),vec3(.012,.016,.040),smoothstep(-.02,.42,y));
+ void main(){
+  if(uRoom==3){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(uC0,uC1,smoothstep(-.02,.55,y));
+   vec2 s=floor(vec2(x*190.,y*190.));c+=step(.995,h2(s))*h2(s+3.)*smoothstep(.02,.25,y)*uSt*vec3(.8,.85,1.);
+   float n=texture(uN,vec2(x*.10+uT*.003,y*.5)).r;c+=uC0*uHaze*smoothstep(.45,.8,n)*smoothstep(.45,.0,y);
+   float bx=mod(x-uBody.x+3.1416,6.2832)-3.1416;float d=length(vec2(bx,y-uBody.y));c=mix(c,uBodyC,smoothstep(uBody.z,uBody.z*.92,d));c+=uBodyC*uBody.w*exp(-max(d-uBody.z,0.)*6.)*.6;
+   if(y<0.)c=uGround;o=vec4(c,1.);return;}if(uRoom==2){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;vec3 c=mix(vec3(.16,.09,.08),vec3(.012,.016,.040),smoothstep(-.02,.42,y));
    float n=texture(uN,vec2(x*.12+uT*.004,y*.6)).r;c+=vec3(.05,.04,.05)*smoothstep(.45,.8,n)*smoothstep(.5,.05,y);vec2 s=floor(vec2(x*190.,y*190.));c+=step(.997,h2(s))*smoothstep(.15,.4,y)*vec3(.5,.55,.7);
    if(y<0.)c=vec3(.05,.04,.05);o=vec4(c,1.);return;}
   if(uRoom==1){vec2 d=(u-vec2(.58,.52))*vec2(uAsp,1.);float r=length(d);vec3 c=mix(vec3(.030,.075,.15),vec3(.004,.008,.022),smoothstep(.05,.85,r));float g=step(.965,fract(u.y*28.))*.5+step(.97,fract(u.x*uAsp*21.))*.4;c+=vec3(.02,.06,.12)*g*smoothstep(.9,.2,r);o=vec4(c,1.);return;}
@@ -250,4 +255,4 @@ function makeStage(K){
  }
  /* the battle draws itself with these */
  const BR=makeBattleRender(K,{begin,base,actor,push,flush,q,snow,Psky,Psea,pier:()=>{if(!pier)buildPier();return pier},VP:()=>VP,V:()=>V,right:()=>right,up:()=>up});
- return{draw(t,st){const s=st.stage;s.view==='battle'?BR.draw(t,st):s.view==='map'?drawMap(t,st):s.set==='london'?drawSquare(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(set='ross'){if(set==='london'){if(!square)buildSquare()}else if(!pier)buildPier();buildMap(set)}}}
+ return{draw(t,st){const s=st.stage,TS=TERRAIN[s.set];s.view==='battle'?BR.draw(t,st):s.view==='map'?drawMap(t,st):s.set==='london'?drawSquare(t,st):TS&&TS.scene?BR.scene(t,st):drawPier(t,st);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)},prepare(set='ross'){if(set==='london'){if(!square)buildSquare()}else if(!pier)buildPier();buildMap(set)}}}

@@ -9,6 +9,8 @@ const B_={pelvis:0,spine:1,chest:2,neck:3,head:4,lUp:5,lFore:6,lHand:7,rUp:8,rFo
 const RIG_FIX={
  hak:{cape:1,arms:[[.13,.79,.01],[.16,.62,.04],[.12,.48,.08]]},
  vishara:{gown:1,weapon:{box:[.18,.32,.36,.9,.06,.3],hand:'l'}}};
+/* Vishara's sisters wear her model */
+RIG_FIX.nyrexia=RIG_FIX.alexia=RIG_FIX.vishara;
 
 const Rig=(()=>{
  function build(id,d,raw){

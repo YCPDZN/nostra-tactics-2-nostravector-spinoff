@@ -75,38 +75,258 @@ BATTLES.london={name:'EXODUS FROM NEW LONDON',title:'Exodus from New London',whe
  cardCam:{e:[[22,6,15],[18,5,11.5]],l:[-12,10,-16]},
  cut:[
   {d:4.6,cam:[[3,6,31],[2,5.6,27],[-15,25,-16],[-14,23,-16],54],wind:.6},
-  {by:'thomas',foe:1,d:5.4,say:'That was quite a speech, Mrs Brown. The House will be talking about it for years.',cam:[[.7,1.75,8.2],[.55,1.72,7.4],[0,1.62,-5],[0,1.64,-5],24]},
-  {by:'nico',foe:0,d:4.8,say:'Good. Let them talk about what you have been doing in their name.',cam:[[1.0,1.55,1.6],[1.15,1.57,2.4],[1.9,1.5,5.5],[1.9,1.52,5.5],26]},
-  {by:'thomas',foe:1,d:7.6,say:'Orion. You taught me to protect our own people. I never thought you would forget.',cam:[[-.35,1.72,-1.6],[-.25,1.72,-2.3],[0,1.68,-5],[0,1.70,-5],26],card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
-  {by:'orion',foe:0,d:5.6,say:'I did not forget, Tom. I just never needed to ask where they were born.',cam:[[-1.0,1.75,1.4],[-1.25,1.77,2.2],[-1.9,1.72,5.5],[-1.9,1.74,5.5],26]},
-  {by:'orion',foe:0,d:3.6,say:'Croxian. What have they done to you?',cam:[[-2.7,1.95,7.6],[-2.5,1.9,6.9],[-2.3,1.6,-6],[-2.3,1.66,-6],22]},
+  {by:'thomas',foe:1,v:'square_1',d:5.55,say:'That was quite a speech, Mrs Brown. The House will be talking about it for years.',cam:[[.7,1.75,8.2],[.55,1.72,7.4],[0,1.62,-5],[0,1.64,-5],24]},
+  {by:'nico',foe:0,v:'square_2',d:4.80,say:'Good. Let them talk about what you have been doing in their name.',cam:[[1.0,1.55,1.6],[1.15,1.57,2.4],[1.9,1.5,5.5],[1.9,1.52,5.5],26]},
+  {by:'thomas',foe:1,v:'square_3',d:7.60,say:'Orion. You taught me to protect our own people. I never thought you would forget.',cam:[[-.35,1.72,-1.6],[-.25,1.72,-2.3],[0,1.68,-5],[0,1.70,-5],26],card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
+  {by:'orion',foe:0,v:'square_4',d:5.60,say:'I did not forget, Tom. I just never needed to ask where they were born.',cam:[[-1.0,1.75,1.4],[-1.25,1.77,2.2],[-1.9,1.72,5.5],[-1.9,1.74,5.5],26]},
+  {by:'orion',foe:0,v:'square_5',d:3.60,say:'Croxian. What have they done to you?',cam:[[-2.7,1.95,7.6],[-2.5,1.9,6.9],[-2.3,1.6,-6],[-2.3,1.66,-6],22]},
   {d:3.0,cam:[[-1.5,1.7,-3.2],[-1.7,1.7,-3.6],[-2.3,1.72,-6],[-2.3,1.72,-6],24]},
-  {by:'thomas',foe:1,d:4.6,say:'Nobody leaves New London tonight. Close the square.',cam:[[0,3.2,11.5],[0,3.8,13.5],[0,1.2,-3],[0,1.4,-4],42],men:1,hold:1.3}]};
-const SPEAKERS={croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO'};
+  {by:'thomas',foe:1,v:'square_6',d:4.60,say:'Nobody leaves New London tonight. Close the square.',cam:[[0,3.2,11.5],[0,3.8,13.5],[0,1.2,-3],[0,1.4,-4],42],men:1},
+  /* Orion loses his temper with the boy he raised */
+  {by:'orion',foe:0,v:'square_7',d:2.99,say:'How fucking dare you, Tom.',cam:[[-1.2,1.78,2.6],[-1.35,1.78,3.0],[-1.9,1.72,5.5],[-1.9,1.74,5.5],24]},
+  {by:'orion',foe:0,v:'square_8',d:4.27,say:'How fucking dare you brainwash and indoctrinate my son!',cam:[[-1.4,1.76,3.2],[-1.5,1.76,3.6],[-1.9,1.74,5.5],[-1.9,1.76,5.5],20]},
+  {by:'orion',foe:0,v:'square_9',d:4.58,say:'I took you in when you had nobody. I made you a soldier.',cam:[[-2.4,1.9,7.6],[-2.2,1.88,7.0],[0,1.62,-5],[0,1.64,-5],26]},
+  {by:'orion',foe:0,v:'square_10',d:3.60,say:'I should have left you to stay an orphan.',cam:[[-1.1,1.74,2.2],[-1.2,1.74,2.6],[-1.9,1.72,5.5],[-1.9,1.73,5.5],22],hold:1.3}]};
+/* London is now a battlefield: the wanderer wins by reaching the transport on the south bank, not by beating Hawthorne */
+Object.assign(BATTLES.london,{win:'goal',goalWord:'the transport',place:'the streets of New London',
+ goalWin:'You cross the Thames and reach the transport. New London falls away behind you.',goalWinOther:'The wanderer reaches the transport. New London falls away behind them.',goalLose:'The wanderer reached the transport.',
+ open:[['Thomas Hawthorne','Close the square! Nobody leaves New London tonight.'],['Orion Mascar','Stay with me. The bridges are our way out.'],['you','The transport is across the river. Go.']],
+ meet:{'Thomas Hawthorne':'You were in my House, wanderer. You will not leave my city.'},
+ epitaph:{wanderer:['The wanderer falls in the streets of New London. The trial is over, and Hawthorne has his verdict.','The city locks down around you. The bridges close, and Hawthorne has all the time he needs.']}});
+BATTLES.london.units.forEach(u=>u.army=u.side==='b'?'fed':'ti');
+
+/* ---------- the Wanderer's campaign, Chapters 3 to 7. Cutscene positions and cameras are metres from the world's anchor ---------- */
+/* a close shot of someone standing at (x,z), seen from the direction of (fx,fz); h is eye height */
+const CU=(x,z,fx,fz,{d=2.6,h=1.66,fov=26,side=.45}={})=>{const dx=fx-x,dz=fz-z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,sx=-uz*side,sz=ux*side;
+ return[[x+ux*d+sx,h+.1,z+uz*d+sz],[x+ux*(d-.45)+sx*.85,h+.08,z+uz*(d-.45)+sz*.85],[x,h-.04,z],[x,h-.02,z],fov]};
+/* an establishing shot from behind the player's side */
+const WIDE=(z0=16,h=5.5,fov=44)=>[[z0*.42,h,z0],[z0*.34,h*.9,z0*.86],[0,1.4,-6],[0,1.6,-7],fov];
+/* Terra Imperia's soldiers drawn up behind their commander, seen only once they are called in */
+const RANKS=(z0,n=5)=>[...Array(n*2)].map((_,i)=>['trooper',(i%n-(n-1)/2)*1.9,z0-((i/n)|0)*1.7,0,{men:1,army:'ti'}]);
+const ALLY=n=>({side:'b',army:'fed',...n}),FOE=n=>({side:'r',army:'ti',...n});
+const WANDERER_GEAR=()=>BATTLES.rossW.gear;
+
+BATTLES.mars={name:'THE MARTIAN ON MARS',title:'The Martian on Mars',when:'OLYMPUS MONS, MARS, SPRING 2125 A.D.',set:'mars',clock:"30'00\"00",clockName:'The legions take the summit in',place:'Mars',
+ blue:'The Wanderer',red:'Terra Imperia',lists:['The Wanderer','Terra Imperia'],key:['Allies','Terra Imperia'],cast:['wanderer','khazglar','charon','orion','nico','nyrexia','malia','trooper'],
+ units:[
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.66],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
+  ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.12,.80],model:'khazglar',morale:6,troops:.3,officers:[]}),
+  ALLY({name:'Charon',rank:'Keeper of Charon Station',pos:[.12,.78],model:'charon',morale:5,troops:.2,officers:[]}),
+  ALLY({name:'Nyrexia Erisconos',rank:'Princess of Eris',pos:[.32,.52],model:'nyrexia',morale:6,troops:.5,officers:[]}),
+  ALLY({name:'Amara Okafor',rank:'Martian Militia',pos:[-.30,.48],model:'trooper',morale:3,troops:.9,officers:['Dev Raman']}),
+  ALLY({name:'Tobias Reed',rank:'Martian Militia',pos:[.42,.26],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Malia de Toro',rank:'General of Terra Imperia',pos:[0,-.70],lead:1,model:'malia',morale:6,troops:1.2,officers:['Drusilla Kade','Felix Morrow']}),
+  FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.28,-.40],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']}),
+  FOE({name:'Lucan Ashby',rank:'Optio',pos:[.30,-.42],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Petra Sinclair',rank:'Decurion',pos:[-.56,-.18],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Owen Harrow',rank:'Sergeant',pos:[.62,.02],model:'trooper',morale:3,troops:.75,officers:[]})],
+ beacons:[[-.55,-.30,0],[.55,-.30,0],[0,-.90,0],[-.70,.20,0],[.74,.20,0],[-.30,.80,1],[.40,.70,1]],
+ victory:['Defeat General Malia de Toro.'],defeat:['The wanderer falls.','The legions take the summit.'],
+ intro:['You came to Mars looking for a man who could make your ship faster. You found Khazglar, a craftsman living alone in a hut at the summit of Olympus Mons, with a station robot called Charon keeping him company.',
+  'Hawthorne has followed you. His dropships are landing on the plain below the summit, and Malia de Toro is leading them up the mountain.',
+  'Hold the summit with Khazglar, Charon and the Martian militia, and break Malia before her legions take the mountain.'],
+ gear:WANDERER_GEAR(),open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.'],['you','They want the summit. They are not having it.']],
+ meet:{'Malia de Toro':'Olympus Mons was in my plan, wanderer. You were not.'},
+ epitaph:{wanderer:['The wanderer falls on the summit of Olympus Mons. The red dust covers everything by morning.','The legions take the summit. Khazglar’s hut burns, and the Martian sky turns black with dropships.']},
+ cardCam:{e:[[26,14,30],[20,11,24]],l:[0,3,-14]},
+ scene:[['wanderer',0,-2,0],['orion',-1.8,-2.6,.2],['nico',1.8,-2.6,-.2],['khazglar',0,6,Math.PI],['charon',3.6,5,Math.PI+.5],...RANKS(-26)],
+ cut:[
+  {d:4.6,cam:[[7,5,-16],[6,4.5,-13],[0,2.4,8],[0,2.6,9],44],wind:1.4},
+  {by:'khazglar',foe:0,d:6.4,say:'So, you finally climbed Olympus Mons. Most travellers turn back before they ever find my door.',cam:CU(0,6,0,-2,{h:1.9}),card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'}},
+  {by:'khazglar',foe:0,d:6.4,say:'Khazglar. That is the name you may call me. The thing behind me is Charon, if it has decided to like you.',cam:CU(0,6,0,-2,{h:1.9,side:-.5})},
+  {by:'charon',foe:0,d:6.0,say:'VISITORS LOGGED. THREE HUMANS. ONE ARMED. ALL OF THEM ARE BEING FOLLOWED.',cam:CU(3.6,5,0,-2,{h:1.82})},
+  {by:'orion',foe:0,d:4.6,say:'Imperial dropships. Hawthorne has followed us to Mars.',cam:CU(-1.8,-2.6,-1.8,6,{h:1.74}),men:1},
+  {by:'khazglar',foe:0,d:6.2,say:'Then they will learn what an old craftsman keeps in his workshop. Hold the summit, traveller.',cam:CU(0,6,0,-2,{h:1.9,fov:30}),hold:1.3}]};
+
+BATTLES.luna={name:'PONTIFEX MAXIMUS',title:'Pontifex Maximus',when:'MARE IMBRIUM, THE MOON, SUMMER 2125 A.D.',set:'luna',clock:"30'00\"00",clockName:'The cathedral seals in',place:'the Moon',
+ blue:'The Wanderer',red:'Terra Imperia',lists:['The Wanderer','Terra Imperia'],key:['Allies','Terra Imperia'],cast:['wanderer','orion','nico','khazglar','charon','james','trooper'],
+ units:[
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
+  ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.25,.56],model:'khazglar',morale:6,troops:.3,officers:[]}),
+  ALLY({name:'Charon',rank:'Keeper of Charon Station',pos:[.25,.56],model:'charon',morale:5,troops:.25,officers:[]}),
+  ALLY({name:'Hana Sato',rank:'Federation Marines',pos:[-.50,.30],model:'trooper',morale:3,troops:.9,officers:['Ezra Kade']}),
+  ALLY({name:'Ruben Achterberg',rank:'Federation Marines',pos:[.52,.30],model:'trooper',morale:3,troops:.85,officers:[]}),
+  FOE({name:'James Brown',rank:'Pontifex Maximus',pos:[0,-.66],lead:1,model:'james',morale:7,troops:1.2,officers:['Lucan Ashby','Petra Sinclair']}),
+  FOE({name:'Silas Brennan',rank:'Praetorian',pos:[-.30,-.40],model:'trooper',morale:4,troops:.9,officers:['Owen Harrow']}),
+  FOE({name:'Octavia Rook',rank:'Optio',pos:[.30,-.40],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Cassia Wren',rank:'Decurion',pos:[-.62,-.10],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Bram Holloway',rank:'Sergeant',pos:[.64,-.24],model:'trooper',morale:3,troops:.75,officers:[]})],
+ beacons:[[-.40,-.55,0],[.40,-.55,0],[0,-.90,0],[-.75,.05,0],[.75,-.05,0],[-.30,.85,1],[.30,.85,1]],
+ victory:['Defeat James Brown, the Pontifex Maximus.'],defeat:['The wanderer falls.','The cathedral seals before you reach James.'],
+ intro:['James Brown found you on the Antarctic ice, then sold you out at the ferry pier, and you put him in the sea. He drowned. Terra Imperia pulled him out.',
+  'Hawthorne gave him a reactor where his heart stopped, and a new name: Pontifex Maximus, keeper of the oaths of Terra Imperia. He waits for you in their cathedral on the Moon.',
+  'Cross Mare Imbrium, break the Praetorians on the plaza, and finish what started at the pier.'],
+ gear:WANDERER_GEAR(),open:[['James Brown','Come in, friend. The doors are open. They will not be for long.'],['Nico Brown','James Brown. Same smile, same snake.'],['you','I put him in the sea once.']],
+ meet:{'James Brown':'Hello again, friend. The sea gave me back. Hawthorne gave me a heart.'},
+ epitaph:{wanderer:['The wanderer falls on the Moon, in the shadow of the Pontifex’s cathedral. James Brown keeps his oath.','The cathedral seals. James Brown is still smiling behind its doors.']},
+ cardCam:{e:[[24,13,30],[19,10,24]],l:[0,6,-30]},
+ scene:[['wanderer',0,4,Math.PI],['orion',-1.8,4.6,Math.PI-.2],['nico',1.8,4.6,Math.PI+.2],['james',0,-6,0],...RANKS(-11)],
+ cut:[
+  {d:4.6,cam:WIDE(),wind:.3},
+  {by:'james',foe:1,d:7.0,say:'Hello again, friend. You look surprised. I was surprised too, when Terra Imperia pulled me out of the sea.',cam:CU(0,-6,0,4,{h:1.68}),card:{name:'JAMES BROWN',rank:'Pontifex Maximus of Terra Imperia'}},
+  {by:'james',foe:1,d:7.2,say:'Hawthorne gave me a new heart. A reactor, where the old one stopped. And a new name: Pontifex Maximus.',cam:CU(0,-6,0,4,{h:1.68,side:-.5,d:2.2})},
+  {by:'nico',foe:0,d:4.4,say:'James Brown. Same smile, same snake.',cam:CU(1.8,4.6,0,-6,{h:1.62})},
+  {by:'james',foe:1,d:7.0,say:'I keep the oaths of Terra Imperia now. And you, wanderer, are an oath I have not finished keeping.',cam:CU(0,-6,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]};
+
+BATTLES.janira={name:'THE BLOCKADE OF JANIRA PRIME',title:'The Blockade of Janira Prime',when:'KARRIBASSA, JANIRA PRIME, AUTUMN 2125 A.D.',set:'janira',clock:"30'00\"00",clockName:'The blockade closes in',place:'Janira Prime',
+ blue:'The Chompy Empire',red:'Terra Imperia',lists:['The Chompy Empire','Terra Imperia'],key:['Allies','Terra Imperia'],cast:['wanderer','orion','hak','croxian','malia','trooper'],
+ units:[
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
+  ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.14,.82],model:'hak',morale:7,troops:1,officers:['Kiv Chompjak']}),
+  ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.30,.60],model:'khazglar',morale:6,troops:.3,officers:[]}),
+  ALLY({name:'Nyrexia Erisconos',rank:'Princess of Eris',pos:[.32,.60],model:'nyrexia',morale:6,troops:.5,officers:[]}),
+  ALLY({name:'Zhar Chompjak',rank:'Chompy Guard',pos:[-.56,.36],model:'trooper',morale:4,troops:.9,officers:[]}),
+  ALLY({name:'Ulma Chompjak',rank:'Chompy Guard',pos:[.56,.34],model:'trooper',morale:4,troops:.9,officers:[]}),
+  FOE({name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[-.10,-.62],lead:1,model:'croxian',morale:7,troops:1.2,officers:['Drusilla Kade','Felix Morrow']}),
+  FOE({name:'Malia de Toro',rank:'General of Terra Imperia',pos:[.10,-.62],model:'malia',morale:7,troops:1.1,officers:['Lucan Ashby']}),
+  FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.40,-.30],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']}),
+  FOE({name:'Octavia Rook',rank:'Optio',pos:[.40,-.30],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Silas Brennan',rank:'Praetorian',pos:[0,-.84],model:'trooper',morale:4,troops:.9,officers:[]})],
+ beacons:[[-.45,-.62,0],[.45,-.62,0],[-.72,-.20,0],[.72,-.20,0],[-.30,.85,1],[.30,.85,1],[-.70,.40,1]],
+ bosses:['Croxian Mascar','Malia de Toro'],bossWin:'Croxian Mascar and Malia de Toro have both fallen. The blockade of Janira Prime is broken.',
+ victory:['Defeat both Croxian Mascar and Malia de Toro.'],defeat:['The wanderer falls.','The blockade closes around Karribassa.'],
+ intro:['Terra Imperia has blockaded Janira Prime and occupied Karribassa, Emperor Hak Chompjak’s window on Sol. Hak has rallied what is left of his guard at the refuge north of the palace.',
+  'Croxian Mascar and Malia de Toro hold the Imperial forecourt together. Neither will leave while the other still stands.',
+  'Cross the canal bridges with Hak, take the forecourt, and defeat them both.'],
+ gear:WANDERER_GEAR(),open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['Croxian Mascar','Hold the forecourt. Nobody crosses the canal.'],['you','Two generals. One forecourt. Let us go.']],
+ meet:{'Croxian Mascar':'Wanderer. You have come a long way to lose.','Malia de Toro':'Two of us, one of you. I planned this part.'},
+ epitaph:{wanderer:['The wanderer falls in the forecourt of Karribassa. The blockade holds, and Janira Prime stays dark.','The blockade closes. Hak’s guard falls back to the refuge, and Terra Imperia keeps Janira Prime.']},
+ cardCam:{e:[[26,15,32],[20,12,26]],l:[0,6,-40]},
+ scene:[['wanderer',0,4,Math.PI],['orion',-2,4.8,Math.PI-.2],['hak',2.2,4.6,Math.PI+.3],['croxian',-1.4,-5,.12],['malia',1.4,-5,-.12],...RANKS(-10)],
+ cut:[
+  {d:4.6,cam:WIDE(),wind:.6},
+  {by:'hak',foe:0,d:6.2,say:'Karribassa. My window on Sol, and Terra Imperia has put its boots on the sill.',cam:CU(2.2,4.6,0,-5,{h:1.74}),card:{name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire'}},
+  {by:'croxian',foe:1,d:4.8,say:'Wanderer. You have come a long way to lose.',cam:CU(-1.4,-5,0,4,{h:1.76})},
+  {by:'malia',foe:1,d:4.6,say:'Two of us, one of you. I planned this part.',cam:CU(1.4,-5,0,4,{h:1.66})},
+  {by:'hak',foe:0,d:6.8,say:'You planned for the wanderer. You did not plan for the Chompy Empire. Karribassa, with me!',cam:CU(2.2,4.6,0,-5,{h:1.74,fov:30}),men:1,hold:1.3}]};
+
+BATTLES.eris={name:'THE ERISIAN RESTORATION',title:'The Erisian Restoration',when:'THE CITADEL OF ERIS, WINTER 2125 A.D.',set:'eris',clock:"30'00\"00",clockName:'The citadel locks down in',place:'Eris',
+ blue:'The Erisian Resistance',red:'Alexia’s court',lists:['The Resistance','Alexia’s court'],key:['Resistance','Alexia’s court'],cast:['wanderer','vishara','nyrexia','alexia','charon','trooper'],
+ units:[
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
+  ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.22,.62],model:'vishara',morale:7,troops:.8,officers:[]}),
+  ALLY({name:'Nyrexia Erisconos',rank:'Princess of Eris',pos:[-.22,.62],model:'nyrexia',morale:6,troops:.6,officers:[]}),
+  ALLY({name:'Charon',rank:'Keeper of Charon Station',pos:[.46,.40],model:'charon',morale:5,troops:.25,officers:[]}),
+  ALLY({name:'Ilsa Dorne',rank:'Erisian Resistance',pos:[-.50,.34],model:'trooper',morale:3,troops:.9,officers:[]}),
+  FOE({name:'Alexia Erisconos',rank:'Usurper of Eris',pos:[0,-.66],lead:1,model:'alexia',morale:7,troops:1.2,officers:['Cassia Wren']}),
+  FOE({name:'Varek Sedris',rank:'Courtier of Eris',pos:[-.30,-.40],model:'trooper',morale:4,troops:.9,officers:[]}),
+  FOE({name:'Selis Morn',rank:'Courtier of Eris',pos:[.30,-.40],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Marcus Vale',rank:'Imperial Adviser',pos:[0,-.86],model:'trooper',morale:4,troops:.8,officers:[]}),
+  FOE({name:'Bram Holloway',rank:'Sergeant',pos:[-.62,-.20],model:'trooper',morale:3,troops:.75,officers:[]})],
+ beacons:[[-.42,-.58,0],[.42,-.58,0],[-.75,-.10,0],[.75,-.10,0],[-.30,.85,1],[.30,.85,1]],
+ victory:['Defeat Alexia Erisconos.'],defeat:['The wanderer falls.','The citadel locks down with Alexia inside.'],
+ intro:['While Vishara Erisconos was away keeping an oath, her sister Alexia took the citadel of Eris and declared herself queen, with Terra Imperia’s blessing. Nyrexia, the youngest sister, went into hiding.',
+  'Now Vishara has come home with the Erisian Resistance, and Nyrexia has come out of hiding to stand beside her.',
+  'Take the approach to the citadel, break Alexia’s court, and defeat the usurper.'],
+ gear:WANDERER_GEAR(),open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','For the Matriarch.']],
+ meet:{'Alexia Erisconos':'My sister ruled with oaths. I rule with ice.'},
+ epitaph:{wanderer:['The wanderer falls in the snow below the citadel. Alexia keeps her stolen crown.','The citadel locks down. Alexia watches from the walls as the Resistance falls back into the cold.']},
+ cardCam:{e:[[26,15,32],[20,12,26]],l:[0,8,-44]},
+ scene:[['wanderer',0,4,Math.PI],['nyrexia',-1.9,4.6,Math.PI-.2],['vishara',1.9,4.6,Math.PI+.2],['alexia',0,-5,0],...RANKS(-10)],
+ cut:[
+  {d:4.6,cam:WIDE(),wind:1.2},
+  {by:'alexia',foe:1,d:6.6,say:'Sister. And little Nyrexia, out of hiding at last. Have you come to kneel?',cam:CU(0,-5,0,4,{h:1.68}),card:{name:'ALEXIA ERISCONOS',rank:'Usurper of Eris'}},
+  {by:'vishara',foe:0,d:7.0,say:'You took my throne while I was away keeping an oath, Alexia. I have come to keep another.',cam:CU(1.9,4.6,0,-5,{h:1.68})},
+  {by:'nyrexia',foe:0,d:5.6,say:'Eris was never yours. Step down, and your cell will be warm.',cam:CU(-1.9,4.6,0,-5,{h:1.68})},
+  {by:'alexia',foe:1,d:6.6,say:'Eris has one queen now. Come and take her crown, if your oaths can carry you that far.',cam:CU(0,-5,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]};
+
+BATTLES.mercury={name:'THE IMPERARCH IS DEAD',title:'The Imperarch is Dead',when:'CALORIS BASIN, MERCURY, WINTER 2125 A.D.',set:'mercury',clock:"30'00\"00",clockName:'Hawthorne escapes in',place:'Mercury',
+ blue:'The Wanderer',red:'Terra Imperia',lists:['The Wanderer','Terra Imperia'],key:['Allies','Terra Imperia'],cast:['wanderer','orion','josiah2','thomas','trooper'],
+ units:[
+  ALLY({name:'The Wanderer',rank:'Exploration Division',pos:[0,.70],lead:1,you:1,model:'wanderer',morale:5,troops:.4,officers:['Orion Mascar','Nico Brown']}),
+  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[.22,.62],model:'josiah2',morale:6,troops:.8,officers:[]}),
+  ALLY({name:'Khazglar',rank:'Craftsman of Olympus Mons',pos:[-.22,.62],model:'khazglar',morale:6,troops:.3,officers:[]}),
+  ALLY({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[-.46,.40],model:'hak',morale:7,troops:.9,officers:[]}),
+  ALLY({name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.46,.40],model:'vishara',morale:7,troops:.8,officers:[]}),
+  FOE({name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,-.70],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Drusilla Kade','Felix Morrow']}),
+  FOE({name:'Silas Brennan',rank:'Praetorian',pos:[0,-.50],model:'trooper',morale:5,troops:1,officers:['Owen Harrow']}),
+  FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.34,-.36],model:'trooper',morale:4,troops:.9,officers:[]}),
+  FOE({name:'Octavia Rook',rank:'Optio',pos:[.34,-.36],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Lucan Ashby',rank:'Optio',pos:[-.62,-.12],model:'trooper',morale:4,troops:.8,officers:[]}),
+  FOE({name:'Petra Sinclair',rank:'Decurion',pos:[.62,-.12],model:'trooper',morale:3,troops:.8,officers:[]})],
+ beacons:[[-.40,-.60,0],[.40,-.60,0],[0,-.92,0],[-.76,.0,0],[.76,.10,0],[-.30,.86,1],[.30,.86,1]],
+ bossWin:'Hawthorne falls to his knees. A stranger in violet armour steps out of the heat haze and kills him where he kneels. The Imperarch is dead.',
+ victory:['Defeat Thomas Hawthorne, Grand Imperarch of Terra Imperia.'],defeat:['The wanderer falls.','Hawthorne escapes Mercury.'],
+ intro:['Terra Imperia occupied Earth, and Josiah Williams I died in New London when it fell. His son, Josiah Williams II, has come to Mercury to answer for him.',
+  'Thomas Hawthorne commands what is left of his empire from a bunker in the Caloris Basin, under the biggest sun in Sol.',
+  'Cross the lava fields with every ally you have made, break the Praetorians, and bring down the Grand Imperarch.'],
+ gear:WANDERER_GEAR(),open:[['Thomas Hawthorne','Rules exist to protect our own. Today, we enforce them.'],['Josiah Williams II','For my father. For New London.'],['you','It ends here.']],
+ meet:{'Thomas Hawthorne':'You crossed the whole of Sol to find me, wanderer. Was it worth it?'},
+ epitaph:{wanderer:['The wanderer falls on Mercury. Hawthorne steps over the body and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
+ cardCam:{e:[[26,14,32],[20,11,26]],l:[0,6,-42]},
+ scene:[['wanderer',0,4,Math.PI],['orion',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-5,0],...RANKS(-10)],
+ cut:[
+  {d:4.6,cam:WIDE(),wind:.8},
+  {by:'thomas',foe:1,d:7.0,say:'You crossed the whole of Sol to find me, wanderer. On Mercury, where nothing grows and nothing hides.',cam:CU(0,-5,0,4,{h:1.68}),card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}},
+  {by:'josiah2',foe:0,d:7.4,say:'Terra Imperia took Earth, and my father with it. I am Josiah Williams, and I have come for you.',cam:CU(1.9,4.6,0,-5,{h:1.7})},
+  {by:'orion',foe:0,d:4.6,say:'It ends here, Tom. No more speeches.',cam:CU(-1.9,4.6,0,-5,{h:1.74})},
+  {by:'thomas',foe:1,d:6.2,say:'Then come, Orion. Let us see which of us the war made stronger.',cam:CU(0,-5,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]};
+
+/* each campaign chapter from the other side, for Free mode: Terra Imperia's commander as the player's */
+const SWAP=k=>{const R=BATTLES[k],lead=R.units.find(u=>u.side==='r'&&u.lead),wl=R.units.find(u=>u.side==='b'&&u.lead);return{...R,
+ blue:R.red,red:R.blue,lists:[R.lists[1],R.lists[0]],key:[R.key[1],R.key[0]],units:[...R.units.filter(u=>u.side==='r'),...R.units.filter(u=>u.side==='b')].map(u=>({...u,side:u.side==='b'?'r':'b',you:0})),
+ beacons:R.beacons.map(([x,z,b])=>[x,z,b?0:1]),victory:['Defeat '+wl.name+'.'],defeat:[lead.name+' falls.'],bosses:null,win:null,open:null,epitaph:null,foe:1}};
+for(const k of['london','mars','luna','janira','eris','mercury'])BATTLES[k+'_ti']=SWAP(k);
+const SPEAKERS={croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
 const CAMPAIGNS=[
- {who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross']},
- {who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice by a man who sold them out. The last ferry north is leaving.',battles:['rossW','london']},
- {who:'orion',name:'ORION MASCAR',rank:'Locked',lock:'Finish Croxian’s campaign to unlock.'},
- {who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
+ {id:'wanderer',who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice and sold out. Now the war follows you across Sol.',battles:['rossW','london','mars','luna','janira','eris','mercury']},
+ {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross'],need:'wanderer'},
+ {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Locked',lock:'Finish Croxian’s campaign to unlock.'},
+ {id:'vishara',who:'vishara',name:'VISHARA ERISCONOS',rank:'Locked',lock:'This campaign is not built yet.'},
+ {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'Locked',lock:'This campaign is not built yet.'},
+ {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
+/* the order campaigns had before the Wanderer's came first, for saves written then */
+const OLD_ROWS=['croxian','wanderer','orion','thomas'];
+
+/* ---------- campaign progress: which chapters have been won and which campaigns finished, kept in the browser ---------- */
+const Progress=(()=>{const K='nostra-tactics-2-progress';let P=null;
+ const get=()=>{if(P)return P;try{P=JSON.parse(localStorage.getItem(K)||'null')}catch(e){P=null}if(!P||typeof P!=='object')P={};P.won=P.won||{};P.camp=P.camp||{};return P};
+ const put=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+ return{won:k=>!!get().won[k],camp:id=>!!get().camp[id],markWon(k){get().won[k]=1;put()},markCamp(id){get().camp[id]=1;put()}}})();
+const chapterName=k=>{const i=CAMPAIGNS[0].battles.indexOf(k);return'CHAPTER '+(i+1)+': '+BATTLES[k].name};
+const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
+/* who can be played in Free mode, and what it takes */
+const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
+ orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:['eris'],josiah2:['mercury'],
+ darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],vishara:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
+ hak:[()=>campaignDone('vishara')&&campaignDone('darius'),'Complete Vishara Erisconos’s campaign and Darius Ancin’s campaign.'],
+ thomas:[()=>CAMPAIGNS.every(c=>campaignDone(c.id)),'Complete every campaign.']};
+const charOpen=m=>{const u=UNLOCKS[m];if(!u)return true;return typeof u[0]==='function'?u[0]():Progress.won(u[0])};
+const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterName(u[0])+'.'};
+const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
+/* everything unlocked right now, so a victory can say what it opened */
+const unlockedNow=()=>[...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>c.battles&&!campLock(c)).map(c=>'k:'+c.id)];
+const unlockName=k=>{const[t,id]=k.split(':');if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
  /* the fighting: START hands the battle to battle.js, which hands back 'next', 'retry' or 'brief' */
- const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':r==='brief'?'brief':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode,save:saveGame,peek:readSave,load:loadGame});
- /* ---------- saving: one slot, written only when the player chooses SAVE in the pause menu ---------- */
- const SAVE='nostra-tactics-2-save';let pending=null,saveCache;
- function readSave(){if(saveCache!==undefined)return saveCache;try{const v=JSON.parse(localStorage.getItem(SAVE)||'null');saveCache=v&&v.v===1&&BATTLES[v.base]&&v.state?v:null}catch(e){saveCache=null}return saveCache}
- function saveGame(state){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
+ const BT=makeBattle({...U,done:r=>{if(then||scr!=='battle')return;Sound.fight(0);if(freeMode){goto(r==='retry'?'battle':r==='brief'?'brief':'free',.6);return}if(r==='next'){const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)}else goto(r==='retry'?'battle':'brief',.6)},hasNext:()=>!freeMode&&!!nextB(),free:()=>freeMode,save:saveGame,peek:readSave,slots:()=>readSlots(),load:loadGame,won:recordWin});
+ /* a campaign victory: the chapter is won, the campaign may be finished, and whatever that opened is announced */
+ function recordWin(){if(freeMode||!B||B.free)return[];const before=unlockedNow(),c=CAMPAIGNS[row];Progress.markWon(fightKey);
+  if(c&&c.battles&&c.battles.every(k=>Progress.won(k)))Progress.markCamp(c.id);if(c&&c.battles)chap[c.id]=Math.min(mis+1,c.battles.length-1);
+  const after=unlockedNow();return after.filter(k=>!before.includes(k)).map(unlockName)}
+ /* ---------- saving: three slots, written only when the player chooses SAVE in the pause menu ---------- */
+ const SLOT=i=>'nostra-tactics-2-save-'+(i+1),SAVE='nostra-tactics-2-save';let pending=null,slotCache=null;
+ const okRec=v=>v&&v.v===1&&BATTLES[v.base]&&v.state?v:null;
+ function readSlots(){if(slotCache)return slotCache;slotCache=[0,1,2].map(i=>{try{return okRec(JSON.parse(localStorage.getItem(SLOT(i))||'null'))}catch(e){return null}});
+  /* the single save from before there were slots becomes slot 1 */
+  if(!slotCache[0]){try{const v=okRec(JSON.parse(localStorage.getItem(SAVE)||'null'));if(v){slotCache[0]=v;localStorage.setItem(SLOT(0),JSON.stringify(v));localStorage.removeItem(SAVE)}}catch(e){}}return slotCache}
+ function readSave(){return readSlots().find(Boolean)||null}
+ function saveGame(state,slot=0){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
    label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}${me.sub?' under '+me.sub:me.lead&&me.guest?' in command':''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
-  const base=freeMode?(fa?'rossW':'ross'):fightKey,rec={v:1,base,key:fightKey,free:freeMode,row,mis,fa,fb,who:me.model||'croxian',label,
+  const base=freeMode?fBaseKey():fightKey,rec={v:1,base,key:fightKey,free:freeMode,camp:CAMPAIGNS[row]&&CAMPAIGNS[row].id,row,mis,fa,fb,who:me.model||'wanderer',label,
    units:freeMode?B.units:null,gear:freeMode?B.gear:null,defeat:freeMode?B.defeat:null,state};
-  try{localStorage.setItem(SAVE,JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));saveCache=rec;return true}catch(e){return false}}
+  try{localStorage.setItem(SLOT(slot),JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));readSlots()[slot]=rec;return true}catch(e){return false}}
  /* load: rebuild the battle the save came from, then put everyone back where they stood */
- function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=sv.row|0;mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;
+ function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;
   B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
   const ms=[...new Set([...(B.cast||[]),...battleModels(B.units)])];
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
- const ROWS=()=>{const v=readSave();return v?[...CAMPAIGNS,{who:v.who,name:'CONTINUE',rank:'Saved battle',brief:v.label,load:1}]:CAMPAIGNS};
+ /* the campaigns (with their locks as they stand), then one row for each filled save slot */
+ const ROWS=()=>[...CAMPAIGNS.map(c=>{const l=campLock(c);return l?{...c,lock:l,rank:'Locked'}:c}),...readSlots().map((v,i)=>v&&{who:v.who,name:'SAVE '+(i+1),rank:'Saved battle',brief:v.label,load:1,rec:v}).filter(Boolean)];
+ /* which chapter each campaign will start at: the first one not yet won, or any before it */
+ const chap={},reach=c=>{const i=c.battles.findIndex(k=>!Progress.won(k));return i<0?c.battles.length-1:i},chapOf=c=>Math.min(chap[c.id]==null?reach(c):chap[c.id],reach(c));
  const MORALE=8;  /* morale is out of 8 stars; troops past 1 fill the bar again in gold */
  const fx=n=>Sound.fx(n),BTN=['EQUIPMENT','CONDITIONS','UNIT INFO','INTRODUCTION','START'],BLUE='#6db4ff',RED='#ff8070',ICE='#d5e4f0';
  let scr='select',row=0,mis=0,item=0,panel='',unit=0,t0=0,now=0,shot=-1,fade=1,want=1,duck=1,war=0,dim=0,lock=0,ready=false,then=null,B=null,rot=.35,rotT=.35,drag=null;
@@ -118,16 +338,21 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+(fa?'Federation':'Terra Imperia'));return}
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){BT.restore(pending);tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1);return}
   if(scr==='select'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
-  if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';dim=.30;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';s.set=B.set||'ross';dim=0;shot=-1;Sound.wind(1)}
+  if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.scene||null;dim=.30;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
+  if(scr==='cut'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.scene||null;dim=0;shot=-1;Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const stopVoice=()=>Sound.shut();
- const say=n=>Sound.say('assets/voice/croxian_pier_'+n+'.mp3');
+ /* a shot's voice: a number is one of Croxian's pier lines, a name is any file in assets/voice */
+ const voiceSrc=v=>'assets/voice/'+(typeof v==='number'?'croxian_pier_'+v:v)+'.mp3',say=v=>Sound.say(voiceSrc(v));
  /* ---------- FREE MODE: any battle that is ready, either army, any named character; generic officers are not playable ---------- */
- const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},{key:'london',name:'EXODUS FROM NEW LONDON',lock:'This battlefield is not built yet.'}];
+ /* the Ross Sea is open from the start; each campaign battlefield opens once its chapter has been won */
+ const FREE=[{key:'ross',name:'THE BATTLE OF THE ROSS SEA'},...['london','mars','luna','janira','eris','mercury'].map(k=>({key:k,name:BATTLES[k].name,get lock(){return Progress.won(k)?'':'Complete '+chapterName(k)+' to fight here.'}}))];
+ /* the battle from the chosen army's side: the Federation side is the campaign's, Terra Imperia's is the same field turned round */
+ const fBaseKey=()=>{const k=FREE[fb].key;return k==='ross'?(fa?'rossW':'ross'):(fa?k:k+'_ti')},fBase=()=>BATTLES[fBaseKey()];
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
- const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
- const GUESTS=CODEX.filter(c=>!BATTLES.ross.units.some(u=>u.model===c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
+ const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I',josiah2:'Josiah Williams II'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+ const onField=(b,m)=>b.units.some(u=>u.model===m||(u.officers||[]).some(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]===m));
+ const guests=b=>CODEX.filter(c=>!onField(b,c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
   hak:{weapon:'The blade of the Chompjaks',about:'Measured strokes, a thrust that throws a wave of light, and the stars of Shakhak.',stats:[['Attack',.74],['Reach',.6],['Speed',.62],['Defence',.72]]},
@@ -138,41 +363,47 @@ function makeCampaign(U){ // U: what the menu lends us
   thomas:{weapon:'Imperarch\u2019s heavy sidearm',about:'One hand behind his back. Piercing shots, and when he points, every soldier near him fires.',stats:[['Attack',.72],['Reach',.5],['Speed',.58],['Defence',.72]]},
   nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
   darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]},
+  khazglar:{weapon:'Craftsman\u2019s hammer',about:'Four heavy swings and a shockwave that throws everyone back. When he lets loose, the ground rings like an anvil.',stats:[['Attack',.8],['Reach',.62],['Speed',.42],['Defence',.82]]},
+  charon:{weapon:'Grinding cutters',about:'Fast, spinning cuts from a maintenance robot that never tires, and a halo of blades that grinds through a crowd.',stats:[['Attack',.66],['Reach',.5],['Speed',.8],['Defence',.7]]},
+  nyrexia:{weapon:'Frost of Eris',about:'Her sister\u2019s ice: bolts that freeze, rings of frost, and the winter of Eris.',stats:[['Attack',.68],['Reach',.78],['Speed',.62],['Defence',.5]]},
+  alexia:{weapon:'Black ice',about:'Eris\u2019s winter, turned dark: freezing bolts and rings of black frost that shatter whatever they hold.',stats:[['Attack',.74],['Reach',.78],['Speed',.58],['Defence',.52]]},
+  josiah2:{weapon:'His father\u2019s service rifle',about:'Aimed bursts, the rifle butt up close and a grenade to finish. When he gives the order, every rifle near him fires.',stats:[['Attack',.72],['Reach',.7],['Speed',.6],['Defence',.58]]},
   josiah:{weapon:'Service rifle and grenades',about:'The rifle butt up close, aimed bursts at range, and a grenade to finish. When he gives the final order, every rifle near him fires.',stats:[['Attack',.7],['Reach',.68],['Speed',.5],['Defence',.62]]}};
- let fb=0,fa=0,fr=2,freeMode=false,fightKey='';
- const fArmy=()=>fa?'fed':'ti',fList=()=>[...BATTLES.ross.units.filter(u=>u.army===fArmy()&&u.model!=='trooper'),...GUESTS],fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ let fb=0,fa=1,fr=2,freeMode=false,fightKey='';
+ const fArmy=()=>fa?'fed':'ti',fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&u.model!=='trooper'),...guests(b)].map(o=>charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
  const TAKES={thomas:'ti'},fTakes=o=>!!(o&&o.guest&&TAKES[o.model]===fArmy());
  const fRole=o=>fTakes(o)?'Takes command of '+(fa?'the Federation':'Terra Imperia')+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
- const fLead=()=>(fa?BATTLES.rossW:BATTLES.ross).units.find(u=>u.side==='b'&&u.lead);
+ const fLead=()=>fBase().units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
- function fShow(){const o=fPick();if(o)beam(o.model);st.veil=false}
- function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.guest?'. '+fRole(o)+'.':''):'Back')}
- function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fx('move');tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''))}else if(fr===1){fa^=1;fx('move');tell(fa?'Federation':'Terra Imperia');fShow()}}
- function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}lock=now+9;
+ function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked)}
+ function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.locked?'. Locked. '+o.locked:o.guest?'. '+fRole(o)+'.':''):'Back')}
+ function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fx('move');ftop=0;tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''));fShow()}else if(fr===1){fa^=1;fx('move');ftop=0;tell(fa?'Federation':'Terra Imperia');fShow()}}
+ function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}if(o.locked){fx('back');tell('Locked. '+o.locked);return}lock=now+9;
   /* the Ross Sea from the chosen army's side, with the chosen officer as you */
-  const base=fa?BATTLES.rossW:BATTLES.ross,units=base.units.map(u=>({...u,you:0,officers:[...(u.officers||[])]})),lead=units.find(u=>u.side==='b'&&u.lead);
+  const base=fBase(),units=base.units.map(u=>({...u,you:0,officers:[...(u.officers||[])]})),lead=units.find(u=>u.side==='b'&&u.lead);
   let defeat=base.defeat;
   if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
    units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
    defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
   else if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]})}else units.find(u=>u.name===o.name).you=1;
   B={...base,units,defeat,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
-  const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare('ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
+  const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare(base.set||'ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
   const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
   const arrows=i=>{if(i!==fr)return;const y=fY(i)+1;x.fillStyle='#bfe6ff';for(const[X,s]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s*6,y);x.lineTo(X-s*3,y-6);x.lineTo(X-s*3,y+6);x.fill()}};
-  row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fa?'FEDERATION':'TERRA IMPERIA',fa?(fr===1?'#ffb0a4':RED):(fr===1?'#cfe8ff':BLUE));arrows(1);
-  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase());text(u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
+  row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: ').replace('THE BLOCKADE OF ','BLOCKADE: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fa?'FEDERATION':'TERRA IMPERIA',fa?(fr===1?'#ffb0a4':RED):(fr===1?'#cfe8ff':BLUE));arrows(1);
+  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase(),u.locked?(i===fr?'#9aa6b4':'#5a6676'):null);text(u.locked?'Locked':u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.locked?(i===fr?'#ffb0a4':'#8a5a56'):u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
   if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
   {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
-  if(o&&o.guest)text(fRole(o),L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
+  if(o&&o.locked)U.para(o.locked,L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
+  else if(o&&o.guest)text(fRole(o),L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
   else if(f.lock&&!touch)text(f.lock,L+4,fY(2+FV())+16,{size:14,fill:'#ffb0a4',lw:3});
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
- function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio('assets/voice/croxian_pier_'+c.v+'.mp3');c.got.preload='auto'}item=0;goto('card',.6)}
+ function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of B.cut)if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;goto('card',.6)}
  const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side);
  function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of '+MORALE+'.')}
  function press(){const b=BTN[item];fx('ok');
@@ -184,13 +415,16 @@ function makeCampaign(U){ // U: what the menu lends us
  function skip(){if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
   if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
-  if(scr==='select'){const n=ROWS().length+!touch;if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){const c=ROWS()[row];if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame();else{fx('start');begin()}}else if(a==='back')leave();return}
+  if(scr==='select'){const n=ROWS().length+!touch,c=ROWS()[row],many=c&&!c.lock&&!c.load&&c.battles&&c.battles.length>1;
+   if(many&&(a==='left'||a==='right')){const r=reach(c),k=clamp(chapOf(c)+(a==='left'?-1:1),0,r);if(k!==chapOf(c)){chap[c.id]=k;fx('move')}else fx('back');tell(chapterLine(c));return}
+   if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame(c.rec);else{fx('start');begin(chapOf(c))}}else if(a==='back')leave();return}
   if(scr==='card'||scr==='cut'){if(a==='ok'||a==='back')skip();return}
   if(a==='rotl'||a==='rotr'){rotT+=a==='rotl'?-.5:.5;return}
   if(panel==='units'){const u=B.units[unit],m=mates(u.side),k=m.indexOf(unit);if(a==='up')pick(m[(k+m.length-1)%m.length]);else if(a==='down')pick(m[(k+1)%m.length]);else if(a==='left'||a==='right'){const o=mates(a==='left'?'b':'r');pick(o[Math.min(k,o.length-1)])}else closePanel();return}
   if(panel){if(panel==='todo'&&a==='ok'){fx('start');nextB()?begin(mis+1):goto('select')}else if(a==='ok'||a==='back')closePanel();return}
   if(a==='up'){item=(item+4)%5;fx('move');tell(BTN[item])}else if(a==='down'){item=(item+1)%5;fx('move');tell(BTN[item])}else if(a==='left')rotT-=.5;else if(a==='right')rotT+=.5;else if(a==='ok')press();else if(a==='back'){fx('back');goto(freeMode?'free':'select')}}
- function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief))}else tell('Back')}
+ function hop(i){if(i===row)return;row=i;fx('move');const c=ROWS()[i];if(c){st.veil=!!c.lock;beam(c.who);tell(c.name+'. '+(c.lock?'Locked. '+c.lock:c.load?'Saved battle. '+c.brief:c.brief+(c.battles?' '+chapterLine(c):'')))}else tell('Back')}
+ const chapterLine=c=>{const k=chapOf(c),key=c.battles[k],n=c.battles.length;return(n>1?'Chapter '+(k+1)+' of '+n+': ':'')+tc(BATTLES[key].name)+(Progress.won(key)?' (won)':'')+'.'};
  function leave(){st.veil=false;exit()}
 
  /* one bad frame must never stop the game drawing: report it and carry on */
@@ -219,12 +453,16 @@ function makeCampaign(U){ // U: what the menu lends us
  const panelR=()=>touch?[246,92,W()-268,290]:[232,96,W()-254,300],skipR=()=>[W()-118,8,96,42],uH=()=>touch?36:25,uK=()=>U.big()?1.12:1;
  function tee(X,Y,k,col){x.fillStyle='#050a16';x.fillRect(X-7*k-1,Y-6*k-1,14*k+2,5*k+2);x.fillRect(X-2.4*k-1,Y-2*k,4.8*k+2,8*k+1);x.fillStyle=col;x.fillRect(X-7*k,Y-6*k,14*k,5*k);x.fillRect(X-2.4*k,Y-2*k,4.8*k,8*k)}
  function star(X,Y,r,col){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.closePath();x.fillStyle=col;x.fill()}
+ /* the list tightens when save rows are added, so the brief still fits */
+ const sN=()=>ROWS().length+!touch,sSp=()=>{const n=sN();return touch?(n<=6?U.cS:n===7?36:n===8?32:29):(n<=7?U.cS:n===8?25:n===9?23:21)},sY=i=>U.cY(0)+i*sSp();
  function selectHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,c=ROWS()[row];text('CAMPAIGN',L,72,{f:'Nostra',size:34,fill:chrome(72,25),lw:6,track:2});rule(L,86,330);
-  [...ROWS(),...(touch?[]:[{name:'Back'}])].forEach((q,i)=>{const y=U.cY(i)+8,on=i===row;if(on)bar(L,y,352,touch?19:14);text(q.name,L+4,y+6,q.who?{f:'Nostra',size:touch?19:16,fill:q.lock?(on?'#b9c4d0':'#66727f'):q.load?(on?'#fff':'#9dff9a'):on?'#fff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#fff':'#b4c4d4'});if(q.load)text('Saved',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#c8ffc0':'#5f9a5c',lw:3});if(q.lock)text('Locked',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#ffb0a4':'#8a5a56',lw:3})});
-  if(c){const z=U.big()?20:16,dy=Math.max(300,U.cY(ROWS().length+!touch)+16);para(c.lock||c.brief,L+4,dy,z*20,z*1.25,{size:z,fill:ICE,lw:3});if(!c.lock&&!c.load)text('First battle: the Ross Sea, Antarctica',L+4,dy+z*3.2,{size:z-1,fill:'#8fb2d0',lw:3});plateName(a,c)}x.globalAlpha=1}
+  [...ROWS(),...(touch?[]:[{name:'Back'}])].forEach((q,i)=>{const y=sY(i)+8,on=i===row;if(on)bar(L,y,352,touch?19:14);text(q.name,L+4,y+6,q.who?{f:'Nostra',size:touch?19:16,fill:q.lock?(on?'#b9c4d0':'#66727f'):q.load?(on?'#fff':'#9dff9a'):on?'#fff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#fff':'#b4c4d4'});if(q.load)text('Saved',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#c8ffc0':'#5f9a5c',lw:3});if(q.lock)text('Locked',L+330,y+5,{size:touch?16:14,al:'right',fill:on?'#ffb0a4':'#8a5a56',lw:3})});
+  if(c){const z=U.big()?20:16,dy=Math.max(300,sY(sN())+16),roomy=dy<=(touch?394:346)||c.lock||c.load;const py=roomy?para(c.lock||c.brief,L+4,dy,z*20,z*1.25,{size:z,fill:ICE,lw:3}):0;if(!c.lock&&!c.load&&c.battles){const k=chapOf(c),key=c.battles[k],n=c.battles.length,won=Progress.won(key),y=roomy?Math.max(dy+z*2.2,(py||dy)+z*.7):dy+z;
+    text((n>1?'CHAPTER '+(k+1)+' OF '+n+'  ':'')+BATTLES[key].name,L+4,y,{f:'Nostra',size:z-3,fill:won?'#9dff9a':'#bfe6ff',lw:4,track:.4});
+    if(n>1&&!touch&&y+z*1.15<428)text((won?'Won. ':'')+'Left and Right: choose a chapter you have reached',L+4,y+z*1.15,{size:z-3,fill:'#7f98b2',lw:3});else if(won)text('Won',L+4,y+z*1.15,{size:z-3,fill:'#7f98b2',lw:3})}plateName(a,c)}x.globalAlpha=1}
  function cardHud(){const t=now-t0,w=W(),g=x.createRadialGradient(w/2,235,60,w/2,235,w*.56);g.addColorStop(0,'rgba(2,4,10,0)');g.addColorStop(.6,'rgba(2,4,10,.15)');g.addColorStop(1,'rgba(2,4,10,1)');x.fillStyle=g;x.fillRect(0,0,w,448);
   const line=(y,k,left)=>{const q=x.createLinearGradient(0,0,w,0),A='rgba(226,40,46,1)',Z='rgba(226,40,46,0)';q.addColorStop(left?0:1,A);q.addColorStop(left?.55:.45,A);q.addColorStop(left?1:0,Z);x.fillStyle=q;const W1=w*k;x.fillRect(left?0:w-W1,y,W1,2);x.fillStyle='rgba(255,255,255,.55)';if(k<1)x.fillRect(left?W1-18:w-W1,y,18,2)};
-  line(118,sstep(.5,1.5,t),true);line(388,sstep(1.1,2.1,t),false);const k=sstep(.8,1.7,t),m=sstep(1.5,2.4,t);x.globalAlpha=k;if(CAMPAIGNS[row].battles.length>1)text('MISSION '+(mis+1),30-(1-k)*26,70,{f:'Nostra',size:15,fill:'#ff9a8c',lw:4,track:1.2});text(B.name,30-(1-k)*26,102,{f:'Nostra',size:27,fill:chrome(102,19),lw:6,track:1+(1-k)*5});x.globalAlpha=m;text(B.when,w-30+(1-m)*26,372,{f:'Nostra',size:17,al:'right',fill:chrome(372,12),lw:5,track:.8});x.globalAlpha=1;
+  line(118,sstep(.5,1.5,t),true);line(388,sstep(1.1,2.1,t),false);const k=sstep(.8,1.7,t),m=sstep(1.5,2.4,t);x.globalAlpha=k;if(CAMPAIGNS[row].battles.length>1)text('CHAPTER '+(mis+1),30-(1-k)*26,70,{f:'Nostra',size:15,fill:'#ff9a8c',lw:4,track:1.2});text(B.name,30-(1-k)*26,102,{f:'Nostra',size:27,fill:chrome(102,19),lw:6,track:1+(1-k)*5});x.globalAlpha=m;text(B.when,w-30+(1-m)*26,372,{f:'Nostra',size:17,al:'right',fill:chrome(372,12),lw:5,track:.8});x.globalAlpha=1;
   if(t>5.4&&!ready)text('Loading',w/2,424,{size:14,al:'center',fill:'#9fb6cc',lw:3})}
  function cutHud(){const w=W(),t=now-t0,k=sstep(0,.5,t)*44;x.fillStyle='#000';x.fillRect(0,0,w,k);const z=U.big()?21:16,lb=z>16?86:66;x.fillRect(0,448-k/44*lb,w,lb);const c=B.cut[Math.max(0,shot)];
   if(c.say){const f=z+'px Heros',L=wrap(c.say,f,w-150),ny=448-lb+17;text(speaker(c),w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:foeSpeaks(c)?RED:BLUE,lw:4,track:.6});L.forEach((l,i)=>text(l,w/2,(L.length>1?ny+z*1.2:ny+z*1.8)+i*z*1.12,{size:z,al:'center',fill:'#fff',lw:3}))}
@@ -258,7 +496,7 @@ function makeCampaign(U){ // U: what the menu lends us
 
  /* ---------- pointer ---------- */
  const inR=(X,Y,r)=>X>=r[0]&&X<=r[0]+r[2]&&Y>=r[1]&&Y<=r[1]+r[3];
- function spot(X,Y){if(scr==='free'){let i=Math.round((Y-fY(0)-2)/(touch?31:25));if(i>=2){if(i-2>=FV())return null;i+=ftop}return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/U.cS);return X>24&&X<400&&i>=0&&i<ROWS().length+!touch?['row',i]:null}
+ function spot(X,Y){if(scr==='free'){let i=Math.round((Y-fY(0)-2)/(touch?31:25));if(i>=2){if(i-2>=FV())return null;i+=ftop}return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/sSp());return X>24&&X<400&&i>=0&&i<sN()?['row',i]:null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
   if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}

@@ -6,7 +6,8 @@
 const FIELD_SC=150,FIELD_N=300;
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
- 'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris']};
+ 'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
+ 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command']};
 /* every model a battle will need: its units, and the named officers under them */
 const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
 
@@ -132,6 +133,24 @@ const STYLE={
    ()=>kf(p,k,[['rUp',[.3,0,-.3],[-2.4,0,-.2]],['rFore',[-1.4,0,0],[-.2,0,0]],['lUp',[-1.2,0,.3],[-.6,0,.4]],['spine',[-.15,0,0],[.3,0,0]]])][i]()},
   chg(p,k){stance(p,.8);kf(p,k,[['rUp',[.4,0,-.3],[-2.6,0,-.25]],['rFore',[-1.5,0,0],[-.2,0,0]],['lUp',[-1.3,0,.2],[-1.0,0,.4]],['spine',[-.2,0,0],[.35,0,0]]])},
   lpPose(p,t){stance(p,.8);aim(p);Pose.add(p,'chest',.06*Math.sin(t*36))}},
+ /* Khazglar: a craftsman's hammer, four heavy swings, and a shockwave that shields everyone near him */
+ hammer:{lp:'Forge of Olympus',col:[1.35,.7,.28],heavy:1,
+  hits:[{at:.46,r:1,arc:1.2,mul:1.1,kb:4,sw:[.6,-.5],lunge:1.5},{at:.46,r:1,arc:1.2,mul:1.1,kb:4,sw:[-.5,.6],lunge:1.5},{at:.5,r:1.15,arc:.9,mul:1.25,kb:7,up:5,lunge:2.5},{at:.55,nova:{r:4.2,mul:1.2},kb:8,up:6,long:1.4}],
+  atk(p,i,k){stance(p,1);[()=>kf(p,k,[['rUp',[-2.6,0,-.5],[-.7,0,-.1]],['lUp',[-2.4,0,.4],[-.7,0,.1]],['spine',[-.2,0,0],[.4,0,0]],['chest',[0,.5,0],[0,-.4,0]]]),
+   ()=>kf(p,k,[['rUp',[-1.4,0,.5],[-1.2,0,-1.0]],['lUp',[-1.4,0,.7],[-1.2,0,-.6]],['chest',[0,-.5,0],[0,.6,0]]]),
+   ()=>kf(p,k,[['rUp',[-3.0,0,-.2],[-.9,0,-.1]],['lUp',[-3.0,0,.2],[-.9,0,.1]],['spine',[-.3,0,0],[.55,0,0]]]),
+   ()=>kf(p,k,[['rUp',[-2.9,0,-.3],[-.5,0,-.2]],['lUp',[-2.9,0,.3],[-.5,0,.2]],['spine',[-.3,0,0],[.6,0,0]],['lThigh',[0,0,0],[-.5,0,0]]])][i]()},
+  chg(p,k){stance(p,1.1);kf(p,k,[['rUp',[-3.0,0,-.3],[-.6,0,-.2]],['lUp',[-3.0,0,.3],[-.6,0,.2]],['spine',[-.35,0,0],[.6,0,0]]]);p.o[1]+=Math.sin(k*Math.PI)*.35},
+  lpPose(p,t){stance(p,1);const a=Math.abs(Math.sin(t*6));Pose.add(p,'rUp',-2.8+a*2.2,0,-.25);Pose.add(p,'lUp',-2.8+a*2.2,0,.25);Pose.add(p,'spine',-.2+a*.6)}},
+ /* Charon: the station's maintenance robot, all spinning cutters and grinding steel */
+ grinder:{lp:'Grinding Halo',col:[1.25,1.05,.55],
+  hits:[{at:.3,r:.95,arc:1.4,mul:.85,kb:2,sw:[.5,-.5],lunge:3},{at:.3,r:.95,arc:1.4,mul:.85,kb:2,sw:[-.5,.5],lunge:3},{at:.36,r:1,arc:7,mul:.95,kb:3,sw:[0,6.2832]},{at:.4,r:1.15,arc:7,mul:1.1,kb:6,up:4,sw:[0,12.566],long:1.3}],
+  atk(p,i,k){stance(p,.6);[()=>kf(p,k,[['rUp',[-1.5,0,-1.2],[-1.5,0,.3]],['lUp',[-1.5,0,1.2],[-1.5,0,-.3]],['chest',[0,.6,0],[0,-.6,0]]]),
+   ()=>kf(p,k,[['rUp',[-1.5,0,.3],[-1.5,0,-1.2]],['lUp',[-1.5,0,-.3],[-1.5,0,1.2]],['chest',[0,-.6,0],[0,.6,0]]]),
+   ()=>kf(p,k,[['rUp',[-1.55,0,-1.4],[-1.55,0,-1.4]],['lUp',[-1.55,0,1.4],[-1.55,0,1.4]]]),
+   ()=>kf(p,k,[['rUp',[-1.55,0,-1.5],[-1.55,0,-1.5]],['lUp',[-1.55,0,1.5],[-1.55,0,1.5]],['spine',[0,0,0],[.2,0,0]]])][i]()},
+  chg(p,k){stance(p,1);kf(p,k,[['rUp',[-1.5,0,-.5],[-1.5,0,-.2]],['lUp',[-1.5,0,.5],[-1.5,0,.2]],['spine',[.2,0,0],[.5,0,0]]])},
+  lpPose(p,t){stance(p,.7);Pose.add(p,'rUp',-1.55,0,-1.5);Pose.add(p,'lUp',-1.55,0,1.5)}},
  /* Darius Ancin: a riot shield of hard light and a baton; he protects, and what he protects heals */
  bulwark:{lp:'Rebuild',col:[.45,1.3,.85],
   hits:[{at:.4,r:1,arc:1.1,mul:.95,kb:3.5,sw:[.4,-.4],lunge:2},{at:.4,r:1,arc:1.1,mul:.95,kb:3.5,sw:[-.4,.4],lunge:2},{at:.42,r:1.25,arc:.9,mul:1.15,kb:8,lunge:6.5},{at:.5,nova:{r:3.8,mul:1.05},kb:7,up:3,long:1.3}],
@@ -149,7 +168,8 @@ const STYLE={
    ()=>kf(p,k,[['rUp',[-.6,0,-.4],[-.5,0,-1.5]],['lUp',[-.6,0,.4],[-.5,0,1.5]],['head',[0,0,0],[-.3,0,0]]])][i]()},
   chg(p,k){stance(p,.5);kf(p,k,[['lUp',[-2.9,0,.2],[-1.0,0,.6]],['rUp',[-2.9,0,-.2],[-1.0,0,-.6]],['spine',[-.2,0,0],[.25,0,0]]])},
   lpPose(p,t){Pose.add(p,'lUp',-2.8,0,.45);Pose.add(p,'rUp',-2.8,0,-.45);Pose.add(p,'lFore',-.2);Pose.add(p,'rFore',-.2);Pose.add(p,'spine',-.2);Pose.add(p,'head',-.45);p.o[1]+=.05+.03*Math.sin(t*3)}}};
-const STYLE_OF={croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark',josiah:'rifle'};
+const STYLE_OF={khazglar:'hammer',charon:'grinder',nyrexia:'frost',alexia:'blackice',josiah2:'rifle',croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark',josiah:'rifle'};
+STYLE.blackice={...STYLE.frost,lp:'Black Winter',col:[.62,.38,1.05]};
 const styleOf=m=>STYLE[STYLE_OF[m]||'trooper'];
 /* gear the renderer draws on top of the model: blades in the right fist, a shield on the left arm, a reactor in the chest */
 const SWORD={orion:{len:1.05,col:[.4,.8,1.5],w:1},malia:{len:.85,col:[.8,.85,1],w:.38},darius:{shield:1,col:[.45,1.3,.85]},james:{heart:1,col:[1.45,.28,.22]}};
@@ -174,6 +194,16 @@ const PERSONA={
  /* the old chief of command: a soldier's stance he learned behind a desk, chin up, looking over the field as if it were a map */
  josiah:{idle(p,t){const w=win_(t,9,2.6);A_(p,'spine',-.05);A_(p,'head',-.09,.3*w-.15*win_(t+4.5,9,2.6));A_(p,'lUp',.45,0,.1);A_(p,'lFore',-1.2);A_(p,'rUp',-.2,0,-.08);A_(p,'rFore',-.7);A_(p,'lThigh',-.03,0,.06);A_(p,'rThigh',.03,0,-.06)},
   run(p){A_(p,'spine',-.04);A_(p,'rFore',-.4)}},
+ /* the craftsman of Olympus Mons: the hammer resting on his shoulder, weight back, in no hurry */
+ khazglar:{idle(p,t){A_(p,'rUp',-2.4,0,-.35);A_(p,'rFore',-1.6);A_(p,'lUp',-.1,0,.15);A_(p,'spine',-.06);A_(p,'head',.06*Math.sin(t*.6),.12*Math.sin(t*.4))}},
+ /* Charon: a station robot, stiff and level, its head sweeping the field */
+ charon:{idle(p,t){A_(p,'head',0,.5*Math.sin(t*.9),0);A_(p,'lUp',-.15,0,.12);A_(p,'rUp',-.15,0,-.12);A_(p,'spine',.02)},run(p){A_(p,'spine',.12)}},
+ /* Nyrexia: her sister's poise, but watchful, one hand ready */
+ nyrexia:{idle(p,t){A_(p,'lUp',-.35,0,-.1);A_(p,'lFore',-1.2);A_(p,'head',0,.25*Math.sin(t*.5),0);p.o[1]+=.012*Math.sin(t*1.2)}},
+ /* Alexia: arms folded, chin high, a queen who took her throne */
+ alexia:{idle(p,t){A_(p,'lUp',-.6,0,-.28);A_(p,'lFore',-1.75);A_(p,'rUp',-.6,0,.28);A_(p,'rFore',-1.75);A_(p,'head',-.15);A_(p,'spine',-.06)}},
+ /* Josiah Williams II: rifle held low across him, hood up, always scanning */
+ josiah2:{idle(p,t){A_(p,'rUp',-.5,0,.2);A_(p,'rFore',-1.3);A_(p,'lUp',-.6,0,-.2);A_(p,'lFore',-1.1);A_(p,'head',0,.3*Math.sin(t*.45),0)}},
  /* the President: arms folded, feet planted wide, patient */
  darius:{idle(p,t){A_(p,'lUp',-.6,0,-.28);A_(p,'lFore',-1.75);A_(p,'rUp',-.6,0,.28);A_(p,'rFore',-1.75);A_(p,'lThigh',0,0,.07);A_(p,'rThigh',0,0,-.07);A_(p,'head',.05*Math.sin(t*.7))}},
  /* the Emperor who learned to rule by listening: head turned to catch every sound, hands resting forward */
@@ -198,7 +228,7 @@ function actorPose(a,t,s){const p=Pose.make(),st=a.style||STYLE.trooper;
 function makeField(set){
  const TR=TERRAIN[set];if(!TR||!TR.props)return null;if(TR.field)return TR.field;if(!TR.h)TR.make();
  const SC=FIELD_SC,N=FIELD_N,M=N+1,hg=new Float32Array(M*M),sea=new Uint8Array(M*M);
- for(let j=0;j<M;j++)for(let i=0;i<M;i++){const h=TR.h(i/N*2-1,j/N*2-1),k=j*M+i;if(h===-.012){sea[k]=1;hg[k]=-2.8}else hg[k]=h*40+1}
+ for(let j=0;j<M;j++)for(let i=0;i<M;i++){const h=(TR.fh||TR.h)(i/N*2-1,j/N*2-1),k=j*M+i;if(h===-.012||(TR.wet&&TR.wet(i/N*2-1,j/N*2-1))){sea[k]=1;hg[k]=TR.wet?h*40+1:-2.8}else hg[k]=h*40+1}
  const gi=v=>clamp((v/SC+1)*N/2,0,N-.001);
  const hAt=(x,z)=>{const u=gi(x),v=gi(z),i=u|0,j=v|0,f=u-i,g=v-j,k=j*M+i;return lerp(lerp(hg[k],hg[k+1],f),lerp(hg[k+M],hg[k+M+1],f),g)};
  const ok=new Uint8Array(N*N);
@@ -206,7 +236,7 @@ function makeField(set){
   ok[j*N+i]=!w&&Math.max(a,b,c,d)-Math.min(a,b,c,d)<.85&&Math.abs(x)<.93&&Math.abs(z)<.93?1:0}
  const pier=TR.pier?{...TR.pier}:null;if(pier)pier.y=hAt(pier.at[0],pier.z1-3);
  const inPier=(x,z)=>!!pier&&x>pier.x0&&x<pier.x1&&z>pier.z0&&z<pier.z1;
- const F={set,TR,SC,N,M,hg,sea,hAt,ok,pier,inPier,parts:{fed:[],ti:[],iron:[],lit:[],snow:[]},lamps:[],masts:[]};
+ const F={set,TR,SC,N,M,hg,sea,hAt,ok,pier,inPier,parts:{fed:[],ti:[],iron:[],lit:[],snow:[],stone:[],gold:[],dark:[],rock:[],ice:[]},lamps:[],masts:[]};
  F.ground=(x,z)=>inPier(x,z)?pier.y:hAt(x,z);
  F.walk=(x,z)=>inPier(x,z)||ok[(gi(z)|0)*N+(gi(x)|0)]===1;
  const block=(x0,z0,x1,z1)=>{for(let j=gi(z0)|0;j<=(gi(z1)|0);j++)for(let i=gi(x0)|0;i<=(gi(x1)|0);i++)ok[j*N+i]=0};
@@ -233,14 +263,20 @@ function makeField(set){
  return TR.field=F}
 
 /* ---------- drawing the field ---------- */
+/* how a world looks in battle: sky, light, fog, weather and the colours of its buildings. The Ross Sea is the default */
+const DEF_ENV={room:0,sky0:[.03,.07,.11],sky1:[.004,.008,.024],stars:1,haze:0,body:[0,-5,0,0],bodyC:[0,0,0],groundSky:[.016,.040,.066],
+ fog:[.030,.070,.11],fogR:[30,140],moon:[.35,.7,-.6],lc:[.50,.60,.84],spark:1,LC:[.95,1.0,1.15,.22,.20,.30,.10,.12,.18],amb:[.30,.33,.42],sea:true,
+ part:[.8,.9,1,.55],tints:{fed:[1.25,.55,.30],ti:[.62,.70,.84],snow:[.85,.92,1.05],iron:[.75,.80,.92],stone:[.80,.76,.70],gold:[1.2,.95,.45],dark:[.22,.24,.30],rock:[.55,.50,.48],ice:[.78,.92,1.15]},
+ tex:{fed:'steel',ti:'steel',snow:'noise',iron:'iron',stone:'noise',gold:'steel',dark:'iron',rock:'noise',ice:'white'}};
+const envOf=TR=>{const e=TR&&TR.env||{};const o={...DEF_ENV,...e,tints:{...DEF_ENV.tints,...(e.tints||{})},tex:{...DEF_ENV.tex,...(e.tex||{})}};if(!o.moonN)o.moonN=V3.nrm(o.moon);return o};
 function makeBattleRender(K,H){
  const{gl,G,P,T,CAST}=K,NO=[0,0,0];
  const Pt=G.program(`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP;out vec3 w;out vec3 n;out float d;void main(){w=aP;n=aN;gl_Position=uVP*vec4(aP,1.);d=gl_Position.w;}`,
- `in vec3 w;in vec3 n;in float d;out vec4 o;uniform sampler2D uMap,uN;uniform vec3 uFog,uMoon,uL[12];uniform float uSC,uNL;uniform vec2 uFogR;
+ `in vec3 w;in vec3 n;in float d;out vec4 o;uniform sampler2D uMap,uN;uniform vec3 uFog,uMoon,uLc,uL[12];uniform float uSC,uNL,uSpark;uniform vec2 uFogR;
  void main(){vec3 c=texture(uMap,w.xz/uSC*.5+.5).rgb;float a=texture(uN,w.xz*.07).r,b=texture(uN,w.xz*.33).r,e=texture(uN,w.xz*1.4).r;c*=.62+.55*(a*.5+b*.35+e*.15);
-  vec3 N=normalize(n);vec3 lc=vec3(.50,.60,.84)*(.52+.70*max(dot(N,uMoon),0.));
+  vec3 N=normalize(n);vec3 lc=uLc*(.52+.70*max(dot(N,uMoon),0.));
   for(int i=0;i<12;i++){if(float(i)>=uNL)break;vec3 q=uL[i]-w;float r=length(q);lc+=vec3(1.,.72,.46)*.62*pow(max(0.,1.-r/20.),2.)*(.3+.7*max(dot(N,q/r),0.));}
-  c*=lc;float sp=step(.997,fract(sin(dot(floor(w.xz*16.),vec2(12.9898,78.233)))*43758.55));c+=sp*.4*smoothstep(.4,.7,c.b)*(1.-smoothstep(8.,30.,d));
+  c*=lc;float sp=step(.997,fract(sin(dot(floor(w.xz*16.),vec2(12.9898,78.233)))*43758.55));c+=sp*.4*uSpark*smoothstep(.4,.7,c.b)*(1.-smoothstep(8.,30.,d));
   o=vec4(mix(c,uFog,smoothstep(uFogR.x,uFogR.y,d)),1.);}`);
  const FOG=[.030,.070,.11],FOGR=[30,140],MOON=V3.nrm([.35,.7,-.6]);
  const pose=(x,y,z,yaw,p,s)=>{const c=Math.cos(yaw),n=Math.sin(yaw),cp=Math.cos(p),sp=Math.sin(p);return new Float32Array([c*s,0,-n*s,0,sp*n*s,cp*s,sp*c*s,0,cp*n*s,-sp*s,cp*c*s,0,x,y,z,1])};
@@ -252,7 +288,7 @@ function makeBattleRender(K,H){
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.disableVertexAttribArray(2);gl.disableVertexAttribArray(3);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);gl.bindVertexArray(null);
   return{draw(){gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0)}}}
- function prep(F){if(R.F===F)return;R.F=F;R.terr=terrain(F);R.map=G.tex(F.TR.tex,{mip:true});R.props={};for(const k in F.parts)if(F.parts[k].length)R.props[k]=G.mesh(F.parts[k]);
+ function prep(F){if(R.F===F)return;R.F=F;R.env=envOf(F.TR);R.terr=terrain(F);R.map=G.tex(F.TR.tex,{mip:true});R.props={};for(const k in F.parts)if(F.parts[k].length)R.props[k]=G.mesh(F.parts[k]);
   const sy=-.9;R.sea=G.mesh((o=>{Build.quad(o,[-400,sy,-45],[400,sy,-45],[400,sy,-420],[-400,sy,-420]);return o})([]));
   R.pylon=G.mesh((o=>{Build.plaque(o,0,.2,0,2.6,.4,2.6,.08);Build.plaque(o,0,1.6,0,.7,3,.7,.06);Build.plaque(o,0,3.2,0,1.5,.3,1.5,.06);for(const a of[-1,1])Build.plaque(o,a*.9,1.2,0,.18,2.2,.18,.03);return o})([]))}
  const TI=[.30,.42,.62],FED=[.80,.34,.28];
@@ -260,15 +296,14 @@ function makeBattleRender(K,H){
  function draw(t,st){try{draw1(t,st)}catch(e){console.error('battle draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
  function draw1(t,st){const s=st.stage,F=s.F,c=s.cam;prep(F);H.begin(c.e,c.l,c.f);const VP=H.VP(),q=H.q,push=H.push;
   const yaw=Math.atan2(c.l[0]-c.e[0],c.e[2]-c.l[2]),far=M4.pt(VP,[c.e[0]+Math.sin(yaw)*400,c.e[1],c.e[2]-Math.cos(yaw)*400]),hz=far[1]/far[3]*.5+.5;
-  gl.disable(gl.DEPTH_TEST);H.Psky.use().set({uN:T.noise,uT:t,uHz:hz,uAsp:K.W()/480,uYaw:yaw*1.7,uRoom:0});G.quad();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
-  H.Psea.use().set({uVP:VP,uN:T.noise,uT:t});R.sea.draw();
+  const E=R.env;gl.disable(gl.DEPTH_TEST);H.Psky.use().set({uN:T.noise,uT:t,uHz:hz,uAsp:K.W()/480,uYaw:yaw*1.7,uRoom:E.room,uC0:E.sky0,uC1:E.sky1,uSt:E.stars,uHaze:E.haze,uBody:E.body,uBodyC:E.bodyC,uGround:E.groundSky});G.quad();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  if(E.sea){H.Psea.use().set({uVP:VP,uN:T.noise,uT:t});R.sea.draw()}
   /* the twelve lamps nearest the camera light the snow */
   const L=F.lamps.map(p=>[p,Math.hypot(p[0]-c.e[0],p[2]-c.e[2])]).sort((a,b)=>a[1]-b[1]).slice(0,12),LL=new Float32Array(36);L.forEach(([p],i)=>LL.set(p,i*3));
-  Pt.use().set({uVP:VP,uMap:R.map,uN:T.noise,uFog:FOG,uMoon:MOON,uL:LL,uNL:L.length,uSC:F.SC,uFogR:FOGR});R.terr.draw();
-  const LD=[...MOON,...V3.nrm([-.5,.4,.7]),...V3.nrm([.2,-.2,1])],I=M4.trs(0,0,0);
-  P.use().set({...H.base({t,sun:MOON,LD,LC:[.95,1.0,1.15,.22,.20,.30,.10,.12,.18],amb:[.30,.33,.42],fog:FOG,fogR:FOGR}),uM:I});
-  const pr=R.props;if(pr.fed){P.set({uTex:T.steel,uTint:[1.25,.55,.30],uEnv:.15});pr.fed.draw()}if(pr.ti){P.set({uTex:T.steel,uTint:[.62,.70,.84],uEnv:.25});pr.ti.draw()}
-  if(pr.snow){P.set({uTex:T.noise,uTint:[.85,.92,1.05],uEnv:0});pr.snow.draw()}if(pr.iron){P.set({uTex:T.iron,uTint:[.75,.80,.92],uEnv:.25});pr.iron.draw()}
+  Pt.use().set({uVP:VP,uMap:R.map,uN:T.noise,uFog:E.fog,uMoon:E.moonN,uLc:E.lc,uSpark:E.spark,uL:LL,uNL:L.length,uSC:F.SC,uFogR:E.fogR});R.terr.draw();
+  const LD=[...E.moonN,...V3.nrm([-.5,.4,.7]),...V3.nrm([.2,-.2,1])],I=M4.trs(0,0,0);
+  P.use().set({...H.base({t,sun:E.moonN,LD,LC:E.LC,amb:E.amb,fog:E.fog,fogR:E.fogR}),uM:I});
+  const pr=R.props,ENV_E={fed:.15,ti:.25,snow:0,iron:.25,stone:.05,gold:.45,dark:.3,rock:0,ice:.6};for(const k of['fed','ti','snow','iron','stone','gold','dark','rock','ice'])if(pr[k]){P.set({uTex:T[E.tex[k]]||T.noise,uTint:E.tints[k],uEnv:ENV_E[k]});pr[k].draw()}
   if(pr.lit){P.set({uTex:T.white,uTint:NO,uGlow:[1.5,1.15,.62]});pr.lit.draw();P.set({uGlow:NO})}
   /* the pier and the ferry from the cutscene, set into the field */
   if(F.pier){const pi=H.pier(),PM=M4.trs(F.pier.at[0],F.pier.y,F.pier.at[1],0,1);P.set({uM:PM,uTex:T.deck,uTint:[.62,.70,.84],uEnv:.1});pi.deck.draw();P.set({uTex:T.iron,uTint:[.55,.62,.72],uEnv:.25});pi.steel.draw();
@@ -298,7 +333,7 @@ function makeBattleRender(K,H){
   for(const f of s.fx)if(f.kind==='meteor'){const k=f.t/f.life,h=12*(1-k);for(let i=0;i<6;i++)push(f.x+h*.25+i*.18,f.y+h+i*.7,f.z,.5-i*.06,...f.col,.9-i*.12);push(f.x,f.y+.1,f.z,1.2*k,...f.col,.5*k)}
   for(const a of vis)if(a.frz>0&&!a.dead)push(a.x,a.y+1,a.z,1.1,.5,.8,1.2,.35);
   if(s.latent>0){const c=s.p.style.col;push(s.p.x,s.p.y+1.1,s.p.z,2.6,...c,.35+.1*Math.sin(t*20))}
-  for(const a of vis){const S=SWORD[a.model];if(!S||a.dead)continue;const fl=.9+.1*Math.sin(t*37+a.x);
+  for(const a of vis){const S=SWORD[a.model];if(!S||a.dead||(s.scene&&!S.heart))continue;const fl=.9+.1*Math.sin(t*37+a.x);
    if(S.heart){const y=a.y+1.3+.05*Math.sin(t*2),f=.16,x0=a.x+Math.sin(a.ry)*f,z0=a.z+Math.cos(a.ry)*f,beat=.75+.25*Math.max(0,Math.sin(t*7));push(x0,y,z0,.42*beat,...S.col,.6);push(x0,y,z0,.12,1.3,.8,.6,.9);continue}
    if(!a.blade)continue;const{p:b,d,l}=a.blade;
    if(S.shield){const n=V3.nrm([Math.sin(a.ry),0,Math.cos(a.ry)]),c=[l[0]+n[0]*.22,l[1]+.1,l[2]+n[2]*.22];push(...c,.75,...S.col,.22*fl);push(...c,.45,...S.col,.3);for(let i=0;i<8;i++){const q=i/8*6.2832,rx=Math.cos(q)*.42,ry=Math.sin(q)*.5;push(c[0]+n[2]*rx,c[1]+ry,c[2]-n[0]*rx,.09,...S.col,.8)}continue}
@@ -323,15 +358,23 @@ function makeBattleRender(K,H){
   H.flush(T.star,true);
   for(const f of s.fx)if(f.kind==='puff'){const k=1-f.t/f.life;push(f.x,f.y+f.t*.6,f.z,f.s*(1.4-k*.6),.8,.86,.95,k*.35)}H.flush(T.smoke,false);
   /* snow on the wind */
-  const V=H.V(),right=H.right(),up=H.up(),wind=1.1;for(const m of H.snow){const w=9,ph=t*m.v*wind,f=k=>((k%1)+1)%1,dx=(f(m.x+ph*.42)-.5)*w,dy=(f(m.y-ph*.16)-.5)*6,dz=-1.2-m.z*11,gx=-V[2],gy=-V[6],gz=-V[10];
-   push(c.e[0]+right[0]*dx+up[0]*dy-gx*dz,c.e[1]+right[1]*dx+up[1]*dy-gy*dz,c.e[2]+right[2]*dx+up[2]*dy-gz*dz,m.s*(2.4+wind),.8,.9,1,.55,-.36,m.s)}H.flush(T.glow,false);
+  const V=H.V(),right=H.right(),up=H.up(),wind=s.wind||1.1,PC=R.env.part;if(PC)for(const m of H.snow){const w=9,ph=t*m.v*wind,f=k=>((k%1)+1)%1,dx=(f(m.x+ph*.42)-.5)*w,dy=(f(m.y-ph*.16)-.5)*6,dz=-1.2-m.z*11,gx=-V[2],gy=-V[6],gz=-V[10];
+   push(c.e[0]+right[0]*dx+up[0]*dy-gx*dz,c.e[1]+right[1]*dx+up[1]*dy-gy*dz,c.e[2]+right[2]*dx+up[2]*dy-gz*dz,m.s*(2.4+wind),PC[0],PC[1],PC[2],PC[3],-.36,m.s)}H.flush(T.glow,false);
   /* portraits for the HUD frames, straight into the picture */
   gl.enable(gl.DEPTH_TEST);for(const pt of s.ports||[]){const[x,y,w,h]=pt.r,u=pt.a,A=CAST[u.model];if(!A||w<4)continue;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';
    gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.0:.62,v=M4.look([Math.sin(t*.5)*.08,hy+.01,dd],[0,hy-.03,0]),vp=M4.mul(M4.persp(28*Math.PI/180,w/h,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
    P.use().set({...H.base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});const o=look(u);if(u.model==='trooper')o.tint=o.tint.map(q=>q*1.5);o.em=0;H.actor(u.model,M4.trs(0,0,0,-.1,1),o);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}}
- return{draw}}
+ /* a title card or cutscene staged on the battlefield itself: who stands where comes from the battle (scene: id, x, z, facing),
+    and positions and cameras are measured from its anchor, on the ground there */
+ function scene(t,st){const s0=st.stage,F=makeField(s0.set);if(!F)return;const an=F.TR.anchor||[0,0],gy=F.ground(an[0],an[1]),key=(s0.cast||[]).map(c=>c.join()).join('|')+s0.set;
+  if(R.sk!==key){R.sk=key;R.cast=(s0.cast||[]).map(([id,x,z,r,o={}])=>{const X=an[0]+x,Z=an[1]+z,y=F.ground(X,Z),tr=id==='trooper';
+   return{model:id,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper']}})}
+  const c=s0.cam,off=v=>[v[0]+an[0],v[1]+gy,v[2]+an[1]],actors=R.cast.filter(a=>!a.men||s0.men>0);
+  try{draw1(t,{stage:{scene:1,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx:[],bolts:[],items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
+  catch(e){console.error('scene draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
+ return{draw,scene}}
 
 /* ---------- the battle itself ---------- */
 function makeBattle(U){
@@ -372,7 +415,12 @@ function makeBattle(U){
   josiah:{open:'Federation Command has the field. Advance on my order.',meet:'I have sent better soldiers than you to die. Stand aside.',latent:'Final order. Fire!',ko:['Dismissed.','Kneel. That is an order.'],low:'So this is what I sent them into.',win:'Report to New London. The order was carried out.',lose:'The war... does not end with me...'},
   hak:{open:'Then let us see who listens.',meet:'Three centuries in the dark taught me to listen. I can hear you hesitate.',latent:'Shakhak, lend me your stars!',ko:['Rest now. You fought well.','Even the proud fall quiet.'],low:'I have fought blind. I can fight wounded.',win:'Let the field fall quiet. It is over.',lose:'The dark again... I know this place...'},
   vishara:{open:'Eris keeps its oaths. Let us begin.',meet:'You are very young to stand against me.',latent:'Winter of Eris, answer me!',ko:['Be still, little one.','An oath is kept.'],low:'I have outlived stars. I will outlive this.',win:'My word is kept. Eris will remember this day.',lose:'An oath... I could not keep...'},
-  wanderer:{open:'I do not know where I came from. I know where I am going.',meet:'Everyone wants something from me. Get in line.',latent:'Try and keep up!',ko:['Stay down.','You should have let me pass.'],low:'I have outrun worse than you. I will outrun you too.',win:'Still breathing. Still moving.',lose:'So this... is where the road ends...'}};
+  wanderer:{open:'I do not know where I came from. I know where I am going.',meet:'Everyone wants something from me. Get in line.',latent:'Try and keep up!',ko:['Stay down.','You should have let me pass.'],low:'I have outrun worse than you. I will outrun you too.',win:'Still breathing. Still moving.',lose:'So this... is where the road ends...'},
+  khazglar:{open:'Every plate, every vent, every fastening in order. Now we fight.',meet:'I build things that last. You will not.',latent:'Ring out, Olympus!',ko:['Clean work.','Back to the forge with you.'],low:'Dents can be hammered out.',win:'There. A job worth doing, done properly.',lose:'The engine... has stopped...'},
+  charon:{open:'CHARON STATION UNIT ONLINE. ENGAGING.',meet:'YOU ARE NOT ON THE MANIFEST.',latent:'GRINDING PROTOCOL ENGAGED!',ko:['SCRAPPED.','RECYCLED.'],low:'HULL INTEGRITY CRITICAL.',win:'THREATS CLEARED. RESUMING STATION DUTIES.',lose:'POWER... FAILING...'},
+  nyrexia:{open:'Eris is not Alexia\u2019s to keep. Follow me.',meet:'You stand where my sister\u2019s court should be.',latent:'Hold still. This will only freeze.',ko:['Be still.','Cold enough for you?'],low:'I hid from Alexia once. Never again.',win:'Eris will remember who came back for her.',lose:'Vishara... I am sorry...'},
+  alexia:{open:'Eris bows to me now. So will you.',meet:'My sister ruled with oaths. I rule with ice.',latent:'Black winter, take them!',ko:['Kneel in the frost.','Another oath, broken.'],low:'I did not take a throne to lose it.',win:'Eris has one queen. Me.',lose:'Not the cell... not again...'},
+  josiah2:{open:'My father gave orders. I carry them out.',meet:'Stand down. I will not ask twice.',latent:'For my father! Fire!',ko:['Down you go.','That one is for New London.'],low:'The Prime Secretary said there would be days like this.',win:'Gather the allies. The next war is coming.',lose:'Father... I tried...'}};
  /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
  const VOICE=Object.fromEntries([
   ['Kindness is a very convincing disguise. Shall we take it off?','james_1',5.25],['Ah, a friendly face. Come here, let me keep you warm.','james_2',5.25],
@@ -398,6 +446,7 @@ function makeBattle(U){
   ['Pontifex Brown. Hawthorne said you would be waiting on the ice.','croxian_ross_7',4.21],
   ['Lady Luck. Fight well, and I will forget whose company you keep.','croxian_ross_8',5.96],
   ['President Ancin, with Terra Imperia. Have you finally seen sense?','croxian_ross_9',5.88],
+  ['Williams. My father took your orders for fifteen years. Today, you take mine.','croxian_10',7.71],
   ['Keep your heads down and stay close. Nobody gets left behind.','orion_1',4.75],
   ['I have no quarrel with you. Lower your weapon and walk away.','orion_2',4.83],
   ['For London!','orion_3',1.88],
@@ -531,9 +580,10 @@ function makeBattle(U){
   s.intro=3.2;const lead=s.squads.find(q=>q.side==='r'&&q.u.lead).o,mine=s.p;
   if(bkey==='ross'){say(lead,'Garrison, to the bridges! Nobody crosses the crevasse tonight.');say(s.squads.find(q=>q.u.name==='Silas Brennan').o,'The ice bridges are the only way north, General. Lead and we follow.');say(mine,'Then follow me. We break Pike before that ferry sails.')}
   else if(bkey==='rossW'){say(s.squads.find(q=>q.u.name==='Rowan Pike').o,'Stay close to us! We will open the road to the pier.');say(lead,'Find the wanderer. I want them alive.');say(mine,'The ferry is at the end of that pier. I am getting on it.')}
-  else{say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
+  else if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
+  else{if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
    const g=GREET[mine.model]&&GREET[mine.model][mine.army],boss=g&&s.squads.find(q=>q.side===mine.side&&q.o&&q.o.name===g[0]);if(boss&&boss.o!==mine)say(boss.o,g[1]);
-   say(mine,dl('open')||(mine.style===STYLE.frost?'Eris keeps its oaths. Let us begin.':mine.model==='hak'?'Then let us see who listens.':'All units, with me!'))}
+   say(mine,dl('open')||((mine.style===STYLE.frost||mine.style===STYLE.blackice)?'Eris keeps its oaths. Let us begin.':mine.model==='hak'?'Then let us see who listens.':'All units, with me!'))}
   note(touch?'Left thumb moves. ATTACK, CHARGE and LATENT are on the right.':'Move with WASD or the arrows. J attacks, K charges.');if(!touch)note('When the yellow gauge fills, L unleashes your Latent Power. Esc pauses.');
   tell(b.name+'. Battle start.');return s}
 
@@ -572,7 +622,7 @@ function makeBattle(U){
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    for(const m of v.sq.men)if(!m.dead)m.rout=1;
-   if(v.lead&&v.side!==s.p.side)finish(true,v.name+' has been defeated.')}
+   if(v.side!==s.p.side){if(B.bosses&&B.bosses.includes(v.name)){const left=B.bosses.filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead});if(!left.length)finish(true,B.bossWin||(B.bosses.join(' and ')+' have been defeated.'));else note({t:left.join(' and '),c:'r'},' still stand'+(left.length>1?'':'s')+'!')}else if(v.lead&&!B.bosses&&B.win!=='goal')finish(true,v.name+' has been defeated.')}}
   if(v.kind===0&&from===s.p&&Math.random()<.025)s.items.push({x:v.x,z:v.z,y:v.gy});
   if(v.kind===2)finish(false,v.name+' has fallen.')}
 
@@ -603,7 +653,7 @@ function makeBattle(U){
  /* a strike lands: a swing, bolts, or a ring of ice */
  function land(h){const p=s.p,st=p.style;
   if(h.proj){const q=h.proj;for(let i=0;i<q.n;i++){const ang=p.yaw+(i-(q.n-1)/2)*q.spread;if(q.luck)lucky(ang,q.speed,p.dmg*q.mul*lvlK());else shoot(p,ang,q.speed,p.dmg*q.mul*lvlK(),{frz:q.frz,col:st.col,big:q.big,life:q.big?.7:.55})}if(st===STYLE.gun||st===STYLE.imperarch||st===STYLE.rifle)sfx('shot');fx('flash',p.x+Math.sin(p.yaw)*.9,p.gy+1.3,p.z+Math.cos(p.yaw)*.9,{s:.45,life:.15,col:st.col.map(v=>v*.6)});return}
-  if(h.nova){strikeAt(p.x,p.z,h.nova.r,h.nova.mul,{kb:h.kb,up:h.up,frz:h.nova.frz});fx('ring',p.x,p.gy,p.z,{r:h.nova.r*1.3,life:.45,col:st.col});if(st===STYLE.frost)ice(p.x,p.z,h.nova.r,10);else fx('flash',p.x,p.gy+1,p.z,{s:1.4,life:.2,col:st.col});return}
+  if(h.nova){strikeAt(p.x,p.z,h.nova.r,h.nova.mul,{kb:h.kb,up:h.up,frz:h.nova.frz});fx('ring',p.x,p.gy,p.z,{r:h.nova.r*1.3,life:.45,col:st.col});if((st===STYLE.frost||st===STYLE.blackice))ice(p.x,p.z,h.nova.r,10);else fx('flash',p.x,p.gy+1,p.z,{s:1.4,life:.2,col:st.col});return}
   strike(p.R*(h.r||1),h.arc,h.mul,{kb:h.kb,up:h.up});
   if(h.shell)for(let i=0;i<h.shell.n;i++){const d=h.shell.d*(i+1);shell(p.x+Math.sin(p.yaw)*d,p.z+Math.cos(p.yaw)*d,.45+i*.14,h.shell.r,h.shell.mul)}}
  /* Lady Luck: most shots are shots; some pay half again; a few pay triple, in gold */
@@ -620,17 +670,18 @@ function makeBattle(U){
  /* the charge attack, different for each style */
  function charge(A,k,dt){const p=s.p,st=p.style,sn=STYLE_OF[p.model]||'trooper';
   if(sn==='scythe'){p.ry=p.yaw+sstep(0,.9,k)*9.42;if(!A.hit&&k>.3){A.hit=1;sfx('swing');strike(p.R*1.3,7,1.3,{kb:7,up:7.5});fx('ring',p.x,p.gy,p.z,{r:p.R*2,life:.45,col:st.col})}if(A.hit===1&&k>.75){A.hit=2;sfx('swing');strike(p.R*1.35,7,1.0,{kb:8,up:5})}trailAdd(p,p.R*1.3)}
-  else if(sn==='knife'||sn==='trooper'){/* a dash that hits everyone on the way */p.ry=p.yaw;if(k<.6){step(p,Math.sin(p.yaw)*dt*(sn==='knife'?15:11),Math.cos(p.yaw)*dt*(sn==='knife'?15:11));if(sn==='knife'&&Math.random()<.5)ghost(p,.25)}
+  else if(sn==='knife'||sn==='trooper'||sn==='grinder'){/* a dash that hits everyone on the way */p.ry=p.yaw;if(k<.6){step(p,Math.sin(p.yaw)*dt*(sn==='knife'?15:11),Math.cos(p.yaw)*dt*(sn==='knife'?15:11));if(sn==='knife'&&Math.random()<.5)ghost(p,.25)}
    near(p.x,p.z,2.1,v=>{if(v.side===p.side||v.dead||A.got.has(v))return;A.got.add(v);if(hurt(v,p.dmg*1.1*lvlK(),p,{kb:sn==='knife'?4:8,up:sn==='knife'?5:3}))fx('spark',v.x,v.y+1.2,v.z,{s:.7,life:.2,col:st.col})});if(!A.hit&&k>.05){A.hit=1;sfx('swing')}if(sn==='knife')trailAdd(p,1.6)}
   else if(sn==='royal'){p.ry=p.yaw;if(!A.hit&&k>.5){A.hit=1;sfx('gong');strike(p.R*1.9,.75,1.4,{kb:8,up:7});for(let i=1;i<5;i++){const x=p.x+Math.sin(p.yaw)*i*1.6,z=p.z+Math.cos(p.yaw)*i*1.6;fx('ring',x,s.F.ground(x,z),z,{r:2+i*.4,life:.3+i*.06,col:st.col})}s.shake=.3}}
   else if(sn==='reactor'){/* the reactor vents: a burst that throws everyone back, and a little life back into him */p.ry=p.yaw;if(!A.hit&&k>.42){A.hit=1;sfx('gong');strikeAt(p.x,p.z,5.6,1.3,{kb:8,up:4});fx('ring',p.x,p.gy,p.z,{r:7,life:.5,col:st.col});fx('flash',p.x,p.gy+1.3,p.z,{s:2.6,life:.3,col:st.col});p.hp=Math.min(p.max,p.hp+p.max*.04);s.shake=.3}}
   else if(sn==='tactic'){/* she raises her arm and the guns answer: five shells, on her mark */p.ry=p.yaw;if(!A.hit&&k>.5){A.hit=1;sfx('ok');const f=[Math.sin(p.yaw),Math.cos(p.yaw)],r=[f[1],-f[0]];for(const[a,b]of[[4,0],[8,0],[12,0],[7,-3.5],[7,3.5]])shell(p.x+f[0]*a+r[0]*b,p.z+f[1]*a+r[1]*b,.55+a*.03,3,1.35)}}
   else if(sn==='imperarch'){/* he points, and every rifle near him fires */p.ry=p.yaw;if(!A.hit&&k>.45){A.hit=1;const n=volley(18,.5);shoot(p,p.yaw,36,p.dmg*1.3*lvlK(),{col:st.col,big:1,life:.8});sfx('shot');if(n&&s.t-(s.cmdT||-9)>8){s.cmdT=s.t;note({t:p.name,c:p.side},': ',{t:'Fire!',c:'g'})}}}
+  else if(sn==='hammer'){/* he leaps and brings the hammer down: everything in front is thrown into the air */p.ry=p.yaw;if(k<.45)step(p,Math.sin(p.yaw)*dt*7,Math.cos(p.yaw)*dt*7);if(!A.hit&&k>.52){A.hit=1;sfx('gong');const x=p.x+Math.sin(p.yaw)*2,z=p.z+Math.cos(p.yaw)*2;strikeAt(x,z,4.6,1.5,{up:7,kb:6});fx('ring',x,s.F.ground(x,z),z,{r:6,life:.45,col:st.col});fx('puff',x,s.F.ground(x,z)+.3,z,{s:2.6,life:.7});s.shake=.35}}
   else if(sn==='rifle'){/* three grenades, thrown in a fan */p.ry=p.yaw;if(!A.hit&&k>.5){A.hit=1;sfx('swing');const f=[Math.sin(p.yaw),Math.cos(p.yaw)],r=[f[1],-f[0]];for(const[a,b]of[[8,0],[6.5,-3],[6.5,3]])shell(p.x+f[0]*a+r[0]*b,p.z+f[1]*a+r[1]*b,.6,3.2,1.3)}}
   else if(sn==='gun'){/* a sliding dash, then she fans the hammer */p.ry=p.yaw;if(k<.4)step(p,Math.sin(p.yaw)*dt*10,Math.cos(p.yaw)*dt*10);if(!A.hit&&k>.45){A.hit=1;sfx('shot');for(let i=0;i<7;i++)lucky(p.yaw+(i-3)*.12,32,p.dmg*.6*lvlK())}}
   else if(sn==='bulwark'){/* the shield comes down like a wall: everyone in front is thrown back, everyone behind is mended */p.ry=p.yaw;if(k<.35)step(p,Math.sin(p.yaw)*dt*6,Math.cos(p.yaw)*dt*6);if(!A.hit&&k>.45){A.hit=1;sfx('gong');strike(p.R*1.7,1.0,1.1,{kb:10,up:2});mend(9,.08);fx('ring',p.x,p.gy,p.z,{r:9,life:.5,col:st.col});s.shake=.25}}
   else if(sn==='blade'){/* an overhead cut that sends a crescent of light ahead */p.ry=p.yaw;if(!A.hit&&k>.48){A.hit=1;sfx('gong');strike(p.R*1.7,.85,1.45,{kb:8,up:6.5});for(const o of[-.18,0,.18])shoot(p,p.yaw+o,26,p.dmg*1.0*lvlK(),{col:st.col,big:1,life:.6});fx('flash',p.x+Math.sin(p.yaw)*1.2,p.gy+1.3,p.z+Math.cos(p.yaw)*1.2,{s:1.2,life:.2,col:st.col});s.shake=.25}trailAdd(p,p.R*1.2)}
-  else if(sn==='frost'){p.ry=p.yaw;if(!A.hit&&k>.55){A.hit=1;sfx('gong');strikeAt(p.x,p.z,5.6,1.2,{kb:4,up:7,frz:1.5});fx('ring',p.x,p.gy,p.z,{r:7,life:.5,col:st.col});ice(p.x,p.z,5.6,16)}}
+  else if((sn==='frost'||sn==='blackice')){p.ry=p.yaw;if(!A.hit&&k>.55){A.hit=1;sfx('gong');strikeAt(p.x,p.z,5.6,1.2,{kb:4,up:7,frz:1.5});fx('ring',p.x,p.gy,p.z,{r:7,life:.5,col:st.col});ice(p.x,p.z,5.6,16)}}
   if(k>=1)p.act=null}
  function strike(R,arc,mul,o){const p=s.p;let n=0;near(p.x,p.z,R+.6,v=>{if(v.side===p.side||v.dead)return;let d=face(p,v)-p.yaw;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));if(arc<6&&d>arc&&dist(p,v)>1)return;
    const dmg=p.dmg*mul*lvlK()*(.9+Math.random()*.2);if(hurt(v,dmg,p,o)){n++;if(n<6)fx('spark',v.x,v.y+1.2,v.z,{s:.7,life:.22,col:p.style.col})}});
@@ -657,6 +708,8 @@ function makeBattle(U){
    if(Math.random()<.8)fx('glow',p.x+(Math.random()-.5)*6,p.gy+.5+Math.random()*2.5,p.z+(Math.random()-.5)*6,{s:.4,life:.4,col:st.col})}
   else if(sn==='tactic'){/* every gun in range, on every enemy she can see, on schedule */move(.35);if(s.lpTick<=0){s.lpTick=.18;const list=[];near(p.x,p.z,15,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const t=list[(Math.random()*list.length)|0],a=Math.random()*6.28,r=3+Math.random()*9;shell(t?t.x:p.x+Math.sin(a)*r,t?t.z:p.z+Math.cos(a)*r,.4,2.8,1.1)}}
   else if(sn==='imperarch'){/* the decree: he fires piercing rounds at whoever is nearest, and his soldiers fire with him */p.ry=p.yaw;if(s.lpTick<=0){s.lpTick=.16;s.lpN++;const t=nearestFoe(p,22);if(t)p.yaw=p.ry=face(p,t);shoot(p,p.yaw+(Math.random()-.5)*.06,38,p.dmg*.9*lvlK(),{col:st.col,big:1,life:.8});sfx('shot');if(s.lpN%3===0)volley(22,.45)}}
+  else if(sn==='hammer'){/* the forge of Olympus: slam after slam, each ring wider than the last */move(.25);p.ry=p.yaw;if(s.lpTick<=0){s.lpTick=.42;s.lpN++;const R=3+s.lpN*.9;sfx('gong');strikeAt(p.x,p.z,R,.85,{up:6,kb:5});fx('ring',p.x,p.gy,p.z,{r:R*1.25,life:.4,col:st.col});fx('puff',p.x,p.gy+.3,p.z,{s:2,life:.6});s.shake=.25}}
+  else if(sn==='grinder'){/* a halo of cutters, spinning faster and faster */p.ry+=dt*(14+T*6);move(.6);if(s.lpTick<=0){s.lpTick=.1;sfx('swing');strike(p.R*1.35,7,.6,{kb:2.5})}trailAdd(p,p.R*1.3);if(Math.random()<.7)fx('spark',p.x+(Math.random()-.5)*3,p.gy+.6+Math.random()*1.5,p.z+(Math.random()-.5)*3,{s:.5,life:.25,col:st.col})}
   else if(sn==='rifle'){/* the final order: he fires on whoever is nearest, every rifle near him fires with him, and grenades go into the thick of them */p.ry=p.yaw;move(.25);if(s.lpTick<=0){s.lpTick=.12;s.lpN++;const t=nearestFoe(p,22);if(t)p.yaw=p.ry=face(p,t);shoot(p,p.yaw+(Math.random()-.5)*.08,38,p.dmg*.6*lvlK(),{col:st.col,life:.7});if(s.lpN%2)sfx('shot');
     if(s.lpN%4===0)volley(20,.4);if(s.lpN%5===0){const list=[];near(p.x,p.z,15,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const v=list[(Math.random()*list.length)|0];if(v)shell(v.x,v.z,.45,3.2,1.2)}}}
   else if(sn==='gun'){/* both guns, every way at once, and luck on every shot */p.ry+=dt*9;p.yaw=p.ry;move(.4);if(s.lpTick<=0){s.lpTick=.06;s.lpN++;const list=[];near(p.x,p.z,14,v=>{if(v.side!==p.side&&!v.dead)list.push(v)});const t=list[(Math.random()*list.length)|0];lucky(t?face(p,t):p.ry+(s.lpN%2)*Math.PI,32,p.dmg*.5*lvlK());if(s.lpN%2)sfx('shot')}}
@@ -665,7 +718,7 @@ function makeBattle(U){
   else{/* the winter of Eris spreads out in rings */p.ry=p.yaw;if(s.lpTick<=0){s.lpTick=.5;s.lpN++;const R=2.5+s.lpN*1.8;sfx('gong');strikeAt(p.x,p.z,R,.8,{up:0,frz:3});fx('ring',p.x,p.gy,p.z,{r:R*1.25,life:.5,col:st.col});ice(p.x,p.z,R,14+s.lpN*4)}
    if(Math.random()<.7)fx('glow',p.x+(Math.random()-.5)*2,p.gy+.5+Math.random()*2.5,p.z+(Math.random()-.5)*2,{s:.35,life:.6,col:[.7,.9,1.3]})}}
  function latentEnd(){const p=s.p,st=p.style,sn=STYLE_OF[p.model]||'trooper';s.shake=.5;sfx('gong');fx('flash',p.x,p.y+1.2,p.z,{s:3,life:.4,col:st.col});
-  if(sn==='frost'){/* everything frozen shatters */near(p.x,p.z,16,v=>{if(v.side!==p.side&&!v.dead&&v.frz>0){v.frz=0;hurt(v,p.dmg*2.2*lvlK(),p,{up:6});ice(v.x,v.z,1.2,5)}});fx('ring',p.x,p.gy,p.z,{r:16,life:.6,col:st.col})}
+  if((sn==='frost'||sn==='blackice')){/* everything frozen shatters */near(p.x,p.z,16,v=>{if(v.side!==p.side&&!v.dead&&v.frz>0){v.frz=0;hurt(v,p.dmg*2.2*lvlK(),p,{up:6});ice(v.x,v.z,1.2,5)}});fx('ring',p.x,p.gy,p.z,{r:16,life:.6,col:st.col})}
   else if(sn==='gun'){/* the last coin: heads, the jackpot; tails, still a fine night */const win=Math.random()<.5;strike(win?8.5:6.5,7,win?3:1.6,{kb:9,up:7});fx('ring',p.x,p.gy,p.z,{r:win?10:7,life:.6,col:win?[1.7,1.35,.3]:st.col});note({t:win?'Jackpot!':'Close enough.',c:'g'})}
   else if(sn==='reactor'){/* everything he dragged in, he throws away */strikeAt(p.x,p.z,8,2.3,{kb:11,up:8});fx('ring',p.x,p.gy,p.z,{r:11,life:.6,col:st.col});fx('flash',p.x,p.gy+1.3,p.z,{s:5,life:.4,col:st.col})}
   else if(sn==='bulwark'){/* the dome bursts outward, and the last of its light mends */strike(8,7,1.8,{kb:12,up:5});mend(10,.1);fx('ring',p.x,p.gy,p.z,{r:11,life:.6,col:st.col})}
@@ -674,7 +727,7 @@ function makeBattle(U){
 
  /* ----- everyone else ----- */
  function think(q){const o=q.o,p=s.p,F=s.F;if(q.guard||!o||o.dead||o.kind===2)return;
-  const run=s.runner&&s.runner.q===q;if(run&&s.t>s.runner.go){unstick(q,o);if(q.mode!=='run'){q.mode='run';q.path=F.route(o.x,o.z,...F.TR.goal);if(!s.runner.lose)note(nm(o),' is making for the ferry. Clear the way!');if(s.runner.lose){note(nm(o),' is making for the ferry!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
+  const run=s.runner&&s.runner.q===q;if(run&&s.t>s.runner.go){unstick(q,o);if(q.mode!=='run'){q.mode='run';q.path=F.route(o.x,o.z,...F.TR.goal);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
   const foe=nearestFoe(o,24),pd=p.side!==q.side&&!p.dead?dist(o,p):1e9;
   if(pd<32)q.foe=p;else if(foe)q.foe=foe;else q.foe=null;
   if(q.foe){q.mode='fight';const e=q.foe;if(e.kind===1&&!s.clash.has(o.name+e.name)&&e.side!==o.side){s.clash.add(o.name+e.name);s.clash.add(e.name+o.name);const bb=o.side==='b'?o:e,rr=o.side==='b'?e:o;note(nm(bb),' has begun battle with ',nm(rr),'!!')}return}
@@ -718,8 +771,8 @@ function makeBattle(U){
  function rules(dt){const F=s.F,p=s.p;
   s.clock-=dt;for(const[m,txt]of[[600,'10 minutes'],[300,'5 minutes'],[60,'1 minute']])if(s.clock<m&&!s.warn[m]){s.warn[m]=1;note({t:B.clockName.replace(/ in$/,''),c:'r'},' in '+txt+'!')}
   if(s.clock<=0){s.clock=0;finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
-  if(s.runner){const a=s.runner.a,g=F.TR.goal;if(!a.dead&&Math.hypot(a.x-g[0],a.z-g[1])<3.5){if(s.runner.lose)finish(false,'The wanderer reached the ferry.');else finish(true,s.runner.you?'You made it aboard. The ferry casts off into the dark.':'The wanderer made it aboard. The ferry casts off into the dark.')}
-   if(s.runner.lose&&!a.dead&&!s.said.near&&Math.hypot(a.x-g[0],a.z-g[1])<70){s.said.near=1;const m=s.squads.find(q=>q.side===p.side&&!q.u.you&&q.o&&!q.o.dead);if(m)say(m.o,'General! The wanderer is nearly at the pier!')}}
+  if(s.runner){const a=s.runner.a,g=F.TR.goal;if(!a.dead&&Math.hypot(a.x-g[0],a.z-g[1])<3.5){if(s.runner.lose)finish(false,B.goalLose||'The wanderer reached the ferry.');else finish(true,s.runner.you?(B.goalWin||'You made it aboard. The ferry casts off into the dark.'):(B.goalWinOther||'The wanderer made it aboard. The ferry casts off into the dark.'))}
+   if(s.runner.lose&&!a.dead&&!s.said.near&&Math.hypot(a.x-g[0],a.z-g[1])<70){s.said.near=1;const m=s.squads.find(q=>q.side===p.side&&!q.u.you&&q.o&&!q.o.dead);if(m&&!B.goalWord)say(m.o,'General! The wanderer is nearly at the pier!')}}
   /* morale news */
   const k=s.mb/(s.mb+s.mr);if(k>.62&&s.said.m!=='u'){s.said.m='u';note(p.side==='b'?'Our forces have the upper hand!':'The enemy has the upper hand!')}if(k<.38&&s.said.m!=='d'){s.said.m='d';note(p.side==='b'?'The enemy has the upper hand!':'Our forces have the upper hand!')}
   /* beacons: reinforcements, and capture by standing in the ring with no enemy near */
@@ -734,9 +787,10 @@ function makeBattle(U){
   if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
  const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>a.model!=='trooper'||SCENE_ALSO.has(a.name);
- function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:MEET[a.name]||'You have come a long way to die here.',d:3.6};tell(title+'. '+s.meet.line);sfx('meet');
+ function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:(B.meet&&B.meet[a.name])||MEET[a.name]||'You have come a long way to die here.',d:3.6};tell(title+'. '+s.meet.line);sfx('meet');
   /* a recorded encounter line plays in the officer's own voice, and the moment lasts as long as the line */const vo=voiceOf(a,s.meet.line);if(vo){Sound.say(vo.src);s.meet.d=Math.max(3.6,vo.d+.35)}}
- function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};s.slow=.25;s.big={t:win?'VICTORY':'GAME OVER',k:0,win};Sound.fx(win?'win':'lose');tell(win?'Victory. '+why:'Game over. '+epitaph(s.end)+' '+why)}
+ function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};
+  if(win&&U.won){try{s.end.unlocks=U.won()||[];if(s.end.unlocks.length)tell('Congratulations, you have now unlocked '+s.end.unlocks.join(', ')+'.')}catch(e){console.error('unlocks',e)}}s.slow=.25;s.big={t:win?'VICTORY':'GAME OVER',k:0,win};Sound.fx(win?'win':'lose');tell(win?'Victory. '+why:'Game over. '+epitaph(s.end)+' '+why)}
 
  /* ----- the camera ----- */
  function camera(dt,I){const p=s.p,F=s.F;
@@ -751,7 +805,7 @@ function makeBattle(U){
  function frame1(dt,n){now=n;if(!s||s.freeze)return;const I=input();
   if(s.end){s.end.t+=dt}
   if(I.pause&&s.paused&&s.showKeys){s.showKeys=0;sfx('back')}
-  else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
+  else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;s.slotMode=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
   if(s.paused){keys.atk=0;return}
   if(s.meet){s.meet.t+=dt;if((I.atk&&s.meet.t>.5)||s.meet.t>s.meet.d){s.meet=null;s.camInit=0;const l=dl('meet');if(l)say(s.p,l)}camera(dt,I);return}
   if(s.hitStop>0){s.hitStop-=dt;dt*=.15}
@@ -775,12 +829,16 @@ function makeBattle(U){
   if(s.end&&endT()>2.4){const o=endOpts();if(a==='up'||a==='left')s.sel=(s.sel+o.length-1)%o.length,sfx('move');else if(a==='down'||a==='right')s.sel=(s.sel+1)%o.length,sfx('move');else if(a==='ok'&&!s.left){s.left=1;sfx('ok');U.done(o[s.sel][1])}return}
   if(!s.paused)return;
   if(s.showKeys){if(a==='ok'||a==='back'){s.showKeys=0;sfx('back')}return}
+  if(s.slotMode){const N=4;if(a==='up')s.ssel=(s.ssel+N-1)%N,sfx('move');else if(a==='down')s.ssel=(s.ssel+1)%N,sfx('move');else if(a==='back'||(a==='ok'&&s.ssel===3)){s.slotMode=null;sfx('back')}
+   else if(a==='ok'){const slots=U.slots?U.slots():[];if(s.slotMode==='save'){let ok=false;try{ok=U.save&&U.save(snapshot(),s.ssel)}catch(e){console.error('save',e)}if(ok){sfx('capture');pmsg('Saved to slot '+(s.ssel+1)+'. LOAD brings you back to this moment.',1)}else{sfx('back');pmsg('Could not save. This browser is blocking storage.')}s.slotMode=null}
+    else{const sv=slots[s.ssel];if(!sv){sfx('back');pmsg('Slot '+(s.ssel+1)+' is empty.')}else{s.left=1;sfx('ok');pmsg('Loading slot '+(s.ssel+1)+'...',1);U.load(sv)}}}
+   if(s.slotMode)tell(s.ssel<3?'Slot '+(s.ssel+1)+'. '+((U.slots&&U.slots()[s.ssel])?U.slots()[s.ssel].label:'Empty.'):'Back');return}
   const N=PAUSE.length;if(s.left)return;
   if(a==='up')s.sel=(s.sel+N-1)%N,sfx('move'),tell(PAUSE[s.sel]);else if(a==='down')s.sel=(s.sel+1)%N,sfx('move'),tell(PAUSE[s.sel]);
   else if(a==='ok'){const k=PAUSE[s.sel];
    if(k==='RESUME'){s.paused=false;s.resumeT=now;s.pmsg=null;sfx('back');tell('Resume')}
-   else if(k==='SAVE'){let ok=false;try{ok=U.save&&U.save(snapshot())}catch(e){console.error('save',e)}if(ok){sfx('capture');pmsg('Game saved. LOAD brings you back to this moment.',1)}else{sfx('back');pmsg('Could not save. This browser is blocking storage.')}}
-   else if(k==='LOAD'){const sv=U.peek&&U.peek();if(!sv){sfx('back');pmsg('No saved game yet. Choose SAVE first.')}else{s.left=1;sfx('ok');pmsg('Loading your saved game...',1);U.load(sv)}}
+   else if(k==='SAVE'){s.slotMode='save';s.ssel=0;sfx('ok');s.pmsg=null;tell('Save to which slot?')}
+   else if(k==='LOAD'){if(!(U.peek&&U.peek())){sfx('back');pmsg('No saved game yet. Choose SAVE first.')}else{s.slotMode='load';s.ssel=Math.max(0,(U.slots?U.slots():[]).findIndex(Boolean));sfx('ok');s.pmsg=null;tell('Load which slot?')}}
    else if(k==='CONTROLS'){s.showKeys=1;sfx('ok')}
    else{s.left=1;sfx('back');U.done('brief')}}}
  const endT=()=>s&&s.end?Math.max(s.end.t,s.end.t2||0):0,endOpts=()=>{try{return endOpts1()}catch(e){if(!endOpts.said){endOpts.said=1;console.error('endOpts',e)}return s.end&&s.end.win?[['CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']]}},endOpts1=()=>U.free&&U.free()?(s.end.win?[['OFFICER SELECT','next'],['RETRY','retry']]:[['RETRY','retry'],['OFFICER SELECT','next']]):s.end.win?[[U.hasNext()?'NEXT MISSION':'CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']];
@@ -794,10 +852,10 @@ function makeBattle(U){
  const tmove=e=>{if(!stick||e.pointerId!==stick.id)return;const[X,Y]=U.pos(e);let dx=(X-stick.x)/46,dy=-(Y-stick.y)/46;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.dx=dx;stick.dy=dy;stick.X=X;stick.Y=Y};
  const tup=e=>{if(stick&&e.pointerId===stick.id)stick=null;pts.delete(e.pointerId)};
  tv.addEventListener('pointerdown',tdown);tv.addEventListener('pointermove',tmove);addEventListener('pointerup',tup);addEventListener('pointercancel',tup);
- function menuTap(X,Y){const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){s.sel=i;act('ok');return}}if(s.showKeys)act('back')}
+ function menuTap(X,Y){const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.slotMode)s.ssel=i;else s.sel=i;act('ok');return}}if(s.showKeys)act('back')}
  function mouseDown(X,Y){if(!s)return;if(s.paused||(s.end&&endT()>2.4))menuTap(X,Y);else if(s.meet)tbt.atk=1}
- function mouseMove(X,Y){if(!s||!(s.paused||(s.end&&endT()>2.4))||s.showKeys)return'default';const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.sel!==i){s.sel=i;sfx('move')}return'pointer'}}return'default'}
- const menuRects=()=>{const w=W();if(s.end)return endOpts().map((o,i)=>[w/2-150+i*156,356,144,40]);if(s.showKeys)return[];return PAUSE.map((p,i)=>pauseBtn(i))};
+ function mouseMove(X,Y){if(!s||!(s.paused||(s.end&&endT()>2.4))||s.showKeys)return'default';const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.slotMode){if(s.ssel!==i){s.ssel=i;sfx('move')}}else if(s.sel!==i){s.sel=i;sfx('move')}return'pointer'}}return'default'}
+ const menuRects=()=>{const w=W();if(s.end)return endOpts().map((o,i)=>[w/2-150+i*156,356,144,40]);if(s.showKeys)return[];if(s.slotMode)return[0,1,2,3].map(i=>pauseBtn(i));return PAUSE.map((p,i)=>pauseBtn(i))};
  const pauseBtn=i=>touch?[22,70+i*52,186,42]:[22,74+i*44,176,36];
 
  /* ----- the HUD ----- */
@@ -879,10 +937,13 @@ function makeBattle(U){
    const L=touch?[['Move','Left thumb, anywhere'],['Attack','ATTACK: press again to keep the combo going'],['Charge','CHARGE: each officer\u2019s own heavy blow'],['Latent','LATENT, when the gauge under your health is full']]:[['Move','W A S D or arrows, left stick'],['Attack','J, Space or Enter; pad Square. Press again to combo'],['Charge','K or X; pad Triangle. Each officer\u2019s own heavy blow'],['Latent Power','L or C; pad Circle, when the yellow gauge is full'],['Camera','Q and E; shoulder buttons'],['Pause','Esc or P; pad Start']];
    L.forEach(([a,b],i)=>{text(a,w/2-208,164+i*30,{size:16,fill:'#8fb2d0',lw:3});text(b,w/2-118,164+i*30,{size:16,fill:'#eef5fb',lw:3})});text('Beacons send reinforcements. Stand in an enemy beacon’s ring with no enemy near to capture it.',w/2,340,{size:14,al:'center',fill:'#cfe6f8',lw:3});return}
   /* left: the menu */
-  text('PAUSE',24,touch?52:56,{f:'Nostra',size:28,fill:chrome(touch?52:56,20),lw:6,track:4});
-  menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.sel,k=PAUSE[i],lab=k,dis=k==='LOAD'&&!(U.peek&&U.peek());plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(lab,a+16,b+d/2+6,{f:'Nostra',size:touch?17:15,fill:on?'#fff':dis?'#66788c':'#b4c8dc',lw:4,track:.5})});
+  if(!s.slotMode)text('PAUSE',24,touch?52:56,{f:'Nostra',size:28,fill:chrome(touch?52:56,20),lw:6,track:4});
+  if(s.slotMode){const slots=U.slots?U.slots():[];text(s.slotMode==='save'?'SAVE TO':'LOAD FROM',24,touch?52:56,{f:'Nostra',size:20,fill:chrome(touch?52:56,14),lw:5,track:2});
+   menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.ssel,sv=slots[i],lab=i<3?'SLOT '+(i+1)+(sv?'':'  EMPTY'):'BACK',dis=i<3&&!sv&&s.slotMode==='load';plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(lab,a+16,b+d/2+6,{f:'Nostra',size:touch?17:15,fill:on?'#fff':dis?'#66788c':'#b4c8dc',lw:4,track:.5})});
+   const by=pauseBtn(3)[1]+(touch?60:54),sv=s.ssel<3&&slots[s.ssel];if(sv){text(s.slotMode==='save'?'WILL REPLACE':'SLOT '+(s.ssel+1),24,by,{f:'Nostra',size:11,fill:'#7f98b2',lw:3,track:.6});U.para(sv.label,24,by+16,touch?200:184,touch?17:14,{size:touch?14:12,fill:'#cfe0f0',lw:3})}else if(s.ssel<3)text('Empty slot.',24,by,{size:13,fill:'#7f98b2',lw:3})}
+  else menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.sel,k=PAUSE[i],lab=k,dis=k==='LOAD'&&!(U.peek&&U.peek());plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(lab,a+16,b+d/2+6,{f:'Nostra',size:touch?17:15,fill:on?'#fff':dis?'#66788c':'#b4c8dc',lw:4,track:.5})});
   const sv=U.peek&&U.peek(),by=pauseBtn(PAUSE.length-1)[1]+(touch?60:54);
-  if(s.pmsg&&now-s.pmsg.at<5){U.para(s.pmsg.t,24,by,touch?200:184,17,{size:14,fill:s.pmsg.ok?'#9dff9a':'#ffb0a4',lw:3})}
+  if(s.slotMode){}else if(s.pmsg&&now-s.pmsg.at<5){U.para(s.pmsg.t,24,by,touch?200:184,17,{size:14,fill:s.pmsg.ok?'#9dff9a':'#ffb0a4',lw:3})}
   else if(sv){text('LAST SAVE',24,by,{f:'Nostra',size:11,fill:'#7f98b2',lw:3,track:.6});U.para(sv.label,24,by+16,touch?200:184,touch?17:14,{size:touch?14:12,fill:'#cfe0f0',lw:3})}
   else text('No saved game yet.',24,by,{size:13,fill:'#7f98b2',lw:3});
   /* right: the whole battlefield */
@@ -909,9 +970,14 @@ function makeBattle(U){
   nico:['Lady Luck\u2019s luck runs out. A farmhouse east of Ad-Nostra waits for a mother who is not coming home.','Not her night. Nico holsters her pistols and swears it will not happen twice.'],
   darius:['President Ancin falls on the ice. The Federation he rebuilt will have to go on without him.','Darius has rebuilt from worse. He walks off the ice already counting what it will take.'],
   josiah:['Josiah Williams I falls on the kind of field he spent a lifetime sending others to. Federation Command will need a new chief.','For once, his order is not carried out. Josiah walks off the field already writing the report.'],
+  khazglar:['The old craftsman falls far from his mountain. Olympus Mons is quiet without him.','Khazglar sets down his hammer and starts listing what needs fixing. It is a long list.'],
+  charon:['Charon\u2019s lights go out one by one. Somewhere on Charon Station, a maintenance log stops updating.','CHARON: TACTICAL WITHDRAWAL LOGGED. REPAIRS SCHEDULED.'],
+  nyrexia:['Nyrexia Erisconos falls, and the court of Eris loses the one who came back for it.','Nyrexia slips away into the cold, as she did once before. She will be back.'],
+  alexia:['The usurper falls. Eris will not mourn her.','Alexia retreats to her citadel and counts which of her courtiers watched her lose.'],
+  josiah2:['Josiah Williams II falls where his father would never have gone. The Prime Secretary\u2019s voice goes quiet.','Josiah shoulders his rifle and walks off the field. The next war will need him more.'],
   hak:['The Emperor hears the battle end, and nothing after. The Chompy Empire mourns its patient ruler.','Hak Chompjak V listens to the retreat sound across the ice, and learns something he did not want to know.'],
   vishara:['The oldest oath in the galaxy is broken. Vishara Erisconos falls, and Eris grieves.','An oath sworn and not kept. For the first time in an age, Vishara has something to atone for.']};
- const epitaph=e=>{const p=s.p,E=EPITAPH[p.model];if(E)return E[e.fell?0:1];return e.fell?p.name+' falls on the Ross Sea. The battle is lost.':'The battle is lost, and '+p.name+' with it.'};
+ const epitaph=e=>{const p=s.p,E=(B.epitaph&&B.epitaph[p.model])||(B.set&&B.set!=='ross'?null:EPITAPH[p.model])||EPITAPH[p.model];if(E)return E[e.fell?0:1];return e.fell?p.name+' falls'+(B.place?' on '+B.place:'')+'. The battle is lost.':'The battle is lost, and '+p.name+' with it.'};
  function gameOverHud(){const w=W(),e=s.end,t=endT(),p=s.p;
   {const sz=124,PX=Math.round(w/2)-224,PY=146;x.save();if(t>1.3){x.beginPath();x.rect(0,0,w,448);x.arc(PX+sz/2,PY+sz/2,sz/2-1,0,7);x.clip('evenodd')}x.fillStyle=`rgba(2,2,6,${.88*sstep(.4,2.0,t)})`;x.fillRect(0,0,w,448);x.restore()}
   /* a red bar behind the words, then the words */
@@ -929,6 +995,8 @@ function makeBattle(U){
  function endHud(){if(!s.end.win){gameOverHud();return}const w=W(),e=s.end,t=endT(),k=sstep(0,.6,t);x.fillStyle=`rgba(3,6,14,${.55*sstep(1.2,2.4,t)})`;x.fillRect(0,0,w,448);
   const y=lerp(200,120,sstep(1.6,2.4,t));x.globalAlpha=k;text(e.win?'VICTORY':'DEFEAT',w/2,y,{f:'Nostra',size:46,al:'center',fill:e.win?chrome(y,32):'#ff8a7a',line:e.win?'#0a3a8c':'#4a0a10',lw:8,track:6});
   x.globalAlpha=sstep(1.6,2.4,t);text(e.why,w/2,y+34,{size:17,al:'center',fill:'#eef5fb',lw:3});
+  /* what this victory unlocked, in gold across the top */
+  {const U2=e.unlocks||[];if(U2.length&&t>2.6){const k2=sstep(2.6,3.2,t),sz=U2.length>3?12:15;x.globalAlpha=k2;U2.slice(0,5).forEach((n,i)=>{const yy=(U2.length>3?24:30)+i*(sz+(U2.length>3?4:6));text('CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+n+'!',w/2,yy,{f:'Nostra',size:sz,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6})});x.globalAlpha=1}}
   if(t>2.0){const T=s.t,rows=[['Time',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],['Level',String(s.lvl)]];
    plate(w/2-170,186,340,150);rows.forEach(([a,b],i)=>{text(a,w/2-146,220+i*30,{size:17,fill:'#8fb2d0',lw:3});text(b,w/2+146,220+i*30,{f:'Nostra',size:17,al:'right',fill:'#fff',lw:4})})}
   if(t>2.4)menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.sel;plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(endOpts()[i][0],a+c/2,b+26,{f:'Nostra',size:15,al:'center',fill:on?'#fff':'#b4c8dc',lw:4,track:.5})});x.globalAlpha=1}
