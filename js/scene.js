@@ -4,6 +4,16 @@ const LINES=448, TABLE_Y=.09;
 const BANNERS=[{id:'campaign',x:-1.33,z:.22,w:.75},{id:'free',x:-.86,z:-.55,w:.72},{id:'options',x:.86,z:-.55,w:.72},{id:'codex',x:1.33,z:.22,w:.75}];
 
 const CASTDATA={}; // filled by assets/<id>.js, fetched when the Codex needs them
+/* alternate outfits, made from a character's own texture: px recolours one texel, light replaces the colour of their lights.
+   Orion in Terra Imperia's colours: his steel goes Imperial navy, his red lights go Imperial cyan, his face stays his own */
+const OUTFITS={orion:{ti:{name:'Terra Imperia',light:[.15,.8,1],
+ head:(r,g,b)=>r>140&&r>g*1.9&&r>b*1.9?[r*.15,r*.8,r]:[r,g,b],                         /* his face and hair stay; his eye goes cyan */
+ px(r,g,b){
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+ if(r>140&&r>g*1.9&&r>b*1.9)return[r*.15,r*.8,r];                                  /* a red light: cyan */
+ if(r>=g&&g>=b&&r-b>22&&sat>.14&&sat<.7&&mx>60)return[r,g,b];                       /* skin, hair and leather */
+ const L=.3*r+.59*g+.11*b,k=Math.min(1,Math.max(0,(L-150)/90));                     /* steel: navy, with silver-blue highlights */
+ return[L*(.6+.3*k),L*(.73+.22*k),Math.min(255,L*.98+10)]}}}};
 
 function makeScene(G){
  const gl=G.gl;
@@ -105,9 +115,18 @@ function makeScene(G){
   Mplate=mesh(o=>Build.plaque(o,0,1.46,.04,.74,.12,.06,.014)),
   Mlit=mesh(o=>{const bar=(x,y,w,h,z)=>Build.plaque(o,x,y,z,w,h,.012,.002);bar(0,1.375,.66,.016,.045);bar(0,1.545,.36,.010,.045);for(const q of[-1,1]){bar(q*.415,1.46,.012,.10,.045);Build.prism(o,q>0?[[.462,1.46],[.500,1.545],[.484,1.545],[.452,1.47]]:[[-.462,1.46],[-.452,1.47],[-.484,1.545],[-.500,1.545]],.036,.04)}Build.prism(o,[[-.016,1.60],[.016,1.60],[.010,1.70],[0,1.75],[-.010,1.70]],.031,.036);bar(0,.62,.016,.30,-.08);bar(0,.05,.24,.014,.052)}),
   Mcloth=mesh(o=>Build.cloth(o,.62,.98,6,12)),Mwall=mesh(o=>Build.wall(o,1,0,1)),Mholo=mesh(o=>Build.disc(o,1.06,0));
- const CAST={},asked={},join=(id,d)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{CAST[id]={d,m:G.packed(b64(d.mesh)),t:G.tex(i)};res()};i.onerror=rej;i.src=d.tex}),
+ const CAST={},asked={},join=(id,d)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{CAST[id]={d,m:G.packed(b64(d.mesh)),t:G.tex(i),img:i};res()};i.onerror=rej;i.src=d.tex}),
   ready=Promise.all([join('thomas',HERO),join('orion',ORION)]),
   /* fetch a character's file once; resolves when they can be shown */
+  /* an alternate outfit: the character's own texture, recoloured once when first worn (see OUTFITS) */
+  dress=(id,name)=>{const A=CAST[id],F=OUTFITS[id]&&OUTFITS[id][name];if(!A||!F||!A.img)return null;A.alt=A.alt||{};if(A.alt[name])return A.alt[name];
+   const c=document.createElement('canvas'),w=c.width=A.img.width,h=c.height=A.img.height,X=c.getContext('2d');X.drawImage(A.img,0,0);const im=X.getImageData(0,0,w,h),D=im.data;
+   /* the head keeps its own colours: every triangle above the neck is painted into a mask, in texture space */
+   let K=null;if(F.head){const buf=b64(A.d.mesh),dv=new DataView(buf.buffer),n=buf.length/14,Y=i=>dv.getInt16(i*14+2,true);let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const y=Y(i);if(y<lo)lo=y;if(y>hi)hi=y}
+    const top=lo+(hi-lo)*(A.d.rig.neck[0]+.01),m=document.createElement('canvas');m.width=w;m.height=h;const Q=m.getContext('2d');Q.fillStyle=Q.strokeStyle='#fff';Q.lineWidth=3;Q.lineJoin='round';
+    for(let t=0;t<n;t+=3){if(Math.min(Y(t),Y(t+1),Y(t+2))<top)continue;Q.beginPath();for(let k=0;k<3;k++){const o=(t+k)*14;Q.lineTo(dv.getUint16(o+10,true)/65535*w,dv.getUint16(o+12,true)/65535*h)}Q.closePath();Q.fill();Q.stroke()}
+    K=Q.getImageData(0,0,w,h).data}
+   for(let i=0;i<D.length;i+=4){const o=(K&&K[i]>127?F.head:F.px)(D[i],D[i+1],D[i+2]);D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2]}X.putImageData(im,0,0);return A.alt[name]={t:G.tex(c),light:F.light||A.d.light}},
   load=id=>CAST[id]?Promise.resolve():asked[id]||(asked[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/'+id+'.js';s.onload=res;s.onerror=()=>{delete asked[id];rej(Error(id))};document.head.append(s)}).then(()=>join(id,CASTDATA[id])));
 
  /* --- framebuffers --- */
@@ -121,7 +140,7 @@ function makeScene(G){
  const smokes=Array.from({length:11},(_,i)=>({x:(R()-.5)*9,y:.15+R()*.5,z:-5+i*.55,v:.06+R()*.12,s:1.2+R()*1.6,r:R()*6}));
 
  const eye=[0,0,0];let VP=null,flip=0;
- const S={T,ready,size,load,def:id=>CAST[id]&&CAST[id].d,get W(){return W},eye:()=>eye,
+ const S={T,ready,size,load,dress,def:id=>CAST[id]&&CAST[id].d,get W(){return W},eye:()=>eye,
   project(p){const q=M4.pt(VP,p);return[(q[0]/q[3]*.5+.5)*W,(.5-q[1]/q[3]*.5)*LINES,q[3]]},
   bannerPos(b,st,i){const s=sstep(0,1,st.sel[i]);return{x:b.x*(1-.05*s*(Math.abs(b.x)>1.2?1:-.6)),y:lerp(-2.3,0,st.rise[i])+.07*s,z:b.z+.26*s,s:b.w*(1+.08*s)}},
 
@@ -141,7 +160,7 @@ function makeScene(G){
 
    const sun=V3.nrm([.14,.78,-.62]);
    const LD=[...V3.nrm([-.55,.62,.75]),...V3.nrm([.4,.45,-1]),...V3.nrm([1,.1,.35])],fl=st.flare,NO=[0,0,0];
-   const A=CAST[st.who],Mhero=A.m,Thero=A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
+   const A=CAST[st.who],dr=st.outfit&&st.outfit[st.who]&&S.dress(st.who,st.outfit[st.who]),Mhero=A.m,Thero=dr?dr.t:A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
    const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0,uSkin:0};
    const I=M4.trs(0,0,0),OM=M4.trs(0,TABLE_Y,0,st.turn,OH),order=[1,2,0,3];P.use().set(base);
    const LIT=i=>{const s=st.sel[i],h=st.hit[i];return[lerp(1.0,.25,s)+h,lerp(.16,.72,s)+h,lerp(.14,1.1,s)+h]};
@@ -190,7 +209,7 @@ function makeScene(G){
    BANNERS.forEach((b,i)=>{const s=st.sel[i]*st.rise[i];if(s>.02){const p=S.bannerPos(b,st,i);push(p.x,p.y+.95*p.s,p.z-.5,1,.2,.55,1,.30*s*(1+.12*Math.sin(t*5)))}});
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
    /* headset light: follows the same head turn as the vertex shader */
-   if(rig.comm&&!st.veil){let p=[...rig.comm];const pz=rig.pivot,lc=A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
+   if(rig.comm&&!st.veil){let p=[...rig.comm];const pz=rig.pivot,lc=dr?dr.light:A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
     p=ry(p,st.turn);const x=p[0]*OH,y=p[1]*OH+TABLE_Y,z=p[2]*OH+.03;eye[0]=x;eye[1]=y;eye[2]=z;const pu=.8+.2*Math.sin(t*3.1);
     push(x,y,z,.035+fl*.1,...lc,.5*pu+fl);push(x,y,z,.012,...lc.map(v=>.6+.4*v),.6*pu+fl);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
     push(x,y,z,.07*pu+fl*.95,...lc.map(v=>lerp(v,1,.25*fl)),.35*pu+fl*.8);Pspr.set({uTex:T.star});G.stream(q);q.length=0}
@@ -218,5 +237,5 @@ function makeScene(G){
   rig(id){const A=CAST[id];if(!A||A.rig===false)return null;if(!A.rig){try{A.rig=Rig.build(id,A.d,b64(A.d.mesh))}catch(e){console.warn('rig',id,e);A.rig=false;return null}gl.bindVertexArray(A.m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,A.rig.W,gl.STATIC_DRAW);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,false,4,0);gl.bindVertexArray(null)}return A.rig},
   /* one red area on the war table turns blue */
   flipTile(){const reds=Paint.MAP.filter(m=>!m.blue&&Paint.MAP.some(n=>n.blue&&Math.hypot(n.x-m.x,n.y-m.y)<48));if(reds.length)reds[Math.random()*reds.length|0].blue=true;else Paint.MAP.forEach(m=>m.blue=m.y>280);Paint.table(tableCv);G.retex(T.table,tableCv);Paint.holo(holoCv);G.retex(T.holo,holoCv)}};
- S.stage=makeStage({rig:id=>S.rig(id),gl,G,P,Pspr,T,CAST,mesh,Mrim,Mdisc,Mwall,W:()=>W,fb:()=>fb,setVP:v=>VP=v,project:p=>S.project(p)});
+ S.stage=makeStage({rig:id=>S.rig(id),dress,gl,G,P,Pspr,T,CAST,mesh,Mrim,Mdisc,Mwall,W:()=>W,fb:()=>fb,setVP:v=>VP=v,project:p=>S.project(p)});
  return S}

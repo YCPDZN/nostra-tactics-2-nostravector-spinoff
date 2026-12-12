@@ -281,7 +281,7 @@ BATTLES.erisB=(R=>({...R,
 /* 7B: Mercury, with Orion Mascar on Hawthorne's side and five times the soldier he was */
 BATTLES.mercuryB=(R=>({...R,cast:['wanderer','nico','josiah2','thomas','orion','trooper'],
  units:[...R.units.map(u=>u.you?{...u,officers:u.officers.filter(n=>n!=='Croxian Mascar'&&n!=='Orion Mascar')}:u).slice(0,5),
-  FOE({name:'Orion Mascar',rank:'Avenger of Croxian Mascar',pos:[-.16,-.14],model:'orion',morale:8,troops:1,officers:[]}),
+  FOE({name:'Orion Mascar',rank:'Avenger of Croxian Mascar',pos:[-.16,-.14],model:'orion',outfit:'ti',morale:8,troops:1,officers:[]}),
   ...R.units.slice(5)],
  wrath:{name:'Orion Mascar',might:5,warn:' wants you dead for Croxian, and he hits five times harder than anyone here. Do not face him. Go around him and bring down Hawthorne!',near:' will wreck you. Do not fight him. Get away!'},
  intro:['You cut Croxian Mascar down in Karribassa. His brother Orion has gone back to Thomas Hawthorne, and he has come to Mercury for one thing: you.',
@@ -290,7 +290,7 @@ BATTLES.mercuryB=(R=>({...R,cast:['wanderer','nico','josiah2','thomas','orion','
  open:[['Orion Mascar','Wanderer! You cut my brother down while he knelt. Now it is your turn.'],['Thomas Hawthorne','Rules exist to protect our own. Today, we enforce them.'],['you','Stay clear of Orion. Hawthorne is the one we want.']],
  meet:{...R.meet,'Orion Mascar':'Croxian knelt to you. You will not get the chance to kneel to me.'},
  epitaph:{wanderer:['The wanderer falls on Mercury. Orion Mascar kneels beside the body and says his brother’s name, once.','Hawthorne’s shuttle lifts off from the Caloris Basin, with Orion Mascar beside him. The Imperarch will rule another day.']},
- scene:[['wanderer',0,4,Math.PI],['nico',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',.9,-5,-.1],['orion',-1.1,-4.4,.15],...RANKS(-10)],
+ scene:[['wanderer',0,4,Math.PI],['nico',-1.9,4.6,Math.PI-.2],['josiah2',1.9,4.6,Math.PI+.2],['thomas',.9,-5,-.1],['orion',-1.1,-4.4,.15,{outfit:'ti'}],...RANKS(-10)],
  cut:[
   {d:4.6,cam:WIDE(),wind:.8},
   {by:'orion',foe:1,d:7.2,say:'You cut my brother down in Karribassa while he knelt in the dust. I buried him there with my own hands.',cam:CU(-1.1,-4.4,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
@@ -324,16 +324,20 @@ const Progress=(()=>{const K='nostra-tactics-2-progress';let P=null;
  const put=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
  return{won:k=>!!get().won[k],camp:id=>!!get().camp[id],markWon(k){get().won[k]=1;put()},markCamp(id){get().camp[id]=1;put()},
   /* the fork the Wanderer is locked onto: A spared Croxian, B cut him down. Progress from before the fork already went the A way */
-  branch(){const p=get();return p.branch||(p.won.eris||p.won.mercury?'A':'')},setBranch(b){get().branch=b;put()}}})();
+  branch(){const p=get();return p.branch||(p.won.eris||p.won.mercury?'A':'')},setBranch(b){get().branch=b;put()},
+  outfit:m=>(get().outfit||{})[m]||'',setOutfit(m,n){const p=get();p.outfit=p.outfit||{};p.outfit[m]=n;put()}}})();
+/* alternate outfits (scene.js OUTFITS) and what opens them: Orion's Terra Imperia colours come from winning Chapter 7B */
+const OUTFIT_OPEN={'orion:ti':()=>Progress.won('mercuryB')};
+const dressList=m=>['',...Object.keys(OUTFITS[m]||{}).filter(n=>OUTFIT_OPEN[m+':'+n]&&OUTFIT_OPEN[m+':'+n]())],dressOf=m=>{const n=Progress.outfit(m);return dressList(m).includes(n)?n:''},dressName=(m,n)=>n&&OUTFITS[m]&&OUTFITS[m][n]?OUTFITS[m][n].name:'Standard';
 /* what each fork asks of you. The choice locks you onto its path until its Chapter 7 is won; then Croxian's fate can be decided again */
 const FATE={A:'spare Croxian Mascar',B:'cut down Croxian Mascar'};
 const forkDone=b=>!!b&&Progress.won(FORK[b][1]),canChoose=()=>Progress.won('janira')&&(!Progress.branch()||forkDone(Progress.branch()));
 function wOpen(k){const i=ROOT.indexOf(k);if(i>=0)return i===0||Progress.won(ROOT[i-1]);const f=forkOf(k);if(!f)return false;if(Progress.won(k))return true;if(Progress.branch()!==f)return false;return k===FORK[f][0]?Progress.won('janira'):Progress.won(FORK[f][0])}
 /* a fork's first chapter can be reached by deciding Croxian's fate */
-const wFate=k=>!wOpen(k)&&forkOf(k)&&FORK[forkOf(k)][0]===k&&canChoose();
+const wFate=k=>!wOpen(k)&&forkOf(k)&&FORK[forkOf(k)][0]===k&&Progress.won('janira');
 function wNeed(k){const i=ROOT.indexOf(k);if(i>=0)return'Complete Chapter '+i+'.';const f=forkOf(k),br=Progress.branch(),first=FORK[f][0]===k;
  const n=first?'Complete Chapter 5 and '+FATE[f]+'.':'Complete Chapter 6'+f+'.';
- return br&&br!==f&&!forkDone(br)?n+(br==='A'?' You spared him':' You cut him down')+': win Chapter 7'+br+' to choose again.':n}
+ return br&&br!==f&&!forkDone(br)?n+(br==='A'?' You spared him':' You cut him down')+': choose Chapter 6'+f+' to change your mind.':n}
 const chapterName=k=>'CHAPTER '+chapNo(k)+': '+BATTLES[k].name;
 const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
 /* who can be played in Free mode, and what it takes */
@@ -347,8 +351,8 @@ const chapterNames=ks=>'CHAPTER '+[].concat(ks).map(chapNo).join(' or ')+': '+BA
 const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+'.'};
 const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
 /* everything unlocked right now, so a victory can say what it opened */
-const unlockedNow=()=>[...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>c.battles&&!campLock(c)).map(c=>'k:'+c.id)];
-const unlockName=k=>{const[t,id]=k.split(':');if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
+const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).map(k=>'o:'+k),...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>c.battles&&!campLock(c)).map(c=>'k:'+c.id)];
+const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
@@ -386,7 +390,7 @@ function makeCampaign(U){ // U: what the menu lends us
  const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),ez=k=>k*k*(3-2*k);
  function goto(n,f=.45){want=0;thenTo=n;lock=now+9;then=()=>{scr=n;t0=now;want=1;lock=now+.35;enter()};thenAt=now+f}
  let thenAt=0,thenTo='';
- function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();
+ function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+(fa?'Federation':'Terra Imperia'));return}
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){BT.restore(pending);tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1);return}
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
@@ -432,8 +436,9 @@ function makeCampaign(U){ // U: what the menu lends us
  const fRole=o=>fTakes(o)?'Takes command of '+(fa?'the Federation':'Terra Imperia')+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
  const fLead=()=>fBase().units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
- function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked)}
- function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.locked?'. Locked. '+o.locked:o.guest?'. '+fRole(o)+'.':''):'Back')}
+ function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked);st.outfit=o&&!o.locked&&dressOf(o.model)?{[o.model]:dressOf(o.model)}:null}
+ function fDress(d){const o=fPick();if(!o||o.locked)return;const L=dressList(o.model);if(L.length<2)return;const n=L[(L.indexOf(dressOf(o.model))+d+L.length)%L.length];Progress.setOutfit(o.model,n);fx('move');fShow();tell('Outfit: '+dressName(o.model,n))}
+ function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+(fa?'Federation':'Terra Imperia'):o?o.name+', '+o.rank+(o.locked?'. Locked. '+o.locked:o.guest?'. '+fRole(o)+'.':'')+(!o.locked&&dressList(o.model).length>1?' Outfit: '+dressName(o.model,dressOf(o.model))+'. Left and Right to change.':''):'Back')}
  function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fx('move');ftop=0;tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''));fShow()}else if(fr===1){fa^=1;fx('move');ftop=0;tell(fa?'Federation':'Terra Imperia');fShow()}}
  function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}if(o.locked){fx('back');tell('Locked. '+o.locked);return}lock=now+9;
   /* the Ross Sea from the chosen army's side, with the chosen officer as you */
@@ -443,13 +448,14 @@ function makeCampaign(U){ // U: what the menu lends us
    units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
    defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
   else if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+(fa?-.06:.06)]})}else units.find(u=>u.name===o.name).you=1;
+  {const me=units.find(u=>u.you),d=dressOf(o.model);if(me&&d)me.outfit=d}
   B={...base,units,defeat,gear:GEAR[o.model]||GEAR.trooper,free:1};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
   const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare(base.set||'ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
   const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
   const arrows=i=>{if(i!==fr)return;const y=fY(i)+1;x.fillStyle='#bfe6ff';for(const[X,s]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s*6,y);x.lineTo(X-s*3,y-6);x.lineTo(X-s*3,y+6);x.fill()}};
   row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: ').replace('THE BLOCKADE OF ','BLOCKADE: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fa?'FEDERATION':'TERRA IMPERIA',fa?(fr===1?'#ffb0a4':RED):(fr===1?'#cfe8ff':BLUE));arrows(1);
-  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase(),u.locked?(i===fr?'#9aa6b4':'#5a6676'):null);text(u.locked?'Locked':u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.locked?(i===fr?'#ffb0a4':'#8a5a56'):u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
+  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase(),u.locked?(i===fr?'#9aa6b4':'#5a6676'):null);const dz=!u.locked&&dressList(u.model).length>1,dn=dressName(u.model,dressOf(u.model))+' outfit';text(u.locked?'Locked':dz?(i===fr?'< '+dn+' >':dn):u.guest?'Codex guest':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.locked?(i===fr?'#ffb0a4':'#8a5a56'):dz?(i===fr?'#ffd970':'#bfa860'):u.guest?GOLDT:i===fr?'#cfe0f0':'#7f98b2',lw:3})});
   if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
   {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
   if(o&&o.locked)U.para(o.locked,L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
@@ -469,7 +475,7 @@ function makeCampaign(U){ // U: what the menu lends us
  function closePanel(){fx('back');panel='';s.focus=-1}
  function skip(){if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
-  if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
+  if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1);else fDress(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
   if(scr==='select'){const n=ROWS().length+!touch,c=ROWS()[row],many=c&&!c.lock&&!c.load&&c.battles&&c.battles.length>1;
    if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame(c.rec);else if(many){fx('ok');openChap()}else{fx('start');begin(chapOf(c))}}else if(a==='back')leave();return}
   if(scr==='chap'){const n=cItems().length+!touch;if(a==='up'||a==='left')cHop(cc-1);else if(a==='down'||a==='right')cHop(cc+1);else if(a==='ok')cGo();else if(a==='back'){fx('back');goto('select',.3)}return}
@@ -492,11 +498,11 @@ function makeCampaign(U){ // U: what the menu lends us
   cOpen=(c,k)=>wand(c)?wOpen(k):c.battles.indexOf(k)<=reach(c),
   cFate=(c,k)=>wand(c)&&!!wFate(k),
   cNeed=(c,k)=>wand(c)?wNeed(k):'Complete Chapter '+c.battles.indexOf(k)+'.',
-  cState=(c,k)=>Progress.won(k)?'Won':cOpen(c,k)?'':cFate(c,k)?'Decide':'Locked',
-  cSay=(c,k)=>{const st=cState(c,k);return st==='Won'?'Won.':st==='Decide'?'Decide Croxian Mascar’s fate: '+(forkOf(k)==='B'?'cut him down':'spare him')+' to take this path.':st==='Locked'?cNeed(c,k):'Ready to begin.'},
+  cState=(c,k)=>Progress.won(k)?'Won':cOpen(c,k)?'':cFate(c,k)?(canChoose()?'Decide':'Change'):'Locked',
+  cSay=(c,k)=>{const st=cState(c,k);return st==='Won'?'Won.':st==='Change'?'You '+(Progress.branch()==='A'?'spared':'cut down')+' Croxian Mascar. Choose this to change your mind and '+FATE[forkOf(k)]+' instead.':st==='Decide'?'Decide Croxian Mascar’s fate: '+(forkOf(k)==='B'?'cut him down':'spare him')+' to take this path.':st==='Locked'?cNeed(c,k):'Ready to begin.'},
   cFork=k=>({A:'Croxian Mascar spared. ',B:'Croxian Mascar cut down. '})[forkOf(k)]||'';
  function openChap(){Route.b='';const c=camp(),it=cItems();cc=Math.max(0,it.indexOf(c.battles[chapOf(c)]));goto('chap',.3)}
- const cLine=(c,k)=>'Chapter '+cNo(c,k)+': '+tc(BATTLES[k].name)+'. '+(cState(c,k)==='Locked'?'Locked. ':cState(c,k)==='Decide'?'':cFork(k))+cSay(c,k);
+ const cLine=(c,k)=>'Chapter '+cNo(c,k)+': '+tc(BATTLES[k].name)+'. '+(cState(c,k)==='Locked'?'Locked. ':cState(c,k)==='Decide'||cState(c,k)==='Change'?'':cFork(k))+cSay(c,k);
  function cHop(i){const n=cItems().length+!touch;i=(i+n)%n;if(i===cc)return;cc=i;fx('move');const c=camp(),k=cItems()[i];tell(k?cLine(c,k):'Back')}
  function cGo(){if(then)return;const c=camp(),k=cItems()[cc];if(!k){fx('back');goto('select',.3);return}
   if(cFate(c,k)){openFate(forkOf(k)==='B'?1:0);return}
@@ -511,10 +517,10 @@ function makeCampaign(U){ // U: what the menu lends us
    const st=cState(c,k),f=forkOf(k),dark=st==='Locked';
    text(cNo(c,k),L+4,y,{f:'Nostra',size:z,fill:dark?(on?'#9aa6b4':'#5f6c7a'):f==='B'?(on?'#ffc4b8':RED):f==='A'?(on?'#d6ecff':BLUE):on?'#fff':'#bfe6ff',track:.3});
    text(BATTLES[k].name,L+40,y,{f:'Nostra',size:z-2,fill:dark?(on?'#9aa6b4':'#5a6676'):on?'#fff':'#b4c4d4',track:.2});
-   if(st)text(st,L+346,y,{size:touch?14:12,al:'right',fill:st==='Won'?(on?'#c8ffc0':'#5f9a5c'):st==='Decide'?GOLDT:(on?'#ffb0a4':'#8a5a56'),lw:3})});
+   if(st)text(st,L+346,y,{size:touch?14:12,al:'right',fill:st==='Won'?(on?'#c8ffc0':'#5f9a5c'):st==='Decide'||st==='Change'?GOLDT:(on?'#ffb0a4':'#8a5a56'),lw:3})});
   const k=it[cc];if(k){const st=cState(c,k),y=cRY(it.length+!touch)+(touch?6:10),zz=touch?15:14;
    text(BATTLES[k].when,L+4,y,{f:'Nostra',size:zz-2,fill:'#9fb6cc',lw:4,track:.4});
-   para((st==='Decide'||st==='Locked'?'':cFork(k))+cSay(c,k),L+4,y+zz*1.5,352,zz*1.25,{size:zz,fill:st==='Locked'?'#ffb0a4':st==='Decide'?GOLDT:st==='Won'?'#9dff9a':ICE,lw:3})}
+   para((st==='Decide'||st==='Change'||st==='Locked'?'':cFork(k))+cSay(c,k),L+4,y+zz*1.5,352,zz*1.25,{size:zz,fill:st==='Locked'?'#ffb0a4':st==='Decide'||st==='Change'?GOLDT:st==='Won'?'#9dff9a':ICE,lw:3})}
   plateName(a,c);x.globalAlpha=1}
 
  /* ---------- THE FATE OF CROXIAN MASCAR: after Chapter 5, the choice that locks the Wanderer onto 6A and 7A or onto 6B and 7B ---------- */
@@ -527,21 +533,23 @@ function makeCampaign(U){ // U: what the menu lends us
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare('janira')},()=>{});fx('ok');goto('fate',.6)}
  function fateAct(a){if(then)return;const o=FATE_OPT[fsel];
   if(a==='up'||a==='down'||a==='left'||a==='right'){fsel^=1;fsure=-1;fx('move');const q=FATE_OPT[fsel];tell(q.t+'. '+q.s+'. '+q.d)}
-  else if(a==='ok'){if(fsure===fsel)fateGo();else{fsure=fsel;fx('ok');tell(o.t+'? This locks your path until you win Chapter 7'+(fsel?'B':'A')+'. Press Enter again to confirm.')}}
+  else if(a==='ok'){if(fNow()===fsel){fx('back');tell('That is the choice you already made.');return}if(fsure===fsel)fateGo();else{fsure=fsel;fx('ok');tell(o.t+'? '+(fNow()<0?'':'You change your mind. ')+'Your path follows this choice until you change it again. Press Enter again to confirm.')}}
   else if(a==='back'){fx('back');if(fsure>=0)fsure=-1;else openChap()}}
- function fateGo(){const b=fsel?'B':'A';Progress.setBranch(b);Route.b='';chap.wanderer=ROOT.length;fx('start');tell(fsel?'You cut Croxian Mascar down.':'You spare Croxian Mascar.');begin(ROOT.length)}
+ /* the choice already made, while it still holds (-1 if Croxian's fate is open) */
+ const fNow=()=>canChoose()?-1:Progress.branch()==='B'?1:0;
+ function fateGo(){const b=fsel?'B':'A';Progress.setBranch(b);Route.b='';const i=FORK[b].findIndex(k=>!Progress.won(k)),m=ROOT.length+Math.max(0,i);chap.wanderer=m;fx('start');tell(fsel?'You cut Croxian Mascar down.':'You spare Croxian Mascar.');begin(m)}
  function fateHud(a){x.globalAlpha=a;const w=W(),L=34,R=Math.min(w,560),g=x.createLinearGradient(0,0,R,0);g.addColorStop(0,'rgba(2,4,10,.85)');g.addColorStop(.7,'rgba(2,4,10,.5)');g.addColorStop(1,'rgba(2,4,10,0)');x.fillStyle=g;x.fillRect(0,0,R,448);
-  text('CHAPTER 5',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
+  text(fNow()<0?'CHAPTER 5':'CHANGE YOUR CHOICE',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
   text('THE FATE OF CROXIAN MASCAR',L,78,{f:'Nostra',size:touch?21:24,fill:chrome(78,17),lw:6,track:1});rule(L,90,400);
-  para('Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His brother Orion is watching.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
+  para(fNow()<0?'Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His brother Orion is watching.':'You chose to '+FATE[fNow()?'B':'A']+'. You can change your mind: the chapters you have won stay won, and your path follows the new choice.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
   FATE_OPT.forEach((o,i)=>{const[X,Y,bw,bh]=fOptR(i),on=i===fsel,red=i===1;
    plate(X,Y,bw,bh,on?{edge:red?'#ffb0a0':'#e8f6ff',top:red?'rgba(226,50,52,.95)':'rgba(44,120,236,.95)',bot:red?'rgba(110,10,20,.95)':'rgba(12,50,140,.95)'}:red?{edge:'#b4433f',top:'rgba(84,18,24,.9)',bot:'rgba(34,6,12,.92)'}:{});
-   text(fsure===i?'CONFIRM: '+o.t:o.t,X+16,Y+bh/2-1,{f:'Nostra',size:touch?19:17,fill:on?'#fff':red?'#ffb9ae':'#b4c8dc',lw:4,track:.6});
+   if(fNow()===i)text('Your choice',X+bw-14,Y+bh/2-1,{size:touch?14:13,al:'right',fill:GOLDT,lw:3});text(fsure===i?'CONFIRM: '+o.t:o.t,X+16,Y+bh/2-1,{f:'Nostra',size:touch?19:17,fill:on?'#fff':red?'#ffb9ae':'#b4c8dc',lw:4,track:.6});
    text(o.s,X+16,Y+bh/2+(touch?18:16),{size:touch?14:13,fill:on?'#e6f0fa':'#9fb6cc',lw:3})});
   const[,Y,,bh]=fOptR(1),z=touch?16:14;let y=para(FATE_OPT[fsel].d,L,Y+bh+(touch?26:24),410,z*1.25,{size:z,fill:fsel?'#ffc4b8':'#d6ecff',lw:3});
-  para(fsure>=0?(touch?'Tap again':'Press Enter again')+' to confirm. You stay on this path until you win Chapter 7'+(fsure?'B':'A')+'.':'This choice locks your path until you win Chapter 7 of it.',L,y+4,410,z*1.2,{size:z-1,fill:fsure>=0?GOLDT:'#8fa6bc',lw:3});
+  para(fsure>=0?(touch?'Tap again':'Press Enter again')+' to confirm. Your path follows this choice until you change it.':(fNow()<0?'This choice locks your path. You can change it later from the chapter list.':'Choose the other path to change your mind.'),L,y+4,410,z*1.2,{size:z-1,fill:fsure>=0?GOLDT:'#8fa6bc',lw:3});
   x.globalAlpha=1}
- function leave(){st.veil=false;exit()}
+ function leave(){st.veil=false;st.outfit=null;exit()}
 
  /* one bad frame must never stop the game drawing: report it and carry on */
  function frame(dt,n){try{frame1(dt,n)}catch(e){console.error('campaign frame',e);if(!then)want=1}}
@@ -620,7 +628,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(panel==='units'){for(const side of['b','r']){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
  function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
- function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
+ function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else if(X>290&&fPick()&&!fPick().locked&&dressList(fPick().model).length>1)fDress(1);else fGo()}else fHop(h[1]);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
  return{open(){scr='select';row=0;t0=now;fade=1;want=1;then=null;lock=0;enter();tell('Campaign. '+CAMPAIGNS[0].name)},act,frame,hud,move,down,up(){drag=null},
   close(){BT.stop();Sound.fight(0);st.stage=null;st.veil=false;stopVoice();Sound.wind(0);Sound.war(0);war=0;Sound.duck(1);duck=1},
   get fade(){return fade},get canBack(){return scr==='select'||scr==='chap'||scr==='fate'||scr==='brief'||scr==='free'},get staged(){return!!st.stage},get screen(){return scr+(panel?':'+panel:'')},

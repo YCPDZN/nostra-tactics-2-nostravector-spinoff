@@ -329,7 +329,7 @@ function makeBattleRender(K,H){
   const vis=s.actors.filter(a=>seen(a)&&!(a.dead>1.3&&((t*14)|0)%2));
   for(const a of vis)flat(a.x,a.gy+.07,a.z,a.kind?.75:.6,0,0,0,a.dead?.3:.55);H.flush(T.glow,false);
   /* everyone */
-  const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}H.actor(a.model,M,o)};
+  const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}if(a.outfit)o.outfit=a.outfit;H.actor(a.model,M,o)};
   /* the energy sword sits in the right fist, angled forward out of the grip */
   const hilt=(M,bm)=>{const h=bm.hand[1],l=bm.hand[0],g=bm.handR,d0=[g[6]-g[3]*.35,g[7]-g[4]*.35,g[8]-g[5]*.35],X=v=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2],M[1]*v[0]+M[5]*v[1]+M[9]*v[2],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]],b=X(h),d=V3.nrm(X(d0)),c=X(l);return{p:[b[0]+M[12],b[1]+M[13],b[2]+M[14]],d,l:[c[0]+M[12],c[1]+M[13],c[2]+M[14]]}};
   P.use();for(const a of vis){const o=look(a);if(a.wrath&&!a.dead){const k=.9+.4*Math.sin(t*5);o.glow=[k,.08,.04]}if(a.flash>0)o.glow=[a.flash*1.2,a.flash*1.1,a.flash];if(a.frz>0){o.tint=[.55,.8,1.25];o.glow=[.15,.35,.6];o.env=2}body(a,o)}
@@ -378,13 +378,13 @@ function makeBattleRender(K,H){
   gl.enable(gl.DEPTH_TEST);for(const pt of s.ports||[]){const[x,y,w,h]=pt.r,u=pt.a,A=CAST[u.model];if(!A||w<4)continue;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';
    gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.0:.62,v=M4.look([Math.sin(t*.5)*.08,hy+.01,dd],[0,hy-.03,0]),vp=M4.mul(M4.persp(28*Math.PI/180,w/h,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
-   P.use().set({...H.base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});const o=look(u);if(u.model==='trooper')o.tint=o.tint.map(q=>q*1.5);o.em=0;H.actor(u.model,M4.trs(0,0,0,-.1,1),o);
+   P.use().set({...H.base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});const o=look(u);if(u.model==='trooper')o.tint=o.tint.map(q=>q*1.5);o.em=0;if(u.outfit)o.outfit=u.outfit;H.actor(u.model,M4.trs(0,0,0,-.1,1),o);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}}
  /* a title card or cutscene staged on the battlefield itself: who stands where comes from the battle (scene: id, x, z, facing),
     and positions and cameras are measured from its anchor, on the ground there */
  function scene(t,st){const s0=st.stage,F=makeField(s0.set);if(!F)return;const an=F.TR.anchor||[0,0],gy=F.ground(an[0],an[1]),key=(s0.cast||[]).map(c=>c.join()).join('|')+s0.set;
   if(R.sk!==key){R.sk=key;R.cast=(s0.cast||[]).map(([id,x,z,r,o={}])=>{const X=an[0]+x,Z=an[1]+z,y=F.ground(X,Z),tr=id==='trooper';
-   return{model:id,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper']}})}
+   return{model:id,outfit:o.outfit,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper']}})}
   const c=s0.cam,off=v=>[v[0]+an[0],v[1]+gy,v[2]+an[1]],actors=R.cast.filter(a=>!a.men||s0.men>0);
   try{draw1(t,{stage:{scene:1,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx:[],bolts:[],items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
   catch(e){console.error('scene draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
@@ -567,7 +567,7 @@ function makeBattle(U){
    const q={u,side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:mine,
     wait:u.lead||u.you||u.model==='wanderer'?1e9:mine?28+k*22+Math.random()*8:k%2===0?1e9:70+k*35,goal:mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
    const hpO=(220+u.morale*110)*(u.lead?1.5:1);q.mo=clamp(u.morale|0,1,MOR);q.cmd=u.sub||u.name;
-   q.o=u.you?man({kind:2,side:u.side,model:u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead});
+   q.o=u.you?man({kind:2,side:u.side,model:u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead});
    const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
     q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf(u),k),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
@@ -1028,7 +1028,7 @@ function makeBattle(U){
   const y=lerp(200,120,sstep(1.6,2.4,t));x.globalAlpha=k;text(e.win?'VICTORY':'DEFEAT',w/2,y,{f:'Nostra',size:46,al:'center',fill:e.win?chrome(y,32):'#ff8a7a',line:e.win?'#0a3a8c':'#4a0a10',lw:8,track:6});
   x.globalAlpha=sstep(1.6,2.4,t);text(e.why,w/2,y+34,{size:17,al:'center',fill:'#eef5fb',lw:3});
   /* what this victory unlocked, in gold across the top */
-  {const U2=e.unlocks||[];if(U2.length&&t>2.6){const k2=sstep(2.6,3.2,t),sz=U2.length>3?12:15;x.globalAlpha=k2;U2.slice(0,5).forEach((n,i)=>{const yy=(U2.length>3?24:30)+i*(sz+(U2.length>3?4:6));text('CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+n+'!',w/2,yy,{f:'Nostra',size:sz,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6})});x.globalAlpha=1}}
+  {const U2=e.unlocks||[];if(U2.length&&t>2.6){const k2=sstep(2.6,3.2,t),sz=U2.length>3?12:15;x.globalAlpha=k2;U2.slice(0,5).forEach((n,i)=>{const yy=(U2.length>3?24:30)+i*(sz+(U2.length>3?4:6)),msg='CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+n+'!';let z=sz;for(;z>9;z--){x.font=z+'px Nostra';if(x.measureText(msg).width+msg.length*.6<w-40)break}text(msg,w/2,yy,{f:'Nostra',size:z,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6})});x.globalAlpha=1}}
   if(t>2.0){const T=s.t,rows=[['Time',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],['Level',String(s.lvl)]];
    plate(w/2-170,186,340,150);rows.forEach(([a,b],i)=>{text(a,w/2-146,220+i*30,{size:17,fill:'#8fb2d0',lw:3});text(b,w/2+146,220+i*30,{f:'Nostra',size:17,al:'right',fill:'#fff',lw:4})})}
   if(t>2.4)menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.sel;plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(endOpts()[i][0],a+c/2,b+26,{f:'Nostra',size:15,al:'center',fill:on?'#fff':'#b4c8dc',lw:4,track:.5})});x.globalAlpha=1}
