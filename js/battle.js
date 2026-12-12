@@ -329,7 +329,7 @@ function makeBattleRender(K,H){
   const vis=s.actors.filter(a=>seen(a)&&!(a.dead>1.3&&((t*14)|0)%2));
   for(const a of vis)flat(a.x,a.gy+.07,a.z,a.kind?.75:.6,0,0,0,a.dead?.3:.55);H.flush(T.glow,false);
   /* everyone */
-  const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}H.actor(a.model,M,o)};
+  const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}if(a.outfit)o.outfit=a.outfit;H.actor(a.model,M,o)};
   /* the energy sword sits in the right fist, angled forward out of the grip */
   const hilt=(M,bm)=>{const h=bm.hand[1],l=bm.hand[0],g=bm.handR,d0=[g[6]-g[3]*.35,g[7]-g[4]*.35,g[8]-g[5]*.35],X=v=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2],M[1]*v[0]+M[5]*v[1]+M[9]*v[2],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]],b=X(h),d=V3.nrm(X(d0)),c=X(l);return{p:[b[0]+M[12],b[1]+M[13],b[2]+M[14]],d,l:[c[0]+M[12],c[1]+M[13],c[2]+M[14]]}};
   P.use();for(const a of vis){const o=look(a);if(a.wrath&&!a.dead){const k=.9+.4*Math.sin(t*5);o.glow=[k,.08,.04]}if(a.flash>0)o.glow=[a.flash*1.2,a.flash*1.1,a.flash];if(a.frz>0){o.tint=[.55,.8,1.25];o.glow=[.15,.35,.6];o.env=2}body(a,o)}
@@ -378,13 +378,13 @@ function makeBattleRender(K,H){
   gl.enable(gl.DEPTH_TEST);for(const pt of s.ports||[]){const[x,y,w,h]=pt.r,u=pt.a,A=CAST[u.model];if(!A||w<4)continue;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';
    gl.clearColor(...(b?[.03,.08,.20]:[.20,.035,.05]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.0:.62,v=M4.look([Math.sin(t*.5)*.08,hy+.01,dd],[0,hy-.03,0]),vp=M4.mul(M4.persp(28*Math.PI/180,w/h,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
-   P.use().set({...H.base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});const o=look(u);if(u.model==='trooper')o.tint=o.tint.map(q=>q*1.5);o.em=0;H.actor(u.model,M4.trs(0,0,0,-.1,1),o);
+   P.use().set({...H.base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});const o=look(u);if(u.model==='trooper')o.tint=o.tint.map(q=>q*1.5);o.em=0;if(u.outfit)o.outfit=u.outfit;H.actor(u.model,M4.trs(0,0,0,-.1,1),o);
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}}
  /* a title card or cutscene staged on the battlefield itself: who stands where comes from the battle (scene: id, x, z, facing),
     and positions and cameras are measured from its anchor, on the ground there */
  function scene(t,st){const s0=st.stage,F=makeField(s0.set);if(!F)return;const an=F.TR.anchor||[0,0],gy=F.ground(an[0],an[1]),key=(s0.cast||[]).map(c=>c.join()).join('|')+s0.set;
   if(R.sk!==key){R.sk=key;R.cast=(s0.cast||[]).map(([id,x,z,r,o={}])=>{const X=an[0]+x,Z=an[1]+z,y=F.ground(X,Z),tr=id==='trooper';
-   return{model:id,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper']}})}
+   return{model:id,outfit:o.outfit,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper']}})}
   const c=s0.cam,off=v=>[v[0]+an[0],v[1]+gy,v[2]+an[1]],actors=R.cast.filter(a=>!a.men||s0.men>0);
   try{draw1(t,{stage:{scene:1,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx:[],bolts:[],items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
   catch(e){console.error('scene draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
@@ -567,7 +567,7 @@ function makeBattle(U){
    const q={u,side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:mine,
     wait:u.lead||u.you||u.model==='wanderer'?1e9:mine?28+k*22+Math.random()*8:k%2===0?1e9:70+k*35,goal:mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
    const hpO=(220+u.morale*110)*(u.lead?1.5:1);q.mo=clamp(u.morale|0,1,MOR);q.cmd=u.sub||u.name;
-   q.o=u.you?man({kind:2,side:u.side,model:u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead});
+   q.o=u.you?man({kind:2,side:u.side,model:u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead});
    const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
     q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf(u),k),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
@@ -590,17 +590,19 @@ function makeBattle(U){
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
   /* who has to get where */
   s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:W0.you?0:150}}
-  /* a warlord the player must not fight: three times the strength, wrapped in a red aura (B.wrath) */
+  /* a warlord the player must not fight: B.wrath.might times the strength, wrapped in a red aura (B.wrath) */
   if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */
   s.intro=3.2;const lead=s.squads.find(q=>q.side==='r'&&q.u.lead).o,mine=s.p;
   if(bkey==='ross'){say(lead,'Garrison, to the bridges! Nobody crosses the crevasse tonight.');say(s.squads.find(q=>q.u.name==='Silas Brennan').o,'The ice bridges are the only way north, General. Lead and we follow.');say(mine,'Then follow me. We break Pike before that ferry sails.')}
   else if(bkey==='rossW'){say(s.squads.find(q=>q.u.name==='Rowan Pike').o,'Stay close to us! We will open the road to the pier.');say(lead,'Find the wanderer. I want them alive.');say(mine,'The ferry is at the end of that pier. I am getting on it.')}
-  if(B.wrath&&s.actors.some(a=>a.wrath))note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},' is far too strong to fight. Do not face him. Get to the ferry!');
-  else if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
-  else{if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
+  const wr=B.wrath&&s.actors.some(a=>a.wrath);
+  if(B.open&&!B.free){/* a campaign battle opens with its own lines; 'you' is whoever you are playing */for(const[n,l]of B.open){const a=n==='you'?mine:(s.squads.find(q=>q.o&&q.o.name===n)||{}).o;if(a)say(a,l)}}
+  else if(!wr){if((B.set||'ross')==='ross')say(lead,lead.army==='fed'?'Garrison, hold the bridges! Nobody crosses tonight.':'Hold the pier. Nobody reaches that ferry.');
    const g=GREET[mine.model]&&GREET[mine.model][mine.army],boss=g&&s.squads.find(q=>q.side===mine.side&&q.o&&q.o.name===g[0]);if(boss&&boss.o!==mine)say(boss.o,g[1]);
    say(mine,dl('open')||((mine.style===STYLE.frost||mine.style===STYLE.blackice)?'Eris keeps its oaths. Let us begin.':mine.model==='hak'?'Then let us see who listens.':'All units, with me!'))}
+  /* then the warning about the warlord, after the first words */
+  if(wr)note({t:'WARNING: ',c:'r'},{t:B.wrath.name,c:'r'},B.wrath.warn||' is far too strong to fight. Do not face him. Get to the ferry!');
   note(touch?'Left thumb moves. ATTACK, CHARGE and LATENT are on the right.':'Move with WASD or the arrows. J attacks, K charges.');if(!touch)note('When the yellow gauge fills, L unleashes your Latent Power. Esc pauses.');
   tell(b.name+'. Battle start.');return s}
 
@@ -796,7 +798,7 @@ function makeBattle(U){
  function rules(dt){const F=s.F,p=s.p;
   s.clock-=dt;for(const[m,txt]of[[600,'10 minutes'],[300,'5 minutes'],[60,'1 minute']])if(s.clock<m&&!s.warn[m]){s.warn[m]=1;note({t:B.clockName.replace(/ in$/,''),c:'r'},' in '+txt+'!')}
   if(s.clock<=0){s.clock=0;finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
-  {const w=s.actors.find(a=>a.wrath&&!a.dead);if(w&&!s.p.dead&&w.side!==s.p.side&&dist(w,s.p)<20&&s.t>(s.wrathT||0)){s.wrathT=s.t+25;note({t:'WARNING: ',c:'r'},{t:w.name,c:'r'},' will wreck you. Do not fight him. Get away!');sfx('meet')}}
+  {const w=s.actors.find(a=>a.wrath&&!a.dead);if(w&&!s.p.dead&&w.side!==s.p.side&&dist(w,s.p)<20&&s.t>(s.wrathT||0)){s.wrathT=s.t+25;note({t:'WARNING: ',c:'r'},{t:w.name,c:'r'},(B.wrath&&B.wrath.near)||' will wreck you. Do not fight him. Get away!');sfx('meet')}}
   if(s.runner){const a=s.runner.a,g=F.TR.goal;if(!a.dead&&Math.hypot(a.x-g[0],a.z-g[1])<3.5){if(s.runner.lose)finish(false,B.goalLose||'The wanderer reached the ferry.');else finish(true,s.runner.you?(B.goalWin||'You made it aboard. The ferry casts off into the dark.'):(B.goalWinOther||'The wanderer made it aboard. The ferry casts off into the dark.'))}
    if(s.runner.lose&&!a.dead&&!s.said.near&&Math.hypot(a.x-g[0],a.z-g[1])<70){s.said.near=1;const m=s.squads.find(q=>q.side===p.side&&!q.u.you&&q.o&&!q.o.dead);if(m&&!B.goalWord)say(m.o,'General! The wanderer is nearly at the pier!')}}
   /* morale news */
@@ -950,7 +952,7 @@ function makeBattle(U){
   const q=x.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);q.addColorStop(0,'#ffb070');q.addColorStop(.45,'#b8501c');q.addColorStop(1,'#3a1206');x.fillStyle=q;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#1a0602';x.stroke();
   const n=String(s.ko),sz=n.length>3?r*.82:n.length>2?r*1.0:r*1.25;text(n,cx-r*.2,cy+sz*.36,{f:'Nostra',size:sz,al:'center',fill:'#ffffff',line:'#30303a',lw:5});
   text('K.O.COUNT',cx+r*.4,cy+r+(touch?14:12),{f:'HerosIt',size:touch?13:16,al:'right',fill:'#7dff5a',line:'#06300c',lw:4})}
- function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>5)s.band.splice(0,s.band.length-5);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
+ function bandHud(){const w=W(),Y=300,h=36;if(s.band.length>6)s.band.splice(0,s.band.length-6);if(!s.cur&&s.band.length){s.cur=s.band.shift();s.cur.t0=now;if(s.cur.voice)Sound.say(s.cur.voice.src)}if(!s.cur)return;const c=s.cur,dur=c.voice?Math.max(3.6,c.voice.d+.35):c.who?3.6:2.6,life=now-c.t0;if(life>dur&&(s.band.length||life>dur+.4)){s.cur=null;return}
   /* the end screen covers this strip: the band fades out as it comes up, and the voice plays on underneath */
   const a=Math.min(1,life*6)*Math.min(1,(dur+.4-life)*4)*(s.end?1-sstep(.3,1.1,s.end.t):1);if(a<=0)return;x.globalAlpha=a;x.fillStyle='rgba(30,34,44,.62)';x.fillRect(0,Y,w,h);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,Y,w,1);
   const L=c.who?76:0,room=w-L-24;let z=19,tw=0;for(;z>=12;z--){x.font=z+'px Heros';tw=c.parts.reduce((n,p)=>n+x.measureText(p.t).width,0);if(tw<=room)break}let X=c.who?L+8:Math.max(12,w/2-tw/2);
@@ -1026,7 +1028,7 @@ function makeBattle(U){
   const y=lerp(200,120,sstep(1.6,2.4,t));x.globalAlpha=k;text(e.win?'VICTORY':'DEFEAT',w/2,y,{f:'Nostra',size:46,al:'center',fill:e.win?chrome(y,32):'#ff8a7a',line:e.win?'#0a3a8c':'#4a0a10',lw:8,track:6});
   x.globalAlpha=sstep(1.6,2.4,t);text(e.why,w/2,y+34,{size:17,al:'center',fill:'#eef5fb',lw:3});
   /* what this victory unlocked, in gold across the top */
-  {const U2=e.unlocks||[];if(U2.length&&t>2.6){const k2=sstep(2.6,3.2,t),sz=U2.length>3?12:15;x.globalAlpha=k2;U2.slice(0,5).forEach((n,i)=>{const yy=(U2.length>3?24:30)+i*(sz+(U2.length>3?4:6));text('CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+n+'!',w/2,yy,{f:'Nostra',size:sz,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6})});x.globalAlpha=1}}
+  {const U2=e.unlocks||[];if(U2.length&&t>2.6){const k2=sstep(2.6,3.2,t),sz=U2.length>3?12:15;x.globalAlpha=k2;U2.slice(0,5).forEach((n,i)=>{const yy=(U2.length>3?24:30)+i*(sz+(U2.length>3?4:6)),msg='CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+n+'!';let z=sz;for(;z>9;z--){x.font=z+'px Nostra';if(x.measureText(msg).width+msg.length*.6<w-40)break}text(msg,w/2,yy,{f:'Nostra',size:z,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6})});x.globalAlpha=1}}
   if(t>2.0){const T=s.t,rows=[['Time',`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"`],['K.O. count',String(s.ko)],['Officers defeated',String(s.kills)],['Level',String(s.lvl)]];
    plate(w/2-170,186,340,150);rows.forEach(([a,b],i)=>{text(a,w/2-146,220+i*30,{size:17,fill:'#8fb2d0',lw:3});text(b,w/2+146,220+i*30,{f:'Nostra',size:17,al:'right',fill:'#fff',lw:4})})}
   if(t>2.4)menuRects().forEach(([a,b,c,d],i)=>{const on=i===s.sel;plate(a,b,c,d,on?{edge:'#e8f6ff',top:'rgba(44,120,236,.95)',bot:'rgba(12,50,140,.95)'}:{});text(endOpts()[i][0],a+c/2,b+26,{f:'Nostra',size:15,al:'center',fill:on?'#fff':'#b4c8dc',lw:4,track:.5})});x.globalAlpha=1}
