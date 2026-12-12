@@ -8,10 +8,19 @@ const FIELD_SC=150,FIELD_N=300;
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
  'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
- /* Hak's own guard keep their title when they serve under him */
- 'Kiv Chompjak':['trooper','Chompy Guard'],'Zhar Chompjak':['trooper','Chompy Guard'],'Ulma Chompjak':['trooper','Chompy Guard']};
-/* every model a battle will need: its units, and the named officers under them */
-const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper'])];
+ /* Hak's own guard keep their title, and their own bodies, when they serve under him */
+ 'Kiv Chompjak':['chompy','Chompy Guard'],'Zhar Chompjak':['chompy','Chompy Guard'],'Ulma Chompjak':['chompy','Chompy Guard']};
+/* every commander's men are their own people: Chompy under the Chompjaks, Erisians under the house of Erisconos,
+   Grek under the Grek, humans under everyone else. The races' soldiers are the Ad-Nostra race models; a third wear the women's sculpt */
+const RACE_OF={hak:'chompy',vishara:'erisian',nyrexia:'erisian',alexia:'erisian',chompy:'chompy',chompyf:'chompy',erisian:'erisian',erisianf:'erisian',grek:'grek',grekf:'grek'};
+const RACE_MEN={chompy:['chompy','chompyf'],erisian:['erisian','erisianf'],grek:['grek','grekf']},RACE_NAME={chompy:'Chompy',erisian:'Erisian',grek:'Grek'};
+const raceOf=u=>u&&(u.race||RACE_OF[u.model])||'human',menModel=(race,k)=>RACE_MEN[race]?RACE_MEN[race][k%3===1?1:0]:'trooper';
+/* the rank and file, human or not: they fall in silence, stop no battle for a scene and are not playable */
+const GENERIC=new Set(['trooper',...Object.values(RACE_MEN).flat()]),generic=m=>GENERIC.has(m);
+const officerRace=n=>OFFICER_MODEL[n]?raceOf({model:OFFICER_MODEL[n][0]}):'human';
+/* every model a battle will need: its units, the named officers under them, and each side's soldiers */
+const battleModels=units=>[...new Set([...units.map(u=>u.model),...units.flatMap(u=>(u.officers||[]).map(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]).filter(Boolean)),'trooper',
+ ...units.flatMap(u=>[raceOf(u),...(u.officers||[]).map(officerRace)]).flatMap(r=>RACE_MEN[r]||[])])];
 
 /* ---------- the Ross Sea at full size ---------- */
 ROSS.pier={x0:43.4,x1:46.6,z0:-99.5,z1:-69,at:[45,-83]};  /* the pier's deck, in metres; its height is the terminal's */
@@ -295,7 +304,7 @@ function makeBattleRender(K,H){
   const sy=-.9;R.sea=G.mesh((o=>{Build.quad(o,[-400,sy,-45],[400,sy,-45],[400,sy,-420],[-400,sy,-420]);return o})([]));
   R.pylon=G.mesh((o=>{Build.plaque(o,0,.2,0,2.6,.4,2.6,.08);Build.plaque(o,0,1.6,0,.7,3,.7,.06);Build.plaque(o,0,3.2,0,1.5,.3,1.5,.06);for(const a of[-1,1])Build.plaque(o,a*.9,1.2,0,.18,2.2,.18,.03);return o})([]))}
  const TI=[.30,.42,.62],FED=[.80,.34,.28];
- function look(a){const of=a.kind===1;if(a.model!=='trooper')return a.model==='wanderer'?{tint:[.66,.72,.82],env:.4}:{up:[.02,.05,.07]};const t=a.army==='fed'?FED:TI;return{tint:of?t.map((v,i)=>v*1.3+(i<2?.06:0)):t,em:of?.8:0,env:of?1.4:1}}
+ function look(a){const of=a.kind===1;if(RACE_OF[a.model]&&generic(a.model))return{tint:a.side==='b'?[.9,.96,1.1]:[1.12,.9,.86],env:.5,em:0};if(a.model!=='trooper')return a.model==='wanderer'?{tint:[.66,.72,.82],env:.4}:{up:[.02,.05,.07]};const t=a.army==='fed'?FED:TI;return{tint:of?t.map((v,i)=>v*1.3+(i<2?.06:0)):t,em:of?.8:0,env:of?1.4:1}}
  function draw(t,st){try{draw1(t,st)}catch(e){console.error('battle draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
  function draw1(t,st){const s=st.stage,F=s.F,c=s.cam;prep(F);H.begin(c.e,c.l,c.f);const VP=H.VP(),q=H.q,push=H.push;
   const yaw=Math.atan2(c.l[0]-c.e[0],c.e[2]-c.l[2]),far=M4.pt(VP,[c.e[0]+Math.sin(yaw)*400,c.e[1],c.e[2]-Math.cos(yaw)*400]),hz=far[1]/far[3]*.5+.5;
@@ -559,7 +568,7 @@ function makeBattle(U){
    q.o=u.you?man({kind:2,side:u.side,model:u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:u.morale}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:u.morale,lead:u.lead});
    const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
-    q.men.push(man({side:u.side,army:u.army,x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
+    q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf(u),k),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
    s.squads.push(q)});
   /* each unit's named officers take the field round their commander, with a few men each; a name that is already a unit is not doubled */
   const onField=new Set(b.units.map(u=>u.name));
@@ -569,7 +578,7 @@ function makeBattle(U){
     const q={u:{name,rank,side:u.side,army:u.army,morale:st,troops:.4,officers:[]},side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:P.hunt,
      wait:u.you?24+k*12+Math.random()*6:P.wait<1e8?P.wait+3+k*2:1e9,goal:P.goal};
     const hp=(om?320:160)+st*60;q.o=man({kind:1,side:u.side,model,army:u.army,name,rank,x:hx,z:hz,yaw:face,ry:face,hp,max:hp,sq:q,spd:3.9,stars:st,sub:1});
-    for(let j=0;j<4;j++){const aa=j/4*6.2832,ox=Math.sin(aa)*2.2,oz=Math.cos(aa)*2.2,[mx,mz]=F.free(hx+ox,hz+oz);q.men.push(man({side:u.side,army:u.army,x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:j===3,spd:4.5+Math.random()*.4}))}
+    for(let j=0;j<4;j++){const aa=j/4*6.2832,ox=Math.sin(aa)*2.2,oz=Math.cos(aa)*2.2,[mx,mz]=F.free(hx+ox,hz+oz);q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf({model}),j),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:j===3,spd:4.5+Math.random()*.4}))}
     s.squads.push(q);k++}}
   for(const a of s.actors)a.style=styleOf(a.model);
   s.p=s.squads.find(q=>q.u.you).o;Object.assign(s.p,{trail:[],act:null,queue:0,atkK:g.Attack,R:1.6+2.2*g.Reach,dmg:12+48*g.Attack,run:5.6+3*g.Speed,dur:.46-.22*g.Speed,def:1.35-g.Defence});s.camYaw=s.p.yaw;
@@ -621,7 +630,7 @@ function makeBattle(U){
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
   if(v.kind===1){const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
-   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(v.model!=='trooper'||v.name==='Rowan Pike'){const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
+   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    for(const m of v.sq.men)if(!m.dead)m.rout=1;
@@ -789,7 +798,7 @@ function makeBattle(U){
   /* meeting an enemy officer for the first time: a short scene */
   if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
- const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>a.model!=='trooper'||SCENE_ALSO.has(a.name);
+ const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>!generic(a.model)||SCENE_ALSO.has(a.name);
  function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;s.meet={a,t:0,title,line:(B.meet&&B.meet[a.name])||MEET[a.name]||'You have come a long way to die here.',d:3.6};tell(title+'. '+s.meet.line);sfx('meet');
   /* a recorded encounter line plays in the officer's own voice, and the moment lasts as long as the line */const vo=voiceOf(a,s.meet.line);if(vo){Sound.say(vo.src);s.meet.d=Math.max(3.6,vo.d+.35)}}
  function finish(win,why){if(s.end)return;{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};
@@ -915,7 +924,7 @@ function makeBattle(U){
   const lx=X+12,ly=Y+sz-6;x.beginPath();x.arc(lx,ly,14,0,7);const q=x.createRadialGradient(lx-4,ly-4,2,lx,ly,14);q.addColorStop(0,'#4a5a70');q.addColorStop(1,'#0c1220');x.fillStyle=q;x.fill();x.lineWidth=2.5;x.strokeStyle='#c9a45a';x.stroke();text(String(s.lvl),lx,ly+6,{f:'Nostra',size:16,al:'center',fill:'#fff',lw:3})}
  function targetHud(){const a=s.target,X=14,Y=touch?84:12,sz=58,k=Math.min(1,s.targetT*2);x.globalAlpha=k;face2(X,Y,sz,a,a.side==='b'?RIM.b:RIM.r);
   const nx=X+sz+4,g=x.createLinearGradient(nx,0,nx+290,0);g.addColorStop(0,'rgba(220,232,246,.8)');g.addColorStop(.75,'rgba(220,232,246,.45)');g.addColorStop(1,'rgba(220,232,246,0)');x.fillStyle=g;x.fillRect(nx,Y+16,290,40);
-  barH(nx+8,Y+5,220,8,a.hp/a.max,'#ff7a6a','#a8141c');const nmT=a.kind===1?a.name:(a.army==='fed'?'Federation':'Imperial')+(a.gun?' Gunner':' Trooper');
+  barH(nx+8,Y+5,220,8,a.hp/a.max,'#ff7a6a','#a8141c');const nmT=a.kind===1?a.name:(RACE_NAME[RACE_OF[a.model]]||(a.army==='fed'?'Federation':'Imperial'))+(a.gun?' Gunner':' Trooper');
   text(nmT,nx+14,Y+34,{f:'HerosIt',size:17,fill:'#5c1a3a',lw:0,sh:false});text(a.kind===1?a.rank:'Private',nx+14,Y+52,{f:'HerosIt',size:15,fill:'#5c1a3a',lw:0,sh:false});
   const n=a.kind===1?Math.min(5,Math.ceil(a.stars/1.6)):1;for(let i=0;i<n;i++)star(nx+190+(i%3)*11,Y+28+(i/3|0)*10,5.5,GOLD);x.globalAlpha=1}
  function koHud(){const w=W(),cx=w-50,cy=touch?224:394,r=touch?24:30;
