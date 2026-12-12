@@ -70,7 +70,7 @@ async function boot(){
  /* codex: the highlighted entry is beamed onto the war table */
  let want='thomas';
  function beam(w){want=w;if(st.who===w)return;if(!S.def(w)){S.load(w).then(()=>{if(want===w)beam(w)},()=>{});return}st.who=w;st.swap=calm?0:1;st.turn=calm?0:6.0}
- function pickRow(i){if(i===row)return;row=i;Sound.fx('move');if(CODEX[i])beam(CODEX[i].who);tell(CODEX[i]?CODEX[i].name+'. '+CODEX[i].rank:'Back')}
+ function pickRow(i,hov){if(i===row)return;row=i;if(!hov)cFit(1);Sound.fx('move');if(CODEX[i])beam(CODEX[i].who);tell(CODEX[i]?CODEX[i].name+'. '+CODEX[i].rank:'Back')}
  function read(i,fx){Sound.fx(fx);page=i;pageT=now;if(mode!=='entry')go('entry');const e=CODEX[row],p=e.pages[i];tell(e.name+', page '+(i+1)+' of '+e.pages.length+'. '+p.h+'. '+(p.p||[...p.facts.map(f=>f.join(': ')),p.q]).join(' '))}
  const KEYS={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Enter:'ok',Space:'ok',KeyZ:'ok',NumpadEnter:'ok',Escape:'back',Backspace:'back',KeyX:'back',KeyQ:'rotl',KeyE:'rotr'};
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=KEYS[e.code];if(!a)return;e.preventDefault();if(e.repeat&&(a==='ok'||a==='back'))return;act(a)});
@@ -78,7 +78,12 @@ async function boot(){
  const pos=e=>{const r=tv.getBoundingClientRect();return rot?[(e.clientY-r.top)/r.height*W,(r.right-e.clientX)/r.width*LINES]:[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*LINES]};
  function hitBanner(X,Y){let best=-1,d=1e9;BANNERS.forEach((b,i)=>{const p=S.bannerPos(b,st,i),a=S.project([p.x,p.y+1.6*p.s,p.z]),c=S.project([p.x,p.y+.35*p.s,p.z]),w=S.project([p.x+.42*p.s,p.y+1*p.s,p.z])[0]-a[0]+(touch?14:0);if(X>a[0]-w&&X<a[0]+w&&Y>a[1]-14&&Y<c[1]+8&&Math.abs(X-a[0])<d){d=Math.abs(X-a[0]);best=i}});return best}
  const rS=touch?60:42,cS=touch?42:30,rowY=i=>138+i*rS,sX=180,sP=touch?18:14;
- const cY=i=>(touch?126:120)+i*cS,hitName=(X,Y)=>{if(X<24||X>(touch?400:372))return-1;const i=Math.round((Y-cY(0))/cS);return i>=0&&i<CODEX.length+!touch?i:-1};
+ /* the Codex list scrolls: only cVis names show at once */
+ let cTop=0;const cVis=touch?7:8,cN=()=>CODEX.length+!touch,cMax=()=>Math.max(0,cN()-cVis);
+ const cY=i=>(touch?126:120)+(i-cTop)*cS,hitName=(X,Y)=>{if(X<24||X>(touch?400:372))return-1;const i=Math.round((Y-cY(cTop))/cS)+cTop;return i>=cTop&&i<cTop+cVis&&i<cN()?i:-1};
+ const cFit=m=>{const n=cN();if(row-m<cTop)cTop=row-m;if(row+m>=cTop+cVis)cTop=row+m-cVis+1;cTop=clamp(cTop,0,cMax())};
+ const cArrowY=s=>s<0?cY(cTop)-cS*.62:cY(cTop+cVis)-cS*.42,hitArrow=(X,Y)=>{if(X<24||X>(touch?400:372))return 0;for(const s of[-1,1])if(Math.abs(Y-cArrowY(s))<(touch?16:10)&&(s<0?cTop>0:cTop<cMax()))return s;return 0};
+ const cScroll=d=>{const t=clamp(cTop+d,0,cMax());if(t===cTop)return;cTop=t;Sound.fx('move');if(row<cN()&&(row<cTop||row>=cTop+cVis)){row=clamp(row,cTop,cTop+cVis-1);if(CODEX[row])beam(CODEX[row].who)}};
  const hitRow=(X,Y,n=OPTS.length)=>{if(X<16||X>(touch?470:372))return-1;const i=Math.round((Y-rowY(0))/rS);return i>=0&&i<n&&Math.abs(Y-rowY(i))<rS*.48?i:-1};
  /* touch: a Back button, and page buttons beside it */
  const inR=(X,Y,r,m=6)=>X>=r[0]-m&&X<=r[0]+r[2]+m&&Y>=r[1]-m&&Y<=r[1]+r[3]+m;
@@ -87,16 +92,17 @@ async function boot(){
  const hitPager=(X,Y)=>touch?(inR(X,Y,pageR(-1))?'left':inR(X,Y,pageR(1))?'right':''):Y<384||Y>424?'':X>24&&X<150?'back':X>=206&&X<290?'left':X>=310&&X<394?'right':'';
  let hover=false,slide=null,swipe=null;
  const setSlide=X=>{const o=slide,n=clamp(Math.round((X-34-sX)/sP),0,o.max);if(n!==cfg[o.k])change(o,n-cfg[o.k])};
- tv.addEventListener('pointermove',e=>{if(slide)setSlide(pos(e)[0]);if(mode==='camp'){const[X,Y]=pos(e);tv.style.cursor=C.move(X,Y,e);return}if(e.pointerType==='touch'||now<lock)return;const[X,Y]=pos(e);hover=false;if(mode==='menu'){const i=hitBanner(X,Y);if(i>=0){hover=true;select(i)}}else if(mode==='options'){const i=hitRow(X,Y);if(i>=0){hover=true;if(i!==opt){opt=i;Sound.fx('move')}}}else if(mode==='codex'){const i=hitName(X,Y);if(i>=0){hover=true;pickRow(i)}}else if(mode==='entry')hover=!!hitPager(X,Y);else if(mode!=='title')hover=Y>rowY(4)-20&&X<372;tv.style.cursor=hover||mode==='title'?'pointer':'default'});
+ tv.addEventListener('pointermove',e=>{if(slide)setSlide(pos(e)[0]);if(mode==='camp'){const[X,Y]=pos(e);tv.style.cursor=C.move(X,Y,e);return}if(e.pointerType==='touch'||now<lock)return;const[X,Y]=pos(e);hover=false;if(mode==='menu'){const i=hitBanner(X,Y);if(i>=0){hover=true;select(i)}}else if(mode==='options'){const i=hitRow(X,Y);if(i>=0){hover=true;if(i!==opt){opt=i;Sound.fx('move')}}}else if(mode==='codex'){const i=hitName(X,Y);if(i>=0){hover=true;pickRow(i,1)}else if(hitArrow(X,Y))hover=true}else if(mode==='entry')hover=!!hitPager(X,Y);else if(mode!=='title')hover=Y>rowY(4)-20&&X<372;tv.style.cursor=hover||mode==='title'?'pointer':'default'});
  tv.addEventListener('pointerdown',e=>{if(e.button)return;tv.focus({preventScroll:true});if(now<lock)return;const[X,Y]=pos(e);hint.hidden=true;swipe=null;
   if(hasBack()&&inR(X,Y,backR())){pressT=now;act('back');return}
   if(mode==='camp'){wake();C.down(X,Y,e.pointerType==='touch')}
   else if(mode==='title')act('ok');
   else if(mode==='menu'){const i=hitBanner(X,Y);if(i<0)return;cur=i;act('ok')}
   else if(mode==='options'){const i=hitRow(X,Y);if(i<0)return;opt=i;const o=OPTS[i];if(o.k==='back')act('ok');else if(touch&&o.max){wake();slide=o;setSlide(X)}else{wake();change(o,X<(o.list?34+(touch?268:252):214+cfg[o.k]*14)?-1:1)}}
-  else if(mode==='codex'){const i=hitName(X,Y);if(i<0)return;pickRow(i);act('ok')}
+  else if(mode==='codex'){const s=hitArrow(X,Y);if(s){cScroll(s*(cVis-2));return}const i=hitName(X,Y);if(i<0)return;pickRow(i,1);act('ok')}
   else if(mode==='entry'){const h=hitPager(X,Y);if(h)act(h);else if(touch)swipe=X}
   else if(!touch&&Y>rowY(4)-20)act('back')});
+ tv.addEventListener('wheel',e=>{if(mode!=='codex')return;e.preventDefault();cScroll(Math.sign(e.deltaY))},{passive:false});
  const lift=e=>{slide=null;if(swipe!==null&&mode==='entry'&&e.type==='pointerup'){const d=pos(e)[0]-swipe;if(Math.abs(d)>46)act(d<0?'right':'left')}swipe=null;C.up()};
  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
  /* phones only start sound, and full screen, when a tap ends */
@@ -151,7 +157,8 @@ async function boot(){
  const plateName=(a,d)=>{const y=touch?352:392;text(d.name,W-22-(1-a)*-40,y,{f:'Nostra',size:big?20:17,al:'right',fill:chrome(y,big?15:13),lw:5,track:.6});text(d.rank,W-22-(1-a)*-40,y+(big?22:19),{size:15,al:'right',fill:'#d5e4f0'})};
  function codexHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,e=CODEX[row];
   if(mode==='codex'){text('CODEX',L,72,{f:'Nostra',size:36,fill:chrome(72,26),lw:6,track:2});rule(L,86,330);
-   [...CODEX.map(c=>c.name),...(touch?[]:['Back'])].forEach((n,i)=>{const y=cY(i),on=i===row;if(on)bar(L,y,352,touch?19:14);text(n,L+4,y+6,i<CODEX.length?{f:'Nostra',size:touch?19:16,fill:on?'#ffffff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#ffffff':'#b4c4d4'})});
+   [...CODEX.map(c=>c.name),...(touch?[]:['Back'])].forEach((n,i)=>{if(i<cTop||i>=cTop+cVis)return;const y=cY(i),on=i===row;if(on)bar(L,y,352,touch?19:14);text(n,L+4,y+6,i<CODEX.length?{f:'Nostra',size:touch?19:16,fill:on?'#ffffff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#ffffff':'#b4c4d4'})});
+   for(const s of[-1,1]){if(s<0?cTop<=0:cTop>=cMax())continue;const Y=cArrowY(s),C=L+176,k=touch?9:6;x.fillStyle='#bfe6ff';x.beginPath();x.moveTo(C,Y+s*k);x.lineTo(C-k*1.6,Y-s*k);x.lineTo(C+k*1.6,Y-s*k);x.fill()}
    if(e){if(!touch)para(e.brief,L+4,384,330,20,{size:16,fill:'#d5e4f0',lw:3});plateName(a,e);if(st.who!==e.who)text('Receiving hologram',W-22,touch?328:372,{size:14,al:'right',fill:'#7cc6ff',lw:3})}x.globalAlpha=1;return}
   const p=e.pages[page],k=sstep(0,.2,now-pageT);
   text(e.name,L,58,{f:'Nostra',size:24,fill:chrome(58,17),lw:5,track:1});text(e.rank,L,80,{size:15,fill:'#9fc4e4',lw:3});rule(L,90,340);
@@ -171,13 +178,13 @@ async function boot(){
   plateName(a,HERO);
   x.globalAlpha=1}
 
- const C=makeCampaign({pos,x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,cfg,cY,cS,exit:toMenu,W:()=>W,big:()=>big});
+ const C=makeCampaign({pos,x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,cfg,cY:i=>(touch?126:120)+i*cS,cS,exit:toMenu,W:()=>W,big:()=>big});
 
  /* --- loop --- */
  let last=performance.now(),tile=4,due=0;const T0=last;
  const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
  function frame(ms){requestAnimationFrame(frame);if(touch){if(ms<due)return;due=ms+12}const dt=Math.min(.05,(ms-last)/1000);last=ms;now=(ms-T0)/1000;pads();
-  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'||id==='free'?'camp':'sub');if(id==='campaign')C.open();if(id==='free')C.openFree();if(id==='codex'){if(touch)fetchCast();row=0;beam(CODEX[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CODEX[0].name:''))}
+  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'||id==='free'?'camp':'sub');if(id==='campaign')C.open();if(id==='free')C.openFree();if(id==='codex'){if(touch)fetchCast();row=0;cTop=0;beam(CODEX[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CODEX[0].name:''))}
   const inMenu=mode==='menu',sub=!inMenu&&mode!=='title',conf=pending!==null;
   if(cur!==lastCur){lastCur=cur;descT=now;lockK=0}
   for(let i=0;i<4;i++){const on=inMenu&&i===cur&&now-modeT>.5;st.sel[i]=ease(st.sel[i],on?1:0,9,dt);const want=inMenu&&!(conf&&i!==cur)&&now-modeT>.12+i*.09;st.rise[i]=ease(st.rise[i],want?1:0,want?6:7,dt);st.spin[i]=ease(st.spin[i],on?Math.PI:0,8,dt);st.hit[i]*=Math.exp(-3*dt)}

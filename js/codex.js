@@ -93,6 +93,32 @@ const CODEX=[
   'He sent them to Dover, to Normandy and to Kaliningrad. He never once went himself. When the war ended at Harbin, the men he had sent came home heroes, and he stayed where he had always been.']},
  {h:'FEDERATION COMMAND',p:['When Earth and its colonies joined into the Human Federation of Sol, British Command was folded into Federation Command, and Josiah came with it. Darius Ancin kept him on: nobody knew the old armies better.',
   'In 2125 Thomas Hawthorne took Terra Imperia out of the Federation. Josiah has given Hawthorne orders before. He means to give him one more.']}]},
+{who:'josiah2',name:'JOSIAH WILLIAMS II',rank:'Son of British Command',
+ brief:'His father gave the orders. He means to finish the war they started.',
+ pages:[
+ {h:'PROFILE',facts:[['Father','Josiah Williams I'],['Grandfather','Gareth Williams'],['Weapon','His father\u2019s service rifle'],['Wears','A hooded cape'],['Alignment','Lawful Good'],['Enemy','Thomas Hawthorne']],
+  q:'My father gave orders. I carry them out.'},
+ {h:'THE LAST WILLIAMS',p:['Josiah Williams II comes from a long line of men who ran things from behind a desk. His great-grandfather was a Cabinet Secretary, his grandfather another, and his father led British Command through the Third World War.',
+  'He is the first of them to carry a rifle himself.']},
+ {h:'NEW LONDON',p:['When Terra Imperia occupied Earth in 2125, Josiah Williams I died in New London. His son was not there to stop it.',
+  'Since then he has dreamed of a figure he calls the Prime Secretary, who tells him to gather allies for the next war. He has started with the one in front of him: Thomas Hawthorne.']}]},
+{who:'khazglar',name:'KHAZGLAR',rank:'Craftsman of Olympus Mons',
+ brief:'An old craftsman who lives above the clouds, and listens to engines.',
+ pages:[
+ {h:'PROFILE',facts:[['Home','A hut at the summit of Olympus Mons, Mars'],['Trade','Ships, engines and anything else that is broken'],['Weapon','A craftsman\u2019s hammer'],['Companion','Charon'],['Alignment','Neutral Good']],
+  q:'I would rather help you build something dependable than watch you chase a promise that fails halfway home.'},
+ {h:'ABOVE THE CLOUDS',p:['Khazglar lives alone at the top of Olympus Mons, the tallest mountain in Sol. Most travellers see the height, hear the wind and turn back before they find his door.',
+  'He says the mountain gives a craftsman something the settlements never could: quiet enough to hear what a damaged engine is trying to say.']},
+ {h:'THE HAMMER',p:['He will clean your ship, fix your drive and tell you exactly what you did wrong to it. He does not like to fight.',
+  'When Terra Imperia landed on his mountain, he found out he was very good at it.']}]},
+{who:'charon',name:'CHARON',rank:'Keeper of Charon Station',
+ brief:'A maintenance robot from the station on Pluto\u2019s moon, with opinions.',
+ pages:[
+ {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Speaks','In capitals'],['Alignment','True Neutral']],
+  q:'VISITORS LOGGED. ALL OF THEM ARE BEING FOLLOWED.'},
+ {h:'THE STATION',p:['Charon Station sits on Pluto\u2019s largest moon, at the cold edge of Sol. Its robot kept the airlock, the supply cache and the reactor running for longer than anyone remembers ordering it to.',
+  'Nobody is sure who named it after the moon, or whether it named itself.']},
+ {h:'THE MANIFEST',p:['Charon keeps a list of everyone it has met. It has started keeping a second list of everyone it has had to stop. The second list is getting longer.']}]},
 {who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',
  brief:'He ruled through fear, lost his sight, and came back to rule by listening.',
  pages:[
@@ -114,4 +140,18 @@ const CODEX=[
  {h:'THE OLD ALLIANCE',p:['In the deep past an alien force swept into the region and threatened every world it touched. Vishara met it in a long series of campaigns, side by side with Shakhak Chompjak, an ancestor of today’s Emperor Hak Chompjak.',
   'The alliance between Eris and the house of Chompjak was forged in that war. Few Erisians will speak the enemy’s name, even now.']},
  {h:'MATRIARCH',p:['After the war she turned Eris inward, sending her people out as wandering merchants and sworn bodyguards. Every great Erisian house answers to her, and one word from the Matriarch can end a feud ten thousand years old.',
-  'Her own word answers to the Chompy Empire. Eris is its puppet state now: it keeps its houses and its rites, but its wars are decided on Aridaxx, and Vishara rules with the Emperor’s blessing.']}]}];
+  'Her own word answers to the Chompy Empire. Eris is its puppet state now: it keeps its houses and its rites, but its wars are decided on Aridaxx, and Vishara rules with the Emperor’s blessing.']}]},
+{who:'nyrexia',name:'NYREXIA ERISCONOS',rank:'Princess of Eris',
+ brief:'The youngest of Vishara\u2019s sisters. She hid once. She will not hide again.',
+ pages:[
+ {h:'PROFILE',facts:[['Species','Erisian'],['Sisters','Vishara and Alexia Erisconos'],['Wears','Dark blue'],['Fights with','Ice magic'],['Alignment','Neutral Good']],
+  q:'Eris is not Alexia\u2019s to keep.'},
+ {h:'IN HIDING',p:['When Alexia took the citadel of Eris for herself, Nyrexia was the only one of the court who refused to bow. She escaped into the cold and stayed out of sight.',
+  'She came out of hiding to fight beside her eldest sister, and she freezes anyone who calls her little.']}]},
+{who:'alexia',name:'ALEXIA ERISCONOS',rank:'Usurper of Eris',
+ brief:'Vishara\u2019s sister, who took the throne of Eris while it was empty.',
+ pages:[
+ {h:'PROFILE',facts:[['Species','Erisian'],['Sisters','Vishara and Nyrexia Erisconos'],['Wears','Black'],['Fights with','Black ice'],['Backed by','Terra Imperia'],['Alignment','Lawful Evil']],
+  q:'My sister ruled with oaths. I rule with ice.'},
+ {h:'THE COUP',p:['While Vishara was away keeping an oath, Alexia sealed the citadel, took her sister\u2019s throne and declared herself queen of Eris.',
+  'Terra Imperia recognised her within the hour. She has never asked what that recognition will cost.']}]}];
