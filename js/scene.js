@@ -139,7 +139,7 @@ function makeScene(G){
  const R=Math.random,embers=Array.from({length:80},()=>({x:(R()-.5)*7,y:R()*3.4,z:-3+R()*6.2,v:.18+R()*.5,p:R()*9,s:.010+R()*.026}));
  const smokes=Array.from({length:11},(_,i)=>({x:(R()-.5)*9,y:.15+R()*.5,z:-5+i*.55,v:.06+R()*.12,s:1.2+R()*1.6,r:R()*6}));
 
- const eye=[0,0,0];let VP=null,flip=0;
+ const eye=[0,0,0];let VP=null,flip=0,NV=null;
  const S={T,ready,size,load,dress,def:id=>CAST[id]&&CAST[id].d,get W(){return W},eye:()=>eye,
   project(p){const q=M4.pt(VP,p);return[(q[0]/q[3]*.5+.5)*W,(.5-q[1]/q[3]*.5)*LINES,q[3]]},
   bannerPos(b,st,i){const s=sstep(0,1,st.sel[i]);return{x:b.x*(1-.05*s*(Math.abs(b.x)>1.2?1:-.6)),y:lerp(-2.3,0,st.rise[i])+.07*s,z:b.z+.26*s,s:b.w*(1+.08*s)}},
@@ -156,13 +156,15 @@ function makeScene(G){
    const hor=this.project([e[0]-Math.sin(yaw)*400,e[1],e[2]-Math.cos(yaw)*400])[1]/LINES;
 
    gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);fb.scene.bind();gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
-   gl.disable(gl.DEPTH_TEST);Psky.use().set({uSky:T.sky,uFar:T.far,uN:T.noise,uT:t,uAsp:W/480,uHz:Paint.HZ,uOff:[-yaw*.9,Paint.HZ-hor]});G.quad();
+   gl.disable(gl.DEPTH_TEST);if(!st.set)Psky.use().set({uSky:T.sky,uFar:T.far,uN:T.noise,uT:t,uAsp:W/480,uHz:Paint.HZ,uOff:[-yaw*.9,Paint.HZ-hor]});G.quad();
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
 
    const sun=V3.nrm([.14,.78,-.62]);
    const LD=[...V3.nrm([-.55,.62,.75]),...V3.nrm([.4,.45,-1]),...V3.nrm([1,.1,.35])],fl=st.flare,NO=[0,0,0];
    const A=CAST[st.who],dr=st.outfit&&st.outfit[st.who]&&S.dress(st.who,st.outfit[st.who]),Mhero=A.m,Thero=dr?dr.t:A.t,OH=A.d.height,rig=A.d.rig,sw1=st.swap;
    const base={uVP:VP,uV:V,uT:t,uSun:sun,uLD:LD,uLC:[.98,.92,.86,2.1,.74,.36,.26,.20+fl*.4,.26+fl*.9],uAmb:[.29,.29,.31],uFog:[.29,.125,.15],uFogR:[4.5,24],uTint:[1,1,1],uGlow:NO,uEnvT:T.env,uEnv:0,uCut:0,uAlpha:1,uShadow:0,uMode:0,uRep:1,uFlat:[0,0,0,0],uLook:NO,uRig:[...rig.neck,...rig.half],uPv:rig.pivot,uPh:0,uUp:NO,uHolo:0,uGl:0,uEdge:0,uUnit:1,uEm:0,uIn:0,uSkin:0};
+   /* st.set: a set instead of the deck (the Nostra, js/nostra.js), lit by its own lamps */
+   if(st.set)Object.assign(base,NOSTRA.LIGHT);
    const I=M4.trs(0,0,0),OM=M4.trs(0,TABLE_Y,0,st.turn,OH),order=[1,2,0,3];P.use().set(base);
    /* st.pose: a pose for the hero (rig.js Pose), so a cutscene on the deck can move them */
    const rgH=st.pose?S.rig(st.who):null,bones=rgH?(st.bm=Rig.mats(rgH,st.pose(t),st.bm)):null,skin=()=>bones?{uSkin:1,uBone:bones}:{uSkin:0};
@@ -174,6 +176,21 @@ function makeScene(G){
    const lights=()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);order.forEach(i=>{if(st.rise[i]<.05)return;const b=BANNERS[i],s=st.sel[i],q=S.bannerPos(b,st,i),k=lerp(.66,1.0,s),turn=Math.sin(st.spin[i]),blue=Math.cos(st.spin[i])<0,g=.05*s+st.hit[i]*.8;
      P.set({uM:M4.trs(q.x,q.y+1.365*q.s,q.z+.03,st.spin[i],q.s),uMode:2,uPh:i*1.9,uTex:b.tex[blue?1:0],uCut:1,uHolo:1,uTint:[k,k,k],uGlow:[g,g,g],uAlpha:lerp(.86,.95,s),uGl:Math.abs(turn)*.8+st.hit[i]*.5});Mcloth.draw()});
     P.set({uMode:0,uCut:0,uHolo:0,uGl:0,uGlow:NO,uAlpha:1});gl.disable(gl.BLEND)};
+
+   const q=[],push=(x,y,z,s,r,g,b,a,rot=0,h=s)=>{const c=Math.cos(rot),n=Math.sin(rot),v=(i,j,u,w)=>{const X=i*s*c-j*h*n,Y=i*s*n+j*h*c;q.push(x+right[0]*X+up[0]*Y,y+right[1]*X+up[1]*Y,z+right[2]*X+up[2]*Y,u,w,r,g,b,a)};v(-1,-1,0,1);v(1,-1,1,1);v(1,1,1,0);v(-1,-1,0,1);v(1,1,1,0);v(-1,1,0,0)};
+   /* headset light: follows the same head turn as the vertex shader */
+   const headset=()=>{if(!rig.comm||st.veil)return;let p=[...rig.comm];const pz=rig.pivot,lc=dr?dr.light:A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
+    if(bones){const m=bones,o=4*16;p=[m[o]*p[0]+m[o+4]*p[1]+m[o+8]*p[2]+m[o+12],m[o+1]*p[0]+m[o+5]*p[1]+m[o+9]*p[2]+m[o+13],m[o+2]*p[0]+m[o+6]*p[1]+m[o+10]*p[2]+m[o+14]]} /* posed: the light rides on the head bone */
+    p=ry(p,st.turn);const x=p[0]*OH,y=p[1]*OH+TABLE_Y,z=p[2]*OH+.03;eye[0]=x;eye[1]=y;eye[2]=z;const pu=.8+.2*Math.sin(t*3.1);
+    push(x,y,z,.035+fl*.1,...lc,.5*pu+fl);push(x,y,z,.012,...lc.map(v=>.6+.4*v),.6*pu+fl);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
+    push(x,y,z,.07*pu+fl*.95,...lc.map(v=>lerp(v,1,.25*fl)),.35*pu+fl*.8);Pspr.set({uTex:T.star});G.stream(q);q.length=0};
+
+   if(st.set){const d=st.set.deck|0,N=NV||(NV=makeNostra({G,gl,P,Pspr,T}));N.solid(d);
+    if(!st.set.empty){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);
+     P.set({uShadow:TABLE_Y,uFlat:[.0,.0,.01,.55],uM:OM,uMode:1,uLook:st.look,uGl:sw1,uUnit:A.d.unit||1,...skin()});Mhero.draw();
+     gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND);gl.depthMask(true);P.set({uShadow:0,uFlat:[0,0,0,0],uMode:0,uGl:0,uUnit:1,uSkin:0});hero(1)}
+    N.light(d,t,VP,right,up);if(!st.set.empty){gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);Pspr.use().set({uVP:VP});headset()}
+    gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);return}
 
    /* polished deck: draw the world mirrored, then lay the floor over it as tinted glass */
    const mir=o=>M4.mul(VP,new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,2*o,0,1]));
@@ -201,7 +218,6 @@ function makeScene(G){
 
    /* sprites */
    gl.enable(gl.BLEND);gl.depthMask(false);
-   const q=[],push=(x,y,z,s,r,g,b,a,rot=0,h=s)=>{const c=Math.cos(rot),n=Math.sin(rot),v=(i,j,u,w)=>{const X=i*s*c-j*h*n,Y=i*s*n+j*h*c;q.push(x+right[0]*X+up[0]*Y,y+right[1]*X+up[1]*Y,z+right[2]*X+up[2]*Y,u,w,r,g,b,a)};v(-1,-1,0,1);v(1,-1,1,1);v(1,1,1,0);v(-1,-1,0,1);v(1,1,1,0);v(-1,1,0,0)};
    for(const m of smokes){const x=((m.x+t*m.v+4.5)%9+9)%9-4.5,a=sstep(4.5,2.8,Math.abs(x));push(x,m.y,m.z,m.s,.17,.10,.16,.28*a,m.r+t*.02)}
    Pspr.use().set({uVP:VP,uTex:T.smoke});gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);G.stream(q);q.length=0;
    /* dropships and far-off gunfire */
@@ -211,11 +227,7 @@ function makeScene(G){
    for(const m of embers){const y=(m.y+t*m.v)%3.6,a=sstep(0,.4,y)*sstep(3.6,2.2,y)*(.55+.45*Math.sin(t*7+m.p*5));push(m.x+Math.sin(t*.9+m.p)*.25+y*.2,y,m.z,m.s,1,.5,.14,a)}
    BANNERS.forEach((b,i)=>{const s=st.sel[i]*st.rise[i];if(s>.02){const p=S.bannerPos(b,st,i);push(p.x,p.y+.95*p.s,p.z-.5,1,.2,.55,1,.30*s*(1+.12*Math.sin(t*5)))}});
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
-   /* headset light: follows the same head turn as the vertex shader */
-   if(rig.comm&&!st.veil){let p=[...rig.comm];const pz=rig.pivot,lc=dr?dr.light:A.d.light;const ry=(p,a)=>[p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)];p=ry(p,st.look[1]);p[2]-=pz;p=ry(p,st.look[0]);p[2]+=pz;p[0]+=Math.pow(sstep(.05,1,.8826),1.5)*.006*Math.sin(t*.85);p[1]+=.0028*Math.sin(t*1.7);
-    p=ry(p,st.turn);const x=p[0]*OH,y=p[1]*OH+TABLE_Y,z=p[2]*OH+.03;eye[0]=x;eye[1]=y;eye[2]=z;const pu=.8+.2*Math.sin(t*3.1);
-    push(x,y,z,.035+fl*.1,...lc,.5*pu+fl);push(x,y,z,.012,...lc.map(v=>.6+.4*v),.6*pu+fl);Pspr.set({uTex:T.glow});G.stream(q);q.length=0;
-    push(x,y,z,.07*pu+fl*.95,...lc.map(v=>lerp(v,1,.25*fl)),.35*pu+fl*.8);Pspr.set({uTex:T.star});G.stream(q);q.length=0}
+   headset();
    /* lens flare off the eclipse's bright edge: a chain of hexagons through the screen centre */
    {const E=Paint.ECL,asp=W/480,ox=-yaw*.9,X=((E.dx-.5-ox*.45)/.7)/(asp/1.333)*2,Y=1-2*(E.dy-(Paint.HZ-hor)),id=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),k=st.lens*(st.calm?1:.92+.08*Math.sin(t*2.3));
     const sp=(f,w,r,g,b,a)=>{const x=X*(1-f),y=Y*(1-f),h=w*asp;for(const[i,j,u,v]of[[-1,-1,0,1],[1,-1,1,1],[1,1,1,0],[-1,-1,0,1],[1,1,1,0],[-1,1,0,0]])q.push(x+i*w,y+j*h,0,u,v,r,g,b,a*k)};

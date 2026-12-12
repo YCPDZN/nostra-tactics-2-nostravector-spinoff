@@ -390,8 +390,8 @@ function makeCampaign(U){ // U: what the menu lends us
  const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),ez=k=>k*k*(3-2*k);
  function goto(n,f=.45){want=0;thenTo=n;lock=now+9;then=()=>{scr=n;t0=now;want=1;lock=now+.35;enter()};thenAt=now+f}
  let thenAt=0,thenTo='';
- function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;if(scr!=='chan'){st.pose=null;st.shot=null}
-  if(scr==='chan'){st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);chI=-1;ch.k=0;ch.r=0;beam('orion');st.swap=0;st.turn=0;st.pose=t=>Pose.grieve(Pose.make(),t,ch.k,ch.r);st.shot={e:CHAN[0].e,l:CHAN[0].l,f:CHAN[0].f};return}
+ function enter(){stopVoice();panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;if(scr!=='chan'){st.pose=null;st.shot=null;st.set=null}
+  if(scr==='chan'){st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);chI=-1;ch.k=0;ch.r=0;beam('orion');st.swap=0;st.turn=0;st.set={deck:1};st.pose=t=>Pose.grieve(Pose.make(),t,ch.k,ch.r);st.shot={e:CHAN[0].e,l:CHAN[0].l,f:CHAN[0].f};return}
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+(fa?'Federation':'Terra Imperia'));return}
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){BT.restore(pending);tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1);return}
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
@@ -411,7 +411,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
  const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I',josiah2:'Josiah Williams II'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
  const onField=(b,m)=>b.units.some(u=>u.model===m||(u.officers||[]).some(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]===m));
- const guests=b=>CODEX.filter(c=>!onField(b,c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
+ const guests=b=>CODEX.filter(c=>!c.decks&&!onField(b,c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
   hak:{weapon:'The blade of the Chompjaks',about:'Measured strokes, a thrust that throws a wave of light, and the stars of Shakhak.',stats:[['Attack',.74],['Reach',.6],['Speed',.62],['Defence',.72]]},
@@ -543,7 +543,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(b==='B'){chanTo=m;goto('chan',.8)}else begin(m)}
 
  /* ---------- CLOSE THE CHANNEL: from NOSTRAVECTOR. Croxian's last words reach the Nostra over the comms, and Orion breaks.
-    Played on the deck, the hero's stage; each shot lasts as long as its line (assets/voice), with the camera and Orion's grief set per shot ---------- */
+    Played on the Nostra's crew deck (js/nostra.js), on the spot where Orion fell in NOSTRAVECTOR; each shot lasts as long as its line (assets/voice), with the camera and Orion's grief set per shot ---------- */
  const CHAN=[
   {d:3.4,cap:'MEANWHILE · ABOARD THE NOSTRA',e:[0,1.35,5.2],l:[0,1.0,0],f:30,k:0},
   {d:6.1,v:'croxian_last_words',by:'CROXIAN MASCAR · OVER THE COMMS',say:'Tell my father… tell him he was right. About all of it.',e:[1.0,1.78,2.7],l:[0,1.62,0],f:24,k:0},
@@ -551,9 +551,9 @@ function makeCampaign(U){ // U: what the menu lends us
   {d:9.0,v:'orion_grief_2',say:'No. No, no, no, no. Please. Please, not him. Not my boy.',e:[2.6,1.25,2.3],l:[0,.85,0],f:30,k:1,r:.3},
   {d:9.2,v:'orion_grief_3',say:'I can’t… I can’t breathe. Oh God. Oh God, oh God.',e:[1.6,.6,1.9],l:[0,.85,0],f:30,k:1,r:1},
   {d:11.8,v:'orion_grief_4',say:'He was four. He fell off the sea wall at Dover and split his chin open, and he didn’t cry. He just looked up at me… to see if he should.',e:[.8,2.9,1.8],l:[0,.7,0],f:34,k:1,r:.8},
-  {d:11.7,v:'orion_grief_5',say:'I should have dragged him home. I should have gone to London and dragged him home by his collar. And I didn’t, because I was proud. I was so proud of him.',e:[-2.4,.85,1.3],l:[0,.8,0],f:30,k:1,r:1},
+  {d:11.7,v:'orion_grief_5',say:'I should have dragged him home. I should have gone to London and dragged him home by his collar. And I didn’t, because I was proud. I was so proud of him.',e:[-1.6,.9,2.6],l:[0,.75,0],f:30,k:1,r:1},
   {d:13.0,v:'orion_grief_6',say:'He said I was right. He finally said it. And I wasn’t there. I was up here. Listening. Listening to my boy die.',e:[0,.62,2.6],l:[0,.85,0],f:30,k:1,r:1},
-  {d:13.6,v:'orion_grief_7',say:'And Malia, they spared. They looked at her and chose mercy. And they looked at my son on his knees, and they… they…',e:[.3,1.3,-2.8],l:[0,.85,0],f:32,k:1,r:1.2},
+  {d:13.6,v:'orion_grief_7',say:'And Malia, they spared. They looked at her and chose mercy. And they looked at my son on his knees, and they… they…',e:[-1.5,1.45,-2.4],l:[0,.7,.2],f:36,k:1,r:1.2},
   {d:10.6,v:'orion_grief_9',say:'Croxian. Croxian. I’m sorry. I’m so sorry. Papa’s sorry. Papa’s so sorry.',e:[1.5,.72,1.5],l:[0,.9,0],f:28,k:1,r:1.4},
   {d:3.6,v:'orion_grief_10',say:'Nostra. Close the channel.',cold:1,e:[.4,1.0,2.1],l:[0,.95,0],f:28,k:1,r:0},
   {d:7.3,v:'orion_grief_11',say:'I sat by that bed for two weeks. I held you on that pier. I would have died for you, wanderer.',cold:1,e:[1.7,1.3,3.5],l:[0,1.0,0],f:30,k:0},
@@ -561,7 +561,7 @@ function makeCampaign(U){ // U: what the menu lends us
   {d:8.2,v:'orion_grief_13',say:'Thomas and I bled together in the war. He told me there would always be a place for me at his side. I’m going to take it.',cold:1,e:[-.9,1.6,2.7],l:[0,1.42,0],f:28,k:0},
   {d:4.4,cap:'ORION MASCAR HAS GONE TO HAWTHORNE',red:1,e:[0,1.4,6.4],l:[0,1.0,0],f:30,k:0}];
  let chanTo=0,chI=-1;const ch={k:0,r:0};
- function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;begin(chanTo)}
+ function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;begin(chanTo)}
  function chanFrame(dt,t,e){let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],q=ez(clamp((t-a)/c.d));
   if(i!==chI){chI=i;if(c.v)say(c.v);tell(c.cap||((c.by||'Orion Mascar')+': '+c.say))}
   ch.k=e(ch.k,c.k,c.k>ch.k?1.3:1.0);ch.r=e(ch.r,c.r||0,c.cold?6:1.5);
@@ -584,7 +584,7 @@ function makeCampaign(U){ // U: what the menu lends us
   const[,Y,,bh]=fOptR(1),z=touch?16:14;let y=para(FATE_OPT[fsel].d,L,Y+bh+(touch?26:24),410,z*1.25,{size:z,fill:fsel?'#ffc4b8':'#d6ecff',lw:3});
   para(fsure>=0?(touch?'Tap again':'Press Enter again')+' to confirm. Your path follows this choice until you change it.':(fNow()<0?'This choice locks your path. You can change it later from the chapter list.':'Choose the other path to change your mind.'),L,y+4,410,z*1.2,{size:z-1,fill:fsure>=0?GOLDT:'#8fa6bc',lw:3});
   x.globalAlpha=1}
- function leave(){st.veil=false;st.outfit=null;st.pose=null;st.shot=null;exit()}
+ function leave(){st.veil=false;st.outfit=null;st.pose=null;st.shot=null;st.set=null;exit()}
 
  /* one bad frame must never stop the game drawing: report it and carry on */
  function frame(dt,n){try{frame1(dt,n)}catch(e){console.error('campaign frame',e);if(!then)want=1}}

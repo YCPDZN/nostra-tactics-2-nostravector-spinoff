@@ -154,4 +154,16 @@ const CODEX=[
  {h:'PROFILE',facts:[['Species','Erisian'],['Sisters','Vishara and Nyrexia Erisconos'],['Wears','Black'],['Fights with','Black ice'],['Backed by','Terra Imperia'],['Alignment','Lawful Evil']],
   q:'My sister ruled with oaths. I rule with ice.'},
  {h:'THE COUP',p:['While Vishara was away keeping an oath, Alexia sealed the citadel, took her sister\u2019s throne and declared herself queen of Eris.',
-  'Terra Imperia recognised her within the hour. She has never asked what that recognition will cost.']}]}];
+  'Terra Imperia recognised her within the hour. She has never asked what that recognition will cost.']}]},
+/* not a person: the wanderer's ship, walked deck by deck (js/nostra.js). decks: which deck each page shows, the list's view first */
+{who:'orion',decks:[1,0,1,2],name:'THE NOSTRA',rank:'NV1 · The wanderer’s ship',
+ brief:'Three decks, a glass lift, and a kettle on the galley.',
+ pages:[
+ {h:'PROFILE',facts:[['Class','NV1'],['Hull','Long and black, with gold trim and NOSTRA down both flanks'],['Engines','Two pods on open-frame wings and twin mains, all glowing blue'],['Decks','Three, joined by a glass lift'],['Windows','Three rows of amber, one for each deck']],
+  q:'I’ll wait aboard the Nostra. Put the kettle on when you get back…'},
+ {h:'DECK 1 · CARGO & ENGINES',p:['The bottom deck. The boarding ramp lowers at the stern, under a black and gold warning stripe, and crates sit strapped down along both walls.',
+  'Forward stands the reactor: a column of blue light inside four gold rings, its conduits running aft along the ceiling. The crafting bench and its tool rack are to port; a weapon rack hangs to starboard.']},
+ {h:'DECK 2 · CREW DECK',p:['Four bunks line the port wall, two high, each with a curtain and a reading lamp. The galley runs along the starboard wall.',
+  'The mess table and its benches stand amidships, lockers wait by the lift, and a sofa makes a lounge at the stern. Companions sent back to the ship wait here. Portholes in both walls show the stars.']},
+ {h:'DECK 3 · BRIDGE',p:['The top deck. The great window at the bow looks out on the stars, framed in gold. Before it are the pilot’s seat and its console, with stations and screens along both sides.',
+  'Amidships, the holo-table turns a slow galaxy of light over a gold ring. The captain’s chair sits at the stern, under the ship’s name: NV1 · NOSTRA.']}]}];
