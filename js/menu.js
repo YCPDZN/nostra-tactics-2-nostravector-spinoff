@@ -4,7 +4,7 @@
 const tv=document.getElementById('tv'),say=document.getElementById('say');
 const ITEMS=[
  {id:'campaign',name:'CAMPAIGN',desc:'Fight the war from the first battle to the last.'},
- {id:'free',name:'FREE',desc:'Fight any battle that is ready, on either side, as any officer.'},
+ {id:'free',name:'FREE',desc:'Fight any battle that is ready, on either side, as any named character.'},
  {id:'options',name:'OPTIONS',desc:'Change the sound, picture and screen settings.'},
  {id:'codex',name:'CODEX',desc:'Read about the officers, armies and battles of the war.'}];
 const COPY='©2003 NOSTRAVECTOR';
