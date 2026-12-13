@@ -783,13 +783,42 @@ function makeBattle(U){
   note(nm(h.o),' takes command of ',nm(v),'\u2019s force!');if(!generic(h.o.model))say(h.o,(B.rally&&B.rally[h.o.name])||'Rally to me! I lead now!')}
  /* the last boss's entrance: on the field, straight to his lines, his theme, and anyone's panic and his mockery */
  function lastArrives(u){s.arrive(u);const q=s.squads.find(z=>z.u===u);if(q&&q.o){s.forceMeet=q.o;q.o.aura=1}if(B.bossTheme){Sound.boss(B.bossTheme);s.bossOn=1}if(B.panic||B.mock){/* the mockery answers the panic: if the one who would panic is already down, there is nobody left to mock */const pv=!B.panic||s.actors.some(a=>a.kind&&a.name===B.panic.who&&!a.dead);s.panicQ=[...(B.panic?B.panic.lines.map(l=>({who:B.panic.who,l})):[]),...(B.mock&&pv?B.mock.lines.map(l=>({last:1,l})):[])];s.panicNext=0}}
+ /* each named character calls their own retreat when beaten; a battle's own line for them (B.fall) still comes first */
+ const FALL_OF={
+  wanderer:['Not here. I have somewhere to be.','I have outrun worse. I will outrun this.'],
+  orion:['Pull back! Nobody gets left behind!','I have retreated before. It is how I ended a war.'],
+  orionY:['Fall back, Tom! We regroup and go again!','Not today... but this war is not over.'],
+  orionE:['Fall back to the beacon! I am not finished.','One eye was a fair price. I will not pay with the other. Fall back!'],
+  thomasY:['Commander, I’m falling back! I’m sorry!','I’ll do better next time, Commander, I swear it!'],
+  thomas:['Fall back in good order. Order, above all.','This is not a defeat. It is a correction.'],
+  hawthorneC:['My lord... I have failed you.','The Catharsis will remake me. I will be back.'],
+  malia:['Two paces back and regroup. That is not a retreat, that is a plan.','Behind schedule. Everyone, back to the second line.'],
+  james:['The tide goes out. It always comes back in.','Pull back. I will keep you warm another day.'],
+  nico:['Luck’s turned, sweetheart. I’m cashing out.','The house wins this round. I’ll be back for my stake.'],
+  darius:['Fall back. We rebuild. We always rebuild.','Pull back to the line. The Federation outlasts this.'],
+  croxian:['Companies, fall back in order! Hawthorne will hear of this.','Pull back! I will not waste one soldier on a lost field.'],
+  josiah:['Federation Command, fall back. I give that order once.','Pull back. I have sent enough of them to die today.'],
+  josiah2:['Fall back! My father never lost ground he could not retake.','Pull back on my order! We hold the next line.'],
+  hak:['I hear the field turning. We withdraw.','The Chompy Empire bends. It does not break. Fall back.'],
+  vishara:['Eris withdraws. It does not forget.','I swore an oath to return. I will keep it.'],
+  khazglar:['Back to the forge. I will hammer out the dents.','This armour needs mending. Fall back!'],
+  charon:['RETREAT PROTOCOL ENGAGED.','DAMAGE EXCEEDS TOLERANCE. RETURNING TO STATION.'],
+  nyrexia:['Fall back! Eris needs me alive more than brave.','Not like this... not where Alexia can see.'],
+  alexia:['Withdraw! A queen does not die in the snow.','Fall back to the citadel. Someone will pay for this.'],
+  draven:['Fall back! My prince’s armour will not be scratched here.','You have not beaten the disciple of Sevirrus. You have delayed him.'],
+  traveller:['How interesting. I will remember you.','You have earned a retreat from me. Very few have.'],
+  zark:['The core is patient. So am I.','Fall back, broods. The galaxy will still be here.'],
+  warden:['Sentinel damaged... withdrawing to the line...','The Pact... holds the next line...'],
+  talina:['¡Retirada! Fall back, all of you!','Bien jugado. But this is not finished.'],
+  ines:['Talina! I’m pulling back!','Lo siento... fall back, fall back!'],
+  hunter:['The hunt pauses. It does not end.','The Bear will send another.']};
  function die(v,from){if(s.target===v)s.targetT=Math.min(s.targetT,1.1);/* the beaten officer's panel shows the empty bar, then goes */v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=mk(v.side),L1=mk(from&&from.side!==v.side&&s[mk(from.side)]!==undefined?from.side:(v.side==='b'?'r':'b'));
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
   if(v.kind===1){lift(v.sq,v.sub?-1:-2);if(from&&from.side!==v.side)lift(from.sq,1);
    if(v.lead){const seen=new Set();for(const q of s.squads){const t=topQ(q);if(!t||t.mo==null||seen.has(t))continue;seen.add(t);if(t!==topQ(v.sq))lift(t,t.side===v.side?-1:1)}}
    const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
-   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=B.fall&&B.fall[v.name]?[].concat(B.fall[v.name]):FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
+   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=B.fall&&B.fall[v.name]?[].concat(B.fall[v.name]):FALL_OF[v.model]||FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
    if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    /* a fallen leader's force does not scatter: the next officer in charge takes it over. The men keep their old leader's name on top of their panel */
