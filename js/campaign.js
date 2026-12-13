@@ -1019,10 +1019,18 @@ const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
  vishara:[['eris','erisB']],
  hak:[()=>campaignDone('hak')&&campaignDone('darius'),'Complete Hak Chompjak V’s campaign and Darius Ancin’s campaign.'],
  thomas:[()=>CAMPAIGNS.every(c=>campaignDone(c.id)),'Complete every campaign.'],
- draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.']};
+ draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.'],
+ /* everyone else waits for the chapter they first fight in: the Traveller from the Wanderer's Chapter 7, Lord Zark from the Siege of Carax
+    (Croxian's, or Orion's 8B), and the people of Orion's war from his own chapters */
+ traveller:[['mercury','mercuryB']],
+ zark:[()=>Progress.won('carax')||Progress.won('caraxO'),'Complete The Siege of Carax in Croxian’s campaign, or Chapter 8B of Orion’s.'],
+ orionY:['london90'],thomasY:['london90'],warden:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hunter:['kaliningrad'],hawthorneC:['caraxO']};
+/* how a victory names a character with no Codex page of their own */
+const UNLOCK_NAME={traveller:'THE TRAVELLER',zark:'LORD ZARK',orionY:'YOUNG ORION MASCAR',orionE:'ORION MASCAR, WITH TALINA’S GIFT',thomasY:'YOUNG THOMAS HAWTHORNE',
+ warden:'THE IRON WARDEN',talina:'TALINA ALVAREZ',ines:'INÉS ALVAREZ',hunter:'THE HUNTER',hawthorneC:'THOMAS HAWTHORNE OF THE CATHARSIS'};
 const charOpen=m=>{const u=UNLOCKS[m];if(!u)return true;return typeof u[0]==='function'?u[0]():[].concat(u[0]).some(Progress.won)};
 const chapterNames=ks=>'CHAPTER '+[].concat(ks).map(chapNo).join(' or ')+': '+BATTLES[[].concat(ks)[0]].name;
-const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+'.'};
+const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+(pathOf([].concat(u[0])[0])==='orion'?' in Orion’s campaign':'')+'.'};
 const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?c.needText||'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
 /* everything unlocked right now, so a victory can say what it opened */
 const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).map(k=>'o:'+k),...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>(c.battles||c.soon)&&!campLock(c)).map(c=>'k:'+c.id)];
@@ -1030,7 +1038,7 @@ const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).m
    (7A or 8B) opens two at once, which is announced as one line */
 const unlockLines=keys=>{const ks=keys.filter(k=>k[0]==='k'),rest=keys.filter(k=>k[0]!=='k').map(unlockName),cn=ks.map(k=>campaignOf(k.slice(2)).name);
  const head=cn.length===2?['BOTH CAMPAIGNS: '+cn.join(' AND ')]:cn.length>2?['NEW CAMPAIGNS: '+cn.join(', ')]:ks.map(unlockName);return[...head,...rest]};
-const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
+const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';if(UNLOCK_NAME[id])return UNLOCK_NAME[id];const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
