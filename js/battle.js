@@ -710,8 +710,8 @@ function makeBattle(U){
   s.beacons=(b.beacons||[]).map(([bx,bz,o])=>{const[x,z]=F.free(bx*SC,bz*SC),own=o===2?'y':o?'b':'r',army=b.units.find(u=>u.side===own).army,q={u:{name:'',side:own,army},side:own,home:[x,z],men:[],mode:'hold',path:[],wait:1e9,think:0,guard:1,o:null};
    for(let k=0;k<3;k++){const a=k*2.1,[mx,mz]=F.free(x+Math.sin(a)*3,z+Math.cos(a)*3);q.men.push(man({side:own,army,x:mx,z:mz,sq:q,slot:[Math.sin(a)*3,Math.cos(a)*3],gun:k===2}))}
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
-  /* who has to get where */
-  s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:W0.you?0:150}}
+  /* who has to get where: the wanderer makes for the way out from the first moment, by the world's waypoints (via) if it has them, and does not stop to fight */
+  s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:0,vi:0}}
   /* a warlord the player must not fight: B.wrath.might times the strength, wrapped in a red aura (B.wrath) */
   if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */
@@ -899,10 +899,13 @@ function makeBattle(U){
  /* battles are announced between leaders only: when a sub officer engages, it is their leader who has begun battle */
  const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||null};
  function think(q){const o=q.o,p=s.p,F=s.F;if(q.guard||!o||o.dead||o.kind===2)return;
-  const run=s.runner&&s.runner.q===q;if(run&&s.t>s.runner.go){unstick(q,o);
+  const run=s.runner&&s.runner.q===q;if(run&&s.t>=s.runner.go){unstick(q,o);
+   /* the next point to make for: the next waypoint not yet reached, then the goal */
+   const R=s.runner,via=F.TR.via||[];R.vi=R.vi||0;if(R.vi<via.length&&Math.hypot(o.x-via[R.vi][0],o.z-via[R.vi][1])<6){R.vi++;q.rp=0}const aim=R.vi<via.length?via[R.vi]:F.TR.goal;
+
    /* the runner leaves its post for good, and plans its way again every few seconds: the field changes as the fighting moves */
-   q.leash=0;q.back=0;q.rp=(q.rp||0)-.5;if(q.mode==='run'&&q.rp<=0){q.rp=4;q.path=F.escape(o.x,o.z,...F.TR.goal)||F.route(o.x,o.z,...F.TR.goal)}
-   if(q.mode!=='run'){q.mode='run';q.rp=4;q.path=F.escape(o.x,o.z,...F.TR.goal)||F.route(o.x,o.z,...F.TR.goal);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
+   q.leash=0;q.back=0;q.rp=(q.rp||0)-.5;if(q.mode==='run'&&(q.rp<=0||!q.path.length)){q.rp=4;q.path=F.escape(o.x,o.z,...aim)||F.route(o.x,o.z,...aim)}
+   if(q.mode!=='run'){q.mode='run';q.rp=4;q.path=F.escape(o.x,o.z,...aim)||F.route(o.x,o.z,...aim);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
   /* pulling back to regroup: keep going until there */
   if(q.mode==='fall'&&q.path.length)return;
   /* a commander whose men are all gone and who is badly hurt pulls back once to the nearest friend, then fights on beside them */
@@ -938,6 +941,7 @@ function makeBattle(U){
   if(a.kind===1&&q.leash&&q.mode!=='run'){const h=Math.hypot(a.x-q.home[0],a.z-q.home[1]);if(h>q.leash)q.back=1;else if(h<q.leash*.5)q.back=0;if(q.back&&a.atk<=0){a.tgt=null;toward(a,...q.home,a.spd*1.05,dt,1);return}}
   /* who to fight */
   if(a.re<=0){a.re=.5+Math.random()*.3;const r=a.kind===1?14:(q.mode==='fight'?18:11),t=nearestFoe(a,r);a.tgt=t;if(a.kind===1&&q.foe&&!q.foe.dead&&dist(a,q.foe)<30)a.tgt=q.foe;if((q.mode==='run'||q.mode==='fall')&&a.kind===1)a.tgt=null}
+  if(q.mode==='run'&&a.kind===1){a.tgt=null;a.atk=0}
   const t=a.tgt&&!a.tgt.dead?a.tgt:null;
   if(a.atk>0){const k0=a.atk;a.atk-=dt;a.rp=0;if(k0>.25&&a.atk<=.25&&t&&dist(a,t)<(a.kind===1?2.6:2.2)&&!t.down){const m=.7+.6*mor(a.side),dmg=(a.kind===1?18+a.stars*4:9)*m;if(hurt(t,dmg,a,{kb:a.kind===1?4:1.4}))fx('spark',t.x,t.y+1.2,t.z,{s:.4,life:.15,col:[1,.8,.5]});if(t===s.p)sfx('hit')}return}
   if(t){const d=dist(a,t);
@@ -1281,7 +1285,7 @@ function makeBattle(U){
   const actors=A.map(a=>{const o=plain(a);delete o.bm;o.sqI=qi(a.sq);return o});
   const squads=Q.map(q=>{const o=plain(q);o.uI=B.units.indexOf(q.u);o.uN=q.u&&q.u.name;if(o.uI<0)o.u={name:q.u.name,side:q.u.side,army:q.u.army};o.o=ai(q.o);o.men=q.men.map(ai).filter(i=>i>=0);o.foe=ai(q.foe);return o});
   const keep=['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived'];
-  return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go},
+  return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go,vi:s.runner.vi||0},
    met:[...s.met],clash:[...s.clash],...Object.fromEntries(keep.filter(k=>s[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(s[k]))]))}}
  /* a save only fits the battle it was made in: one made before its line-up changed (units added, removed or reordered) cannot be put back, so the battle starts fresh instead of breaking */
  function fits(d){try{if(d.roster)return d.roster.length===B.units.length&&d.roster.every((n,i)=>B.units[i].name===n);

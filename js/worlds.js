@@ -52,6 +52,8 @@ const kit=(F,{box,block,tube})=>{const g=F.hAt;return{g,box,block,tube,
   L.fh=(x,z)=>{const h=L.h(x,z);return h>.02?.012:h};return c};
  L.wet=(x,z)=>Math.abs(z-L.river(x))<.10&&!L.bridges.some(b=>Math.abs(x-b)<.032);
  L.goal=[30,-106.5];   /* the transport waiting on the south bank */
+ /* the wanderer's way to it, in metres: past Hawthorne's post west of the square, over the west bridge, then east along the south bank */
+ L.via=[[-45,-37.5],[-48,-62],[-48,-110]];
  L.anchor=[-13.5,-6];
  L.env={room:2,fog:[.045,.036,.040],fogR:[28,150],moon:[-.3,.75,.55],lc:[.78,.72,.74],spark:.3,LC:[1.1,.92,.75,.16,.26,.48,.30,.25,.22],amb:[.24,.23,.27],sea:false,
   part:[.85,.88,.95,.45],tints:{stone:[.92,.80,.60],dark:[.30,.30,.34],ti:[.62,.70,.84]}};
