@@ -49,7 +49,7 @@ async function boot(){
  function go(m){mode=m;modeT=now}
  function start(){wake();Sound.fx('start');if(!touch)fetchCast();hint.hidden=true;st.flare=1;st.flash[3]=calm?0:.5;lock=now+.5;go('menu');Sound.play();tell('Main menu. '+ITEMS[cur].name+'. '+ITEMS[cur].desc)}
  /* bring in the Codex characters one at a time, behind the menu */
- async function fetchCast(){for(const e of CODEX)await S.load(e.who).catch(()=>{})}
+ async function fetchCast(){for(const e of CX())await S.load(e.who).catch(()=>{})}
  function select(i){i=(i+4)%4;if(i===cur)return;cur=i;Sound.fx('move');tell(ITEMS[i].name+'. '+ITEMS[i].desc)}
  function confirm(){Sound.fx('ok');st.flare=1;st.hit[cur]=1;st.flash[3]=calm?0:.35;lock=now+1.15;pending=now+.62;opt=0}
  function toMenu(){if(mode==='camp')C.close();Sound.fx('back');save();go('menu');beam('thomas');lock=now+.3;tell('Main menu. '+ITEMS[cur].name)}
@@ -64,14 +64,14 @@ async function boot(){
   if(mode==='menu'){if(a==='left'||a==='up')select(cur-1);else if(a==='right'||a==='down')select(cur+1);else if(a==='ok')confirm();else if(a==='back'){Sound.fx('back');go('title');lock=now+.3}return}
   if(mode==='options'){const o=OPTS[opt];if(a==='up'||a==='down'){opt=(opt+(a==='up'?-1:1)+OPTS.length)%OPTS.length;Sound.fx('move');tell(OPTS[opt].n)}else if(a==='left'||a==='right')change(o,a==='left'?-1:1);else if(a==='ok'){if(o.k==='back')toMenu();else if(o.list)change(o,1)}else toMenu();return}
   if(mode==='camp'){C.act(a);return}
-  if(mode==='codex'){const n=CODEX.length+!touch;if(a==='up'||a==='left')pickRow((row+n-1)%n);else if(a==='down'||a==='right')pickRow((row+1)%n);else if(a==='ok'){if(row<CODEX.length)read(0,'ok');else toMenu()}else toMenu();return}
-  if(mode==='entry'){const n=CODEX[row].pages.length;if(a==='left'||a==='up'){if(page>0)read(page-1,'move')}else if(a==='right'||a==='down'){if(page<n-1)read(page+1,'move')}else if(a==='ok'&&page<n-1)read(page+1,'move');else{Sound.fx('back');go('codex');tell('Codex. '+CODEX[row].name)}return}
+  if(mode==='codex'){const n=CX().length+!touch;if(a==='up'||a==='left')pickRow((row+n-1)%n);else if(a==='down'||a==='right')pickRow((row+1)%n);else if(a==='ok'){if(row<CX().length)read(0,'ok');else toMenu()}else toMenu();return}
+  if(mode==='entry'){const n=CX()[row].pages.length;if(a==='left'||a==='up'){if(page>0)read(page-1,'move')}else if(a==='right'||a==='down'){if(page<n-1)read(page+1,'move')}else if(a==='ok'&&page<n-1)read(page+1,'move');else{Sound.fx('back');go('codex');tell('Codex. '+CX()[row].name)}return}
   if(a==='ok'||a==='back')toMenu()}
  /* codex: the highlighted entry is beamed onto the war table */
  let want='thomas';
  function beam(w){want=w;if(st.who===w)return;if(!S.def(w)){S.load(w).then(()=>{if(want===w)beam(w)},()=>{});return}st.who=w;st.swap=calm?0:1;st.turn=calm?0:6.0}
- function pickRow(i,hov){if(i===row)return;row=i;if(!hov)cFit(1);Sound.fx('move');if(CODEX[i])beam(CODEX[i].who);tell(CODEX[i]?CODEX[i].name+'. '+CODEX[i].rank:'Back')}
- function read(i,fx){Sound.fx(fx);page=i;pageT=now;if(mode!=='entry')go('entry');const e=CODEX[row],p=e.pages[i];tell(e.name+', page '+(i+1)+' of '+e.pages.length+'. '+p.h+'. '+(p.p||[...p.facts.map(f=>f.join(': ')),p.q]).join(' '))}
+ function pickRow(i,hov){if(i===row)return;row=i;if(!hov)cFit(1);Sound.fx('move');if(CX()[i])beam(CX()[i].who);tell(CX()[i]?CX()[i].name+'. '+CX()[i].rank:'Back')}
+ function read(i,fx){Sound.fx(fx);page=i;pageT=now;if(mode!=='entry')go('entry');const e=CX()[row],p=e.pages[i];tell(e.name+', page '+(i+1)+' of '+e.pages.length+'. '+p.h+'. '+(p.p||[...p.facts.map(f=>f.join(': ')),p.q]).join(' '))}
  const KEYS={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Enter:'ok',Space:'ok',KeyZ:'ok',NumpadEnter:'ok',Escape:'back',Backspace:'back',KeyX:'back',KeyQ:'rotl',KeyE:'rotr'};
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=KEYS[e.code];if(!a)return;e.preventDefault();if(e.repeat&&(a==='ok'||a==='back'))return;act(a)});
  /* pointer */
@@ -79,11 +79,11 @@ async function boot(){
  function hitBanner(X,Y){let best=-1,d=1e9;BANNERS.forEach((b,i)=>{const p=S.bannerPos(b,st,i),a=S.project([p.x,p.y+1.6*p.s,p.z]),c=S.project([p.x,p.y+.35*p.s,p.z]),w=S.project([p.x+.42*p.s,p.y+1*p.s,p.z])[0]-a[0]+(touch?14:0);if(X>a[0]-w&&X<a[0]+w&&Y>a[1]-14&&Y<c[1]+8&&Math.abs(X-a[0])<d){d=Math.abs(X-a[0]);best=i}});return best}
  const rS=touch?60:42,cS=touch?42:30,rowY=i=>138+i*rS,sX=180,sP=touch?18:14;
  /* the Codex list scrolls: only cVis names show at once */
- let cTop=0;const cVis=touch?7:8,cN=()=>CODEX.length+!touch,cMax=()=>Math.max(0,cN()-cVis);
+ let cTop=0;const cVis=touch?7:8,cN=()=>CX().length+!touch,cMax=()=>Math.max(0,cN()-cVis);
  const cY=i=>(touch?126:120)+(i-cTop)*cS,hitName=(X,Y)=>{if(X<24||X>(touch?400:372))return-1;const i=Math.round((Y-cY(cTop))/cS)+cTop;return i>=cTop&&i<cTop+cVis&&i<cN()?i:-1};
  const cFit=m=>{const n=cN();if(row-m<cTop)cTop=row-m;if(row+m>=cTop+cVis)cTop=row+m-cVis+1;cTop=clamp(cTop,0,cMax())};
  const cArrowY=s=>s<0?cY(cTop)-cS*.62:cY(cTop+cVis)-cS*.42,hitArrow=(X,Y)=>{if(X<24||X>(touch?400:372))return 0;for(const s of[-1,1])if(Math.abs(Y-cArrowY(s))<(touch?16:10)&&(s<0?cTop>0:cTop<cMax()))return s;return 0};
- const cScroll=d=>{const t=clamp(cTop+d,0,cMax());if(t===cTop)return;cTop=t;Sound.fx('move');if(row<cN()&&(row<cTop||row>=cTop+cVis)){row=clamp(row,cTop,cTop+cVis-1);if(CODEX[row])beam(CODEX[row].who)}};
+ const cScroll=d=>{const t=clamp(cTop+d,0,cMax());if(t===cTop)return;cTop=t;Sound.fx('move');if(row<cN()&&(row<cTop||row>=cTop+cVis)){row=clamp(row,cTop,cTop+cVis-1);if(CX()[row])beam(CX()[row].who)}};
  const hitRow=(X,Y,n=OPTS.length)=>{if(X<16||X>(touch?470:372))return-1;const i=Math.round((Y-rowY(0))/rS);return i>=0&&i<n&&Math.abs(Y-rowY(i))<rS*.48?i:-1};
  /* touch: a Back button, and page buttons beside it */
  const inR=(X,Y,r,m=6)=>X>=r[0]-m&&X<=r[0]+r[2]+m&&Y>=r[1]-m&&Y<=r[1]+r[3]+m;
@@ -155,9 +155,9 @@ async function boot(){
  const bar=(X,y,w,h2=16)=>{const h=x.createLinearGradient(X-12,0,X+w,0);h.addColorStop(0,'rgba(34,104,220,.95)');h.addColorStop(1,'rgba(10,40,110,.10)');x.fillStyle=h;x.fillRect(X-12,y-h2,w,h2*2);x.fillStyle='#bfe6ff';x.fillRect(X-12,y-h2,4,h2*2)};
  const rule=(L,y,w)=>{const g=x.createLinearGradient(L,0,L+w,0);g.addColorStop(0,'#8fd0ff');g.addColorStop(.6,'#2a6ccc');g.addColorStop(1,'rgba(20,60,160,0)');x.fillStyle=g;x.fillRect(L,y,w,3)};
  const plateName=(a,d)=>{const y=touch?352:392;text(d.name,W-22-(1-a)*-40,y,{f:'Nostra',size:big?20:17,al:'right',fill:chrome(y,big?15:13),lw:5,track:.6});text(d.rank,W-22-(1-a)*-40,y+(big?22:19),{size:15,al:'right',fill:'#d5e4f0'})};
- function codexHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,e=CODEX[row];
+ function codexHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,e=CX()[row];
   if(mode==='codex'){text('CODEX',L,72,{f:'Nostra',size:36,fill:chrome(72,26),lw:6,track:2});rule(L,86,330);
-   [...CODEX.map(c=>c.name),...(touch?[]:['Back'])].forEach((n,i)=>{if(i<cTop||i>=cTop+cVis)return;const y=cY(i),on=i===row;if(on)bar(L,y,352,touch?19:14);text(n,L+4,y+6,i<CODEX.length?{f:'Nostra',size:touch?19:16,fill:on?'#ffffff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#ffffff':'#b4c4d4'})});
+   [...CX().map(c=>c.name),...(touch?[]:['Back'])].forEach((n,i)=>{if(i<cTop||i>=cTop+cVis)return;const y=cY(i),on=i===row;if(on)bar(L,y,352,touch?19:14);text(n,L+4,y+6,i<CX().length?{f:'Nostra',size:touch?19:16,fill:on?'#ffffff':'#b4c4d4',track:.4}:{f:'HerosIt',size:17,fill:on?'#ffffff':'#b4c4d4'})});
    for(const s of[-1,1]){if(s<0?cTop<=0:cTop>=cMax())continue;const Y=cArrowY(s),C=L+176,k=touch?9:6;x.fillStyle='#bfe6ff';x.beginPath();x.moveTo(C,Y+s*k);x.lineTo(C-k*1.6,Y-s*k);x.lineTo(C+k*1.6,Y-s*k);x.fill()}
    if(e){if(!touch)para(e.brief,L+4,384,330,20,{size:16,fill:'#d5e4f0',lw:3});plateName(a,e);if(st.who!==e.who&&!e.decks)text('Receiving hologram',W-22,touch?328:372,{size:14,al:'right',fill:'#7cc6ff',lw:3})}x.globalAlpha=1;return}
   const p=e.pages[page],k=sstep(0,.2,now-pageT);
@@ -184,7 +184,7 @@ async function boot(){
  let last=performance.now(),tile=4,due=0;const T0=last;
  const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
  function frame(ms){requestAnimationFrame(frame);if(touch){if(ms<due)return;due=ms+12}const dt=Math.min(.05,(ms-last)/1000);last=ms;now=(ms-T0)/1000;pads();
-  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'||id==='free'?'camp':'sub');if(id==='campaign')C.open();if(id==='free')C.openFree();if(id==='codex'){if(touch)fetchCast();row=0;cTop=0;beam(CODEX[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CODEX[0].name:''))}
+  if(pending&&now>pending){pending=null;const id=ITEMS[cur].id;go(id==='options'||id==='codex'?id:id==='campaign'||id==='free'?'camp':'sub');if(id==='campaign')C.open();if(id==='free')C.openFree();if(id==='codex'){if(touch)fetchCast();row=0;cTop=0;beam(CX()[0].who)}tell(ITEMS[cur].name+(id==='codex'?'. '+CX()[0].name:''))}
   const inMenu=mode==='menu',sub=!inMenu&&mode!=='title',conf=pending!==null;
   if(cur!==lastCur){lastCur=cur;descT=now;lockK=0}
   for(let i=0;i<4;i++){const on=inMenu&&i===cur&&now-modeT>.5;st.sel[i]=ease(st.sel[i],on?1:0,9,dt);const want=inMenu&&!(conf&&i!==cur)&&now-modeT>.12+i*.09;st.rise[i]=ease(st.rise[i],want?1:0,want?6:7,dt);st.spin[i]=ease(st.spin[i],on?Math.PI:0,8,dt);st.hit[i]*=Math.exp(-3*dt)}
@@ -195,7 +195,7 @@ async function boot(){
   st.flare*=Math.exp(-2.6*dt);st.flash[3]*=Math.exp(-7*dt);if(!(mode==='title'&&now<.2))introFade=ease(introFade,1,2.2,dt);st.fade=introFade;
   logoK=ease(logoK,inMenu?1:0,5,dt);hudK=ease(hudK,inMenu&&!conf&&now-modeT>.45?1:0,9,dt);subK=ease(subK,sub?1:0,7,dt);st.dim=subK*(st.set&&st.set.codex?.08:.28);st.lens=(1-subK)*introFade;if(mode==='camp'){C.frame(dt,now);st.fade=introFade*C.fade}if(inMenu&&now-modeT>.3)lockK=ease(lockK,1,9,dt);
   /* the Nostra's Codex page: walk round the deck it describes */
-  const ship=(mode==='codex'||mode==='entry')&&CODEX[row]&&CODEX[row].decks;
+  const ship=(mode==='codex'||mode==='entry')&&CX()[row]&&CX()[row].decks;
   if(ship){const d=ship[mode==='entry'?page:0];st.set={deck:d,empty:1,codex:1};st.shot=NOSTRA.tour(d,calm?0:now)}else if(st.set&&st.set.codex){st.set=null;st.shot=null}
   const view=inCodex&&S.def(st.who).view||[0,0,0],c=st.cam,tg=sub?{x:-.55,y:.12,z:-1.5+view[0],tx:-.62+view[2],ty:.22+view[1]}:mode==='title'?{x:0,y:.05,z:-.1,tx:0,ty:.08}:{x:0,y:0,z:conf?-.5:0,tx:0,ty:conf?.12:0};for(const k in tg)c[k]=ease(c[k],tg[k],sub?3.5:3,dt);
   tile-=dt;if(tile<0){tile=2.2;S.flipTile()}

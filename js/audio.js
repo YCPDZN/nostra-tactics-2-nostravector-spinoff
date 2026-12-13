@@ -1,7 +1,8 @@
 'use strict';
 /* Menu theme (assets/main_menu_theme.mp3: "Wonders of Laniakea"), pre-battle theme (assets/pre_battle_theme.mp3: "Under Fire"),
    both by cheafpicproductions, and synthesised sound effects.
-   The synthesised score below plays only if the theme file is missing. */
+   Each battle plays its own track, assets/music/<battle>.mp3 (see assets/music/README.md); a battle without one, or a missing menu theme,
+   gets the synthesised score below. */
 const Sound=(()=>{
  let ac=null,music,sfx,verb,sverb,timer=0,step=0,next=0,playing=false,vol={music:6,sfx:8},fightK=0,lastFx={};
  /* a plain audio element: pages opened from disk may not route media files through Web Audio */
@@ -14,10 +15,15 @@ const Sound=(()=>{
  const speech=new Audio();speech.preload='auto';
  /* a battle's boss theme: cuts in on cue, loops, and silences the battle score until the battle ends */
  const bossT=new Audio();bossT.loop=true;bossT.preload='none';let bossOn=false;
+ /* the battle's own track: it takes over from the synthesised score as soon as the file can play, and the score stays if there is no file */
+ const score=new Audio();score.loop=true;score.preload='none';let scoreOK=false,scoreSrc='',scoreAlt=[];
+ score.addEventListener('canplay',()=>{if(!scoreSrc||scoreOK)return;scoreOK=true;if(fightK>0){if(timer&&!missing){clearInterval(timer);timer=0}apply();if(!document.hidden&&!bossOn)run(score)}});
+ /* not there: try the next file in the list (a battle's own, then its base battle's), and keep the score if none is */
+ score.addEventListener('error',()=>{if(!scoreSrc)return;scoreOK=false;const n=scoreAlt.shift();if(n){score.src=n;score.load()}apply()});
  /* iPhones ignore audio.volume; there, hosted pages put the files through Web Audio instead (pages opened from disk cannot) */
  const fixed=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5})(),lanes=new Map();
  const lev=(a,v)=>{v=clamp(v);const g=lanes.get(a);if(g)g.gain.value=v;else a.volume=v};
- function lane(){if(!fixed||!/^http/.test(location.protocol))return;for(const a of[theme,march,speech])try{const g=ac.createGain();ac.createMediaElementSource(a).connect(g).connect(ac.destination);lanes.set(a,g)}catch(e){}apply()}
+ function lane(){if(!fixed||!/^http/.test(location.protocol))return;for(const a of[theme,march,speech,score])try{const g=ac.createGain();ac.createMediaElementSource(a).connect(g).connect(ac.destination);lanes.set(a,g)}catch(e){}apply()}
  /* phones only let a sound start later if it was first started by a touch */
  let opened=false,opening=false;
  function unlock(){if(opened||opening||!speech.paused)return;opening=true;if(!speech.src)speech.src='assets/voice/croxian_pier_1.mp3';Promise.all([march,speech].map(a=>{a.muted=true;return a.play().then(()=>{if(a===speech||!war){a.pause();a.currentTime=0}})})).then(()=>{opened=true},()=>{}).then(()=>{opening=false;apply()})}
@@ -31,7 +37,7 @@ const Sound=(()=>{
   nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let k=0;k<2;k++){const a=ir.getChannelData(k);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3}
   const room=to=>{const v=c.createConvolver(),g=c.createGain();v.buffer=ir;g.gain.value=.25;v.connect(g);g.connect(to);return v};verb=room(music);sverb=room(sfx);apply()}
- function apply(){stuck=false;lev(theme,loud()*duck);lev(bossT,loud());bossT.muted=!vol.music;lev(march,loud()*war);lev(speech,(vol.sfx/10)**1.6*1.25);theme.muted=march.muted=!vol.music;speech.muted=!vol.sfx;if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,bossOn?0:fightK),ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
+ function apply(){stuck=false;lev(theme,loud()*duck);lev(bossT,loud());bossT.muted=!vol.music;lev(score,loud()*(bossOn?0:Math.min(1,fightK)));score.muted=!vol.music;lev(march,loud()*war);lev(speech,(vol.sfx/10)**1.6*1.25);theme.muted=march.muted=!vol.music;speech.muted=!vol.sfx;if(!ac)return;music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,bossOn||scoreOK?0:fightK),ac.currentTime,.03);sfx.gain.setTargetAtTime((vol.sfx/10)**1.6*.9,ac.currentTime,.02)}
  /* howling wind for the ice, 0 to 1 */
  let gale=null;
  function wind(k){if(!ac||!nz)return;if(!gale){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();n.buffer=nz;n.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=1.6;l.frequency.value=.13;lg.gain.value=210;l.connect(lg).connect(f.frequency);g.gain.value=0;n.connect(f).connect(g);g.connect(sfx);n.start();l.start();gale=g}gale.gain.setTargetAtTime(k*.5,ac.currentTime,.6)}
@@ -91,14 +97,19 @@ const Sound=(()=>{
   fx(n){if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(t-(lastFx[n]||0)<.045)return;lastFx[n]=t;try{E[n]()}catch(e){}},
   /* the battle's music: the synthesised score, which otherwise only stands in for a missing menu theme */
   boss(src){if(src){bossOn=true;if(!bossT.src.endsWith(src)){bossT.src=src;bossT.currentTime=0}apply();if(!document.hidden)bossT.play().catch(()=>{})}else if(bossOn){bossOn=false;bossT.pause();bossT.currentTime=0;apply()}},
-  fight(k){if(!k)this.boss(null);fightK=k;if(!ac)return;if(k>0&&!timer){step=0;next=ac.currentTime+.3;timer=setInterval(tick,40)}if(!k&&timer&&!missing){clearInterval(timer);timer=0}apply()},
+  /* src: the battle's own track; until it can play (or if it is not there) the synthesised score plays */
+  fight(k,src){if(!k)this.boss(null);fightK=k;const L=[].concat(src||[]),key=L.join('|');
+   if(k>0&&L.length&&key!==scoreSrc){scoreSrc=key;scoreAlt=L.slice(1);scoreOK=false;score.src=L[0];score.preload='auto';score.load()}
+   if(!k&&scoreSrc){scoreSrc='';scoreAlt=[];scoreOK=false;score.pause();score.removeAttribute('src');score.load()}
+   if(ac){if(k>0&&!timer&&!scoreOK){step=0;next=ac.currentTime+.3;timer=setInterval(tick,40)}if(!k&&timer&&!missing){clearInterval(timer);timer=0}}
+   apply();if(k>0&&scoreOK&&!bossOn&&!document.hidden)run(score)},
   unlock,
   say(src){speech.src=src;apply();speech.play().catch(()=>{})},shut(){speech.pause()},
   play(){if(playing){if(!missing&&duck>.01&&theme.paused&&!document.hidden)run(theme);return}playing=true;apply();if(missing)synth();else theme.play().catch(()=>{if(!missing)playing=false})},
-  hush(h){if(ac)h?ac.suspend():ac.resume();if(h){theme.pause();march.pause();bossT.pause()}else{if(playing&&!missing&&duck>.01)run(theme);if(war>.01&&!noMarch)run(march);if(bossOn)run(bossT)}},
+  hush(h){if(ac)h?ac.suspend():ac.resume();if(h){theme.pause();march.pause();bossT.pause();score.pause()}else{if(playing&&!missing&&duck>.01)run(theme);if(war>.01&&!noMarch)run(march);if(bossOn)run(bossT);if(scoreOK&&fightK>0&&!bossOn)run(score)}},
   theme,march,wind,get noMarch(){return noMarch},
   /* fade the menu theme; silent, it pauses and later picks up where it stopped */
-  duck(k){if(Math.abs(k-duck)>.004||k===1){duck=k<.01?0:k;lev(theme,loud()*duck);if(ac)music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,fightK),ac.currentTime,.05)}
+  duck(k){if(Math.abs(k-duck)>.004||k===1){duck=k<.01?0:k;lev(theme,loud()*duck);if(ac)music.gain.setTargetAtTime((vol.music/10)**1.6*.55*Math.max(missing?duck:0,bossOn||scoreOK?0:fightK),ac.currentTime,.05)}
    if(!playing||missing||stuck||document.hidden)return;if(duck<=.01){if(!theme.paused)theme.pause()}else if(theme.paused)run(theme)},
   /* fade the pre-battle theme; it starts from the top each time */
   ready(){march.preload='auto'},
