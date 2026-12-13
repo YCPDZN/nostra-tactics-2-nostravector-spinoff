@@ -282,6 +282,26 @@ function makeField(set){
     if(dx&&dz&&(!cOpen[z*CN+X]||!cOpen[Z*CN+x]))continue;const g=gk+(dx&&dz?1.414:1);if(seen[q]===stamp&&g>=gS[q])continue;seen[q]=stamp;gS[q]=g;from[q]=k;push(q,g+H(q))}}
   if(seen[g0]!==stamp)return null;const cells=[];for(let k=g0;k>=0;k=from[k])cells.push([cW(k%CN),cW((k/CN)|0)]);cells.reverse();cells.push([bx,bz]);
   const out=[];let cx=ax,cz=az,i=0;while(i<cells.length-1){let j=cells.length-1;while(j>i+1&&!F.clear(cx,cz,...cells[j]))j--;out.push(cells[j]);[cx,cz]=cells[j];i=j}return out};
+ /* the wanderer's way out: A* over the 1 m cells a body really walks on (the 2 m grid above closes narrow streets), keeping off walls
+    where it can, and pulled straight only along lines a body fits through. Searched afresh every few seconds, so it is not rationed */
+ const EG=new Float32Array(N*N),EF=new Int32Array(N*N),ES=new Uint32Array(N*N),EC=new Uint32Array(N*N);let eStamp=0,eWall=null;
+ const eOpen=k=>ok[k]===1||inPier(((k%N)+.5)/N*2*SC-SC,(((k/N)|0)+.5)/N*2*SC-SC);
+ const eAt=v=>clamp(((v/SC+1)*N/2)|0,0,N-1),eW=i=>((i+.5)/N*2-1)*SC;
+ const eSnap=(i,j)=>{if(eOpen(j*N+i))return j*N+i;for(let r=1;r<10;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const x=i+di,y=j+dj;if(x>=0&&y>=0&&x<N&&y<N&&eOpen(y*N+x))return y*N+x}return -1};
+ const wide=(ax,az,bx,bz)=>{const d=Math.hypot(bx-ax,bz-az);if(d<.01)return true;const n=Math.ceil(d/.4),ux=(bz-az)/d*.45,uz=-(bx-ax)/d*.45;
+  for(let i=1;i<=n;i++){const k=i/n,x=lerp(ax,bx,k),z=lerp(az,bz,k);if(!F.walk(x,z)||!F.walk(x+ux,z+uz)||!F.walk(x-ux,z-uz))return false}return true};
+ F.escape=(ax,az,bx,bz)=>{if(!eWall){eWall=new Uint8Array(N*N);for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const k=j*N+i;if(!eOpen(k))continue;for(let dj=-1;dj<=1&&!eWall[k];dj++)for(let di=-1;di<=1;di++)if(!eOpen(k+dj*N+di)){eWall[k]=1;break}}}
+  const s0=eSnap(eAt(ax),eAt(az)),g0=eSnap(eAt(bx),eAt(bz));if(s0<0||g0<0)return null;if(s0===g0)return[[bx,bz]];
+  eStamp++;const gx=g0%N,gz=(g0/N)|0,H=k=>{const dx=Math.abs(k%N-gx),dz=Math.abs(((k/N)|0)-gz);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
+  const heap=[],push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}},
+   pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  ES[s0]=eStamp;EG[s0]=0;EF[s0]=-1;push(s0,H(s0));let n=0;
+  while(heap.length&&n<N*N){const[,k]=pop();if(EC[k]===eStamp)continue;EC[k]=eStamp;n++;if(k===g0)break;const x=k%N,z=(k/N)|0,gk=EG[k];
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N)continue;const q=Z*N+X;if(!eOpen(q)||EC[q]===eStamp)continue;
+    if(dx&&dz&&(!eOpen(z*N+X)||!eOpen(Z*N+x)))continue;const g=gk+(dx&&dz?1.414:1)*(eWall[q]?3:1);if(ES[q]===eStamp&&g>=EG[q])continue;ES[q]=eStamp;EG[q]=g;EF[q]=k;push(q,g+H(q))}}
+  if(ES[g0]!==eStamp)return null;const cells=[];for(let k=g0;k>=0;k=EF[k])cells.push([eW(k%N),eW((k/N)|0)]);cells.reverse();cells.push([bx,bz]);
+  /* keep each corner where the next straight stretch begins; look ahead at most 60 cells */
+  const out=[];let cx=ax,cz=az,i=0;while(i<cells.length-1){let j=i+1;while(j+1<cells.length&&j+1-i<=60&&wide(cx,cz,...cells[j+1]))j++;out.push(cells[j]);[cx,cz]=cells[j];i=j}return out};
  F.route=(ax,az,bx,bz)=>{if(F.clear(ax,az,bx,bz))return[[bx,bz]];{const p=astar(ax,az,bx,bz);if(p&&p.length)return p}const a=near(ax,az),b=near(bx,bz);if(a<0||b<0)return[[bx,bz]];const out=[];let c=a,guard=0;
   while(c!==b&&c>=0&&guard++<80){out.push(nodes[c]);c=nx[c][b]}out.push(nodes[b],[bx,bz]);
   while(out.length>2&&F.clear(ax,az,...out[1]))out.shift();return out};
@@ -690,8 +710,8 @@ function makeBattle(U){
   s.beacons=(b.beacons||[]).map(([bx,bz,o])=>{const[x,z]=F.free(bx*SC,bz*SC),own=o===2?'y':o?'b':'r',army=b.units.find(u=>u.side===own).army,q={u:{name:'',side:own,army},side:own,home:[x,z],men:[],mode:'hold',path:[],wait:1e9,think:0,guard:1,o:null};
    for(let k=0;k<3;k++){const a=k*2.1,[mx,mz]=F.free(x+Math.sin(a)*3,z+Math.cos(a)*3);q.men.push(man({side:own,army,x:mx,z:mz,sq:q,slot:[Math.sin(a)*3,Math.cos(a)*3],gun:k===2}))}
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
-  /* who has to get where */
-  s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:W0.you?0:150}}
+  /* who has to get where: the wanderer makes for the way out from the first moment, by the world's waypoints (via) if it has them, and does not stop to fight */
+  s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:0,vi:0}}
   /* a warlord the player must not fight: B.wrath.might times the strength, wrapped in a red aura (B.wrath) */
   if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */
@@ -738,9 +758,11 @@ function makeBattle(U){
  function hurt(v,dmg,from,o={}){if(v.dead||(v.kind===2&&(s.latent>0||s.end)))return false;if(from!==s.p&&playerOnly(v))return false;if(from&&from.might)dmg*=from.might;if(v.kind===2)dmg*=s.p.def;else if(from!==s.p)dmg*=v.kind===1?(s.runner&&s.runner.a===v?.06:.16):.6;v.hp-=dmg;v.flash=1;if(v.kind===2){s.gauge=Math.min(100,s.gauge+dmg*.25);s.shake=.25}
   if(from===s.p){s.target=v;s.targetT=4;s.gauge=Math.min(100,s.gauge+(s.latent>0?0:1.6))}
   if(v.kind===2&&v.hp>0&&v.hp<v.max*.25&&!s.said.low){s.said.low=1;const l=dl('low');if(l)say(v,l)}
-  if(o.kb){const dx=v.x-from.x,dz=v.z-from.z,l=Math.hypot(dx,dz)||1;v.vx=dx/l*o.kb;v.vz=dz/l*o.kb}if(o.frz&&v.kind!==2)v.frz=Math.max(v.frz||0,o.frz);
-  if(o.up&&v.kind!==2&&!(v.kind===1&&v.hp>v.max*.35&&Math.random()<.5)){v.vy=o.up;v.air=Math.max(v.air,.01);v.down=1}
-  if(v.kind===2){if(!v.act||v.act.k!=='c'){v.act=null;v.hurt=.3}}else if(v.kind!==1||Math.random()<.6){v.hurt=.32;v.atk=0}
+  /* the wanderer making a run for it shrugs off everyone's blows but the player's: no knockback, stagger or knockdown, or a crowd of troopers could pin them for good */
+  const tough=from!==s.p&&running(v);
+  if(o.kb&&!tough){const dx=v.x-from.x,dz=v.z-from.z,l=Math.hypot(dx,dz)||1;v.vx=dx/l*o.kb;v.vz=dz/l*o.kb}if(o.frz&&v.kind!==2&&!tough)v.frz=Math.max(v.frz||0,o.frz);
+  if(!tough&&o.up&&v.kind!==2&&!(v.kind===1&&v.hp>v.max*.35&&Math.random()<.5)){v.vy=o.up;v.air=Math.max(v.air,.01);v.down=1}
+  if(v.kind===2){if(!v.act||v.act.k!=='c'){v.act=null;v.hurt=.3}}else if(!tough&&(v.kind!==1||Math.random()<.6)){v.hurt=.32;v.atk=0}
   if(from===s.p||v.kind===2)fx('stars',v.x,v.y+2.05,v.z,{life:.55});
   if(v.hp<=0)die(v,from);return true}
  /* morale out of eight, as the briefing showed it: a unit's leader and its sub officers share their unit's.
@@ -759,6 +781,8 @@ function makeBattle(U){
   h.men.filter(m=>!m.dead).forEach((m,j)=>{const r=(j/8)|0,a=(j%8)/8*6.2832+r*.4,d=2.4+r*2;m.slot=[Math.sin(a)*d,Math.cos(a)*d]});
   h.acting=1;h.wait=0;h.leash=0;h.back=0;h.think=0;
   note(nm(h.o),' takes command of ',nm(v),'\u2019s force!');if(!generic(h.o.model))say(h.o,(B.rally&&B.rally[h.o.name])||'Rally to me! I lead now!')}
+ /* the last boss's entrance: on the field, straight to his lines, his theme, and anyone's panic and his mockery */
+ function lastArrives(u){s.arrive(u);const q=s.squads.find(z=>z.u===u);if(q&&q.o){s.forceMeet=q.o;q.o.aura=1}if(B.bossTheme){Sound.boss(B.bossTheme);s.bossOn=1}if(B.panic||B.mock){/* the mockery answers the panic: if the one who would panic is already down, there is nobody left to mock */const pv=!B.panic||s.actors.some(a=>a.kind&&a.name===B.panic.who&&!a.dead);s.panicQ=[...(B.panic?B.panic.lines.map(l=>({who:B.panic.who,l})):[]),...(B.mock&&pv?B.mock.lines.map(l=>({last:1,l})):[])];s.panicNext=0}}
  function die(v,from){if(s.target===v)s.targetT=Math.min(s.targetT,1.1);/* the beaten officer's panel shows the empty bar, then goes */v.hp=0;v.dead=.001;v.vy=Math.max(v.vy,3);v.air=Math.max(v.air,.01);const W1=mk(v.side),L1=mk(from&&from.side!==v.side&&s[mk(from.side)]!==undefined?from.side:(v.side==='b'?'r':'b'));
   if(from===s.p){s.ko++;s.lvl=Math.min(20,1+Math.floor(s.ko/25));if(s.ko%100===0)note({t:s.ko+' K.O.s!',c:'b'});if(1+Math.floor((s.ko-1)/25)<s.lvl&&s.lvl<=20){s.big={t:'LEVEL UP',k:0};sfx('lvl');s.p.max=760*(1+.04*(s.lvl-1));s.p.hp=Math.min(s.p.max,s.p.hp+60)}}
   s[L1]=clamp(s[L1]+.0016,.05,1);s[W1]=clamp(s[W1]-.0016,.05,1);sfx('ko');
@@ -770,7 +794,7 @@ function makeBattle(U){
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    /* a fallen leader's force does not scatter: the next officer in charge takes it over. The men keep their old leader's name on top of their panel */
    {const h=heirOf(v.sq);if(h)takeOver(v.sq,h,v);else for(const m of v.sq.men)if(!m.dead)m.rout=1}
-   if(v.side!==s.p.side){if(B.bossLast&&isLast(v))finish(true,B.bossWin||v.name+' has been defeated.');else if(B.bosses&&B.bosses.includes(v.name)){const left=B.bosses.filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead});if(!left.length){/* B.bossLast: one more commander comes onto the field once every boss is down, speaks his B.meet lines at once, and is the one to beat */const u=B.bossLast&&B.units.find(z=>z.name===B.bossLast);if(u&&s.late.includes(u)){s.arrive(u);const q=s.squads.find(z=>z.u===u);if(q&&q.o){s.forceMeet=q.o;q.o.aura=1}if(B.bossTheme){Sound.boss(B.bossTheme);s.bossOn=1}if(B.panic||B.mock){s.panicQ=[...(B.panic?B.panic.lines.map(l=>({who:B.panic.who,l})):[]),...(B.mock?B.mock.lines.map(l=>({last:1,l})):[])];s.panicNext=0}}else finish(true,B.bossWin||(B.bosses.join(' and ')+' have been defeated.'))}else note({t:left.join(' and '),c:'r'},' still stand'+(left.length>1?'':'s')+'!')}else if(v.lead&&!B.bosses&&B.win!=='goal')finish(true,B.leadWin||v.name+' has been defeated.')}}
+   if(v.side!==s.p.side){/* B.bossWith: commanders who must be down as well as the last boss, in either order */const withLeft=()=>(B.bossWith||[]).filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead}),lastDown=()=>!!B.bossLast&&(s.arrived||[]).includes(B.bossLast)&&!s.actors.some(a=>isLast(a)&&!a.dead);if(B.bossLast&&isLast(v)){const w=withLeft();if(w.length)note({t:w.join(' and '),c:'r'},' still stand'+(w.length>1?'':'s')+'!');else finish(true,B.bossWin||v.name+' has been defeated.')}else if(B.bossWith&&B.bossWith.includes(v.name)&&lastDown()&&!withLeft().length)finish(true,B.bossWin||v.name+' has been defeated.');else if(B.bosses&&B.bosses.includes(v.name)){const left=B.bosses.filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead});if(!left.length){/* B.bossLast: one more commander comes onto the field once every boss is down, speaks his B.meet lines at once, and is the one to beat */const u=B.bossLast&&B.units.find(z=>z.name===B.bossLast);if(u&&s.late.includes(u)){lastArrives(u);}else finish(true,B.bossWin||(B.bosses.join(' and ')+' have been defeated.'))}else note({t:left.join(' and '),c:'r'},' still stand'+(left.length>1?'':'s')+'!')}else if(v.lead&&!B.bosses&&B.win!=='goal')finish(true,B.leadWin||v.name+' has been defeated.')}}
   if(v.kind===0&&from===s.p&&Math.random()<.025)s.items.push({x:v.x,z:v.z,y:v.gy});
   if(v.kind===2)finish(false,v.name+' has fallen.')}
 
@@ -877,7 +901,13 @@ function makeBattle(U){
  /* battles are announced between leaders only: when a sub officer engages, it is their leader who has begun battle */
  const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||null};
  function think(q){const o=q.o,p=s.p,F=s.F;if(q.guard||!o||o.dead||o.kind===2)return;
-  const run=s.runner&&s.runner.q===q;if(run&&s.t>s.runner.go){unstick(q,o);if(q.mode!=='run'){q.mode='run';q.path=F.route(o.x,o.z,...F.TR.goal);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
+  const run=s.runner&&s.runner.q===q;if(run&&s.t>=s.runner.go){unstick(q,o);
+   /* the next point to make for: the next waypoint not yet reached, then the goal */
+   const R=s.runner,via=F.TR.via||[];R.vi=R.vi||0;if(R.vi<via.length&&Math.hypot(o.x-via[R.vi][0],o.z-via[R.vi][1])<6){R.vi++;q.rp=0}const aim=R.vi<via.length?via[R.vi]:F.TR.goal;
+
+   /* the runner leaves its post for good, and plans its way again every few seconds: the field changes as the fighting moves */
+   q.leash=0;q.back=0;q.rp=(q.rp||0)-.5;if(q.mode==='run'&&(q.rp<=0||!q.path.length)){q.rp=4;q.path=F.escape(o.x,o.z,...aim)||F.route(o.x,o.z,...aim)}
+   if(q.mode!=='run'){q.mode='run';q.rp=4;q.path=F.escape(o.x,o.z,...aim)||F.route(o.x,o.z,...aim);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
   /* pulling back to regroup: keep going until there */
   if(q.mode==='fall'&&q.path.length)return;
   /* a commander whose men are all gone and who is badly hurt pulls back once to the nearest friend, then fights on beside them */
@@ -903,16 +933,17 @@ function makeBattle(U){
   return b?[b.x,b.z]:null}
  function allyNear(q,o,r){let b=null,d=r;for(const z of s.squads){if(z===q||z.side!==q.side||!z.o||z.o.dead||z.o.kind!==1)continue;const e=dist(o,z.o);if(e>10&&e<d){d=e;b=z.o}}return b}
  /* stuck on something: try the other way round it, and plan again */
- function unstick(q,o){if(q.mode!=='march'&&q.mode!=='run'&&q.mode!=='fall')return;const m=Math.hypot(o.x-(q.lx||0),o.z-(q.lz||0));q.lx=o.x;q.lz=o.z;if(m<.25&&!o.tgt&&q.path.length){q.stuck=(q.stuck||0)+1;if(q.stuck>2){q.stuck=0;q.stuckN=(q.stuckN||0)+1;o.sd=-(o.sd||1);const g=q.path[q.path.length-1];q.path=s.F.route(o.x,o.z,...g);
+ function unstick(q,o){if(q.mode!=='march'&&q.mode!=='run'&&q.mode!=='fall')return;const m=Math.hypot(o.x-(q.lx||0),o.z-(q.lz||0));q.lx=o.x;q.lz=o.z;if(m<.25&&!o.tgt&&q.path.length){q.stuck=(q.stuck||0)+1;if(q.stuck>2){q.stuck=0;q.stuckN=(q.stuckN||0)+1;o.sd=-(o.sd||1);const g=q.path[q.path.length-1];q.path=(q.mode==='run'&&s.F.escape(o.x,o.z,...g))||s.F.route(o.x,o.z,...g);
    /* still pinned after several plans: give up on that goal and look again for someone to fight */
    if(q.stuckN>4){q.stuckN=0;q.path=[];q.mode='hold';q.think=0}}}else{q.stuck=0;if(m>2)q.stuckN=0}}
  function npc(a,dt){const q=a.sq,F=s.F;
   if(a.rout){const home=s.squads.find(z=>z.side===a.side&&z.u.lead);a.rt=(a.rt||0)+dt;if(home)toward(a,...home.home,a.spd*1.1,dt);if(a.rt>7)a.gone=1;return}
   if(a.frz>0)return;a.re-=dt;a.cd-=dt;if(a.aim>0)a.aim-=dt;
   /* a leader or his guard who has been drawn too far from his post goes back to it */
-  if(a.kind===1&&q.leash){const h=Math.hypot(a.x-q.home[0],a.z-q.home[1]);if(h>q.leash)q.back=1;else if(h<q.leash*.5)q.back=0;if(q.back&&a.atk<=0){a.tgt=null;toward(a,...q.home,a.spd*1.05,dt,1);return}}
+  if(a.kind===1&&q.leash&&q.mode!=='run'){const h=Math.hypot(a.x-q.home[0],a.z-q.home[1]);if(h>q.leash)q.back=1;else if(h<q.leash*.5)q.back=0;if(q.back&&a.atk<=0){a.tgt=null;toward(a,...q.home,a.spd*1.05,dt,1);return}}
   /* who to fight */
   if(a.re<=0){a.re=.5+Math.random()*.3;const r=a.kind===1?14:(q.mode==='fight'?18:11),t=nearestFoe(a,r);a.tgt=t;if(a.kind===1&&q.foe&&!q.foe.dead&&dist(a,q.foe)<30)a.tgt=q.foe;if((q.mode==='run'||q.mode==='fall')&&a.kind===1)a.tgt=null}
+  if(q.mode==='run'&&a.kind===1){a.tgt=null;a.atk=0}
   const t=a.tgt&&!a.tgt.dead?a.tgt:null;
   if(a.atk>0){const k0=a.atk;a.atk-=dt;a.rp=0;if(k0>.25&&a.atk<=.25&&t&&dist(a,t)<(a.kind===1?2.6:2.2)&&!t.down){const m=.7+.6*mor(a.side),dmg=(a.kind===1?18+a.stars*4:9)*m;if(hurt(t,dmg,a,{kb:a.kind===1?4:1.4}))fx('spark',t.x,t.y+1.2,t.z,{s:.4,life:.15,col:[1,.8,.5]});if(t===s.p)sfx('hit')}return}
   if(t){const d=dist(a,t);
@@ -921,7 +952,7 @@ function makeBattle(U){
    if(d>(a.kind===1?1.9:1.6)){if(a.kind===0&&a.slot&&d<7){const an=Math.atan2(a.slot[0],a.slot[1]);toward(a,t.x+Math.sin(an)*1.25,t.z+Math.cos(an)*1.25,a.spd,dt,.25)}else toward(a,t.x,t.z,a.spd,dt,a.kind===1?1.7:1.4);return}
    a.mv=0;if(a.kind===1&&a.cd>.35&&d<2.4){const fa=face(a,t),sd=a.sd||1;step(a,Math.cos(fa)*sd*a.spd*.35*dt,-Math.sin(fa)*sd*a.spd*.35*dt);a.mv=a.spd*.35}turn(a,face(a,t),dt*8);if(a.cd<=0&&Math.abs(Math.atan2(Math.sin(face(a,t)-a.yaw),Math.cos(face(a,t)-a.yaw)))<.6){a.atk=.5;a.n=(a.n|0)+1;a.cd=(a.kind===1?1.3:2.0)+Math.random()*(a.kind===1?.8:2.2)}return}
   /* no one to fight: officers march, troopers keep their places round them */
-  if(a.kind===1){if(q.mode==='march'||q.mode==='run'||q.mode==='fall'){const w=q.path[0];if(w){const d=toward(a,w[0],w[1],q.mode==='run'?3.4:q.mode==='fall'?a.spd*1.1:a.spd,dt,.5);if(d<3)q.path.shift()}else{a.mv=0;if(q.mode==='march')q.path=[];else if(q.mode==='fall'){q.mode='hold';q.think=0}}}
+  if(a.kind===1){if(q.mode==='march'||q.mode==='run'||q.mode==='fall'){const w=q.path[0];if(w){const d=toward(a,w[0],w[1],q.mode==='run'?3.4:q.mode==='fall'?a.spd*1.1:a.spd,dt,.5);if(d<(q.mode==='run'?1.2:3))q.path.shift()}else{a.mv=0;if(q.mode==='march')q.path=[];else if(q.mode==='fall'){q.mode='hold';q.think=0}}}
    else{const d=Math.hypot(a.x-q.home[0],a.z-q.home[1]);if(d>4)toward(a,...q.home,a.spd,dt,1);else a.mv=0}return}
   const L=q.o&&!q.o.dead?q.o:null,cx=L?L.x:q.home[0],cz=L?L.z:q.home[1];
   if(L&&L.kind===2){/* the player's guard falls in behind */const b2=L.yaw+Math.PI,sx=a.slot[0],sz=a.slot[1],tx=cx+Math.sin(b2)*(2+Math.abs(sz))+Math.cos(L.yaw)*sx,tz=cz+Math.cos(b2)*(2+Math.abs(sz))-Math.sin(L.yaw)*sx;
@@ -940,7 +971,9 @@ function makeBattle(U){
   if(a.air>0||a.down)a.rp=a.air>0?lerp(a.rp,-1.2,Math.min(1,dt*6)):a.down>.3?-1.45:lerp(-1.45,0,1-a.down/.3);
   else a.rp=a.hurt>0?-.1*a.hurt/.32:0;
   a.ry=a.yaw}
- function separate(){for(const a of s.actors){if(a.dead||a.air>0)continue;near(a.x,a.z,1.1,o=>{if(o===a||o.dead||o.air>0)return;const dx=o.x-a.x,dz=o.z-a.z,d=Math.hypot(dx,dz)||.01;if(d>=.9)return;const k=(.9-d)*.5,ka=a.kind===2?0:o.kind===2?2:1,ko=o.kind===2?0:a.kind===2?2:1;step(a,-dx/d*k*ka,-dz/d*k*ka);step(o,dx/d*k*ko,dz/d*k*ko)})}}
+ const running=v=>!!(s.runner&&s.runner.a===v&&s.runner.q.mode==='run');
+ /* bodies push each other apart; the player, and the wanderer on the run, push through and are not pushed */
+ function separate(){const hv=v=>v.kind===2||running(v);for(const a of s.actors){if(a.dead||a.air>0)continue;near(a.x,a.z,1.1,o=>{if(o===a||o.dead||o.air>0)return;const dx=o.x-a.x,dz=o.z-a.z,d=Math.hypot(dx,dz)||.01;if(d>=.9)return;const k=(.9-d)*.5,ka=hv(a)?0:hv(o)?2:1,ko=hv(o)?0:hv(a)?2:1;step(a,-dx/d*k*ka,-dz/d*k*ka);step(o,dx/d*k*ko,dz/d*k*ko)})}}
 
  /* ----- the battle's clock and its rules ----- */
  function rules(dt){const F=s.F,p=s.p;
@@ -957,6 +990,8 @@ function makeBattle(U){
   const ours=mor(p.side),theirs=Math.max(...live().filter(z=>z!==p.side).map(mor)),k=ours/(ours+theirs);if(k>.62&&s.said.m!=='u'){s.said.m='u';note('Our forces have the upper hand!')}if(k<.38&&s.said.m!=='d'){s.said.m='d';note('The enemy has the upper hand!')}
   /* late units arrive when their time comes, or once the player has beaten enough officers */
   if(s.late&&s.late.length)for(const u of s.late.slice())if(s.t>=(u.late.t||1e9)||s.kills>=(u.late.kills||1e9))s.arrive(u);
+   /* and the last boss, should every boss be gone without his cue (a save from before he was added, say) */
+   if(B.bossLast&&B.bosses&&!s.end){const u=s.late.find(z=>z.name===B.bossLast);if(u&&!B.bosses.some(n=>s.actors.some(a=>a.kind===1&&a.name===n&&!a.dead)))lastArrives(u)}
   /* beacons: reinforcements, and capture by standing in the ring with no enemy near */
   for(const b of s.beacons){b.spawn-=dt;const alive=b.q.men.filter(m=>!m.dead).length;if(b.spawn<=0){b.spawn=38;if(alive<5)for(let i=0;i<2;i++){const a=Math.random()*6.28,[mx,mz]=F.free(b.x+Math.sin(a)*3,b.z+Math.cos(a)*3);b.q.men=b.q.men.filter(m=>!m.dead);b.q.men.push(man({side:b.own,army:b.q.u.army,x:mx,z:mz,sq:b.q,slot:[Math.sin(a)*3,Math.cos(a)*3],gun:i===1}))}}
    let who=null,foes=0;near(b.x,b.z,9,a=>{if(a.dead)return;if(a.side!==b.own)foes++;});near(b.x,b.z,5,a=>{if(!a.dead&&a.side!==b.own&&(a.kind>0))who=a});
@@ -1254,7 +1289,7 @@ function makeBattle(U){
   const actors=A.map(a=>{const o=plain(a);delete o.bm;o.sqI=qi(a.sq);return o});
   const squads=Q.map(q=>{const o=plain(q);o.uI=B.units.indexOf(q.u);o.uN=q.u&&q.u.name;if(o.uI<0)o.u={name:q.u.name,side:q.u.side,army:q.u.army};o.o=ai(q.o);o.men=q.men.map(ai).filter(i=>i>=0);o.foe=ai(q.foe);return o});
   const keep=['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived'];
-  return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go},
+  return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go,vi:s.runner.vi||0},
    met:[...s.met],clash:[...s.clash],...Object.fromEntries(keep.filter(k=>s[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(s[k]))]))}}
  /* a save only fits the battle it was made in: one made before its line-up changed (units added, removed or reordered) cannot be put back, so the battle starts fresh instead of breaking */
  function fits(d){try{if(d.roster)return d.roster.length===B.units.length&&d.roster.every((n,i)=>B.units[i].name===n);
