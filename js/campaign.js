@@ -444,7 +444,7 @@ BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiosta
   {by:'grek',foe:1,v:'archiostal_12',d:8.55,say:'Look at the soldiers behind you. Are they loyal because they believe in you? Or do you not care about them at all?',cam:CU(0,-5,0,4,{h:1.86,d:2.0,fov:24,side:-.4}),zoom:[25,20]},
   {by:'grek',foe:1,v:'archiostal_13',d:7.19,say:'No. Of course you do not. Homo sapiens. Such selfish creatures.',cam:CU(0,-5,0,4,{h:1.86,d:1.7,fov:22}),zoom:[22,16],zt:.4},
   {by:'grek',foe:1,v:'archiostal_14',d:5,say:'Wardens of Archiostal! Close the gate!',cam:CU(0,-5,0,4,{h:1.86,fov:30}),men:1,hold:1.3}]};
-const SPEAKERS={draven:'DRAVEN',ti:'TERRA IMPERIA',grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
+const SPEAKERS={draven:'DRAVEN',ti:'TERRA IMPERIA',grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',kizna:'KIZNA',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
 /* ---------- Croxian's Chapter 7: The Siege of Carax, 2126. A three-way battle at the Grek capital, circling Sagittarius A*:
    Terra Imperia (blue) lands at the spaceport; the Grek Empire under Am-Grek and Archamus (red) holds the Bastion; and the
    Catharsis under Lord Zark (yellow) comes down in the east to take the Bastion for itself. Every army fights both of the others.
@@ -1013,7 +1013,7 @@ const trackOf=(b,k)=>{const n=String(b.music||(b.free?b.musicKey:k)||'battle').r
 const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
 /* who can be played in Free mode, and what it takes */
 const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
- orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
+ orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],kizna:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
  darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
  /* Vishara opens with her sister Alexia, on winning the Erisian Restoration (6A or 6B) */
  vishara:[['eris','erisB']],
@@ -1121,6 +1121,7 @@ function makeCampaign(U){ // U: what the menu lends us
   nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
   darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]},
   khazglar:{weapon:'Craftsman\u2019s hammer',about:'Four heavy swings and a shockwave that throws everyone back. When he lets loose, the ground rings like an anvil.',stats:[['Attack',.8],['Reach',.62],['Speed',.42],['Defence',.82]]},
+  kizna:{weapon:'Polishing wheels',about:'Spinning cuts as quick as her brother\u2019s, and a halo of blades that sweeps the field clean.',stats:[['Attack',.62],['Reach',.5],['Speed',.84],['Defence',.66]]},
   charon:{weapon:'Grinding cutters',about:'Fast, spinning cuts from a maintenance robot that never tires, and a halo of blades that grinds through a crowd.',stats:[['Attack',.66],['Reach',.5],['Speed',.8],['Defence',.7]]},
   nyrexia:{weapon:'Frost of Eris',about:'Her sister\u2019s ice: bolts that freeze, rings of frost, and the winter of Eris.',stats:[['Attack',.68],['Reach',.78],['Speed',.62],['Defence',.5]]},
   alexia:{weapon:'Black ice',about:'Eris\u2019s winter, turned dark: freezing bolts and rings of black frost that shatter whatever they hold.',stats:[['Attack',.74],['Reach',.78],['Speed',.58],['Defence',.52]]},

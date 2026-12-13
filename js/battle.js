@@ -7,7 +7,7 @@ const FIELD_SC=150,FIELD_N=300,MOR=8;  /* morale is out of eight stars, as on th
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
- 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
+ 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Kizna':['kizna','Sister of Charon'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
  /* Hak's own guard keep their title, and their own bodies, when they serve under him */
  'Kiv Chompjak':['chompy','Son of Arixal'],'Zhar Chompjak':['chompy','Son of Arixal'],'Ulma Chompjak':['chompy','Son of Arixal'],
  /* Draven, in the Armor of Lord Sevirrus (assets/draven.js) */
@@ -184,7 +184,7 @@ const STYLE={
    ()=>kf(p,k,[['rUp',[-.6,0,-.4],[-.5,0,-1.5]],['lUp',[-.6,0,.4],[-.5,0,1.5]],['head',[0,0,0],[-.3,0,0]]])][i]()},
   chg(p,k){stance(p,.5);kf(p,k,[['lUp',[-2.9,0,.2],[-1.0,0,.6]],['rUp',[-2.9,0,-.2],[-1.0,0,-.6]],['spine',[-.2,0,0],[.25,0,0]]])},
   lpPose(p,t){Pose.add(p,'lUp',-2.8,0,.45);Pose.add(p,'rUp',-2.8,0,-.45);Pose.add(p,'lFore',-.2);Pose.add(p,'rFore',-.2);Pose.add(p,'spine',-.2);Pose.add(p,'head',-.45);p.o[1]+=.05+.03*Math.sin(t*3)}}};
-const STYLE_OF={hawthorneC:'blade',orionY:'blade',orionE:'blade',thomasY:'imperarch',talina:'blade',talinaP:'blade',ines:'blade',warden:'hammer',hunter:'blade',draven:'blade',traveller:'hammer',khazglar:'hammer',charon:'grinder',nyrexia:'frost',alexia:'blackice',josiah2:'rifle',croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark',josiah:'rifle'};
+const STYLE_OF={hawthorneC:'blade',orionY:'blade',orionE:'blade',thomasY:'imperarch',talina:'blade',talinaP:'blade',ines:'blade',warden:'hammer',hunter:'blade',draven:'blade',traveller:'hammer',khazglar:'hammer',charon:'grinder',kizna:'grinder',nyrexia:'frost',alexia:'blackice',josiah2:'rifle',croxian:'scythe',james:'reactor',wanderer:'knife',trooper:'trooper',hak:'royal',vishara:'frost',orion:'blade',malia:'tactic',thomas:'imperarch',nico:'gun',darius:'bulwark',josiah:'rifle'};
 STYLE.blackice={...STYLE.frost,lp:'Black Winter',col:[.62,.38,1.05]};
 const styleOf=m=>STYLE[STYLE_OF[m]||'trooper'];
 /* gear the renderer draws on top of the model: blades in the right fist, a shield on the left arm, a reactor in the chest */
@@ -214,6 +214,7 @@ const PERSONA={
  khazglar:{idle(p,t){A_(p,'rUp',-2.4,0,-.35);A_(p,'rFore',-1.6);A_(p,'lUp',-.1,0,.15);A_(p,'spine',-.06);A_(p,'head',.06*Math.sin(t*.6),.12*Math.sin(t*.4))}},
  /* Charon: a station robot, stiff and level, its head sweeping the field */
  charon:{idle(p,t){A_(p,'head',0,.5*Math.sin(t*.9),0);A_(p,'lUp',-.15,0,.12);A_(p,'rUp',-.15,0,-.12);A_(p,'spine',.02)},run(p){A_(p,'spine',.12)}},
+ kizna:{idle(p,t){A_(p,'head',0,.5*Math.sin(t*.9),0);A_(p,'lUp',-.15,0,.12);A_(p,'rUp',-.15,0,-.12);A_(p,'spine',.02)},run(p){A_(p,'spine',.12)}},
  /* Nyrexia: her sister's poise, but watchful, one hand ready */
  nyrexia:{idle(p,t){A_(p,'lUp',-.35,0,-.1);A_(p,'lFore',-1.2);A_(p,'head',0,.25*Math.sin(t*.5),0);p.o[1]+=.012*Math.sin(t*1.2)}},
  /* Alexia: arms folded, chin high, a queen who took her throne */
@@ -477,6 +478,7 @@ function makeBattle(U){
   vishara:{open:'Eris keeps its oaths. Let us begin.',meet:'You are very young to stand against me.',latent:'Winter of Eris, answer me!',ko:['Be still, little one.','An oath is kept.'],low:'I have outlived stars. I will outlive this.',win:'My word is kept. Eris will remember this day.',lose:'An oath... I could not keep...'},
   wanderer:{open:'I do not know where I came from. I know where I am going.',meet:'Everyone wants something from me. Get in line.',latent:'Try and keep up!',ko:['Stay down.','You should have let me pass.'],low:'I have outrun worse than you. I will outrun you too.',win:'Still breathing. Still moving.',lose:'So this... is where the road ends...'},
   khazglar:{open:'Every plate, every vent, every fastening in order. Now we fight.',meet:'I build things that last. You will not.',latent:'Ring out, Olympus!',ko:['Clean work.','Back to the forge with you.'],low:'Dents can be hammered out.',win:'There. A job worth doing, done properly.',lose:'The engine... has stopped...'},
+  kizna:{open:'KIZNA UNIT ONLINE. TIDYING THE BATTLEFIELD.',meet:'YOU ARE ON MY BROTHER\u2019S SECOND LIST.',latent:'POLISHING PROTOCOL ENGAGED!',ko:['SWEPT.','FILED UNDER RUBBISH.'],low:'PAINTWORK COMPROMISED. THIS IS PERSONAL.',win:'AREA CLEAN. LOGGING IT FOR MY BROTHER.',lose:'BROTHER... SAVE... MY LOG...'},
   charon:{open:'CHARON STATION UNIT ONLINE. ENGAGING.',meet:'YOU ARE NOT ON THE MANIFEST.',latent:'GRINDING PROTOCOL ENGAGED!',ko:['SCRAPPED.','RECYCLED.'],low:'HULL INTEGRITY CRITICAL.',win:'THREATS CLEARED. RESUMING STATION DUTIES.',lose:'POWER... FAILING...'},
   nyrexia:{open:'Eris is not Alexia\u2019s to keep. Follow me.',meet:'You stand where my sister\u2019s court should be.',latent:'Hold still. This will only freeze.',ko:['Be still.','Cold enough for you?'],low:'I hid from Alexia once. Never again.',win:'Eris will remember who came back for her.',lose:'Vishara... I am sorry...'},
   alexia:{open:'Eris bows to me now. So will you.',meet:'My sister ruled with oaths. I rule with ice.',latent:'Black winter, take them!',ko:['Kneel in the frost.','Another oath, broken.'],low:'I did not take a throne to lose it.',win:'Eris has one queen. Me.',lose:'Not the cell... not again...'},
@@ -803,6 +805,7 @@ function makeBattle(U){
   vishara:['Eris withdraws. It does not forget.','I swore an oath to return. I will keep it.'],
   khazglar:['Back to the forge. I will hammer out the dents.','This armour needs mending. Fall back!'],
   charon:['RETREAT PROTOCOL ENGAGED.','DAMAGE EXCEEDS TOLERANCE. RETURNING TO STATION.'],
+  kizna:['RETREAT PROTOCOL ENGAGED. INFORMING MY BROTHER.','DAMAGE LOGGED. WITHDRAWING FOR A RESPRAY.'],
   nyrexia:['Fall back! Eris needs me alive more than brave.','Not like this... not where Alexia can see.'],
   alexia:['Withdraw! A queen does not die in the snow.','Fall back to the citadel. Someone will pay for this.'],
   draven:['Fall back! My prince’s armour will not be scratched here.','You have not beaten the disciple of Sevirrus. You have delayed him.'],
@@ -1285,6 +1288,7 @@ function makeBattle(U){
   darius:['President Ancin falls on the ice. The Federation he rebuilt will have to go on without him.','Darius has rebuilt from worse. He walks off the ice already counting what it will take.'],
   josiah:['Josiah Williams I falls on the kind of field he spent a lifetime sending others to. Federation Command will need a new chief.','For once, his order is not carried out. Josiah walks off the field already writing the report.'],
   khazglar:['The old craftsman falls far from his mountain. Olympus Mons is quiet without him.','Khazglar sets down his hammer and starts listing what needs fixing. It is a long list.'],
+  kizna:['Kizna\u2019s pink lights flicker and go out. Far out past Pluto, her brother adds a name to a list it never wanted to keep.','KIZNA: TACTICAL WITHDRAWAL LOGGED. RESPRAY SCHEDULED.'],
   charon:['Charon\u2019s lights go out one by one. Somewhere on Charon Station, a maintenance log stops updating.','CHARON: TACTICAL WITHDRAWAL LOGGED. REPAIRS SCHEDULED.'],
   nyrexia:['Nyrexia Erisconos falls, and the court of Eris loses the one who came back for it.','Nyrexia slips away into the cold, as she did once before. She will be back.'],
   alexia:['The usurper falls. Eris will not mourn her.','Alexia retreats to her citadel and counts which of her courtiers watched her lose.'],

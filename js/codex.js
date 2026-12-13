@@ -119,6 +119,14 @@ const CODEX=[
  {h:'THE STATION',p:['Charon Station sits on Pluto\u2019s largest moon, at the cold edge of Sol. Its robot kept the airlock, the supply cache and the reactor running for longer than anyone remembers ordering it to.',
   'Nobody is sure who named it after the moon, or whether it named itself.']},
  {h:'THE MANIFEST',p:['Charon keeps a list of everyone it has met. It has started keeping a second list of everyone it has had to stop. The second list is getting longer.']}]},
+{who:'kizna',name:'KIZNA',rank:'Sister of Charon',
+ brief:'Charon\u2019s sister unit, built from the same plans and painted pink on purpose.',
+ pages:[
+ {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Brother','Charon'],['Weapon','Polishing wheels'],['Speaks','In capitals'],['Alignment','Chaotic Good']],
+  q:'YOU ARE ON MY BROTHER\u2019S SECOND LIST.'},
+ {h:'THE SISTER UNIT',p:['Kizna came off the same line as Charon, to the same plans, for the same station. The station had run out of yellow paint the week she was finished. Kizna insists that is not why she is pink.',
+  'She calls Charon her brother. Charon has never corrected her.']},
+ {h:'THE SECOND LIST',p:['Charon keeps a list of everyone it has had to stop. Kizna reads it, and takes it personally.']}]},
 {who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',
  brief:'He ruled through fear, lost his sight, and came back to rule by listening.',
  pages:[
