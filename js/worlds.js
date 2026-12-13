@@ -471,4 +471,119 @@ const CARAX=(()=>{
   part:[1,.55,.25,.4],tints:{stone:[.46,.43,.46],dark:[.10,.09,.11],iron:[.36,.36,.42],gold:[1.2,.9,.4],rock:[.42,.38,.38],ice:[.30,.62,.40],fed:[.25,.60,.32],snow:[1.5,.18,.08],ti:[.55,.62,.76]},tex:{snow:'white',ice:'steel',dark:'iron'}}});
  return W})();
 
-Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX});
+/* ---------- Orion's campaign, the Third World War (from the ORION prequel's levels): Dover, Normandy, Kaliningrad ---------- */
+/* a little seeded random for placing things */
+const RNDW=seed=>{let r=seed;return()=>((r=(r*9301+49297)%233280)/233280)};
+
+/* Dover, December 2090: the cliff road from the north climbs to Dover Castle on its hill in the south, with the winter sea and the white cliffs to the east.
+   The curtain wall and the gatehouse, the Great Tower, the Roman lighthouse, the Saxon church and the Pact's guns on the walls */
+const DOVER=makeWorld({seed:61,anchor:[0,-24],
+ roads:[[[0,.88],[-.08,.62],[.06,.36],[-.04,.10],[0,-.16],[0,-.40]],[[0,-.40],[0,-.62]],[[-.04,.10],[-.46,.02],[-.62,-.20]],[[.06,.36],[.40,.30],[.50,.06]],[[0,-.40],[-.34,-.46]],[[0,-.40],[.30,-.50]]],
+ wet:(x,z)=>x>.74+.04*Math.sin(z*6),
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7);let h=.05+.06*(a-.45)+.02*(b-.5);
+  h+=.11*Math.exp(-((x/.42)**2+((z+.66)/.30)**2));                                  /* the castle hill */
+  h+=sstep(.30,.70,x)*.05;                                                         /* the downs rise toward the cliffs */
+  const e=.74+.04*Math.sin(z*6);if(x>e-.06)h=lerp(h,-.02,sstep(e-.06,e,x));       /* the white cliffs drop to the sea */
+  h=K.flat(h,x,z,0,-.66,.26,.15);h=K.flat(h,x,z,0,.78,.12,.06);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.6,z*2.6);let c=[66,84,60];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([92,102,72],(b-.5)*1.2);m([214,212,202],sstep(.12,.30,steep)*(.3+.7*sstep(.45,.7,x)));m([120,118,104],sstep(.13,.16,h)*.5);
+  if(Math.max(Math.abs(x)/.30,Math.abs(z+.66)/.22)<1)m([128,122,112],.7);if(h<0)m([28,44,60],1);return c},
+ roadCol:[140,130,116],
+ marks(put){put(0,-.66,.26,.04,.20,[.62,.60,.56]);put(0,-.70,.06,.14,.06,[.5,.48,.46],.04);put(0,-.44,.05,.06,.03,[.6,.58,.54]);put(0,.80,.05,.03,.05,[.32,.40,.62])},
+ props(F,Kt){const k=kit(F,Kt),{box,block}=k,g=F.hAt;
+  const cy=g(0,-100)-.5;
+  /* the curtain wall around the inner bailey, with towers at its corners */
+  for(const[x0,z0,x1,z1]of[[-42,-66,42,-66],[-42,-134,42,-134],[-42,-66,-42,-134],[42,-66,42,-134]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/6);
+   for(let i=0;i<n;i++){const x=lerp(x0,x1,(i+.5)/n),z=lerp(z0,z1,(i+.5)/n),y=g(x,z)-.4;if(Math.abs(x)<7&&z0===-66&&z1===-66)continue;
+    box('stone',x,y+4,z,x0===x1?2:L/n+.2,8,x0===x1?L/n+.2:2);box('stone',x,y+8.6,z,x0===x1?2.4:L/n*.5,1.2,x0===x1?L/n*.5:2.4)}}
+  for(const[x,z]of[[-42,-66],[42,-66],[-42,-134],[42,-134]]){const y=g(x,z)-.4;box('stone',x,y+6,z,7,12,7);box('dark',x,y+12.4,z,7.6,.8,7.6);block(x,z,8,8)}
+  block(-25,-66,34,3);block(25,-66,34,3);block(0,-134,86,3);block(-42,-100,3,70);block(42,-100,3,70);
+  /* the gatehouse in the north wall: two towers and the arch between them */
+  for(const q of[-1,1]){const y=g(q*7,-64)-.4;box('stone',q*7,y+7,-64,6,14,7);box('lit',q*7,y+9,-60.4,1.2,2,.06);F.lamps.push([q*7,y+9,-58])}box('stone',0,g(0,-64)+9,-64,8,4,7);block(-7,-64,6,7);block(7,-64,6,7);
+  /* the Great Tower in the inner bailey */
+  box('stone',0,cy+13,-104,24,26,24);box('dark',0,cy+26.6,-104,25,1.2,25);for(const[x,z]of[[-12,-92],[12,-92],[-12,-116],[12,-116]])box('stone',x,cy+28,z,4,4,4);
+  for(const y of[8,16,22])for(const x of[-6,0,6])box('lit',x,cy+y,-91.95,1.2,2.2,.06);block(0,-104,25,25);
+  /* the Roman lighthouse and the Saxon church, west and east of the keep */
+  {const y=g(-28,-122)-.4;box('stone',-28,y+9,-122,6,18,6);box('stone',-28,y+19,-122,4.4,4,4.4);box('lit',-28,y+21.4,-122,2.6,.8,2.6);F.lamps.push([-28,y+22,-122]);block(-28,-122,7,7)}
+  {const y=g(28,-120)-.4;box('stone',28,y+4,-120,10,8,18);box('dark',28,y+8.5,-120,10.6,1,18.6);box('stone',28,y+9,-109,5,12,5);box('dark',28,y+15.4,-109,5.4,.8,5.4);box('lit',28,y+4,-110.95,1.4,3,.06);block(28,-116,11,24)}
+  /* the Pact's guns on the north wall, and its crates in the outer bailey */
+  for(const x of[-30,-18,18,30]){const y=g(x,-70)+8;box('iron',x,y+.8,-71,2.6,1.4,3.4);box('iron',x,y+1.3,-68.2,.6,.6,4);box('dark',x,y+.2,-71,3.2,.4,4)}
+  for(const[x,z,r]of[[-20,-48,0],[22,-46,1],[-34,-30,1],[30,-26,0]])k.crate(x,z,'fed',r);
+  for(const[x,z]of[[-8,-50],[8,-50],[-14,-20],[14,-20],[-10,20],[10,20]])k.lamp(x,z,5);
+  /* British Command's lorries where the cliff road starts, north */
+  for(const[x,z]of[[-30,128],[30,124]]){const y=g(x,z);box('ti',x,y+1.6,z,3.4,2.4,7.5);box('dark',x,y+1.2,z+4.6,3.2,1.8,2.2);box('lit',x,y+1.4,z+5.75,2.4,.4,.06);block(x,z,4,9)}
+  /* hedges and fences across the downs */
+  const rr=RNDW(17);for(let i=0;i<26;i++){const x=(rr()*2-1)*100,z=rr()*170-60;if(Math.abs(x)<50&&z<-56)continue;if(z>70&&Math.abs(x)<50)continue;if(F.TR.road(x/150,z/150)<.05||x>100)continue;const y=g(x,z),l=6+rr()*10,r=rr()<.5;box('rock',x,y+.7,z,r?1.2:l,1.4,r?l:1.2);block(x,z,r?1.4:l,r?l:1.4)}},
+ env:{room:3,sky0:[.18,.20,.26],sky1:[.04,.05,.08],stars:.15,haze:.5,body:[0,-5,.01,0],bodyC:[0,0,0],groundSky:[.10,.11,.13],
+  fog:[.16,.18,.22],fogR:[35,160],moon:[-.4,.6,.5],lc:[.80,.84,.96],spark:.2,LC:[1.15,.88,.62,.16,.20,.30,.12,.12,.14],amb:[.22,.23,.27],sea:false,
+  part:[.78,.82,.9,.35],tints:{stone:[.78,.76,.72],dark:[.22,.22,.24],rock:[.30,.40,.26],fed:[.62,.20,.16],iron:[.42,.42,.44],ti:[.30,.38,.52]}}});
+
+/* Normandy, June 2091: the bocage. Sunken lanes between hedgerows, fields and an apple orchard, the American armour on the road
+   from the north, and the Norman village around its church square in the south, where Talina waits */
+const NORMANDY=makeWorld({seed:73,anchor:[0,-50],
+ roads:[[[0,.88],[0,.56],[-.20,.32],[-.20,-.04],[0,-.30],[0,-.62]],[[0,.56],[.24,.30],[.24,-.06],[0,-.30]],[[-.20,.14],[-.62,.12]],[[.24,.10],[.64,.16]],[[0,-.62],[-.30,-.74]],[[0,-.62],[.30,-.74]]],
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7);let h=.05+.05*(a-.45)+.02*(b-.5);h+=sstep(.70,1.0,Math.abs(x))*.06;
+  const r=K.road(x,z);h-=(1-sstep(.008,.02,r))*.006;                                /* the lanes are sunken between the hedges */
+  h=K.flat(h,x,z,0,-.66,.20,.05);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*3,z*3),a=K.a(x*1.6,z*1.6);let c=[92,132,62];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([170,160,88],sstep(.55,.70,a)*.8);m([120,150,70],(b-.5)*1.2);m([70,96,52],sstep(.12,.30,steep));
+  if(Math.max(Math.abs(x)/.24,Math.abs(z+.66)/.16)<1)m([168,156,134],.85);return c},
+ roadCol:[150,130,100],
+ marks(put){put(0,-.66,.24,.03,.16,[.72,.68,.60]);put(0,-.82,.05,.14,.05,[.7,.66,.6],.03);put(0,.78,.05,.03,.05,[.32,.44,.30])},
+ props(F,Kt){const k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* the hedgerows: long banks of green, broken where the lanes run through */
+  const hedge=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/5);for(let i=0;i<n;i++){const x=lerp(x0,x1,(i+.5)/n),z=lerp(z0,z1,(i+.5)/n);
+   if(F.TR.road(x/150,z/150)<.03)continue;const y=g(x,z);box('rock',x,y+1.3,z,x0===x1?2.2:L/n+.3,2.8,x0===x1?L/n+.3:2.2);block(x,z,x0===x1?2.4:L/n+.4,x0===x1?L/n+.4:2.4)}};
+  for(const z of[90,50,10,-30,-70])hedge(-130,z,130,z);for(const x of[-110,-70,-30,30,70,110])hedge(x,110,x,-60);
+  /* the apple orchard, east */
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=58+i*9,z=-18+j*9,y=g(x,z);tube(x,z,y-.3,y+2.4,.22);box('rock',x,y+3.4,z,3.6,2.4,3.6);box('fed',x+.6,y+3.6,z+1.4,.4,.4,.4);block(x,z,1,1)}
+  /* the Norman village around the church square, south */
+  const sq=-100;for(const[x,z,w,d]of[[-30,-84,14,10],[30,-84,14,10],[-34,-104,10,16],[34,-104,10,16],[-22,-124,16,10],[22,-124,16,10],[-56,-96,12,10],[56,-96,12,10],[-48,-120,10,12],[48,-120,10,12]]){
+   const y=g(x,z)-.4;box('stone',x,y+3.6,z,w,7.2,d);box('dark',x,y+8,z,w+.6,1.8,d+.6);for(const q of[-1,1])box('lit',x+q*w*.25,y+3,z+d/2+.02,1,1.6,.06);block(x,z,w+.6,d+.6)}
+  {const y=g(0,-130)-.4;box('stone',0,y+6,-130,14,12,22);box('dark',0,y+12.6,-130,14.6,1.2,22.6);box('stone',0,y+11,-116,5,22,5);box('dark',0,y+24,-116,3,4,3);box('dark',0,y+27,-116,1.4,4,1.4);
+   box('lit',0,y+5,-118.45,2,4,.06);F.lamps.push([0,y+5,-116]);block(0,-126,15,30)}
+  for(const[x,z]of[[-14,-92],[14,-92],[-14,-110],[14,-110]])k.lamp(x,z,4.5);
+  /* the American armour coming down the road from the north, and the Pact's guns and sandbags at the village */
+  for(const[x,z]of[[-10,118],[10,112],[0,98]]){const y=g(x,z);box('fed',x,y+1.2,z,4.2,1.6,7);box('fed',x,y+2.5,z-.4,2.8,1.2,3.4);box('iron',x,y+2.6,z-3.6,.4,.4,4.4);box('dark',x-2.3,y+.6,z,.5,1.2,7.2);box('dark',x+2.3,y+.6,z,.5,1.2,7.2);block(x,z,5,8)}
+  for(const[x,z]of[[-12,-70],[12,-70],[-36,-66],[36,-66]]){const y=g(x,z);box('stone',x,y+.6,z,6,1.2,1.6);box('iron',x,y+1.6,z-.8,.4,.4,3);block(x,z,6.4,2)}},
+ env:{room:3,sky0:[.62,.74,.90],sky1:[.32,.48,.78],stars:0,haze:.4,body:[.5,.7,.3,.5],bodyC:[1.2,1.1,.9],groundSky:[.42,.48,.40],
+  fog:[.70,.76,.82],fogR:[70,230],moon:[.45,.75,.35],lc:[1.25,1.15,1.0],spark:0,LC:[1.1,1.0,.8,.3,.32,.36,.2,.2,.2],amb:[.46,.48,.50],sea:false,
+  part:[1,1,.95,.12],tints:{rock:[.26,.44,.20],stone:[.92,.86,.74],dark:[.36,.26,.22],fed:[.40,.44,.26],iron:[.40,.40,.40]}}});
+
+/* Kaliningrad, winter 2094, a snowbound night in the old Königsberg: the field hospital the Pact has cut off in the north,
+   Soviet panel blocks, a burnt tram and tank traps, the bridge over the frozen Pregel, and the House of Soviets in the south */
+const KALININGRAD=makeWorld({seed:89,anchor:[0,70],
+ roads:[[[0,.88],[0,.50],[0,.14],[0,-.12],[0,-.40],[0,-.66]],[[0,.40],[-.44,.34],[-.70,.20]],[[0,.40],[.44,.34],[.70,.24]],[[0,-.40],[-.40,-.46]],[[0,-.40],[.40,-.46]]],
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.8,z*.8);let h=.05+.03*(a-.45)+.015*(b-.5);
+  const rv=Math.abs(z+.02+.03*Math.sin(x*4));if(rv<.06&&Math.abs(x)>.05)h=lerp(h,.012,1-sstep(.045,.06,rv));   /* the frozen Pregel, low and flat */
+  h=K.flat(h,x,z,0,.62,.16,.06);h=K.flat(h,x,z,0,-.70,.20,.05);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*3,z*3);let c=[208,214,226];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([176,184,198],(b-.5)*1.2);m([120,126,138],sstep(.12,.3,steep));const rv=Math.abs(z+.02+.03*Math.sin(x*4));if(rv<.05)m([150,176,200],.8);return c},
+ roadCol:[120,120,128],
+ marks(put){put(0,.64,.12,.03,.08,[.86,.30,.28]);put(0,-.72,.22,.05,.10,[.56,.56,.60]);put(0,-.02,.04,.01,.06,[.5,.5,.55])},
+ props(F,Kt){const k=kit(F,Kt),{box,block}=k,g=F.hAt;
+  /* the field hospital, north: a long block with a red cross, its courtyard and the gates the Hunter comes for */
+  {const y=g(0,104)-.4;box('stone',0,y+5,104,36,10,14);box('dark',0,y+10.4,104,36.6,.8,14.6);box('snow',0,y+6,96.95,6,6,.06);box('fed',0,y+6,96.9,1.4,4.6,.06);box('fed',0,y+6,96.88,4.6,1.4,.06);
+   for(const x of[-14,-8,8,14])box('lit',x,y+4,96.95,1.6,2,.06);F.lamps.push([0,y+5,94]);block(0,104,37,15);
+   for(const q of[-1,1]){const yy=g(q*12,82);box('stone',q*16,yy+1.3,84,14,2.6,1);box('iron',q*6,yy+2.2,82,.6,4.4,.6)}block(-16,84,14,1.4);block(16,84,14,1.4)}
+  /* Soviet panel blocks along both sides of the avenue */
+  const rr=RNDW(23);for(const side of[-1,1])for(let z=70;z>-120;z-=30){const x=side*(46+rr()*20),y=g(x,z)-.4,h=14+rr()*14;if(Math.abs(z+3)<16)continue;
+   box('stone',x,y+h/2,z,18,h,12);box('dark',x,y+h+.4,z,18.4,.8,12.4);for(let f=3;f<h-1;f+=3)for(let c=-7;c<=7;c+=3.5)if(rr()<.45)box('lit',x+c,y+f,z-side*0+6.02,1.2,1.2,.06);block(x,z,19,13)}
+  /* the burnt tram, tank traps and barricades on the avenue */
+  {const y=g(-10,40);box('dark',-10,y+1.8,40,3,3,13);box('iron',-10,y+3.6,40,2,.3,12);box('fed',-10,y+1.8,46.55,2.4,1.6,.06);block(-10,40,3.4,13.6)}
+  for(const[x,z]of[[12,30],[18,22],[-18,10],[8,-60],[-8,-70],[20,-80],[-24,-40]]){const y=g(x,z);box('iron',x,y+.9,z,3,.4,.4);box('iron',x,y+.9,z,.4,.4,3);box('iron',x,y+.9,z,.4,1.8,.4);block(x,z,2,2)}
+  /* the bridge over the frozen Pregel */
+  {const Z=-3;box('stone',0,1.6,Z,12,1,24);for(const q of[-1,1])box('iron',q*5.8,2.4,Z,.3,.9,24);k.lamp(-5.5,-14,4);k.lamp(5.5,-14,4);k.lamp(-5.5,8,4);k.lamp(5.5,8,4)}
+  /* the House of Soviets, south: grey, unfinished, enormous */
+  {const y=g(0,-122)-.4;box('stone',0,y+11,-122,60,22,16);box('stone',0,y+28,-122,40,12,12);box('dark',0,y+34.4,-122,40.6,.8,12.6);
+   for(let x=-26;x<=26;x+=4)for(const yy of[5,11,17])if((x+yy)%3)box('lit',x,y+yy,-113.95,1.4,2,.06);block(0,-122,61,17)}
+  for(const[x,z]of[[-10,60],[10,60],[-10,-40],[10,-40],[-10,-90],[10,-90]])k.lamp(x,z,5);
+  for(const[x,z,r]of[[-30,-92,0],[30,-92,1],[-36,-60,1]])k.crate(x,z,'fed',r)},
+ env:{room:3,sky0:[.20,.22,.30],sky1:[.05,.06,.10],stars:0,haze:.6,body:[0,-5,.01,0],bodyC:[0,0,0],groundSky:[.24,.26,.32],
+  fog:[.17,.19,.24],fogR:[30,140],moon:[-.32,.55,-.48],lc:[.62,.70,.92],spark:.3,LC:[1.2,.86,.6,.2,.22,.32,.14,.14,.18],amb:[.26,.28,.34],sea:false,
+  part:[1,1,1,.6],tints:{stone:[.62,.62,.66],dark:[.16,.16,.18],iron:[.36,.36,.40],fed:[.80,.14,.12],snow:[1.2,1.2,1.25]}}});
+
+/* New London in 2090, for Orion's first chapter: the same city and battlefield, but its cutscenes are staged on the field itself
+   (round Parliament Square, the world's anchor) and no transport waits on the south bank */
+const LONDON90=Object.assign(Object.create(LONDON),{scene:1,goal:null,field:null});
+Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX,dover:DOVER,normandy:NORMANDY,kaliningrad:KALININGRAD,london90:LONDON90});

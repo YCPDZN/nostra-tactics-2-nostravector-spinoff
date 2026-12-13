@@ -157,6 +157,20 @@ const CODEX=[
   q:'My sister ruled with oaths. I rule with ice.'},
  {h:'THE COUP',p:['While Vishara was away keeping an oath, Alexia sealed the citadel, took her sister\u2019s throne and declared herself queen of Eris.',
   'Terra Imperia recognised her within the hour. She has never asked what that recognition will cost.']}]},
+/* open: hidden from the Codex (and from Free mode's guests) until that battle has been won. Draven's page comes from NOSTRAVECTOR Remastered's
+   Nostrapedia (Disciples of Sevirrus), and keeps this game's silence on what became of Sevirrus */
+{who:'draven',open:'carax',name:'DRAVEN',rank:'Disciple of Sevirrus',
+ brief:'He wears a dead prince\u2019s armour, and kneels where his prince once knelt.',
+ pages:[
+ {h:'PROFILE',facts:[['Species','Chompy'],['Rank','Master of the Disciples of Sevirrus'],['Seat','The Usurper\u2019s Crypt, beneath Aridaxx'],['Wears','The Armor of Lord Sevirrus'],['Serves','Lord Zark and the Catharsis'],['Alignment','Chaotic Evil']],
+  q:'This is my prince\u2019s armour. You will not live to touch it.'},
+ {h:'THE DISCIPLES',p:['When the Dark Lord Sevirrus fell at Alphinos in 1800 AD, most of his followers surrendered, fled or were hanged. The last of his guard did none of those things.',
+  'They slipped out of the burning capital carrying the one thing they could: their master\u2019s black plate. Beneath Aridaxx they built a crypt around it, and swore no one would ever wear it who had abandoned it.',
+  'The Chompy Empire has outlawed them for three hundred years.']},
+ {h:'THE USURPER\u2019S ARMOUR',p:['Draven is their master now. He is a bearded warrior who has spent his whole long life in the crypt, and he wears the Armor of Lord Sevirrus as if it were his own: the angular breastplate with its crimson crest, the crimson-set pauldrons, the command buckle at his belt.',
+  'He calls Sevirrus \u201cmy prince\u201d. He has never once called him anything else.']},
+ {h:'HE KNELT',p:['Sevirrus once killed for the Cult of Zark. So when the Catharsis rose and its master turned out to be Lord Zark, Draven did what he believes his prince should have done, and knelt.',
+  'At the Siege of Carax in 2126 he stood at Zark\u2019s side as his second, ready to take the Catharsis\u2019s army if Zark fell. Hak Chompjak V marched in the same army. Draven never once looked at him.']}]},
 /* not a person: the wanderer's ship, walked deck by deck (js/nostra.js). decks: which deck each page shows, the list's view first */
 {who:'orion',decks:[1,0,1,2],name:'THE NOSTRA',rank:'NV1 · The wanderer’s ship',
  brief:'Three decks, a glass lift, and a kettle on the galley.',
@@ -169,3 +183,5 @@ const CODEX=[
   'The mess table and its benches stand amidships, lockers wait by the lift, and a sofa makes a lounge at the stern. Companions sent back to the ship wait here. Portholes in both walls show the stars.']},
  {h:'DECK 3 · BRIDGE',p:['The top deck. The great window at the bow looks out on the stars, framed in gold. Before it are the pilot’s seat and its console, with stations and screens along both sides.',
   'Amidships, the holo-table turns a slow galaxy of light over a gold ring. The captain’s chair sits at the stern, under the ship’s name: NV1 · NOSTRA.']}]}];
+/* which Codex entries can be read: an entry with open:'<battle>' (or a list of them) stays hidden until one is won */
+const codexOpen=e=>!e.open||(typeof Progress!=='undefined'&&[].concat(e.open).some(k=>Progress.won(k))),CX=()=>CODEX.filter(codexOpen);

@@ -11,9 +11,16 @@ const RIG_FIX={
  vishara:{gown:1,weapon:{box:[.18,.32,.36,.9,.06,.3],hand:'l'}}};
 /* Vishara's sisters wear her model */
 RIG_FIX.nyrexia=RIG_FIX.alexia=RIG_FIX.vishara;
+/* Draven: a Chompy in the Armor of Lord Sevirrus. Its pieces are separate from his body and stand out past it, so none of them is a weapon;
+   each piece up to .2 across moves whole with one bone, so the plates keep their shape */
+RIG_FIX.draven={noWeap:1,rigid:.2,armJ:[[.169,.795,-.014],[.172,.63,-.025],[.19,.48,.034]]};
 
 const Rig=(()=>{
  function build(id,d,raw){
+  /* a model that brings its own skin (d.skin: the 17 joints, and per vertex the two bones and the weight of the first, from the skeleton it was made with)
+     is bound exactly as its maker rigged it; nothing is guessed from the mesh */
+  if(d.skin){const n=raw.byteLength/14,s=typeof atob==='function'?atob(d.skin.w):Buffer.from(d.skin.w,'base64').toString('binary'),W=new Uint8Array(n*4);
+   for(let i=0;i<n*4&&i<s.length;i++)W[i]=s.charCodeAt(i);return{J:d.skin.J.map(p=>[p[0],p[1],p[2]]),W,H:1,wHand:-1}}
   const n=raw.byteLength/14,dv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength),U=d.unit||1,P=new Float32Array(n*3),mk=new Float32Array(n),fix=RIG_FIX[id]||{};
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)P[i*3+k]=dv.getInt16(i*14+k*2,true)/32767*U;mk[i]=dv.getUint8(i*14+9)/255}
   /* separate pieces: vertices that share a position are one piece */
@@ -28,6 +35,7 @@ const Rig=(()=>{
   /* weapons: pieces reaching beyond the body, and anything touching them; bolted to the nearer hand */
   const weap=new Set();for(const[r,b]of box){if(b===main)continue;const out=b.hi[1]>env.hi[1]+.02||b.lo[0]<env.lo[0]-.02||b.hi[0]>env.hi[0]+.02;if(out&&Math.hypot(b.hi[0]-b.lo[0],b.hi[1]-b.lo[1])>.15)weap.add(r)}
   for(let k=0;k<3;k++)for(const[r,b]of box){if(weap.has(r)||b===main)continue;const dg=Math.hypot(b.hi[0]-b.lo[0],b.hi[1]-b.lo[1],b.hi[2]-b.lo[2]);if(dg<.1)continue;for(const w of weap){const o=box.get(w);if(b.lo[0]<o.hi[0]+.02&&b.hi[0]>o.lo[0]-.02&&b.lo[1]<o.hi[1]+.02&&b.hi[1]>o.lo[1]-.02){weap.add(r);break}}}
+  if(fix.noWeap)weap.clear();
   const body=r=>!weap.has(r);let wHand=-1;const wh=()=>{if(!weap.size)return;let big=null;for(const r of weap){const b=box.get(r);if(!big||b.n>big.n)big=b}let dl=1e9,dr=1e9;for(let i=0;i<n;i++){if(box.get(isl[i])!==big)continue;dl=Math.min(dl,Math.hypot(P[i*3]-J[7][0],P[i*3+1]-J[7][1]));dr=Math.min(dr,Math.hypot(P[i*3]-J[10][0],P[i*3+1]-J[10][1]))}wHand=dl<dr?7:10};
   /* body height: the top of the head */
   let H=0;for(let i=0;i<n;i++)if(body(isl[i])&&Math.abs(P[i*3])<.1)H=Math.max(H,P[i*3+1]);H=Math.min(H||1,1.02);
@@ -42,7 +50,9 @@ const Rig=(()=>{
    return{b:g>.012&&xs.length-at>6?(xs[at][0]+xs[at-1][0])/2:crease,c:[s*cx/m,cz/m],w:out-(g>.012&&xs.length-at>6?(xs[at][0]+xs[at-1][0])/2:crease)}};
   const arm={},bands={},armR={};for(const s of[1,-1]){bands[s]=[];const ws=[];for(let y=.38;y<.82;y+=.04){const q=band(s,y-.02,y+.02);bands[s].push([y,q.b]);if(y>.5&&y<.76)ws.push(q.w)}ws.sort((a,b)=>a-b);armR[s]=clamp((ws[ws.length>>1]||.08)*.55+.012,.04,.085);
    if(fix.arms)arm[s]=fix.arms.map(([x,y,z])=>[s*x,y*H,z]);
-   else{const sh=band(s,.74,.80),el=band(s,.60,.66),wr=band(s,.45,.51);arm[s]=[[sh.c[0]-s*.015,.795*H,sh.c[1]*.6],[el.c[0],.63*H,el.c[1]],[wr.c[0],.48*H,wr.c[1]]]}}
+   else{const sh=band(s,.74,.80),el=band(s,.60,.66),wr=band(s,.45,.51);arm[s]=[[sh.c[0]-s*.015,.795*H,sh.c[1]*.6],[el.c[0],.63*H,el.c[1]],[wr.c[0],.48*H,wr.c[1]]]}
+   /* fix.armJ: the joints where they are on the body underneath, when armour hides them; the arms are still read from the mesh */
+   if(fix.armJ)arm[s]=fix.armJ.map(([x,y,z])=>[s*x,y*H,z])}
   const bound=(s,y)=>{const L=bands[s];if(y<=L[0][0]*H)return L[0][1];for(let k=1;k<L.length;k++)if(y<=L[k][0]*H){const a=L[k-1],b=L[k],f=(y/H-a[0])/(b[0]-a[0]);return lerp(a[1],b[1],f)}return L[L.length-1][1]};
   /* legs: the middle of each shin */
   const leg={};for(const s of[1,-1]){let sx=0,sz=0,m=0;for(let i=0;i<n;i++){const y=P[i*3+1],x=s*P[i*3];if(y>.18*H&&y<.30*H&&x>.01&&x<.2&&body(isl[i])){sx+=x;sz+=P[i*3+2];m++}}leg[s]=m?[s*sx/m,sz/m]:[s*.08,0]}
@@ -60,7 +70,7 @@ const Rig=(()=>{
   for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],r=isl[i],bx=box.get(r);
    if(weap.has(r)||(fix.weapon&&inBox(i,fix.weapon.box))){put(i,wHand,wHand,1);continue}
    /* small loose pieces move as one with the bone nearest their middle */
-   if(bx!==main&&Math.hypot(bx.hi[0]-bx.lo[0],bx.hi[1]-bx.lo[1],bx.hi[2]-bx.lo[2])<.12){let k=rigid.get(r);if(k===undefined){const c=[(bx.lo[0]+bx.hi[0])/2,(bx.lo[1]+bx.hi[1])/2,(bx.lo[2]+bx.hi[2])/2];k=classify(c[0],c[1],c[2],0)[0];rigid.set(r,k)}put(i,k,k,1);continue}
+   if(bx!==main&&Math.hypot(bx.hi[0]-bx.lo[0],bx.hi[1]-bx.lo[1],bx.hi[2]-bx.lo[2])<(fix.rigid||.12)){let k=rigid.get(r);if(k===undefined){const c=[(bx.lo[0]+bx.hi[0])/2,(bx.lo[1]+bx.hi[1])/2,(bx.lo[2]+bx.hi[2])/2];k=classify(c[0],c[1],c[2],0)[0];rigid.set(r,k)}put(i,k,k,1);continue}
    const[a,b,w]=classify(x,y,z,mk[i]);put(i,a,b,w)}
   function classify(x,y,z,cloth){const s=x>=0?1:-1,ax=s*x;
    const capeHere=fix.cape&&(z<-.015||ax>.15)&&y<.8*H&&y>.2*H;
