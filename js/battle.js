@@ -1084,13 +1084,16 @@ function makeBattle(U){
  const endT=()=>s&&s.end?Math.max(s.end.t,s.end.t2||0):0,endOpts=()=>{try{return endOpts1()}catch(e){if(!endOpts.said){endOpts.said=1;console.error('endOpts',e)}return s.end&&s.end.win?[['CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']]}},endOpts1=()=>U.free&&U.free()?(s.end.win?[['OFFICER SELECT','next'],['RETRY','retry']]:[['RETRY','retry'],['OFFICER SELECT','next']]):s.end.win?[[U.hasNext()?'NEXT MISSION':'CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']];
 
  /* ----- touch: a stick wherever the left thumb lands, three buttons for the right ----- */
- const tB=()=>{const w=W();return{atk:[w-76,372,40],chg:[w-162,398,28],mus:[w-92,290,28],pause:[w/2,26,20]}};
+ const tB=()=>{const w=W();return{atk:[w-80,370,44],chg:[w-170,400,32],mus:[w-100,292,32],pause:[w/2,26,22]}};
  const pts=new Map();
  const tdown=e=>{if(!s||e.pointerType!=='touch')return;const[X,Y]=U.pos(e);if(s.paused||(s.end&&endT()>2.4)){menuTap(X,Y);return}if(s.meet){tbt.atk=1;return}
   for(const[k,[bx,by,r]]of Object.entries(tB()))if(Math.hypot(X-bx,Y-by)<r+10){tbt[k]=1;pts.set(e.pointerId,{btn:k});return}
   if(X<W()*.5){stick={id:e.pointerId,x:X,y:Y,dx:0,dy:0,X,Y};pts.set(e.pointerId,{stick:1})}};
  const tmove=e=>{if(!stick||e.pointerId!==stick.id)return;const[X,Y]=U.pos(e);let dx=(X-stick.x)/46,dy=-(Y-stick.y)/46;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.dx=dx;stick.dy=dy;stick.X=X;stick.Y=Y};
  const tup=e=>{if(stick&&e.pointerId===stick.id)stick=null;pts.delete(e.pointerId)};
+ /* a phone that leaves the game (a call, another app, the screen locked) comes back to the pause menu, with no thumb still held down */
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden||!s)return;stick=null;pts.clear();tbt={};keys={};
+  if(!s.end&&!s.meet&&!s.left&&!s.paused){s.paused=true;s.sel=0;s.pmsg=null;s.slotMode=null;tell('Paused. '+B.name+'.')}});
  tv.addEventListener('pointerdown',tdown);tv.addEventListener('pointermove',tmove);addEventListener('pointerup',tup);addEventListener('pointercancel',tup);
  function menuTap(X,Y){const rs=menuRects();for(let i=0;i<rs.length;i++){const[a,b,c,d]=rs[i];if(X>a&&X<a+c&&Y>b&&Y<b+d){if(s.slotMode)s.ssel=i;else s.sel=i;act('ok');return}}if(s.showKeys||s.showCond||s.ui)act('back')}
  function mouseDown(X,Y){if(!s)return;if(s.paused||(s.end&&endT()>2.4))menuTap(X,Y);else if(s.meet)tbt.atk=1}
@@ -1180,7 +1183,7 @@ function makeBattle(U){
   x.globalAlpha=Math.min(1,Math.max(0,(m.i?m.lt*4:(m.t-.3)*3)));L.slice(0,3).forEach((l,r)=>text(l,w/2,y0+r*lh,{size:sz,al:'center',fill:'#e8e8ec',lw:3}));x.globalAlpha=1;
   if(!touch)text(m.i<m.lines.length-1?'J: next':'J: skip',w-16,16,{size:12,al:'right',fill:'#9fb6cc',lw:3})}
  function touchHud(){const b=tB();x.globalAlpha=.55;for(const[k,[bx,by,r]]of Object.entries(b)){x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=k==='mus'&&s.gauge>=100?'rgba(255,200,60,.7)':'rgba(20,40,80,.6)';x.fill();x.lineWidth=2;x.strokeStyle='#cfe6f8';x.stroke();
-   text({atk:'ATTACK',chg:'CHARGE',mus:'LATENT',pause:'II'}[k],bx,by+5,{f:'Nostra',size:k==='atk'?13:k==='pause'?14:10,al:'center',fill:'#fff',lw:3})}
+   text({atk:'ATTACK',chg:'CHARGE',mus:'LATENT',pause:'II'}[k],bx,by+5,{f:'Nostra',size:k==='atk'?15:k==='pause'?15:12,al:'center',fill:'#fff',lw:3})}
   if(stick){x.beginPath();x.arc(stick.x,stick.y,46,0,7);x.strokeStyle='#cfe6f8';x.stroke();x.beginPath();x.arc(stick.x+stick.dx*46,stick.y-stick.dy*46,18,0,7);x.fillStyle='rgba(200,230,255,.5)';x.fill()}x.globalAlpha=1}
  /* the pause screen is the briefing again: the war table behind (the stage draws it, with every standard where it stands now),
     the battle's name top left, its clock top right, the menu down the left with RETREAT where START was, and the key to the map */
