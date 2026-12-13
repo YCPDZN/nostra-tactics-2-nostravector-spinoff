@@ -588,4 +588,11 @@ const KALININGRAD=makeWorld({seed:89,anchor:[0,70],
 /* New London in 2090, for Orion's first chapter: the same city and battlefield, but its cutscenes are staged on the field itself
    (round Parliament Square, the world's anchor) and no transport waits on the south bank */
 const LONDON90=Object.assign(Object.create(LONDON),{scene:1,goal:null,field:null});
-Object.assign(TERRAIN,{mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX,dover:DOVER,normandy:NORMANDY,kaliningrad:KALININGRAD,london90:LONDON90});
+/* Dover in August 2125, for Darius Ancin's Chapter 4: the same castle, with the Federation's last shuttle on the grass of the inner
+   bailey, west of the Great Tower. The way out is its ramp */
+const EXILE=Object.assign(Object.create(DOVER),{field:null,goal:[-24,-87.5],
+ props(F,Kt){DOVER.props(F,Kt);const{box,block}=Kt,g=F.hAt,tx=-24,tz=-100,ty=g(tx,tz);
+  box('dark',tx,ty+2.6,tz,9,4,20);box('fed',tx,ty+4.9,tz,6,1.2,14);box('iron',tx,ty+.6,tz+11.5,5,.3,4);box('lit',tx,ty+3.4,tz+10.03,6,.5,.06);
+  for(const q of[-1,1])box('lit',tx+q*4.55,ty+2.6,tz,.06,.5,14);for(const q of[-1,1])box('fed',tx+q*6.5,ty+3.2,tz+2,4.5,.35,6);
+  F.masts.push([tx,ty+6,tz]);F.lamps.push([tx,ty+4,tz+12]);block(tx,tz-1,10,18)}});
+Object.assign(TERRAIN,{exile:EXILE,mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX,dover:DOVER,normandy:NORMANDY,kaliningrad:KALININGRAD,london90:LONDON90});

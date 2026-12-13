@@ -741,7 +741,8 @@ function makeBattle(U){
    for(let k=0;k<3;k++){const a=k*2.1,[mx,mz]=F.free(x+Math.sin(a)*3,z+Math.cos(a)*3);q.men.push(man({side:own,army,x:mx,z:mz,sq:q,slot:[Math.sin(a)*3,Math.cos(a)*3],gun:k===2}))}
    s.squads.push(q);return{x,z,y:F.ground(x,z),own,q,cap:0,spawn:30+Math.random()*20}});
   /* who has to get where: the wanderer makes for the way out from the first moment, by the world's waypoints (via) if it has them, and does not stop to fight */
-  s.runner=null;const W0=b.units.find(u=>u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:0,vi:0}}
+  /* B.runner names someone else who has to get there (Darius at Dover) */
+  s.runner=null;const W0=b.units.find(u=>b.runner?u.name===b.runner:u.model==='wanderer');if(W0&&F.TR.goal){const q=s.squads.find(q=>q.u===W0);s.runner={q,a:q.o,lose:W0.side!=='b',you:!!W0.you,go:0,vi:0}}
   /* a warlord the player must not fight: B.wrath.might times the strength, wrapped in a red aura (B.wrath) */
   if(B.wrath){const w=s.actors.find(a=>a.kind&&a.name===B.wrath.name);if(w)Object.assign(w,{might:B.wrath.might,wrath:1})}
   /* the opening: name of the battle, then the first words */

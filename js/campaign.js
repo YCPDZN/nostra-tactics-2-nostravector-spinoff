@@ -931,6 +931,354 @@ BATTLES.londonD=(R=>({...R,
  fall:{...(R.fall||{}),'Josiah Williams I':'The war... does not end with me...'},
  epitaph:{darius:['Darius Ancin falls in Parliament Square, beside the man who gave him his armies.','The city locks down. Terra Imperia holds New London, and the Federation has lost its President.']}}))(BATTLES.london);
 
+/* ---------- DARIUS ANCIN'S CAMPAIGN, Chapters 2 to 10. The President's war, as he would have the history books tell it, until Mercury.
+   Chapters 2, 3, 5, 6 and 8 are the Wanderer's battles with Darius fighting beside the wanderer (or under Hak at Karribassa);
+   Chapter 4 is an escape off Earth at Dover, Chapter 7 takes New London back from Terra Imperia, and after Mercury he goes after
+   the Grek: Archiostal (Chapter 9) and Carax (Chapter 10). His campaign follows the road where the wanderer spared Croxian.
+   None of his new lines are recorded yet: a cutscene line with no recording stays up long enough to read ---------- */
+SPEAKERS.darius='DARIUS ANCIN';SPEAKERS.fed='THE FEDERATION';SPEAKERS.josiah='JOSIAH WILLIAMS I';
+/* a line nobody has recorded yet: on screen long enough to read */
+const LINE=(by,foe,say,cam,o={})=>({by,foe,say,cam,d:Math.max(2.6,say.split(' ').length*.36+1.3),...o});
+const DARIUS_CARD={name:'DARIUS ANCIN',rank:'President of the Human Federation of Sol'};
+/* Darius as a unit of his own beside the commander he fights under (sub); everyone else is no longer the player */
+const DAR=(R,at,o={})=>{const i=R.units.findIndex(u=>u.name===at),l=R.units[i];
+ return[...R.units.slice(0,i+1).map(u=>({...u,you:0})),{side:'b',army:'fed',name:'Darius Ancin',rank:'President of the Federation',model:'darius',morale:6,troops:.7,officers:[],you:1,sub:at,
+  pos:[l.pos[0]+.07,l.pos[1]+.05],...o},...R.units.slice(i+1).map(u=>({...u,you:0}))]};
+/* the shot of Darius goes in just before a cutscene's last shot, which calls the soldiers in */
+const BEFORE_LAST=(cut,...add)=>[...cut.slice(0,-1),...add,cut[cut.length-1]];
+
+/* Chapter 2: The Martian on Mars. The transport out of New London had nowhere else to go */
+BATTLES.marsD=(R=>({...R,cast:[...R.cast,'darius'],
+ units:DAR(R,'The Wanderer'),gear:DARIUS_GEAR,meet:{},
+ victory:['Defeat General Malia de Toro.'],defeat:['Darius Ancin falls.','The legions take the summit.'],
+ intro:['New London has fallen, and Josiah Williams fell with it. The transport that carried you and the wanderer out of the city had nowhere left to go on Earth, so it went to Mars.',
+  'The wanderer has come looking for a craftsman called Khazglar, who lives alone at the summit of Olympus Mons. A President in exile is safest beside the one person Hawthorne wants more than him.',
+  'Hawthorne has followed you. Malia de Toro is leading his legions up the mountain. Hold the summit with Khazglar and the Martian militia, and break her before the legions take it.'],
+ open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.'],['you','Hold the line. The Federation is still standing, and so am I.']],
+ epitaph:{darius:['Darius Ancin falls on the summit of Olympus Mons. The Federation has lost its President on a mountain nobody on Earth has heard of.','The legions take the summit, and the President of the Federation is taken with it.']},
+ scene:[...R.scene,['darius',-3.4,-3.0,.3]],
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'Hawthorne would follow us to the edge of Sol. Good. Let him spread his legions thin.',CU(-3.4,-3.0,0,6,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.mars);
+
+/* Chapter 3: Pontifex Maximus. Darius signed James Brown's expedition papers */
+BATTLES.lunaD=(R=>({...R,cast:[...R.cast,'darius'],
+ units:DAR(R,'The Wanderer',{officers:[]}),gear:DARIUS_GEAR,meet:{},
+ victory:['Defeat James Brown, the Pontifex Maximus.'],defeat:['Darius Ancin falls.','The fortress seals before you reach James.'],
+ intro:['James Brown led a Federation expedition to the Antarctic ice. You signed his papers yourself. Then he sold the wanderer out at the ferry pier, and the wanderer put him in the sea.',
+  'Terra Imperia pulled him out. Hawthorne put a reactor where his heart stopped and named him Pontifex Maximus, keeper of the oaths of Terra Imperia. He waits in a fortress on the polar plateau, built round the station the Federation paid for.',
+  'Cross the plateau with the wanderer and the Federation Marines, break the Praetorians at the gate, and bring the Pontifex down.'],
+ open:[['James Brown','Come in, friend. The doors are open. They will not be for long.'],['you','Marines, with me. That station is Federation property.']],
+ epitaph:{darius:['Darius Ancin falls on the ice below the fortress, inside a station his own government built.','The fortress seals. The Pontifex keeps his oaths behind its walls, and the President is left out in the cold.']},
+ scene:[...R.scene,['darius',3.4,5.0,Math.PI+.3]],
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'I signed your expedition papers, Mr Brown. I never signed whatever Hawthorne turned you into.',CU(3.4,5.0,0,-6,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.luna);
+
+/* Chapter 4: Exile from Earth. Terra Imperia holds the Earth; the Federation's last shuttle waits in the inner bailey of Dover Castle,
+   and Darius has to reach it. Hawthorne has come to Dover himself, three times the soldier anyone else here is: do not fight him.
+   The field is Dover (worlds.js, EXILE), with the shuttle added inside the castle */
+BATTLES.exileD={name:'EXILE FROM EARTH',title:'Exile from Earth',when:'DOVER CASTLE, 22 AUGUST 2125 A.D.',set:'exile',clock:"25'00\"00",clockName:'The last shuttle lifts off in',place:'Dover',
+ blue:'The Federation',red:'Terra Imperia',lists:['The Federation','Terra Imperia'],key:['Federation','Terra Imperia'],
+ cast:['darius','josiah2','thomas','croxian','trooper'],
+ units:[
+  ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[0,.80],lead:1,you:1,model:'darius',morale:6,troops:.6,officers:[]}),
+  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[-.10,.74],model:'josiah2',morale:5,troops:.7,officers:[]}),
+  ALLY({name:'Ruben Achterberg',rank:'Federation Marines',pos:[.14,.70],model:'trooper',morale:3,troops:.8,officers:[]}),
+  /* the garrison still holds the inner bailey round the shuttle */
+  ALLY({name:'Hana Sato',rank:'Dover Garrison',pos:[.06,-.55],model:'trooper',morale:4,troops:.9,officers:['Ezra Kade']}),
+  FOE({name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[.36,-.10],lead:1,model:'thomas',morale:8,troops:1.4,officers:['Drusilla Kade','Felix Morrow']}),
+  FOE({name:'Croxian Mascar',rank:'General of Terra Imperia',pos:[.02,-.34],model:'croxian',morale:6,troops:1,officers:['Lucan Ashby']}),
+  FOE({name:'Silas Brennan',rank:'Praetorian',pos:[.04,.24],model:'trooper',morale:4,troops:.9,officers:['Owen Harrow']}),
+  FOE({name:'Marcus Vale',rank:'Centurion',pos:[-.30,.08],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Octavia Rook',rank:'Optio',pos:[.26,.36],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Petra Sinclair',rank:'Decurion',pos:[-.24,-.30],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Bram Holloway',rank:'Sergeant',pos:[.30,-.34],model:'trooper',morale:3,troops:.7,officers:[]})],
+ beacons:[[-.34,.72,1],[.30,.80,1],[-.40,.40,0],[.40,.30,0],[0,-.20,0],[-.14,-.48,1]],
+ win:'goal',runner:'Darius Ancin',goalWord:'the shuttle',
+ goalWin:'You reach the shuttle, and the garrison seals the hatch behind you. Dover falls away beneath you, then England, then the Earth. The Federation is in exile.',
+ wrath:{name:'Thomas Hawthorne',might:3,warn:' has come to Dover himself, and he hits three times harder than anyone here. Do not face him. Go around him and get to the shuttle!',near:' will cut you down. Do not fight him. Get to the shuttle!'},
+ victory:['Reach the Federation shuttle in the inner bailey of Dover Castle.'],defeat:['Darius Ancin falls.','The last shuttle lifts off without you.'],
+ intro:['Terra Imperia holds the Earth. New London fell in June, the Antarctic in August, and the Federation has run out of places to stand. Its last foothold in England is Dover Castle, where the garrison guards one shuttle.',
+  'Josiah Williams II, whose father died covering your escape from New London, has come to Dover to get you off the planet. He has not forgiven you, but he is here.',
+  'Thomas Hawthorne has come to Dover himself, and Croxian Mascar holds the road to the gatehouse. Do not fight Hawthorne. Get through the gate and reach the shuttle in the inner bailey before it has to leave without you.'],
+ gear:DARIUS_GEAR,
+ open:[['Thomas Hawthorne','Close the cliff road. The President does not leave Earth.'],['Josiah Williams II','The shuttle is in the inner bailey, sir. Stay behind me.'],['you','No, Josiah. Beside you. Go.']],
+ meet:{'Croxian Mascar':'Mr President. The Grand Imperarch wants you alive. He did not say how much of you.','Thomas Hawthorne':'There is nowhere left on Earth for you, Darius. I made sure of it.'},
+ epitaph:{darius:['Darius Ancin falls on the cliff road at Dover, with England’s last shuttle in sight.','The shuttle lifts off without you. Terra Imperia has the Earth, and now it has the President too.']},
+ cardCam:{e:[[34,16,44],[26,12,34]],l:[0,6,-60]},
+ scene:[['darius',0,4,Math.PI],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-6,0],['croxian',-1.8,-6.4,.1],...RANKS(-11)],
+ cut:[
+  {d:4.4,cam:WIDE(18,6,46),wind:1.4},
+  LINE('josiah2',0,'President Ancin. My father died in New London so you could get out. I would like to know it was worth it.',CU(1.9,4.6,0,-6,{h:1.7}),{card:{name:'JOSIAH WILLIAMS II',rank:'Son of British Command'}}),
+  LINE('darius',0,'So would I, Josiah. Get me to that shuttle, and I will spend the rest of my life proving it.',CU(0,4,0,-6,{h:1.74}),{card:DARIUS_CARD}),
+  LINE('josiah2',0,'The garrison is holding the inner bailey. Terra Imperia is already on the cliff road.',CU(1.9,4.6,0,-6,{h:1.7,side:-.5})),
+  LINE('thomas',1,'Darius. You ran from New London. There is nowhere left on Earth to run.',CU(0,-6,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}}),
+  LINE('darius',0,'The Earth will still be here when I come back for it, Thomas.',CU(0,4,0,-6,{h:1.74,fov:24}),{zoom:[26,22]}),
+  LINE('thomas',1,'Twenty years I sat beside you. I know exactly what you are.',CU(0,-6,0,4,{h:1.68,side:-.5,d:2.2})),
+  LINE('darius',0,'Then you know I always get where I am going.',CU(0,4,0,-6,{h:1.74,d:2.2,fov:22})),
+  LINE('croxian',1,'The Grand Imperarch wants the President alive. Companies, close the road!',CU(-1.8,-6.4,0,4,{h:1.76,fov:30}),{men:1,hold:1.3})]};
+
+/* Chapter 5: The Siege of Janira Prime. The Federation in exile comes to Karribassa to fight under Hak */
+BATTLES.janiraD=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of Janira Prime',cast:[...R.cast,'darius','josiah2'],
+ units:R.units.map(u=>u.you?{...u,you:0}:u).flatMap(u=>u.name==='The Wanderer'?[u,
+  {side:'b',army:'fed',name:'Darius Ancin',rank:'President of the Federation',pos:[.14,.72],sub:'Hak Chompjak V',model:'darius',morale:6,troops:.7,officers:['Josiah Williams II'],you:1}]:[u]),
+ gear:DARIUS_GEAR,meet:{},defeat:['Darius Ancin falls.','The blockade closes around Karribassa.'],
+ intro:['The Federation governs from exile now, out of a shuttle and a borrowed embassy. Terra Imperia has blockaded Janira Prime and occupied Karribassa, Emperor Hak Chompjak’s window on Sol.',
+  'Hak was the first xeno ruler you ever made an ally. You have come to repay him, with Josiah Williams II and what is left of the Federation Marines. The wanderer is here too.',
+  'Croxian Mascar and Malia de Toro hold the Imperial forecourt together. Cross the canal bridges under Hak, take the forecourt, and defeat them both.'],
+ open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['Croxian Mascar','Hold the forecourt. Nobody crosses the canal.'],['you','The Federation keeps its friends, Emperor. Marines, over the bridges!']],
+ epitaph:{darius:['Darius Ancin falls in the forecourt of Karribassa, a long way from any Federation world.','The blockade closes. Hak’s guard falls back to the refuge, and the Federation’s last ally goes dark.']},
+ scene:[...R.scene,['darius',-3.8,5.2,Math.PI-.3],['josiah2',-5.4,5.9,Math.PI-.4]],
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'The Federation has not forgotten its friends, Emperor. Not one of them.',CU(-3.8,5.2,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.janira);
+
+/* Chapter 6: The Erisian Restoration. The wanderer spared Croxian in Karribassa; now Darius helps Vishara take Eris back */
+BATTLES.erisD=(R=>({...R,cast:[...R.cast,'darius','josiah2'],
+ units:DAR(R,'The Wanderer',{officers:['Josiah Williams II']}),gear:DARIUS_GEAR,meet:{},
+ victory:['Defeat Alexia Erisconos.'],defeat:['Darius Ancin falls.','The citadel locks down with Alexia inside.'],
+ intro:['The wanderer spared Croxian Mascar in Karribassa, and Janira Prime is free. Hak Chompjak has not forgotten who came to help him.',
+  'Eris has been a friend of the Federation for as long as there has been a Federation. While Vishara Erisconos was away keeping an oath, her sister Alexia took the citadel and called herself queen, with Terra Imperia’s blessing. The Federation never recognised her.',
+  'Vishara has come home with the Erisian Resistance. Take the approach to the citadel beside her and the wanderer, break Alexia’s court, and defeat the usurper.'],
+ open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','The Federation recognises one Matriarch of Eris. Forward!']],
+ epitaph:{darius:['Darius Ancin falls in the snow below the citadel. Alexia keeps her stolen crown.','The citadel locks down. Eris stays Alexia’s, and the Federation loses one more friend.']},
+ scene:[...R.scene,['darius',3.7,5.1,Math.PI+.35],['josiah2',5.2,5.8,Math.PI+.45]],
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'Alexia. The Federation never recognised your throne. It will not start today.',CU(3.7,5.1,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.eris);
+
+/* Chapter 7: The Recapture of Earth. The Federation comes home to New London, where Hawthorne holds Parliament Square.
+   Staged on the battlefield itself (worlds.js, london90); beating Hawthorne wins, and he runs for Mercury */
+BATTLES.earthD={name:'THE RECAPTURE OF EARTH',title:'The Recapture of Earth',when:'NEW LONDON, 28 NOVEMBER 2125 A.D.',set:'london90',clock:"30'00\"00",clockName:'Terra Imperia’s fleet returns in',place:'New London',
+ blue:'The Federation',red:'Terra Imperia',lists:['The Federation','Terra Imperia'],key:['Federation','Terra Imperia'],
+ cast:['darius','josiah2','nico','thomas','trooper'],
+ units:[
+  ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[-.12,.74],lead:1,you:1,model:'darius',morale:7,troops:.8,officers:[]}),
+  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[-.02,.80],sub:'Darius Ancin',model:'josiah2',morale:6,troops:.8,officers:[]}),
+  ALLY({name:'Nico Brown',rank:'Lady Luck',pos:[-.24,.80],sub:'Darius Ancin',model:'nico',morale:6,troops:.6,officers:[]}),
+  ALLY({name:'Hana Sato',rank:'Federation Marines',pos:[-.52,.62],model:'trooper',morale:4,troops:.9,officers:['Ezra Kade']}),
+  ALLY({name:'Ruben Achterberg',rank:'Federation Marines',pos:[.30,.66],model:'trooper',morale:4,troops:.85,officers:[]}),
+  ALLY({name:'Amara Okafor',rank:'Martian Militia',pos:[.52,.50],model:'trooper',morale:3,troops:.8,officers:['Dev Raman']}),
+  FOE({name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[-.09,-.06],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Drusilla Kade','Felix Morrow','Owen Harrow']}),
+  FOE({name:'Silas Brennan',rank:'Praetorian',pos:[-.16,.10],model:'trooper',morale:5,troops:1,officers:['Tamsin Harrow']}),
+  FOE({name:'Marcus Vale',rank:'Centurion',pos:[.40,.22],model:'trooper',morale:4,troops:.9,officers:[]}),
+  FOE({name:'Octavia Rook',rank:'Optio',pos:[-.52,.30],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Lucan Ashby',rank:'Optio',pos:[.32,-.26],model:'trooper',morale:4,troops:.85,officers:[]}),
+  FOE({name:'Cassia Wren',rank:'Decurion',pos:[-.42,-.28],model:'trooper',morale:3,troops:.8,officers:[]}),
+  FOE({name:'Bram Holloway',rank:'Sergeant',pos:[.62,-.06],model:'trooper',morale:3,troops:.75,officers:[]})],
+ beacons:[[-.62,.62,1],[.50,.72,1],[.55,.34,0],[-.60,.24,0],[.40,-.20,0],[-.30,.06,0]],
+ victory:['Defeat Thomas Hawthorne in Parliament Square.'],defeat:['Darius Ancin falls.','Terra Imperia’s fleet returns to Earth.'],
+ leadWin:'Hawthorne goes down on one knee in Parliament Square. His Praetorians drag him to a shuttle before you can reach him. New London is free, and Terra Imperia has nowhere left to run but Mercury.',
+ fall:{'Thomas Hawthorne':'Not here... Get me to Mercury!'},
+ intro:['Janira Prime is free, and so is Eris. Terra Imperia’s friends are falling away, and its fleet is stretched across Sol. For the first time since June, the Earth is within reach.',
+  'You have brought the Federation home: Josiah Williams II, the Marines, the Martian militia, and Nico Brown, who stood up in the House of Commons and named Hawthorne’s spies to his face.',
+  'Thomas Hawthorne holds Parliament Square, where Josiah Williams I died. Light the beacons, break the Praetorians, and bring the Grand Imperarch down before his fleet comes back.'],
+ gear:DARIUS_GEAR,
+ open:[['Thomas Hawthorne','Hold the square. The President does not set foot in my Parliament.'],['Nico Brown','Your Parliament? I had the floor last time, sweetheart.'],['you','For the Federation. For Josiah. Take the square!']],
+ meet:{'Thomas Hawthorne':['Darius. You always did let other people bleed for your speeches.','Josiah died in this square for you. How many more will it take?']},
+ epitaph:{darius:['Darius Ancin falls in Parliament Square, a few steps from where Josiah Williams fell.','Terra Imperia’s fleet comes back over the Thames, and the Federation is driven off the Earth again.']},
+ cardCam:{e:[[30,14,40],[24,11,32]],l:[-14,6,-10]},
+ scene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25],['thomas',0,-8,0],...RANKS(-13)],
+ cut:[
+  {d:4.2,cam:WIDE(18,6,46),wind:.8},
+  LINE('darius',0,'New London. Six months ago I ran out of this square with Josiah Williams dying behind me.',CU(0,4,0,-8,{h:1.74}),{card:DARIUS_CARD}),
+  LINE('josiah2',0,'My father fell here, Mr President. I would like to be the one who takes it back.',CU(1.7,4.8,0,-8,{h:1.7})),
+  LINE('nico',0,'The House of Commons is still standing. Shall we go in and finish my speech?',CU(-1.7,4.8,0,-8,{h:1.66})),
+  {d:1.4,cam:[[0,1.2,-1],[0,1.6,-2.4],[0,3.2,-8],[0,3.3,-8],38],snap:.5,shake:.06,flash:'#ff4030',flashA:.35},
+  LINE('thomas',1,'Darius. Of course it is you. Twenty years beside you, and I know exactly what you are.',CU(0,-8,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}}),
+  LINE('darius',0,'It is over, Thomas. The Earth is coming home.',CU(0,4,0,-8,{h:1.74,fov:24}),{zoom:[26,22]}),
+  LINE('thomas',1,'Nothing is over. Terra Imperia never needed the Earth. It needs me. Praetorians!',CU(0,-8,0,4,{h:1.68,fov:30}),{men:1,hold:1.3})],
+ /* after the battle: the square is theirs, and Hawthorne is gone */
+ after:[
+  LINE('josiah2',0,'He reached his shuttle, sir. The pilots say it was bound for Mercury.',CU(1.7,4.8,0,4,{h:1.7})),
+  LINE('nico',0,'Mercury? Nothing lives on Mercury.',CU(-1.7,4.8,0,4,{h:1.66})),
+  LINE('darius',0,'Then let him run there. Mercury is a very small place to hide.',CU(0,4,0,-8,{h:1.74,fov:28}),{hold:1.4})],
+ afterScene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25]]};
+
+/* Chapter 8: The Imperarch is Dead. The Wanderer's own Chapter 7A, from where Darius stood. Hawthorne dies on the basalt;
+   Darius says the things a President says over a body and lets the wanderer go. His own ending (ENDS.mercury) opens Chapter 9 (B.prelude) */
+const D_END=(()=>{const HD=[-1.95,0],TH=[-.2,0],DA=[-1.4,1.6],JO=[1.6,2.6],WN=[2.4,-1.8];
+ const at=([x,z],[fx,fz])=>Math.atan2(fx-x,fz-z);
+ const sc=[['thomas',TH[0],TH[1],Math.PI/2,{lie:1}],['darius',DA[0],DA[1],at(DA,TH)],['josiah2',JO[0],JO[1],at(JO,DA)],['wanderer',WN[0],WN[1],at(WN,DA)]];
+ const cut=[
+  {d:3.8,hold:.3,cam:[[-5.6,3.3,-3.6],[-4.6,2.9,-2.9],[.2,.4,.5],[.2,.4,.5],40],wind:.5},
+  LINE('josiah2',0,'He is dead, Mr President. The stranger in violet walked back into the heat haze. Nobody saw where he went.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{wind:.5}),
+  LINE('darius',0,'Thomas. We grew up in the same rubble, you and I.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,fov:26}),{wind:.5}),
+  LINE('darius',0,'I am sorry it ended here. I truly am.',[[HD[0]-.7,.95,HD[1]+1.7],[HD[0]-.72,.9,HD[1]+1.55],[HD[0],.25,HD[1]],[HD[0],.24,HD[1]],32],{wind:.5}),
+  LINE('wanderer',0,'It is over. The Nostra is fuelled. I am leaving Sol.',CU(WN[0],WN[1],DA[0],DA[1],{h:1.68}),{wind:.5}),
+  LINE('darius',0,'Of course. The Federation owes you everything, wanderer. Go well.',CU(DA[0],DA[1],WN[0],WN[1],{h:1.74,fov:24}),{wind:.5}),
+  LINE('josiah2',0,'Shall I tell the fleet to stand down, sir?',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{wind:.5}),
+  LINE('darius',0,'Not yet, Josiah. Give the wanderer a head start.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,d:1.8,fov:20}),{zoom:[22,17],wind:.5,hold:1.6})];
+ /* a still scene, but o.lie only works in a scene that moves */
+ sc.fx=()=>({fx:[],bolts:[]});
+ return{scene:sc,cut}})();
+BATTLES.mercuryD=(R=>({...R,cast:[...new Set([...R.cast,'darius','croxian'])],
+ units:R.units.map(u=>u.name==='Darius Ancin'?{...u,you:1,pos:[.16,.66]}:{...u,you:0}),
+ gear:DARIUS_GEAR,meet:{'Thomas Hawthorne':['Darius. You came yourself. You never come yourself.','Look at me. Look at what I did for your Federation while you smiled at the xenos!']},
+ after:D_END.cut,afterScene:D_END.scene,
+ victory:['Defeat Thomas Hawthorne, Grand Imperarch of Terra Imperia.'],defeat:['Darius Ancin falls.','Hawthorne escapes Mercury.'],
+ intro:['New London is free, and Terra Imperia has lost the Earth. Thomas Hawthorne commands what is left of his empire from a bunker in the Caloris Basin, under the biggest sun in Sol.',
+  'The wanderer has gathered every enemy Hawthorne ever made: you, Hak Chompjak V, Vishara Erisconos and Josiah Williams II, with Croxian Mascar, spared in Karribassa, and his father Orion.',
+  'Everyone is exactly where you need them. Cross the lava fields, break the Praetorians, and bring down the Grand Imperarch.'],
+ open:[...R.open,['you','Say what you like, Thomas. Nobody here is listening.']],
+ epitaph:{darius:['Darius Ancin falls on Mercury. Hawthorne steps over the President of the Federation and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
+ scene:[...R.scene,['darius',3.6,5.0,Math.PI+.3]],
+ cut:[R.cut[0],R.cut[1],R.cut[2],
+  LINE('darius',0,'Thomas. I gave you every chance a man could be given. You will not get another.',CU(3.6,5.0,0,-5,{h:1.74}),{card:DARIUS_CARD}),
+  R.cut[3],R.cut[4]]}))(BATTLES.mercury);
+
+/* Chapter 9: The Siege of Archiostal, 2126. Hawthorne is dead, and the President takes the Federation to the Grek's garden station
+   over Malana, home of the stranger in violet. Am-Grek holds the temple city; when he falls, Archamus comes down from his light */
+const FEDS=(z0,n=4)=>[...Array(n*2)].map((_,i)=>['trooper',(i%n-(n-1)/2)*1.9,z0+((i/n)|0)*1.7,Math.PI,{army:'fed'}]);
+BATTLES.archiostalD=(R=>({...R,
+ /* the chapter opens with Darius Ancin's ending from Mercury: the Nostra, the black ship, and the President on its bridge */
+ prelude:'mercury',
+ blue:'The Federation',red:'The Grek Empire',lists:['The Federation','The Grek Empire'],key:['Federation','Grek'],
+ cast:['darius','josiah2','grek','grekf','traveller','trooper'],
+ units:[
+  ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[0,.60],lead:1,you:1,model:'darius',morale:8,troops:1.2,officers:[]}),
+  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[.08,.68],sub:'Darius Ancin',model:'josiah2',morale:6,troops:1,officers:[]}),
+  ALLY({name:'Hana Sato',rank:'Federation Marines',pos:[-.26,.48],model:'trooper',morale:5,troops:1,officers:['Ezra Kade']}),
+  ALLY({name:'Ruben Achterberg',rank:'Federation Marines',pos:[.28,.48],model:'trooper',morale:4,troops:.9,officers:[]}),
+  ALLY({name:'Amara Okafor',rank:'Martian Militia',pos:[-.14,.78],model:'trooper',morale:4,troops:.85,officers:['Dev Raman']}),
+  ALLY({name:'Rowan Pike',rank:'Federation Captain',pos:[.18,.80],model:'trooper',morale:4,troops:.8,officers:[]}),
+  ...R.units.filter(u=>u.side==='r').map(u=>u.name==='Archamus'?{...u,late:{note:' has come down from his light!',big:'ARCHAMUS'}}:u)],
+ bosses:['Am-Grek'],bossLast:'Archamus',bossTheme:'assets/the_light_egg.mp3',
+ bossWin:'Archamus falls beneath his own Spire, and the gardens of Archiostal go quiet. Am-Grek is gone, fled home to Carax. The Federation knows the way now.',
+ victory:['Defeat Am-Grek, High Hierarch of the Grek.','Then defeat Archamus.'],defeat:['Darius Ancin falls.','The Grek fleet reaches Archiostal.'],
+ intro:['Hawthorne is dead on Mercury, and the Earth is the Federation’s again. Nobody has asked who killed him. You have: a stranger in violet armour, who the Grek call Archamus, and who walked home afterwards to Archiostal.',
+  'Archiostal is the Grek’s garden station over Malana: forest, lawns and a winding river under a glass canopy, a temple city at its heart, and the Spire of Archamus above it all. Am-Grek, High Hierarch of the Grek, holds the temple city with the wardens of the station.',
+  'The Grek have been the Federation’s allies for a generation. Land at Dock Seven, cross the gardens, and break Am-Grek before the Grek fleet arrives. Archamus will not stay in his light for long.'],
+ gear:DARIUS_GEAR,
+ open:[['Am-Grek','Wardens of Archiostal! Hold the river!'],['Josiah Williams II','Dock Seven is ours, Mr President. The gardens are open.'],['you','Federation, with me. Nobody stops until we reach the Spire.']],
+ voice:{'Wardens of Archiostal! Hold the river!':R.voice['Wardens of Archiostal! Hold the river!'],
+  'Hierarch, fall back to Carax. You have held my gardens long enough. I will finish this.':R.voice['Hierarch, fall back to Carax. You have held my gardens long enough. I will finish this.']},
+ meet:{'Am-Grek':'Three treaties I signed with you, President. Three. You did not even wait for the ink on the last one.',
+  'Archamus':['Hierarch, fall back to Carax. You have held my gardens long enough. I will finish this.',
+   'President Ancin. I walked a long way to end one tyrant. I did not expect to find another one standing behind him.',
+   'On Mercury, everyone looked at Hawthorne’s body. Everyone but you. You were looking at me.']},
+ fall:{'Am-Grek':'Wardens... fall back... to Carax...'},
+ epitaph:{darius:['Darius Ancin falls in the gardens of Archiostal. The Grek bury him under their own trees, with honour, which he would have found very funny.','The Grek fleet comes out of the dark over Malana, and the Federation’s dropships lift off from Dock Seven, empty.']},
+ scene:[['darius',0,4,Math.PI],['josiah2',-1.9,4.6,Math.PI-.2],...FEDS(6.6),['grek',0,-5,0],...GREKS(-10)],
+ cut:[
+  R.cut[0],
+  LINE('grek',1,'President Ancin. Three treaties I signed with you. Three. And now you come to my holy station with guns.',CU(0,-5,0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}}),
+  LINE('darius',0,'Hierarch. The Federation has been very patient with the Grek. Patience is not the same as permission.',CU(0,4,0,-5,{h:1.74}),{card:DARIUS_CARD}),
+  LINE('grek',1,'The god of my people walked into Sol and ended your tyrant for you. Is this how humans give thanks?',CU(0,-5,0,4,{h:1.86,d:2.4,fov:26,side:-.4})),
+  LINE('darius',0,'Archamus killed a citizen of the Federation on Mercury. The Federation would like a word with him.',CU(0,4,0,-5,{h:1.74,fov:24}),{zoom:[26,22]}),
+  LINE('josiah2',0,'Dropships are down at Dock Seven, sir. There is always another war. My father used to say so.',CU(-1.9,4.6,0,-5,{h:1.7})),
+  LINE('grek',1,'Homo sapiens. You bury one tyrant and crown the next before the grave is cold.',CU(0,-5,0,4,{h:1.86,d:1.9,fov:22}),{zoom:[24,18],zt:.4}),
+  R.cut[R.cut.length-1]]}))(BATTLES.archiostal);
+
+/* Chapter 10: Carax: The Grand Jewel, 2127. The Grek capital, circling Sagittarius A*, three ways. The Catharsis got there first:
+   Lord Zark (red) holds the Bastion with Draven and Thomas Hawthorne, back from the dead. The Federation (blue) lands at the spaceport,
+   and the Grek Empire (yellow) under Am-Grek and Archamus, with the wanderer beside them, comes down in the east to take their capital back.
+   The opening is Croxian's Siege of Carax (CARAX_CUT) with the armies changed round: the Federation where Terra Imperia stood, the
+   Catharsis at the Bastion gate where the Grek stood, and the Grek on the eastern landing ground where the Catharsis stood. The same
+   shots and timings, new words, none of them recorded yet */
+const CARAX_D=(()=>{
+ const GK=[0,-21],CT=[87,63],near=(x,z,[a,b],r)=>Math.abs(x-a)<r&&Math.abs(z-b)<r;
+ const sc=[];
+ for(const[m,x,z,r,o]of CARAX_CUT.scene){const oo={...(o||{})};let n=m;
+  if(m==='thomas')n='darius';else if(m==='croxian')n='josiah2';
+  else if(m==='orion'||m==='malia'||m==='james'){n='trooper';oo.army='fed'}
+  else if(m==='trooper')oo.army='fed';
+  /* the Bastion gate: Lord Zark where Am-Grek stood, Hawthorne where Archamus stood, the brood in the wardens' ranks */
+  else if(near(x,z,GK,16)&&(m==='grek'||m==='grekf'||m==='traveller')){n=x===GK[0]-2&&z===GK[1]-5?'zark':m==='traveller'?'hawthorneC':'cathalien';oo.side='r'}
+  /* the eastern landing ground: Am-Grek where Zark stood, Archamus where Hak stood, the wanderer where Draven stood, the wardens in the brood's ranks */
+  else if(near(x,z,CT,30)){n={zark:'grek',hak:'traveller',draven:'wanderer',vishara:'grekf',cathalien:sc.length%3===1?'grekf':'grek'}[m]||m;oo.side='y';
+   /* Archamus and the wanderer turn to the avenue, where their close shots are taken from */
+   if(n==='traveller'||n==='wanderer'){sc.push([n,x,z,Math.atan2(CT[0]-10-x,CT[1]-z),oo]);continue}}
+  /* the melee on the avenue: brood where the wardens fought, wardens where the brood fought */
+  else if(m==='grek'||m==='grekf'){n='cathalien';oo.side='r'}
+  else if(m==='cathalien'){n=sc.length%3===1?'grekf':'grek';oo.side='y'}
+  sc.push([n,x,z,r,oo])}
+ /* Draven beside his lord at the gate */
+ sc.push(['draven',GK[0]-4.6,GK[1]-5.8,.15,{side:'r'}]);
+ sc.local=CARAX_CUT.scene.local;sc.fx=CARAX_CUT.scene.fx;
+ /* close shots for the people now standing where others stood: Zark and Hawthorne are taller than the Grek, the Grek shorter than Zark */
+ const ZK=CU(GK[0]-2,GK[1]-5,GK[0]-2,GK[1]+20,{h:3.3,d:5.4,fov:32}),HC=k=>CU(GK[0]+2,GK[1]-5.4,GK[0]+2,GK[1]+20,{h:2.25,...k}),
+  AG=k=>CU(CT[0]+9,CT[1]-1,CT[0]-10,CT[1]-1,{h:1.86,...k}),AR=k=>CU(CT[0]+9.4,CT[1]+2.2,CT[0]-10,CT[1],{h:1.78,...k}),WD=k=>CU(CT[0]+8.2,CT[1]-3.6,CT[0]-10,CT[1],{h:1.52,...k});
+ /* what each speaking shot says now, in order, and the camera when someone else stands there */
+ const SAYS=[['darius','Federation! Eyes on me!'],['darius','Behind me stands the Bastion of Carax. The jewel at the heart of the galaxy.'],
+  ['darius','The Catharsis took it from the Grek. Tonight, we take it from them.'],['darius','Up the avenue! The Bastion is ours by nightfall!'],['fed','For the Federation!'],
+  ['zark','The Bastion is mine now, little President. Come and ask for it.',ZK,{name:'LORD ZARK',rank:'The Prime Evil'}],
+  ['hawthorneC','Hello, Darius. Did you think the chain died with me?',HC({d:4.2,fov:30}),{name:'THOMAS HAWTHORNE',rank:'Of the Catharsis'}],
+  ['grek','Lord Zark. Mr President. Two thieves in my house at once. How thoughtful.',AG({d:2.8,fov:30}),{name:'AM-GREK',rank:'High Hierarch of the Grek'}],
+  ['grek','Archamus. Wanderer. With me.',AG({d:2.2,fov:26,side:-.5})],
+  ['traveller','Carax does not fall twice. Not to the Prime Evil, and not to you.',AR({d:3.6,fov:30}),{name:'ARCHAMUS',rank:'The Prime Good'}],
+  ['traveller','Take the gate, Hierarch. I will take the President.',AR({d:3.0,fov:27,side:-.5})],
+  ['wanderer','That black ship over the Nostra flew Federation colours, Ancin. I watched it burn my ship.',WD({d:3.0,fov:30}),{name:'THE WANDERER',rank:'Exploration Division'}],
+  ['traveller','Then today the wanderer collects.',AR({d:2.8,fov:24})],
+  ['wanderer','You put me on that ice.',WD({d:2.4,fov:24,side:-.4})],
+  ['grek','Wardens! Take back the Bastion!',AG({d:3.4,fov:34})],
+  ['josiah2','You heard the President. Second wave, with me!']];
+ let n=0;const cut=CARAX_CUT.cut.map(c=>{const o={...c};if(o.id==='title')o.slam={name:'CARAX: THE GRAND JEWEL',rank:'The Bastion, under the black sun'};
+  if(!o.say)return o;const[by,say,cam,slam]=SAYS[n++];delete o.v;delete o.slam;o.by=by;o.say=say;
+  /* the gate is the Catharsis' now (red), the landing ground the Grek's (yellow) */
+  if(o.foe===1)o.foe=2;else if(o.foe===2)o.foe=1;if(by==='zark'||by==='hawthorneC')o.foe=1;if(by==='grek'||by==='traveller'||by==='wanderer')o.foe=2;
+  if(cam){o.cam=cam;delete o.zoom}if(slam)o.slam=slam;return o});
+ return{scene:sc,cut}})();
+BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2127 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Grek take back the Bastion in',place:'Carax',
+ blue:'The Federation',red:'The Catharsis',yellow:'The Grek Empire',lists:['The Federation','The Catharsis','The Grek Empire'],key:['Federation','Catharsis','Grek Empire'],
+ cast:['darius','josiah2','grek','grekf','traveller','wanderer','zark','draven','hawthorneC','cathalien','trooper'],
+ units:[
+  /* the Federation on the spaceport deck: the President commands, Josiah Williams II leads the second wave */
+  ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[0,.62],lead:1,you:1,model:'darius',morale:8,troops:1.4,officers:[]}),
+  ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[.07,.69],sub:'Darius Ancin',model:'josiah2',morale:7,troops:1.1,officers:[]}),
+  ALLY({name:'Hana Sato',rank:'Federation Marines',pos:[-.24,.52],model:'trooper',morale:5,troops:1,officers:['Ezra Kade']}),
+  ALLY({name:'Ruben Achterberg',rank:'Federation Marines',pos:[.26,.52],model:'trooper',morale:4,troops:.95,officers:[]}),
+  ALLY({name:'Amara Okafor',rank:'Martian Militia',pos:[-.12,.80],model:'trooper',morale:4,troops:.9,officers:['Dev Raman']}),
+  /* the Catharsis holds the Bastion: Lord Zark, Draven, and Hawthorne, whom Zark took off Mercury, with the broods round the gate */
+  {...CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[0,-.62],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Thomas Hawthorne','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Core']}),side:'r'},
+  {...CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[-.20,-.44],model:'draven',morale:7,troops:1.4}),side:'r'},
+  {...CATH({name:'Thomas Hawthorne',sub:'Lord Zark',rank:'Of the Catharsis',pos:[.22,-.46],model:'hawthorneC',star:1,morale:8,troops:1.5}),side:'r'},
+  {...CATH({name:'Brood of Ulmira',rank:'Catharsis Broodlord',pos:[-.46,-.12],morale:6,troops:1.4}),side:'r'},
+  {...CATH({name:'Brood of Tallax',rank:'Catharsis Broodlord',pos:[.40,-.20],morale:6,troops:1.4}),side:'r'},
+  ...['Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Core'].map((nm,i)=>({...CATH({name:nm,sub:'Lord Zark',rank:'Catharsis Spawn',pos:[[-.34,-.30],[.10,-.30],[-.12,-.30],[0,-.84]][i],morale:5,troops:1.2}),side:'r'})),
+  /* the Grek Empire comes down in the east to take its capital back: Am-Grek, Archamus, and the wanderer, whose pod came down at Carax */
+  {...GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[.72,-.04],lead:1,morale:8,troops:1.6,officers:['Ulmavek','Ossithar','Taravesh']}),side:'y'},
+  {...GREK({name:'Ulmavek',sub:'Am-Grek',rank:'Warden of Carax',pos:[.80,.08],morale:5,troops:1}),side:'y'},
+  {...GREK({name:'Ossithar',sub:'Am-Grek',rank:'Warden of Carax',pos:[.56,.10],morale:5,troops:1}),side:'y'},
+  {...GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[.58,-.22],model:'grekf',morale:5,troops:.9}),side:'y'},
+  {...GREK({name:'Archamus',rank:'The Prime Good',pos:[.64,.32],model:'traveller',star:1,morale:9,troops:1.3}),side:'y'},
+  {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',star:1,pos:[.82,-.30],model:'wanderer',morale:8,troops:1,officers:[]},
+  /* Hak Chompjak V has come to stand with the Grek, with the sons of Arixal and Timpur IV, a human officer of Terra Imperia who serves under him
+     (there are no Timpur in this game: that is intended) */
+  {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.80,.44],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak','Timpur IV']},
+  {side:'y',army:'ti',name:'Timpur IV',sub:'Hak Chompjak V',rank:'Officer of Terra Imperia',pos:[.90,.54],model:'trooper',morale:5,troops:.9,officers:[]},
+  /* and Vishara Erisconos, with her sister Nyrexia and the oathsworn of her court */
+  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.84,-.48],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos','Corvane Ithe','Isolde Vrenn','Ilsa Dorne','Thaddar Vey']},
+  {side:'y',army:'ti',name:'Corvane Ithe',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.38],model:'erisian',morale:5,troops:1,officers:[]},
+  {side:'y',army:'ti',name:'Isolde Vrenn',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.58],model:'erisianf',morale:5,troops:.95,officers:[]},
+  {side:'y',army:'ti',name:'Ilsa Dorne',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.78,-.64],model:'erisianf',morale:4,troops:.9,officers:[]},
+  {side:'y',army:'ti',name:'Thaddar Vey',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.68,-.72],model:'erisian',morale:4,troops:.9,officers:[]}],
+ beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[.86,.04,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
+ bosses:['Lord Zark','Thomas Hawthorne','Am-Grek','Archamus','The Wanderer'],
+ bossWin:'Lord Zark is thrown down the steps of the Bastion, and Am-Grek, Archamus and the wanderer are beaten on the avenue. Carax, the jewel at the heart of the galaxy, belongs to the Human Federation of Sol.',
+ victory:['Defeat Lord Zark and Thomas Hawthorne of the Catharsis, who hold the Bastion.','Defeat Am-Grek, Archamus and the wanderer of the Grek Empire.','The other two armies fight each other as well as you.'],
+ defeat:['Darius Ancin falls.','The Grek take back the Bastion.'],
+ intro:['Archiostal is the Federation’s. Am-Grek ran home to Carax, the Grek capital, circling the black hole at the heart of the galaxy, and showed you the way there himself. Someone else got there first.',
+  'Lord Zark, the Prime Evil, has come out of the core with the Catharsis and taken the Bastion. Hawthorne is at his side: Zark took him off Mercury, and he did not stay dead. Now Am-Grek is back with Archamus to take his capital home, and the wanderer is with them. Their pod came down at Carax after the Nostra was lost. Hak Chompjak V and Vishara Erisconos have heard what you did at Archiostal, and they march with the Grek.',
+  'Three armies, one fortress. Land at the spaceport, march up the grand avenue, break the Catharsis at the Bastion and the Grek in the east. Carax is the crown jewel of the galaxy. Take it before the Grek take it back.'],
+ gear:DARIUS_GEAR,
+ open:[['Lord Zark','The Bastion is mine. Let them all come.'],['Am-Grek','Wardens! Take back the Bastion!'],['you','Two armies between us and the Bastion. Good. Federation, with me.']],
+ cutMusic:'assets/music/carax.mp3',
+ voice:{'FOR LORD ZARK!':['hawthorneC_3',2.27,'hawthorneC'],'My lord… forgive me…':['hawthorneC_4',2.85,'hawthorneC']},
+ meet:{'Lord Zark':['Mr President. You and I want the same thing. Only one of us is honest about it.','The Grek knelt to me once before. You will kneel too.'],
+  'Thomas Hawthorne':['Darius. Did you think the chain died with me?','FOR LORD ZARK!'],
+  'Draven':'Another human who wants the heart of the galaxy. Turn back.',
+  'Am-Grek':'You followed me home, President. I led you here myself, did I not?',
+  'Archamus':'You let the wanderer believe you were a friend. I never did.',
+  'The Wanderer':['That black ship over the Nostra flew Federation colours. I saw them burn.','It was you all along, Ancin. Hawthorne tried to tell me. I did not listen.']},
+ fall:{'Thomas Hawthorne':'My lord… forgive me…','The Wanderer':'This is not over, Ancin...','Lord Zark':'This galaxy... is still... mine...'},
+ epitaph:{darius:['Darius Ancin falls on the grand avenue of Carax, a few hundred metres short of his crown jewel.','The Grek take back the Bastion of Carax, and the Federation’s army is left on the avenue.']},
+ cardCam:{e:[[40,26,70],[32,21,58]],l:[0,16,-54]},
+ scene:CARAX_D.scene,cut:CARAX_D.cut,
+ /* after the battle: the President at the gate of the Bastion, with the Hierarch at his feet. Heights are above the ground where they stand */
+ after:(()=>{const DA=[0,-20],JO=[2.2,-18.6],AG=[.3,-24],AH=[-1.45,-24];return[
+  {d:3.6,hold:.3,cam:[[6,3.2,-9],[4.6,2.8,-11],[0,1.2,-22],[0,1.3,-22],40],wind:1.2},
+  LINE('josiah2',0,'The Bastion is ours, Mr President. The Catharsis has gone back into the dark, and the Grek are laying down their arms.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7})),
+  LINE('grek',1,'You... called us friends... for thirty years...',[[AH[0]-.7,1.0,AH[1]+1.7],[AH[0]-.72,.95,AH[1]+1.55],[AH[0],.3,AH[1]],[AH[0],.28,AH[1]],32]),
+  LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26})),
+  LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
+  LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
+  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
+ afterScene:Object.assign([['darius',0,-20,Math.PI],['josiah2',2.2,-18.6,Math.PI+.6],['grek',.3,-24,Math.PI/2,{lie:1}]],{local:1,fx:()=>({fx:[],bolts:[]})})};
+
 /* Chapter 6: The Blockade of Janira Prime. Orion fights under Hak beside the wanderer, against his own son */
 BATTLES.janiraO=(R=>({...R,
  units:R.units.map(u=>u.name==='Hak Chompjak V'?{...u,officers:u.officers.filter(n=>n!=='Orion Mascar')}:u.you?{...u,you:0}:u).flatMap(u=>u.name==='The Wanderer'?[u,
@@ -1169,8 +1517,8 @@ const CAMPAIGNS=[
  {id:'wanderer',who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice and sold out. Now the war follows you across Sol.',get battles(){return wPath()}},
  {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC','archiostal','carax'],need:'wanderer'},
  {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Commander of British Command',brief:'The man who ended the Third World War by letting his enemy live.',need:'croxian',needText:'Finish Croxian’s campaign to unlock.',get battles(){return pPath('orion')}},
- /* Darius Ancin's opens once Orion's campaign is finished, and Hak's once Darius's is; until their chapters are built, choosing them says so (soon) */
- {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',battles:['londonD'],more:'Chapter 2 is not built yet.'},
+ /* Darius Ancin's opens once Orion's campaign is finished, and Hak's once Darius's is; until Hak's chapters are built, choosing him says so (soon) */
+ {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',battles:['londonD','marsD','lunaD','exileD','janiraD','erisD','earthD','mercuryD','archiostalD','caraxD']},
  {id:'hak',who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',brief:'He ruled through fear and lost his sight. He swore the Chompy worlds would never be divided again.',need:'darius',needText:'Finish Darius Ancin’s campaign to unlock.',soon:'Hak’s chapters are not built yet.'},
  {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
 /* the order campaigns had before the Wanderer's came first, for saves written then */
@@ -1204,7 +1552,7 @@ const chapterName=k=>'CHAPTER '+chapNo(k)+': '+BATTLES[k].name;
 /* each battle's own music: assets/music/<battle>.mp3, or B.music to share another's; Free mode's fields turned round (_ti) use the battle's own.
    A version of a battle with no file of its own (Croxian's mercuryC, Chapter 7B's mercuryB...) plays the base battle's (mercury.mp3) */
 /* battles that share another's track: the Ross Sea from both piers, and Pontifex Maximus, play ross.mp3 */
-const MUSIC_SHARE={londonD:'london',rossW:'ross',luna:'ross',londonO:'london',janiraO:'janira',mercuryOA:'mercury',mercuryOB:'mercury',caraxO:'carax'};
+const MUSIC_SHARE={londonD:'london',marsD:'mars',lunaD:'ross',exileD:'dover',janiraD:'janira',erisD:'eris',earthD:'london',mercuryD:'mercury',archiostalD:'archiostal',caraxD:'carax',rossW:'ross',luna:'ross',londonO:'london',janiraO:'janira',mercuryOA:'mercury',mercuryOB:'mercury',caraxO:'carax'};
 const trackOf=(b,k)=>{const n=String(b.music||(b.free?b.musicKey:k)||'battle').replace(/_(ti|grek|fed|cath)$/,''),base=n.replace(/^(london|mars|luna|janira|eris|mercury)[BC]$/,'$1');
  return[...new Set([n,base,MUSIC_SHARE[base]].filter(Boolean))].map(m=>'assets/music/'+m+'.mp3')};
 const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
@@ -1384,7 +1732,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
  function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}
-  {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of[...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;goto('card',.6)}
+  {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of[...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;if(B.prelude&&ENDS[B.prelude]){pre=1;endKey=B.prelude;goto('end',.6);return}pre=0;goto('card',.6)}
  /* the units listed in the briefing: someone serving under another unit is one of its officers, not a unit of their own */
  const isSub=u=>!!u.sub&&B.units.some(v=>v.name===u.sub&&v.side===u.side);
  const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side&&!isSub(B.units[i])&&!B.units[i].late);
@@ -1433,7 +1781,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(!cOpen(c,k)){fx('back');tell('Locked. '+cNeed(c,k));return}
   if(wand(c)){Route.b=forkOf(k);Route.c=c.id}const m=c.battles.indexOf(k);chap[c.id]=m;fx('start');begin(m)}
  /* rows, with a little room before each fork */
- const cSp=()=>touch?29:21,cRY=i=>{const P=PATHS[camp().id];return(touch?106:118)+i*cSp()+(P?(i>=P.root.length?6:0)+(i>=P.root.length+P.fork.A.length?6:0):0)};
+ const cSp=()=>{const n=cItems().length;return touch?(n>9?25:29):(n>9?19:21)},cRY=i=>{const P=PATHS[camp().id];return(touch?106:118)+i*cSp()+(P?(i>=P.root.length?6:0)+(i>=P.root.length+P.fork.A.length?6:0):0)};
  function chapHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,c=camp(),it=cItems(),z=touch?17:14;
   const ty=touch?72:80;text(c.name,L,ty-32,{f:'Nostra',size:14,fill:'#bfe6ff',lw:4,track:1});text('CHAPTERS',L,ty,{f:'Nostra',size:30,fill:chrome(ty,22),lw:6,track:2});rule(L,ty+(touch?10:12),330);
   [...it,...(touch?[]:[null])].forEach((k,i)=>{const y=cRY(i),on=i===cc;if(on)bar(L,y-5,352,touch?14:10);
@@ -1529,11 +1877,11 @@ function makeCampaign(U){ // U: what the menu lends us
    ['close','You will escape from me, wanderer, but next time, you will not be so lucky.',8.6,'orion_7b_10']]}};
  /* Orion's 7A ends the way the wanderer's does: the Nostra, the escape pod, and Darius Ancin on the black ship's bridge */
  ENDS.mercuryOA=ENDS.mercury;
- let endKey='mercury',enI=-1,enBoom=0;
+ let endKey='mercury',enI=-1,enBoom=0,pre=0;
  const endNext=()=>!freeMode&&!!ENDS[fightKey]&&CAMPAIGNS[row]&&(CAMPAIGNS[row].id==='wanderer'||CAMPAIGNS[row].id==='orion');
  /* the whole ending as one list of shots: the fight outside (ENDING.shots), then the bridge, then the last card */
  const endShots=()=>{const E=ENDS[endKey];return[...ENDING.shots.map(c=>({...c,out:1})),{d:4.2,b:'pan'},...E.lines.map(([b,say,d,v])=>({d,b,say,v,by:E.name,red:E.red})),{d:5,b:'mid',fin:1}]};
- function endDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;st.outfit=null;goto('select',.6)}
+ function endDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;st.outfit=null;if(pre){pre=0;goto('card',.6);return}goto('select',.6)}
  function endFrame(dt,t){const L=endShots();let a=0,i=0;while(i<L.length-1&&t>a+L[i].d){a+=L[i].d;i++}const c=L[i];
   if(i!==enI){enI=i;if(c.v)say(c.v);tell(c.cap?c.cap+(c.sub?'. '+c.sub:''):c.say?(c.by?c.by+': ':'')+c.say:c.fin?'To be continued.':'')}
   if(c.out){st.set={space:1,empty:1,t};st.shot=c.cam(t)}else{st.set={bridge:1,t:t-a};st.shot=ENDING.bcam(c.b,t-a,S.def(st.who).height||1.8)}
