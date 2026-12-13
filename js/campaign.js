@@ -973,7 +973,7 @@ const CAMPAIGNS=[
  {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC','archiostal','carax'],need:'wanderer'},
  {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Commander of British Command',brief:'The man who ended the Third World War by letting his enemy live.',need:'croxian',needText:'Finish Croxian’s campaign to unlock.',get battles(){return pPath('orion')}},
  /* open once Orion's campaign is finished; until their chapters are built, choosing them says so (soon) */
- {id:'vishara',who:'vishara',name:'VISHARA ERISCONOS',rank:'Matriarch of Eris',brief:'A billion years of oaths, and the youngest of them is to her sisters.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Vishara’s chapters are not built yet.'},
+ {id:'hak',who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',brief:'He ruled through fear and lost his sight. He swore the Chompy worlds would never be divided again.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Hak’s chapters are not built yet.'},
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Darius’s chapters are not built yet.'},
  {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
 /* the order campaigns had before the Wanderer's came first, for saves written then */
@@ -1014,8 +1014,10 @@ const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id==
 /* who can be played in Free mode, and what it takes */
 const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
  orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
- darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],vishara:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
- hak:[()=>campaignDone('vishara')&&campaignDone('darius'),'Complete Vishara Erisconos’s campaign and Darius Ancin’s campaign.'],
+ darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
+ /* Vishara opens with her sister Alexia, on winning the Erisian Restoration (6A or 6B) */
+ vishara:[['eris','erisB']],
+ hak:[()=>campaignDone('hak')&&campaignDone('darius'),'Complete Hak Chompjak V’s campaign and Darius Ancin’s campaign.'],
  thomas:[()=>CAMPAIGNS.every(c=>campaignDone(c.id)),'Complete every campaign.'],
  draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.']};
 const charOpen=m=>{const u=UNLOCKS[m];if(!u)return true;return typeof u[0]==='function'?u[0]():[].concat(u[0]).some(Progress.won)};
