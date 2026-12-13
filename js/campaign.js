@@ -137,7 +137,7 @@ BATTLES.mars={name:'THE MARTIAN ON MARS',title:'The Martian on Mars',when:'OLYMP
   {d:4.6,cam:[[7,5,-16],[6,4.5,-13],[0,2.4,8],[0,2.6,9],44],wind:1.4},
   {by:'khazglar',foe:0,v:'mars_1',d:8.39,say:'So, you finally climbed Olympus Mons. Most travellers turn back before they ever find my door.',cam:CU(0,6,0,-2,{h:1.9}),card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'}},
   {by:'khazglar',foe:0,v:'mars_2',d:9.41,say:'Khazglar. That is the name you may call me. The thing behind me is Charon, if it has decided to like you.',cam:CU(0,6,0,-2,{h:1.9,side:-.5})},
-  {by:'charon',foe:0,v:'mars_3',d:6.61,say:'VISITORS LOGGED. THREE HUMANS. ONE ARMED. ALL OF THEM ARE BEING FOLLOWED.',cam:CU(3.6,5,0,-2,{h:1.82})},
+  {by:'charon',foe:0,v:'mars_3',d:6.61,say:'Visitors logged. Three humans. One armed. All of them are being followed.',cam:CU(3.6,5,0,-2,{h:1.82})},
   {by:'orion',foe:0,v:'mars_4',d:5.02,say:'Imperial dropships. Hawthorne has followed us to Mars.',cam:CU(-1.8,-2.6,-1.8,6,{h:1.74}),men:1},
   {by:'khazglar',foe:0,v:'mars_5',d:6.77,say:'Then they will learn what an old craftsman keeps in his workshop. Hold the summit, traveller.',cam:CU(0,6,0,-2,{h:1.9,fov:30}),hold:1.3}]};
 

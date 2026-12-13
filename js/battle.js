@@ -480,7 +480,7 @@ function makeBattle(U){
   khazglar:{open:'Every plate, every vent, every fastening in order. Now we fight.',meet:'I build things that last. You will not.',latent:'Ring out, Olympus!',ko:['Clean work.','Back to the forge with you.'],low:'Dents can be hammered out.',win:'There. A job worth doing, done properly.',lose:'The engine... has stopped...'},
   /* Kizna's words are NOSTRAVECTOR Remastered's: her combat lines, and her lines aboard the Jewel before Carax */
   kizna:{open:'All systems green. Morale excellent. Probability of victory: I\u2019m rounding up!',meet:'Sorry in advance. You picked the wrong side of the wanderer.',latent:'Beep beep! Coming through!',ko:['Sorry. That was quicker than you deserved. I mean that kindly.'],low:'Ow. Sorry, I\u2019m fine. Plating\u2019s dented, not broken.',win:'Area clear. Sorry it came to that. Your odds were never in doubt, by the way. I checked.',lose:'I\u2019ve run the numbers forty times. They don\u2019t change. We lose.'},
-  charon:{open:'CHARON STATION UNIT ONLINE. ENGAGING.',meet:'YOU ARE NOT ON THE MANIFEST.',latent:'GRINDING PROTOCOL ENGAGED!',ko:['SCRAPPED.','RECYCLED.'],low:'HULL INTEGRITY CRITICAL.',win:'THREATS CLEARED. RESUMING STATION DUTIES.',lose:'POWER... FAILING...'},
+  charon:{open:'Charon Station unit online. Engaging.',meet:'You are not on the manifest.',latent:'Grinding protocol engaged!',ko:['Scrapped.','Recycled.'],low:'Hull integrity critical.',win:'Threats cleared. Resuming station duties.',lose:'Power... failing...'},
   nyrexia:{open:'Eris is not Alexia\u2019s to keep. Follow me.',meet:'You stand where my sister\u2019s court should be.',latent:'Hold still. This will only freeze.',ko:['Be still.','Cold enough for you?'],low:'I hid from Alexia once. Never again.',win:'Eris will remember who came back for her.',lose:'Vishara... I am sorry...'},
   alexia:{open:'Eris bows to me now. So will you.',meet:'My sister ruled with oaths. I rule with ice.',latent:'Black winter, take them!',ko:['Kneel in the frost.','Another oath, broken.'],low:'I did not take a throne to lose it.',win:'Eris has one queen. Me.',lose:'Not the cell... not again...'},
   josiah2:{open:'My father gave orders. I carry them out.',meet:'Stand down. I will not ask twice.',latent:'For my father! Fire!',ko:['Down you go.','That one is for New London.'],low:'The Prime Secretary said there would be days like this.',win:'Gather the allies. The next war is coming.',lose:'Father... I tried...'}};
@@ -809,7 +809,7 @@ function makeBattle(U){
   hak:['I hear the field turning. We withdraw.','The Chompy Empire bends. It does not break. Fall back.'],
   vishara:['Eris withdraws. It does not forget.','I swore an oath to return. I will keep it.'],
   khazglar:['Back to the forge. I will hammer out the dents.','This armour needs mending. Fall back!'],
-  charon:['RETREAT PROTOCOL ENGAGED.','DAMAGE EXCEEDS TOLERANCE. RETURNING TO STATION.'],
+  charon:['Retreat protocol engaged.','Damage exceeds tolerance. Returning to station.'],
   kizna:['The probability of success is\u2026 let\u2019s not talk about the probability.','Sorry! Falling back. My plating\u2019s more dented than I said.'],
   nyrexia:['Fall back! Eris needs me alive more than brave.','Not like this... not where Alexia can see.'],
   alexia:['Withdraw! A queen does not die in the snow.','Fall back to the citadel. Someone will pay for this.'],
@@ -1294,7 +1294,7 @@ function makeBattle(U){
   josiah:['Josiah Williams I falls on the kind of field he spent a lifetime sending others to. Federation Command will need a new chief.','For once, his order is not carried out. Josiah walks off the field already writing the report.'],
   khazglar:['The old craftsman falls far from his mountain. Olympus Mons is quiet without him.','Khazglar sets down his hammer and starts listing what needs fixing. It is a long list.'],
   kizna:['Kizna\u2019s pink lights go out. On Charon, her brother keeps a channel open for a signal that does not come.','Kizna falls back to patch her plating. She has already worked out where the odds went wrong.'],
-  charon:['Charon\u2019s lights go out one by one. Somewhere on Charon Station, a maintenance log stops updating.','CHARON: TACTICAL WITHDRAWAL LOGGED. REPAIRS SCHEDULED.'],
+  charon:['Charon\u2019s lights go out one by one. Somewhere on Charon Station, a maintenance log stops updating.','Charon: tactical withdrawal logged. Repairs scheduled.'],
   nyrexia:['Nyrexia Erisconos falls, and the court of Eris loses the one who came back for it.','Nyrexia slips away into the cold, as she did once before. She will be back.'],
   alexia:['The usurper falls. Eris will not mourn her.','Alexia retreats to her citadel and counts which of her courtiers watched her lose.'],
   josiah2:['Josiah Williams II falls where his father would never have gone. The Prime Secretary\u2019s voice goes quiet.','Josiah shoulders his rifle and walks off the field. The next war will need him more.'],

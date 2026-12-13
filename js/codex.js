@@ -114,8 +114,8 @@ const CODEX=[
 {who:'charon',name:'CHARON',rank:'Keeper of Charon Station',
  brief:'A maintenance robot from the station on Pluto\u2019s moon, with opinions.',
  pages:[
- {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Speaks','In capitals'],['Alignment','True Neutral']],
-  q:'VISITORS LOGGED. ALL OF THEM ARE BEING FOLLOWED.'},
+ {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Alignment','True Neutral']],
+  q:'Visitors logged. All of them are being followed.'},
  {h:'THE STATION',p:['Charon Station sits on Pluto\u2019s largest moon, at the cold edge of Sol. Its robot kept the airlock, the supply cache and the reactor running for longer than anyone remembers ordering it to.',
   'Nobody is sure who named it after the moon, or whether it named itself.']},
  {h:'THE MANIFEST',p:['Charon keeps a list of everyone it has met. It has started keeping a second list of everyone it has had to stop. The second list is getting longer.']}]},
