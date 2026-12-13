@@ -7,7 +7,7 @@ const FIELD_SC=150,FIELD_N=300,MOR=8;  /* morale is out of eight stars, as on th
 /* named officers who are also characters: they take the field in their own body, with their own rank */
 const OFFICER_MODEL={'Croxian Mascar':['croxian','General of Terra Imperia'],'Malia de Toro':['malia','General of Terra Imperia'],'Orion Mascar':['orion','Commander of British Command'],'Thomas Hawthorne':['thomas','Grand Imperarch'],
  'Nico Brown':['nico','Lady Luck'],'James Brown':['james','Pontifex Maximus'],'Darius Ancin':['darius','President of the Federation'],'Josiah Williams I':['josiah','Chief of Federation Command'],'Hak Chompjak V':['hak','Emperor of the Chompy Empire'],'Vishara Erisconos':['vishara','Matriarch of Eris'],
- 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Kizna':['kizna','Sister of Charon'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
+ 'Khazglar':['khazglar','Craftsman of Olympus Mons'],'Charon':['charon','Keeper of Charon Station'],'Kizna':['kizna','Loyal Guardian'],'Nyrexia Erisconos':['nyrexia','Princess of Eris'],'Alexia Erisconos':['alexia','Usurper of Eris'],'Josiah Williams II':['josiah2','Son of British Command'],
  /* Hak's own guard keep their title, and their own bodies, when they serve under him */
  'Kiv Chompjak':['chompy','Son of Arixal'],'Zhar Chompjak':['chompy','Son of Arixal'],'Ulma Chompjak':['chompy','Son of Arixal'],
  /* Draven, in the Armor of Lord Sevirrus (assets/draven.js) */
@@ -478,13 +478,18 @@ function makeBattle(U){
   vishara:{open:'Eris keeps its oaths. Let us begin.',meet:'You are very young to stand against me.',latent:'Winter of Eris, answer me!',ko:['Be still, little one.','An oath is kept.'],low:'I have outlived stars. I will outlive this.',win:'My word is kept. Eris will remember this day.',lose:'An oath... I could not keep...'},
   wanderer:{open:'I do not know where I came from. I know where I am going.',meet:'Everyone wants something from me. Get in line.',latent:'Try and keep up!',ko:['Stay down.','You should have let me pass.'],low:'I have outrun worse than you. I will outrun you too.',win:'Still breathing. Still moving.',lose:'So this... is where the road ends...'},
   khazglar:{open:'Every plate, every vent, every fastening in order. Now we fight.',meet:'I build things that last. You will not.',latent:'Ring out, Olympus!',ko:['Clean work.','Back to the forge with you.'],low:'Dents can be hammered out.',win:'There. A job worth doing, done properly.',lose:'The engine... has stopped...'},
-  kizna:{open:'KIZNA UNIT ONLINE. TIDYING THE BATTLEFIELD.',meet:'YOU ARE ON MY BROTHER\u2019S SECOND LIST.',latent:'POLISHING PROTOCOL ENGAGED!',ko:['SWEPT.','FILED UNDER RUBBISH.'],low:'PAINTWORK COMPROMISED. THIS IS PERSONAL.',win:'AREA CLEAN. LOGGING IT FOR MY BROTHER.',lose:'BROTHER... SAVE... MY LOG...'},
+  /* Kizna's words are NOSTRAVECTOR Remastered's: her combat lines, and her lines aboard the Jewel before Carax */
+  kizna:{open:'All systems green. Morale excellent. Probability of victory: I\u2019m rounding up!',meet:'Sorry in advance. You picked the wrong side of the wanderer.',latent:'Beep beep! Coming through!',ko:['Sorry. That was quicker than you deserved. I mean that kindly.'],low:'Ow. Sorry, I\u2019m fine. Plating\u2019s dented, not broken.',win:'Area clear. Sorry it came to that. Your odds were never in doubt, by the way. I checked.',lose:'I\u2019ve run the numbers forty times. They don\u2019t change. We lose.'},
   charon:{open:'CHARON STATION UNIT ONLINE. ENGAGING.',meet:'YOU ARE NOT ON THE MANIFEST.',latent:'GRINDING PROTOCOL ENGAGED!',ko:['SCRAPPED.','RECYCLED.'],low:'HULL INTEGRITY CRITICAL.',win:'THREATS CLEARED. RESUMING STATION DUTIES.',lose:'POWER... FAILING...'},
   nyrexia:{open:'Eris is not Alexia\u2019s to keep. Follow me.',meet:'You stand where my sister\u2019s court should be.',latent:'Hold still. This will only freeze.',ko:['Be still.','Cold enough for you?'],low:'I hid from Alexia once. Never again.',win:'Eris will remember who came back for her.',lose:'Vishara... I am sorry...'},
   alexia:{open:'Eris bows to me now. So will you.',meet:'My sister ruled with oaths. I rule with ice.',latent:'Black winter, take them!',ko:['Kneel in the frost.','Another oath, broken.'],low:'I did not take a throne to lose it.',win:'Eris has one queen. Me.',lose:'Not the cell... not again...'},
   josiah2:{open:'My father gave orders. I carry them out.',meet:'Stand down. I will not ask twice.',latent:'For my father! Fire!',ko:['Down you go.','That one is for New London.'],low:'The Prime Secretary said there would be days like this.',win:'Gather the allies. The next war is coming.',lose:'Father... I tried...'}};
  /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
  const VOICE=Object.fromEntries([
+  ['Sorry in advance. You picked the wrong side of the wanderer.','kizna_1',4.44],['Sorry. That was quicker than you deserved. I mean that kindly.','kizna_2',4.68],
+  ['Ow. Sorry, I\u2019m fine. Plating\u2019s dented, not broken.','kizna_3',4.75],['Wanderer! Your vitals are dropping. Get behind me, I\u2019ve got you.','kizna_4',4.52],
+  ['Area clear. Sorry it came to that. Your odds were never in doubt, by the way. I checked.','kizna_5',6.77],['All systems green. Morale excellent. Probability of victory: I\u2019m rounding up!','kizna_6',6.35],
+  ['The probability of success is\u2026 let\u2019s not talk about the probability.','kizna_7',5.56],['I\u2019ve run the numbers forty times. They don\u2019t change. We lose.','kizna_8',5.25],
   ['Kindness is a very convincing disguise. Shall we take it off?','james_1',5.25],['Ah, a friendly face. Come here, let me keep you warm.','james_2',5.25],
   ['Every second under that water... now you feel it!','james_3',4.75],['Your oath is broken. So are you.','james_4',3.63],['Rest now. The sea is patient.','james_5',3.4],
   ['I have drowned once already. This is nothing.','james_6',4.05],['The oath is kept. Hawthorne will hear of it.','james_7',3.55],['The water... it is so cold again...','james_8',3.97],
@@ -805,7 +810,7 @@ function makeBattle(U){
   vishara:['Eris withdraws. It does not forget.','I swore an oath to return. I will keep it.'],
   khazglar:['Back to the forge. I will hammer out the dents.','This armour needs mending. Fall back!'],
   charon:['RETREAT PROTOCOL ENGAGED.','DAMAGE EXCEEDS TOLERANCE. RETURNING TO STATION.'],
-  kizna:['RETREAT PROTOCOL ENGAGED. INFORMING MY BROTHER.','DAMAGE LOGGED. WITHDRAWING FOR A RESPRAY.'],
+  kizna:['The probability of success is\u2026 let\u2019s not talk about the probability.','Sorry! Falling back. My plating\u2019s more dented than I said.'],
   nyrexia:['Fall back! Eris needs me alive more than brave.','Not like this... not where Alexia can see.'],
   alexia:['Withdraw! A queen does not die in the snow.','Fall back to the citadel. Someone will pay for this.'],
   draven:['Fall back! My prince’s armour will not be scratched here.','You have not beaten the disciple of Sevirrus. You have delayed him.'],
@@ -1288,7 +1293,7 @@ function makeBattle(U){
   darius:['President Ancin falls on the ice. The Federation he rebuilt will have to go on without him.','Darius has rebuilt from worse. He walks off the ice already counting what it will take.'],
   josiah:['Josiah Williams I falls on the kind of field he spent a lifetime sending others to. Federation Command will need a new chief.','For once, his order is not carried out. Josiah walks off the field already writing the report.'],
   khazglar:['The old craftsman falls far from his mountain. Olympus Mons is quiet without him.','Khazglar sets down his hammer and starts listing what needs fixing. It is a long list.'],
-  kizna:['Kizna\u2019s pink lights flicker and go out. Far out past Pluto, her brother adds a name to a list it never wanted to keep.','KIZNA: TACTICAL WITHDRAWAL LOGGED. RESPRAY SCHEDULED.'],
+  kizna:['Kizna\u2019s pink lights go out. On Charon, her brother keeps a channel open for a signal that does not come.','Kizna falls back to patch her plating. She has already worked out where the odds went wrong.'],
   charon:['Charon\u2019s lights go out one by one. Somewhere on Charon Station, a maintenance log stops updating.','CHARON: TACTICAL WITHDRAWAL LOGGED. REPAIRS SCHEDULED.'],
   nyrexia:['Nyrexia Erisconos falls, and the court of Eris loses the one who came back for it.','Nyrexia slips away into the cold, as she did once before. She will be back.'],
   alexia:['The usurper falls. Eris will not mourn her.','Alexia retreats to her citadel and counts which of her courtiers watched her lose.'],
