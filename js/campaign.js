@@ -589,10 +589,10 @@ BATTLES.london90={name:'THE BATTLE OF NEW LONDON',title:'The Battle of New Londo
  units:[
   BC({name:'Orion Mascar',rank:'Commander of British Command',pos:[-.12,.74],lead:1,you:1,model:'orionY',morale:6,troops:.45}),
   BC({name:'Thomas Hawthorne',rank:'Apprentice of British Command',pos:[-.05,.80],sub:'Orion Mascar',model:'thomasY',morale:4,troops:.35}),
-  PACT({name:'Iron Warden',rank:'Last Sentinel of the Sino-Russian Pact',pos:[-.09,-.06],lead:1,model:'warden',morale:8,troops:1.5,officers:['Zhao Lei','Pyotr Antonov']}),
-  PACT({name:'Lin Shao',rank:'Pact Colonel',pos:[.40,.22],morale:5,troops:1}),
+  PACT({name:'Iron Warden',rank:'Last Sentinel of the Sino-Russian Pact',pos:[-.09,-.06],lead:1,model:'warden',morale:8,troops:1.5,officers:['Mikhail Orlov','Pyotr Antonov']}),
+  PACT({name:'Konstantin Zaitsev',rank:'Pact Colonel',pos:[.40,.22],morale:5,troops:1}),
   PACT({name:'Dmitri Volkov',rank:'Pact Major',pos:[-.52,.30],morale:5,troops:.95}),
-  PACT({name:'Chen Hua',rank:'Pact Captain',pos:[.32,-.26],morale:4,troops:.9}),
+  PACT({name:'Boris Fedorov',rank:'Pact Captain',pos:[.32,-.26],morale:4,troops:.9}),
   PACT({name:'Arkady Belov',rank:'Pact Sergeant',pos:[-.42,-.28],morale:4,troops:.85})],
  beacons:[[-.62,.62,1],[.50,.72,1],[.55,.34,0],[-.60,.24,0],[.40,-.20,0],[-.30,.06,0]],
  victory:['Defeat the Iron Warden.'],defeat:['Orion Mascar falls.','The Pact fleet crosses the Channel.'],
@@ -637,8 +637,8 @@ BATTLES.dover={name:'THE BATTLE OF DOVER',title:'The Battle of Dover',when:'DOVE
   BC({name:'Orion Mascar',rank:'Commander of British Command',pos:[0,.80],lead:1,you:1,model:'orionY',morale:6,troops:.4}),
   PACT({name:'Talina Alvarez',rank:'Commander of the Dover Garrison',pos:[0,-.52],lead:1,model:'talina',morale:8,troops:1.4,officers:['Mateo Ruiz','Yuri Sokolov']}),
   PACT({name:'Anton Petrov',rank:'Pact Captain',pos:[-.24,.12],morale:4,troops:.9}),
-  PACT({name:'Liu Fang',rank:'Pact Lieutenant',pos:[.26,.14],morale:4,troops:.85}),
-  PACT({name:'Wang Jun',rank:'Pact Gunnery Officer',pos:[.30,-.30],morale:5,troops:.95}),
+  PACT({name:'Nikolai Golubev',rank:'Pact Lieutenant',pos:[.26,.14],morale:4,troops:.85}),
+  PACT({name:'Leonid Sorokin',rank:'Pact Gunnery Officer',pos:[.30,-.30],morale:5,troops:.95}),
   PACT({name:'Sergei Nikitin',rank:'Pact Spotter',pos:[-.30,-.32],morale:4,troops:.9})],
  beacons:[[-.34,.72,1],[-.40,.40,0],[.40,.36,0],[0,-.20,0],[-.16,-.56,0]],
  victory:['Defeat Talina Alvarez.'],defeat:['Orion Mascar falls.','The fleet’s guns break the assault force on the beach.'],
@@ -694,9 +694,9 @@ BATTLES.normandy={name:'THE BATTLE OF NORMANDY',title:'The Battle of Normandy',w
   PACT({name:'Talina Alvarez',rank:'Commander of the Pact Rearguard',pos:[0,-.60],lead:1,model:'talina',morale:8,troops:1.3,officers:['Mateo Ruiz']}),
   PACT({name:'Inés Alvarez',rank:'Talina’s sister',pos:[.09,-.57],sub:'Talina Alvarez',model:'ines',morale:7,troops:1.1}),
   PACT({name:'Sergei Morozov',rank:'Pact Major',pos:[-.20,-.04],morale:5,troops:.95}),
-  PACT({name:'Zhang Wei',rank:'Pact Captain',pos:[.24,.02],morale:4,troops:.9}),
+  PACT({name:'Andrei Kuznetsov',rank:'Pact Captain',pos:[.24,.02],morale:4,troops:.9}),
   PACT({name:'Oleg Ivanov',rank:'Pact Lieutenant',pos:[.46,-.06],morale:4,troops:.85}),
-  PACT({name:'Han Xiu',rank:'Pact Gunnery Officer',pos:[-.30,-.44],morale:4,troops:.85})],
+  PACT({name:'Vasily Gromov',rank:'Pact Gunnery Officer',pos:[-.30,-.44],morale:4,troops:.85})],
  beacons:[[-.34,.76,1],[-.46,.34,0],[.46,.36,0],[-.20,-.20,0],[.24,-.24,0],[0,-.46,0]],
  bosses:['Talina Alvarez','Inés Alvarez'],bossWin:'Talina and Inés Alvarez are both down on the cobbles of the church square. The Americans are moving up: Normandy is open.',
  victory:['Defeat Talina Alvarez.','Defeat her sister, Inés Alvarez.'],defeat:['Orion Mascar falls.','The Pact’s reserves reach the bocage.'],
@@ -743,11 +743,11 @@ BATTLES.kaliningrad={name:'EMERGENCY IN KALININGRAD',title:'Emergency in Kalinin
   BC({name:'Thomas Hawthorne',rank:'Lieutenant of British Command',pos:[.07,.60],sub:'Orion Mascar',model:'thomasY',morale:6,troops:.45}),
   BC({name:'Ellis Ward',rank:'Hospital Guard',pos:[-.20,.60],model:'trooper',morale:4,troops:.8}),
   /* the Hunter does not hold a post: he marches on the hospital */
-  PACT({name:'The Hunter',rank:'Pact Hunter-Killer',pos:[0,-.36],lead:1,charge:20,model:'hunter',morale:8,troops:1.4,officers:['Viktor Lebedev','Ma Long']}),
+  PACT({name:'The Hunter',rank:'Pact Hunter-Killer',pos:[0,-.36],lead:1,charge:20,model:'hunter',morale:8,troops:1.4,officers:['Viktor Lebedev','Stepan Kovalev']}),
   PACT({name:'Grigori Pavlov',rank:'Pact Captain',pos:[-.36,-.10],morale:5,troops:.95}),
-  PACT({name:'Song Mei',rank:'Pact Lieutenant',pos:[.34,-.16],morale:4,troops:.9}),
+  PACT({name:'Roman Yegorov',rank:'Pact Lieutenant',pos:[.34,-.16],morale:4,troops:.9}),
   PACT({name:'Ivan Kozlov',rank:'Pact Major',pos:[0,-.68],morale:5,troops:1}),
-  PACT({name:'Lei Bo',rank:'Pact Sergeant',pos:[-.30,.22],morale:4,troops:.8})],
+  PACT({name:'Fyodor Tarasov',rank:'Pact Sergeant',pos:[-.30,.22],morale:4,troops:.8})],
  beacons:[[.32,.64,1],[-.40,.34,0],[.40,.34,0],[0,-.18,0],[-.36,-.46,0],[.36,-.46,0]],
  victory:['Defeat the Hunter before he reaches the hospital.'],defeat:['Orion Mascar falls.','The hunters break into the field hospital.'],
  leadWin:'The Hunter falls in the snow outside the hospital gates. Inside, Talina is asking for you.',
@@ -973,7 +973,7 @@ const CAMPAIGNS=[
  {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC','archiostal','carax'],need:'wanderer'},
  {id:'orion',who:'orion',name:'ORION MASCAR',rank:'Commander of British Command',brief:'The man who ended the Third World War by letting his enemy live.',need:'croxian',needText:'Finish Croxian’s campaign to unlock.',get battles(){return pPath('orion')}},
  /* open once Orion's campaign is finished; until their chapters are built, choosing them says so (soon) */
- {id:'vishara',who:'vishara',name:'VISHARA ERISCONOS',rank:'Matriarch of Eris',brief:'A billion years of oaths, and the youngest of them is to her sisters.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Vishara’s chapters are not built yet.'},
+ {id:'hak',who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',brief:'He ruled through fear and lost his sight. He swore the Chompy worlds would never be divided again.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Hak’s chapters are not built yet.'},
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',soon:'Darius’s chapters are not built yet.'},
  {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
 /* the order campaigns had before the Wanderer's came first, for saves written then */
@@ -1014,13 +1014,23 @@ const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id==
 /* who can be played in Free mode, and what it takes */
 const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
  orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
- darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],vishara:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
- hak:[()=>campaignDone('vishara')&&campaignDone('darius'),'Complete Vishara Erisconos’s campaign and Darius Ancin’s campaign.'],
+ darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
+ /* Vishara opens with her sister Alexia, on winning the Erisian Restoration (6A or 6B) */
+ vishara:[['eris','erisB']],
+ hak:[()=>campaignDone('hak')&&campaignDone('darius'),'Complete Hak Chompjak V’s campaign and Darius Ancin’s campaign.'],
  thomas:[()=>CAMPAIGNS.every(c=>campaignDone(c.id)),'Complete every campaign.'],
- draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.']};
+ draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.'],
+ /* everyone else waits for the chapter they first fight in: the Traveller from the Wanderer's Chapter 7, Lord Zark from the Siege of Carax
+    (Croxian's, or Orion's 8B), and the people of Orion's war from his own chapters */
+ traveller:[['mercury','mercuryB']],
+ zark:[()=>Progress.won('carax')||Progress.won('caraxO'),'Complete The Siege of Carax in Croxian’s campaign, or Chapter 8B of Orion’s.'],
+ orionY:['london90'],thomasY:['london90'],warden:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hunter:['kaliningrad'],hawthorneC:['caraxO']};
+/* how a victory names a character with no Codex page of their own */
+const UNLOCK_NAME={traveller:'THE TRAVELLER',zark:'LORD ZARK',orionY:'YOUNG ORION MASCAR',orionE:'ORION MASCAR, WITH TALINA’S GIFT',thomasY:'YOUNG THOMAS HAWTHORNE',
+ warden:'THE IRON WARDEN',talina:'TALINA ALVAREZ',ines:'INÉS ALVAREZ',hunter:'THE HUNTER',hawthorneC:'THOMAS HAWTHORNE OF THE CATHARSIS'};
 const charOpen=m=>{const u=UNLOCKS[m];if(!u)return true;return typeof u[0]==='function'?u[0]():[].concat(u[0]).some(Progress.won)};
 const chapterNames=ks=>'CHAPTER '+[].concat(ks).map(chapNo).join(' or ')+': '+BATTLES[[].concat(ks)[0]].name;
-const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+'.'};
+const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+(pathOf([].concat(u[0])[0])==='orion'?' in Orion’s campaign':'')+'.'};
 const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?c.needText||'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
 /* everything unlocked right now, so a victory can say what it opened */
 const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).map(k=>'o:'+k),...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>(c.battles||c.soon)&&!campLock(c)).map(c=>'k:'+c.id)];
@@ -1028,7 +1038,7 @@ const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).m
    (7A or 8B) opens two at once, which is announced as one line */
 const unlockLines=keys=>{const ks=keys.filter(k=>k[0]==='k'),rest=keys.filter(k=>k[0]!=='k').map(unlockName),cn=ks.map(k=>campaignOf(k.slice(2)).name);
  const head=cn.length===2?['BOTH CAMPAIGNS: '+cn.join(' AND ')]:cn.length>2?['NEW CAMPAIGNS: '+cn.join(', ')]:ks.map(unlockName);return[...head,...rest]};
-const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
+const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';if(UNLOCK_NAME[id])return UNLOCK_NAME[id];const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
