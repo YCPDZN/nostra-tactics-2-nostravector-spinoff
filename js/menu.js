@@ -90,23 +90,24 @@ async function boot(){
  const backR=()=>[W-126,392,104,46],pageR=s=>[s<0?W-300:W-196,392,58,46];
  const hasBack=()=>touch&&(mode==='camp'?C.canBack:mode!=='title'&&mode!=='menu');
  const hitPager=(X,Y)=>touch?(inR(X,Y,pageR(-1))?'left':inR(X,Y,pageR(1))?'right':''):Y<384||Y>424?'':X>24&&X<150?'back':X>=206&&X<290?'left':X>=310&&X<394?'right':'';
- let hover=false,slide=null,swipe=null;
+ let hover=false,slide=null,swipe=null,cdrag=null;
  const setSlide=X=>{const o=slide,n=clamp(Math.round((X-34-sX)/sP),0,o.max);if(n!==cfg[o.k])change(o,n-cfg[o.k])};
- tv.addEventListener('pointermove',e=>{if(slide)setSlide(pos(e)[0]);if(mode==='camp'){const[X,Y]=pos(e);tv.style.cursor=C.move(X,Y,e);return}if(e.pointerType==='touch'||now<lock)return;const[X,Y]=pos(e);hover=false;if(mode==='menu'){const i=hitBanner(X,Y);if(i>=0){hover=true;select(i)}}else if(mode==='options'){const i=hitRow(X,Y);if(i>=0){hover=true;if(i!==opt){opt=i;Sound.fx('move')}}}else if(mode==='codex'){const i=hitName(X,Y);if(i>=0){hover=true;pickRow(i,1)}else if(hitArrow(X,Y))hover=true}else if(mode==='entry')hover=!!hitPager(X,Y);else if(mode!=='title')hover=Y>rowY(4)-20&&X<372;tv.style.cursor=hover||mode==='title'?'pointer':'default'});
+ tv.addEventListener('pointermove',e=>{if(slide)setSlide(pos(e)[0]);if(cdrag&&mode==='codex'){const d=pos(e)[1]-cdrag.y;if(Math.abs(d)>12)cdrag.moved=1;if(cdrag.moved)cScroll(clamp(cdrag.top-Math.round(d/cS),0,cMax())-cTop);return}if(mode==='camp'){const[X,Y]=pos(e);tv.style.cursor=C.move(X,Y,e);return}if(e.pointerType==='touch'||now<lock)return;const[X,Y]=pos(e);hover=false;if(mode==='menu'){const i=hitBanner(X,Y);if(i>=0){hover=true;select(i)}}else if(mode==='options'){const i=hitRow(X,Y);if(i>=0){hover=true;if(i!==opt){opt=i;Sound.fx('move')}}}else if(mode==='codex'){const i=hitName(X,Y);if(i>=0){hover=true;pickRow(i,1)}else if(hitArrow(X,Y))hover=true}else if(mode==='entry')hover=!!hitPager(X,Y);else if(mode!=='title')hover=Y>rowY(4)-20&&X<372;tv.style.cursor=hover||mode==='title'?'pointer':'default'});
  tv.addEventListener('pointerdown',e=>{if(e.button)return;tv.focus({preventScroll:true});if(now<lock)return;const[X,Y]=pos(e);hint.hidden=true;swipe=null;
   if(hasBack()&&inR(X,Y,backR())){pressT=now;act('back');return}
   if(mode==='camp'){wake();C.down(X,Y,e.pointerType==='touch')}
   else if(mode==='title')act('ok');
   else if(mode==='menu'){const i=hitBanner(X,Y);if(i<0)return;cur=i;act('ok')}
   else if(mode==='options'){const i=hitRow(X,Y);if(i<0)return;opt=i;const o=OPTS[i];if(o.k==='back')act('ok');else if(touch&&o.max){wake();slide=o;setSlide(X)}else{wake();change(o,X<(o.list?34+(touch?268:252):214+cfg[o.k]*14)?-1:1)}}
-  else if(mode==='codex'){const s=hitArrow(X,Y);if(s){cScroll(s*(cVis-2));return}const i=hitName(X,Y);if(i<0)return;pickRow(i,1);act('ok')}
+  else if(mode==='codex'){const s=hitArrow(X,Y);if(s){cScroll(s*(cVis-2));return}const i=hitName(X,Y);if(e.pointerType==='touch'){cdrag={y:Y,top:cTop,i};return}if(i<0)return;pickRow(i,1);act('ok')}
   else if(mode==='entry'){const h=hitPager(X,Y);if(h)act(h);else if(touch)swipe=X}
   else if(!touch&&Y>rowY(4)-20)act('back')});
  tv.addEventListener('wheel',e=>{if(mode!=='codex')return;e.preventDefault();cScroll(Math.sign(e.deltaY))},{passive:false});
- const lift=e=>{slide=null;if(swipe!==null&&mode==='entry'&&e.type==='pointerup'){const d=pos(e)[0]-swipe;if(Math.abs(d)>46)act(d<0?'right':'left')}swipe=null;C.up()};
+ const lift=e=>{slide=null;{const c=cdrag;cdrag=null;if(c&&!c.moved&&c.i>=0&&mode==='codex'&&e.type==='pointerup'&&c.i>=cTop&&c.i<cTop+cVis){pickRow(c.i,1);act('ok')}}if(swipe!==null&&mode==='entry'&&e.type==='pointerup'){const d=pos(e)[0]-swipe;if(Math.abs(d)>46)act(d<0?'right':'left')}swipe=null;C.up()};
  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
  /* phones only start sound, and full screen, when a tap ends */
  for(const n of['touchend','click'])addEventListener(n,()=>{if(mode==='title')return;wake();if(touch)Sound.unlock();if(n==='click'&&onClick){onClick();onClick=null}});
+ for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
  tv.addEventListener('contextmenu',e=>{e.preventDefault();act('back')});
  document.addEventListener('visibilitychange',()=>Sound.hush(document.hidden));
  /* gamepad */

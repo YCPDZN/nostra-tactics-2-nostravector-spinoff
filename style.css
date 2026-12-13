@@ -1,6 +1,6 @@
 /* The page is a television: black surround, one picture. Everything else is drawn by the game. */
 :root{color-scheme:dark}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{position:fixed;inset:0}
 /* centred by hand so that a phone held upright can be given the picture on its side */
 #tv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--turn,0deg));outline:0;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
