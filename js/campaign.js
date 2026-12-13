@@ -568,7 +568,7 @@ BATTLES.carax_cath=SIDE(BATTLES.carax,'y',{bosses:['Thomas Hawthorne','Am-Grek',
 /* ---------- ORION MASCAR'S CAMPAIGN. Chapters 1 to 4 are the Orion repo's war (2090-2094): its characters, its battlefields and its
    recorded lines (assets/voice: orion90_, warden_, dover_, normandy_ and kaliningrad_, numbered as the repo's recordings).
    Chapters 5 and 6 are the Wanderer's New London and Janira Prime from where Orion stood; then the wanderer decides Croxian's fate
-   once more: 7A, Orion stays loyal to Hawthorne on Mercury; 7B, he turns on everyone, and 8B takes him to Carax ---------- */
+   once more: 7A, Croxian lives and Orion fights beside the wanderer against Hawthorne on Mercury; 7B, he turns on everyone, and 8B takes him to Carax ---------- */
 SPEAKERS.orionY=SPEAKERS.orionE='ORION MASCAR';SPEAKERS.thomasY='THOMAS HAWTHORNE';SPEAKERS.talina=SPEAKERS.talinaP='TALINA ALVAREZ';SPEAKERS.ines='INÉS ALVAREZ';
 SPEAKERS.hawthorneC='THOMAS HAWTHORNE';SPEAKERS.warden='IRON WARDEN';SPEAKERS.hunter='THE HUNTER';SPEAKERS.radio='BRITISH COMMAND';SPEAKERS.pact='THE PACT';
 const BC=n=>({side:'b',army:'bc',officers:[],...n}),PACT=n=>({side:'r',army:'pact',model:'trooper',officers:[],...n});
@@ -811,29 +811,25 @@ BATTLES.janiraO=(R=>({...R,
  meet:{'Croxian Mascar':'So you chose them, Father. Over Terra Imperia, over Hawthorne, over me. Let me show you what that choice cost.','Malia de Toro':'Commander Mascar. You are not in my schedule. I will make room.'},
  epitaph:{orion:['Orion Mascar falls in the forecourt of Karribassa, at his own son’s feet.','The blockade closes. Hak’s guard falls back to the refuge, and Terra Imperia keeps Janira Prime.']}}))(BATTLES.janira);
 
-/* Chapter 7A: The Imperarch is Dead. The wanderer spared Croxian, and Orion stays loyal to Hawthorne: Mercury from the bunker,
-   as Croxian fought it, with Orion commanding and his son beside him. The alliance's four leaders, then the Traveller */
-BATTLES.mercuryOA=(R=>{const TH=['Khazglar','James Brown','Croxian Mascar'];
- return{...R,
- units:R.units.filter(u=>u.name!=='Croxian Mascar').map(u=>u.name==='The Wanderer'?{...u,officers:['Malia de Toro','Nico Brown','Charon']}:u).flatMap(u=>u.name==='Thomas Hawthorne'?[u,
-  {side:'b',army:'ti',name:'Orion Mascar',rank:'Commander of British Command',pos:[u.pos[0]+.16,u.pos[1]+.08],model:'orion',outfit:'ti',morale:7,troops:1.2,officers:TH,you:1}]:[u]),
+/* Chapter 7A: The Imperarch is Dead. The wanderer spared Croxian, so Orion turns against Hawthorne: the Wanderer's own Chapter 7A
+   from where Orion stood, at the wanderer's side with his son, crossing the lava fields to bring the Imperarch down */
+BATTLES.mercuryOA=(R=>({...R,
+ units:R.units.flatMap(u=>u.name==='The Wanderer'?[{...u,you:0,officers:u.officers.filter(n=>n!=='Orion Mascar'&&n!=='Croxian Mascar')},
+   ALLY({name:'Orion Mascar',rank:'Commander of British Command',pos:[-.16,.62],model:'orion',morale:7,troops:1.1,officers:['Croxian Mascar'],you:1})]:[u]),
  gear:ORION_GEAR,
- bossWin:'Archamus falls in the ashes of Hawthorne’s camp. Orion Mascar stands beside the Imperarch, as he promised he always would.',
- meet:{'The Traveller':['Orion Mascar. The man who ended a war by letting his enemy live. And now you guard the one who never let anyone live.',
-  'You do not know me, Commander. Nobody in Sol does. I walked out of the dark beyond your last star, and I have not stopped walking since.',
-  'Stand aside, or fall where you stand. Either way, I am going through that door.']},
- intro:['The wanderer spared your son in Karribassa, and then turned on the man you trained. They have gathered every enemy Terra Imperia ever made and brought them to Mercury: Darius Ancin, Hak Chompjak, Vishara Erisconos and Josiah Williams II.',
-  'Thomas Hawthorne commands what is left of his empire from a bunker in the Caloris Basin. You bled beside him in one war. You will not leave him alone in this one. Croxian fights beside you.',
-  'Hold the Caloris Basin, and break the alliance’s four leaders before the bunker is overrun. Something else is out there in the heat haze. Be ready for it.'],
- victory:['Defeat Darius Ancin, the wanderer, Hak Chompjak V and Vishara Erisconos.','Then defeat the Traveller.'],defeat:['Orion Mascar falls.','The bunker in the Caloris Basin is overrun.'],
- epitaph:{orion:['Orion Mascar falls on Mercury, beside the boy he raised. Croxian kneels by his father, and the war goes on without them.','The alliance overruns the bunker, and the Imperarch’s war ends in the Caloris Basin.']},
- scene:[['wanderer',0,4,Math.PI],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-5,0],['orion',-1.5,-4.5,.12,{outfit:'ti'}],['croxian',1.5,-4.5,-.12],...RANKS(-10)],
  cast:[...new Set([...R.cast,'orion','croxian'])],
- cut:[{...BATTLES.mercury.cut[0]},
-  {...BATTLES.mercury.cut[1],foe:0},{...BATTLES.mercury.cut[2],foe:1},
-  {by:'orion',foe:0,d:5.4,say:'You will not touch him, wanderer. Thomas and I bled together in the war. I stand where I have always stood.',cam:CU(-1.5,-4.5,0,4,{h:1.74}),card:{name:'ORION MASCAR',rank:'Commander of British Command'}},
-  {by:'croxian',foe:0,d:3.6,say:'Then I stand with you, Father. For once.',cam:CU(1.5,-4.5,0,4,{h:1.76})},
-  {by:'thomas',foe:0,d:4.2,say:'Then stand with me, Orion. One more time.',cam:CU(0,-5,0,4,{h:1.68,fov:30}),men:1,hold:1.3}]}})(BATTLES.mercuryC);
+ victory:['Defeat Thomas Hawthorne, Grand Imperarch of Terra Imperia.'],defeat:['Orion Mascar falls.','Hawthorne escapes Mercury.'],
+ bossWin:'Hawthorne falls to his knees in front of the man who raised him. A stranger in violet armour steps out of the heat haze and kills him where he kneels. The Imperarch is dead.',
+ meet:{'Thomas Hawthorne':['So you came after all, Orion. Not to stand with me. To finish me.','You taught me everything I know. Did you think I would not use it on you?']},
+ intro:['The wanderer spared your son in Karribassa. Croxian is alive, and he is marching with you.',
+  'Thomas Hawthorne, the boy you raised, commands what is left of his empire from a bunker in the Caloris Basin. The wanderer has gathered every enemy he ever made: Darius Ancin, Hak Chompjak V, Vishara Erisconos and Josiah Williams II.',
+  'You bled beside Thomas in one war. Now you will end his. Cross the lava fields with the wanderer, break the Praetorians, and bring down the Grand Imperarch.'],
+ open:[['Thomas Hawthorne','Orion. Of everyone in Sol, I never thought it would be you.'],['you','Neither did I, Tom.'],['Croxian Mascar','I am with you, Father. All the way to the bunker.'],['Thomas Hawthorne','SOL IS MINE! MINE! MINE!']],
+ epitaph:{orion:['Orion Mascar falls on Mercury, in sight of the boy he raised. Croxian kneels by his father, and the war goes on without them.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
+ scene:[['wanderer',0,4,Math.PI],['orion',-1.9,4.6,Math.PI-.2],['croxian',-3.7,5.1,Math.PI-.35],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-5,0],...RANKS(-10)],
+ cut:[R.cut[0],R.cut[1],R.cut[2],R.cut[3],
+  {by:'croxian',foe:0,d:3.6,say:'And I stand with my father. For once.',cam:CU(-3.7,5.1,0,-5,{h:1.76}),card:{name:'CROXIAN MASCAR',rank:'General of Terra Imperia'}},
+  R.cut[4]]}))(BATTLES.mercury);
 
 /* Chapter 7B: The Imperarch is Dead, three ways. The wanderer cut Croxian down, and Orion answers to nobody now: his own men (blue)
    against Terra Imperia (red) and the wanderer's alliance (yellow). Beat every leader of both to go on to Carax */
@@ -1217,7 +1213,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* the fate of Croxian Mascar, as each campaign sees it: in Orion's, the wanderer chooses once more, and Orion can only watch */
  const FOPT={wanderer:[{t:'SPARE HIM',s:'Chapters 6A and 7A',d:'Croxian Mascar lives. In time, he and his father Orion will fight beside you.'},
    {t:'CUT HIM DOWN',s:'Chapters 6B and 7B',d:'Croxian Mascar dies in the dust of Karribassa. Orion will never forgive you.'}],
-  orion:[{t:'SPARE HIM',s:'Chapter 7A',d:'The wanderer spares Croxian. Orion stays loyal to his oldest friend, Thomas Hawthorne, and stands beside him on Mercury.'},
+  orion:[{t:'SPARE HIM',s:'Chapter 7A',d:'The wanderer spares Croxian. Orion and his son march with the wanderer to Mercury, to bring down the boy Orion raised.'},
    {t:'CUT HIM DOWN',s:'Chapters 7B and 8B',d:'The wanderer cuts Croxian down in the dust of Karribassa. Orion closes the channel, and turns on everyone.'}]},
   FHUD={wanderer:{ch:'CHAPTER 5',title:'THE FATE OF CROXIAN MASCAR',say:'Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His father Orion is watching.'},
    orion:{ch:'CHAPTER 6',title:'THE WANDERER CHOOSES ONCE MORE',say:'Your son is beaten. His sword lies in the dust of the Karribassa forecourt, and the wanderer stands over him. You can only watch. What does the wanderer do?'}};
