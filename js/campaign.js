@@ -1010,6 +1010,10 @@ const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='funct
 const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?c.needText||'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
 /* everything unlocked right now, so a victory can say what it opened */
 const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).map(k=>'o:'+k),...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>(c.battles||c.soon)&&!campLock(c)).map(c=>'k:'+c.id)];
+/* what a victory announces: newly opened campaigns first, so they are never cut off the list; finishing Orion's campaign
+   (7A or 8B) opens two at once, which is announced as one line */
+const unlockLines=keys=>{const ks=keys.filter(k=>k[0]==='k'),rest=keys.filter(k=>k[0]!=='k').map(unlockName),cn=ks.map(k=>campaignOf(k.slice(2)).name);
+ const head=cn.length===2?['BOTH CAMPAIGNS: '+cn.join(' AND ')]:cn.length>2?['NEW CAMPAIGNS: '+cn.join(', ')]:ks.map(unlockName);return[...head,...rest]};
 const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
 function makeCampaign(U){ // U: what the menu lends us
@@ -1019,7 +1023,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a campaign victory: the chapter is won, the campaign may be finished, and whatever that opened is announced */
  function recordWin(){if(freeMode||!B||B.free)return[];const before=unlockedNow(),c=CAMPAIGNS[row];Progress.markWon(fightKey);
   if(c&&c.battles&&c.battles.every(k=>Progress.won(k)))Progress.markCamp(c.id);if(c&&c.battles)chap[c.id]=Math.min(mis+1,c.battles.length-1);
-  const after=unlockedNow();return after.filter(k=>!before.includes(k)).map(unlockName)}
+  const after=unlockedNow();return unlockLines(after.filter(k=>!before.includes(k)))}
  /* ---------- saving: three slots, written only when the player chooses SAVE in the pause menu ---------- */
  const SLOT=i=>'nostra-tactics-2-save-'+(i+1),SAVE='nostra-tactics-2-save';let pending=null,slotCache=null;
  const okRec=v=>v&&v.v===1&&BATTLES[v.base]&&v.state?v:null;
