@@ -137,7 +137,7 @@ BATTLES.mars={name:'THE MARTIAN ON MARS',title:'The Martian on Mars',when:'OLYMP
   {d:4.6,cam:[[7,5,-16],[6,4.5,-13],[0,2.4,8],[0,2.6,9],44],wind:1.4},
   {by:'khazglar',foe:0,v:'mars_1',d:8.39,say:'So, you finally climbed Olympus Mons. Most travellers turn back before they ever find my door.',cam:CU(0,6,0,-2,{h:1.9}),card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'}},
   {by:'khazglar',foe:0,v:'mars_2',d:9.41,say:'Khazglar. That is the name you may call me. The thing behind me is Charon, if it has decided to like you.',cam:CU(0,6,0,-2,{h:1.9,side:-.5})},
-  {by:'charon',foe:0,v:'mars_3',d:6.61,say:'VISITORS LOGGED. THREE HUMANS. ONE ARMED. ALL OF THEM ARE BEING FOLLOWED.',cam:CU(3.6,5,0,-2,{h:1.82})},
+  {by:'charon',foe:0,v:'mars_3',d:6.61,say:'Visitors logged. Three humans. One armed. All of them are being followed.',cam:CU(3.6,5,0,-2,{h:1.82})},
   {by:'orion',foe:0,v:'mars_4',d:5.02,say:'Imperial dropships. Hawthorne has followed us to Mars.',cam:CU(-1.8,-2.6,-1.8,6,{h:1.74}),men:1},
   {by:'khazglar',foe:0,v:'mars_5',d:6.77,say:'Then they will learn what an old craftsman keeps in his workshop. Hold the summit, traveller.',cam:CU(0,6,0,-2,{h:1.9,fov:30}),hold:1.3}]};
 
@@ -444,7 +444,7 @@ BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiosta
   {by:'grek',foe:1,v:'archiostal_12',d:8.55,say:'Look at the soldiers behind you. Are they loyal because they believe in you? Or do you not care about them at all?',cam:CU(0,-5,0,4,{h:1.86,d:2.0,fov:24,side:-.4}),zoom:[25,20]},
   {by:'grek',foe:1,v:'archiostal_13',d:7.19,say:'No. Of course you do not. Homo sapiens. Such selfish creatures.',cam:CU(0,-5,0,4,{h:1.86,d:1.7,fov:22}),zoom:[22,16],zt:.4},
   {by:'grek',foe:1,v:'archiostal_14',d:5,say:'Wardens of Archiostal! Close the gate!',cam:CU(0,-5,0,4,{h:1.86,fov:30}),men:1,hold:1.3}]};
-const SPEAKERS={draven:'DRAVEN',ti:'TERRA IMPERIA',grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
+const SPEAKERS={draven:'DRAVEN',ti:'TERRA IMPERIA',grek:'AM-GREK',traveller:'ARCHAMUS',zark:'LORD ZARK',croxian:'CROXIAN MASCAR',thomas:'THOMAS HAWTHORNE',orion:'ORION MASCAR',nico:'NICO BROWN',malia:'MALIA DE TORO',khazglar:'KHAZGLAR',charon:'CHARON',kizna:'KIZNA',james:'JAMES BROWN',hak:'HAK CHOMPJAK V',vishara:'VISHARA ERISCONOS',nyrexia:'NYREXIA ERISCONOS',alexia:'ALEXIA ERISCONOS',josiah2:'JOSIAH WILLIAMS II',wanderer:'THE WANDERER'};
 /* ---------- Croxian's Chapter 7: The Siege of Carax, 2126. A three-way battle at the Grek capital, circling Sagittarius A*:
    Terra Imperia (blue) lands at the spaceport; the Grek Empire under Am-Grek and Archamus (red) holds the Bastion; and the
    Catharsis under Lord Zark (yellow) comes down in the east to take the Bastion for itself. Every army fights both of the others.
@@ -1013,7 +1013,7 @@ const trackOf=(b,k)=>{const n=String(b.music||(b.free?b.musicKey:k)||'battle').r
 const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
 /* who can be played in Free mode, and what it takes */
 const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
- orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
+ orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],kizna:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
  darius:[()=>campaignDone('wanderer'),'Complete the Wanderer’s campaign.'],
  /* Vishara opens with her sister Alexia, on winning the Erisian Restoration (6A or 6B) */
  vishara:[['eris','erisB']],
@@ -1121,6 +1121,7 @@ function makeCampaign(U){ // U: what the menu lends us
   nico:{weapon:'Twin pistols',about:'Two guns, never still. Every shot is a gamble: some hit harder, and a lucky few hit in gold.',stats:[['Attack',.62],['Reach',.56],['Speed',.86],['Defence',.46]]},
   darius:{weapon:'Hard-light shield and baton',about:'A shield that throws enemies back and mends everyone behind it, and a baton for whoever gets close.',stats:[['Attack',.58],['Reach',.48],['Speed',.56],['Defence',.88]]},
   khazglar:{weapon:'Craftsman\u2019s hammer',about:'Four heavy swings and a shockwave that throws everyone back. When he lets loose, the ground rings like an anvil.',stats:[['Attack',.8],['Reach',.62],['Speed',.42],['Defence',.82]]},
+  kizna:{weapon:'Precision cutters',about:'Her brother\u2019s cutters, lighter and quicker: neat, fast cuts, and a halo of blades for whoever gets too close to the wanderer.',stats:[['Attack',.6],['Reach',.5],['Speed',.86],['Defence',.68]]},
   charon:{weapon:'Grinding cutters',about:'Fast, spinning cuts from a maintenance robot that never tires, and a halo of blades that grinds through a crowd.',stats:[['Attack',.66],['Reach',.5],['Speed',.8],['Defence',.7]]},
   nyrexia:{weapon:'Frost of Eris',about:'Her sister\u2019s ice: bolts that freeze, rings of frost, and the winter of Eris.',stats:[['Attack',.68],['Reach',.78],['Speed',.62],['Defence',.5]]},
   alexia:{weapon:'Black ice',about:'Eris\u2019s winter, turned dark: freezing bolts and rings of black frost that shatter whatever they hold.',stats:[['Attack',.74],['Reach',.78],['Speed',.58],['Defence',.52]]},

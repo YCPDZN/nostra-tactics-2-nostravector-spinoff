@@ -114,11 +114,20 @@ const CODEX=[
 {who:'charon',name:'CHARON',rank:'Keeper of Charon Station',
  brief:'A maintenance robot from the station on Pluto\u2019s moon, with opinions.',
  pages:[
- {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Speaks','In capitals'],['Alignment','True Neutral']],
-  q:'VISITORS LOGGED. ALL OF THEM ARE BEING FOLLOWED.'},
+ {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Alignment','True Neutral']],
+  q:'Visitors logged. All of them are being followed.'},
  {h:'THE STATION',p:['Charon Station sits on Pluto\u2019s largest moon, at the cold edge of Sol. Its robot kept the airlock, the supply cache and the reactor running for longer than anyone remembers ordering it to.',
   'Nobody is sure who named it after the moon, or whether it named itself.']},
  {h:'THE MANIFEST',p:['Charon keeps a list of everyone it has met. It has started keeping a second list of everyone it has had to stop. The second list is getting longer.']}]},
+{who:'kizna',name:'KIZNA',rank:'Loyal Guardian',
+ brief:'Charon\u2019s sister. Where he was made to lift, she was made to watch over things.',
+ pages:[
+ {h:'PROFILE',facts:[['Type','Humanoid robot'],['Origin','Charon, moon of Pluto'],['Brother','Charon'],['Serves','The wanderer'],['Alignment','Lawful Good']],
+  q:'Wanderer! Your vitals are dropping. Get behind me, I\u2019ve got you.'},
+ {h:'THE SISTER',p:['Kizna is Charon\u2019s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise than her brother. Where Charon was made to lift, Kizna was made to watch over things.',
+  'The two of them kept the moon\u2019s reactor running until the alignment let them leave. Then they heard Hak\u2019s call on every channel in Sol, and came to find the wanderer.']},
+ {h:'LOYAL GUARDIAN',p:['She serves the wanderer loyally. She will not explain why she chose them, only that she did, and that the choice is final. She warns them before they walk into danger, and quietly corrects their maths when they get it wrong.',
+  'Duty with a heart: once Kizna gives her loyalty, she keeps it, and she keeps you alive. Charon calls her the sensible one. Kizna has never argued with that.']}]},
 {who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',
  brief:'He ruled through fear, lost his sight, and came back to rule by listening.',
  pages:[
