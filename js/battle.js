@@ -1097,9 +1097,10 @@ function makeBattle(U){
   const pool=[...((V&&V['*'])||[]),...[(DLG[a.model]&&DLG[a.model].meet),MEET[a.name]].filter(Boolean)],used=s.meetUsed||(s.meetUsed=new Set()),fresh=[...new Set(pool)].filter(l=>!used.has(l));
   const l=fresh.length?fresh[(Math.random()*fresh.length)|0]:pool.length?pool[(Math.random()*pool.length)|0]:'You have come a long way to die here.';used.add(l);return l}
  /* the encounter: an officer stops you and speaks. B.meet may give one line or several; each plays in turn, in the officer's own voice where it was recorded */
- function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const army=ARMY[a.army]||'',title=(army?army+' ':'')+a.rank+', '+a.name;
+ function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const title=titleOf(a);
   const lines=[].concat(meetLines(a));s.meet={a,t:0,lt:0,title,lines,i:-1,line:'',d:3.6};tell(title+'.');sfx('meet');meetLine(0)}
- const titleOf=a=>{const army=ARMY[a.army]||'';return(army?army+' ':'')+a.rank+', '+a.name};
+ /* the army goes before the rank, unless the rank already names one ('General of Terra Imperia' under the wanderer is not 'Federation General of Terra Imperia') */
+ const titleOf=a=>{const army=ARMY[a.army]||'',own=Object.values(ARMY).some(n=>(a.rank||'').includes(n));return(army&&!own?army+' ':'')+a.rank+', '+a.name};
  /* a line can name its own speaker ([actor, text]): the camera and the title go to them */
  function meetLine(i){const m=s.meet;m.i=i;const L=m.lines[i];if(Array.isArray(L)){m.a=L[0];m.title=titleOf(L[0]);m.line=L[1]}else m.line=L;m.lt=0;m.d=Math.max(3.6,m.line.split(' ').length*.36+1.2);tell(m.a.name+': '+m.line);
   const vo=voiceOf(m.a,m.line);if(vo){Sound.say(vo.src);m.d=Math.max(3.6,vo.d+.35)}}
