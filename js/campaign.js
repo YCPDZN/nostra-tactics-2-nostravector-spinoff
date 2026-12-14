@@ -1229,19 +1229,21 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
   {...CATH({name:'Brood of Ulmira',rank:'Catharsis Broodlord',pos:[-.46,-.12],morale:6,troops:1.4}),side:'r'},
   {...CATH({name:'Brood of Tallax',rank:'Catharsis Broodlord',pos:[.40,-.20],morale:6,troops:1.4}),side:'r'},
   ...['Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Core'].map((nm,i)=>({...CATH({name:nm,sub:'Lord Zark',rank:'Catharsis Spawn',pos:[[-.34,-.30],[.10,-.30],[-.12,-.30],[0,-.84]][i],morale:5,troops:1.2}),side:'r'})),
-  /* the Grek Empire comes down in the east to take its capital back: Am-Grek, Archamus, and the wanderer, whose pod came down at Carax */
+  /* the Grek Empire comes down in the east to take its capital back: Am-Grek, Archamus, and the wanderer, whose pod came down at Carax,
+     with the wanderer's crew as officers */
   {...GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[.72,-.04],lead:1,morale:8,troops:1.6,officers:['Ulmavek','Ossithar','Taravesh']}),side:'y'},
   {...GREK({name:'Ulmavek',sub:'Am-Grek',rank:'Warden of Carax',pos:[.80,.08],morale:5,troops:1}),side:'y'},
   {...GREK({name:'Ossithar',sub:'Am-Grek',rank:'Warden of Carax',pos:[.56,.10],morale:5,troops:1}),side:'y'},
   {...GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[.58,-.22],model:'grekf',morale:5,troops:.9}),side:'y'},
   {...GREK({name:'Archamus',rank:'The Prime Good',pos:[.64,.32],model:'traveller',star:1,morale:9,troops:1.3}),side:'y'},
-  {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',star:1,pos:[.82,-.30],model:'wanderer',morale:8,troops:1,officers:[]},
+  {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',star:1,pos:[.82,-.30],model:'wanderer',morale:8,troops:1,
+   officers:['Khazglar','Charon','Kizna','Nyrexia Erisconos','Croxian Mascar','Orion Mascar','James Brown','Malia de Toro']},
   /* Hak Chompjak V has come to stand with the Grek, with the sons of Arixal and Timpur IV, a human officer of Terra Imperia who serves under him
      (there are no Timpur in this game: that is intended) */
   {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.80,.44],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak','Timpur IV']},
   {side:'y',army:'ti',name:'Timpur IV',sub:'Hak Chompjak V',rank:'Officer of Terra Imperia',pos:[.90,.54],model:'trooper',morale:5,troops:.9,officers:[]},
-  /* and Vishara Erisconos, with her sister Nyrexia and the oathsworn of her court */
-  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.84,-.48],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos','Corvane Ithe','Isolde Vrenn','Ilsa Dorne','Thaddar Vey']},
+  /* and Vishara Erisconos, with the oathsworn of her court (her sister Nyrexia marches with the wanderer) */
+  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.84,-.48],model:'vishara',morale:7,troops:1.1,officers:['Corvane Ithe','Isolde Vrenn','Ilsa Dorne','Thaddar Vey']},
   {side:'y',army:'ti',name:'Corvane Ithe',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.38],model:'erisian',morale:5,troops:1,officers:[]},
   {side:'y',army:'ti',name:'Isolde Vrenn',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.58],model:'erisianf',morale:5,troops:.95,officers:[]},
   {side:'y',army:'ti',name:'Ilsa Dorne',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.78,-.64],model:'erisianf',morale:4,troops:.9,officers:[]},
@@ -1252,7 +1254,7 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
  victory:['Defeat Lord Zark and Thomas Hawthorne of the Catharsis, who hold the Bastion.','Defeat Am-Grek, Archamus and the wanderer of the Grek Empire.','The other two armies fight each other as well as you.'],
  defeat:['Darius Ancin falls.','The Grek take back the Bastion.'],
  intro:['Archiostal is the Federation’s. Am-Grek ran home to Carax, the Grek capital, circling the black hole at the heart of the galaxy, and showed you the way there himself. Someone else got there first.',
-  'Lord Zark, the Prime Evil, has come out of the core with the Catharsis and taken the Bastion. Hawthorne is at his side: Zark took him off Mercury, and he did not stay dead. Now Am-Grek is back with Archamus to take his capital home, and the wanderer is with them. Their pod came down at Carax after the Nostra was lost. Hak Chompjak V and Vishara Erisconos have heard what you did at Archiostal, and they march with the Grek.',
+  'Lord Zark, the Prime Evil, has come out of the core with the Catharsis and taken the Bastion. Hawthorne is at his side: Zark took him off Mercury, and he did not stay dead. Now Am-Grek is back with Archamus to take his capital home, and the wanderer is with them. Their pod came down at Carax after the Nostra was lost, and their crew has found them there: Khazglar, Charon, Kizna, Nyrexia Erisconos, Croxian and Orion Mascar, James Brown and Malia de Toro. Hak Chompjak V and Vishara Erisconos have heard what you did at Archiostal, and they march with the Grek.',
   'Three armies, one fortress. Land at the spaceport, march up the grand avenue, break the Catharsis at the Bastion and the Grek in the east. Carax is the crown jewel of the galaxy. Take it before the Grek take it back.'],
  gear:DARIUS_GEAR,
  open:[['Lord Zark','The Bastion is mine. Let them all come.'],['Am-Grek','Wardens! Take back the Bastion!'],['you','Two armies between us and the Bastion. Good. Federation, with me.']],
