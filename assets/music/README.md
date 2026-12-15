@@ -40,3 +40,17 @@ The Ross Sea from both sides and Pontifex Maximus share `ross.mp3` (`MUSIC_SHARE
 
 
 To have one battle use another's track, give it `music` in `js/campaign.js`, for example `BATTLES.londonC.music='london'` plays `london.mp3` there too.
+
+## Hak Chompjak V's campaign
+
+Chapters 1 to 4 play the SEVIRRUS prequel's own score (github.com/YCPDZN/sevirrus-nostravector-prequel); Chapters 6 to 10 share the Wanderer's battles' tracks (`MUSIC_SHARE` in `js/hak.js`).
+
+| File | Battle |
+|---|---|
+| `hakA.mp3` | Chapter 1: The Assassination of Jakal XVI (the prequel's *Siege of Aridaxx*; also its cutscenes) |
+| `hakK.mp3` | Chapter 2: The Battle of Kesh (the prequel's *Siege of Kesh*) |
+| `hakD.mp3` | Chapter 3: The Battle of Alphinos (plays `hakA.mp3` until it has its own) |
+| `hakC.mp3` | Chapter 4: Return to Carax (the prequel's *Demons of Laniakea*, the drive across Carax) |
+| `hakT.mp3` | Chapter 5: The Battle of Timpur (plays `janira.mp3` until it has its own) |
+| `marsH.mp3`, `janiraH.mp3`, `erisH.mp3`, `mercuryH.mp3` | Chapters 6 to 9 (play `mars`, `janira`, `eris` and `mercury.mp3`) |
+| `caraxH.mp3` | Chapter 10: The Battle of Carax (plays `carax.mp3`) |

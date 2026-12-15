@@ -596,3 +596,199 @@ const EXILE=Object.assign(Object.create(DOVER),{field:null,goal:[-24,-87.5],
   for(const q of[-1,1])box('lit',tx+q*4.55,ty+2.6,tz,.06,.5,14);for(const q of[-1,1])box('fed',tx+q*6.5,ty+3.2,tz+2,4.5,.35,6);
   F.masts.push([tx,ty+6,tz]);F.lamps.push([tx,ty+4,tz+12]);block(tx,tz-1,10,18)}});
 Object.assign(TERRAIN,{exile:EXILE,mars:MARS,luna:LUNA,janira:JANIRA,eris:ERIS,mercury:MERCURY,fortress:FORTRESS,archiostal:ARCHIOSTAL,carax:CARAX,dover:DOVER,normandy:NORMANDY,kaliningrad:KALININGRAD,london90:LONDON90});
+
+/* ---------- HAK CHOMPJAK V'S CAMPAIGN: the battlefields of the Sevirrus years and of Timpur ---------- */
+/* a world turned round north to south (s=-1), so the same castle can be stormed from the north in 1790 and held from the north in 1800:
+   the props are built through a mirror of the field, so nothing in them needs writing twice */
+const FLIPZ=(F,Kt,s)=>{if(s>0)return[F,Kt];const m=p=>[p[0],p[1],-p[2]];
+ return[{...F,hAt:(x,z)=>F.hAt(x,-z),lamps:{push:p=>F.lamps.push(m(p))},masts:{push:p=>F.masts.push(m(p))},TR:{...F.TR,road:(x,z)=>F.TR.road(x,-z),wet:F.TR.wet&&((x,z)=>F.TR.wet(x,-z))}},
+  {box:(k,x,y,z,w,h,d)=>Kt.box(k,x,y,-z,w,h,d),block:(x,z,w,d)=>Kt.block(x,-z,w,d),tube:(x,z,y0,y1,r)=>Kt.tube(x,-z,y0,y1,r)}]};
+
+/* Alphinos, the capital of the Chompy Empire on Aridaxx: the keep of the Chompjaks on its hill at the south end, the walled
+   lower city before it, and the outer gate to the north that Sevirrus breaks in 1790. s=-1 turns it round for 1800, when he holds the keep */
+const ALPHINOS_OF=s=>{
+ const R0=[[[0,.90],[0,.30],[0,-.10],[0,-.56],[0,-.74]],[[0,.30],[-.42,.22],[-.62,-.10],[-.40,-.42],[0,-.56]],[[0,.30],[.42,.22],[.62,-.10],[.40,-.42],[0,-.56]],[[0,-.10],[-.62,-.10]],[[0,-.10],[.62,-.10]],[[0,.62],[-.50,.66]],[[0,.62],[.50,.62]]];
+ const ROADS=R0.map(r=>r.map(([x,z])=>[x,s*z]));
+ const W=makeWorld({seed:113,anchor:[0,s*-70],roads:ROADS,
+ height(x,z,K){z*=s;const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.7,z*.7),f=K.b(x*3.1,z*3.1);
+  let h=.05+.05*(a-.45)+.025*(b-.5)+.006*(f-.5);
+  /* hills of Aridaxx round the city */
+  const e=Math.pow(Math.pow(Math.abs(x),4)+Math.pow(Math.abs(z),4),.25)+.07*(a-.5);h+=sstep(.74,1.02,e)*.15*(.5+a);
+  /* the keep's hill, and the lower city rising to it */
+  h+=sstep(-.22,-.62,z)*.035;h=K.flat(h,x,z,0,-.80,.24,.105);
+  const r=K.road(x,z);h=lerp(h,h*.7+.02,(1-sstep(.02,.05,r))*.4);
+  h=K.flat(h,x,z,0,.76,.15,.05);h+=.003*(f-.5);return h},
+ colour(x,z,h,steep,K){z*=s;const b=K.b(x*2.4,z*2.4),a=K.a(x*1.2,z*1.2+.3);let c=[118,104,86];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([150,128,92],(b-.5)*1.3);m([88,96,70],sstep(.58,.74,a)*.7);m([78,70,72],sstep(.15,.38,steep));
+  /* the paved city inside the walls, the courtyard of the keep in dark stone with gold seams */
+  const city=Math.max(Math.abs(x)/.66,(z<.30&&z>-.62)?0:2);if(city<1&&z<.30&&z>-.62)m([132,120,126],.55);
+  if(Math.max(Math.abs(x)/.26,Math.abs(z+.80)/.16)<1){m([84,74,96],.85);if(Math.abs(Math.sin(x*60))<.05||Math.abs(Math.sin(z*60))<.05)m([196,160,70],.5)}
+  /* scorched ground where the fires burn */
+  const fb=K.a(x*3+.2,z*3+.7);if(z>-.6&&z<.5&&fb>.66)m([46,38,40],(fb-.66)*2.6);return c},
+ roadCol:[160,140,112],light:[-.4,.7,s*.4],
+ marks(put){const p=(x,z,...r)=>put(x,s*z,...r);p(0,-.82,.34,.12,.14,[.56,.42,.66]);p(0,-.84,.08,.30,.08,[.62,.48,.72]);p(-.18,-.82,.04,.22,.04,[.62,.48,.72]);p(.18,-.82,.04,.22,.04,[.62,.48,.72]);
+  p(0,-.84,.03,.05,.03,[1,.85,.4],.30);p(-.33,-.58,.60,.04,.012,[.64,.58,.56]);p(.33,-.58,.60,.04,.012,[.64,.58,.56]);p(-.38,.30,.72,.05,.014,[.64,.58,.56]);p(.38,.30,.72,.05,.014,[.64,.58,.56]);
+  p(0,.30,.06,.08,.06,[.9,.4,.2])},
+ props(F0,Kt0){const[F,Kt]=FLIPZ(F0,Kt0,s),k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* ---- Alphinos Keep: the hall of the Chompjaks, violet stone and gold, four towers and the great tower over the throne room ---- */
+  {const X=0,Z=-128,y=g(X,Z)-.4;box('ice',X,y+9,Z,56,18,22);box('gold',X,y+18.6,Z,58,1.2,23);for(let x=-24;x<=24;x+=6)box('lit',x,y+10,Z+11.04,1.6,6,.06);
+   box('ice',X,y+20,Z-2,30,4,16);box('gold',X,y+22.4,Z-2,31,.8,17);box('dark',X,y+6,Z+11.1,8,12,.3);box('lit',X,y+5,Z+11.3,5,9,.08);F.lamps.push([X,y+5,Z+14]);block(X,Z,58,24);
+   for(const[a,c]of[[-1,-1],[-1,1],[1,-1],[1,1]])k.tower(X+a*31,Z+c*12,7,30,'ice');
+   k.tower(X,Z-6,10,46,'ice');F.masts.push([X,y+52,Z-6]);
+   /* the banners of the Empire on the hall */
+   for(const x of[-16,-8,8,16]){box('gold',x,y+15,Z+11.2,.3,8,.3);box('fed',x,y+12.6,Z+11.25,2.6,5.6,.1)}}
+  /* ---- the inner wall before the keep, its gate on the avenue ---- */
+  for(const q of[-1,1]){box('stone',q*52,g(q*52,-87)+3.4,-87,88,8,3);block(q*52,-87,88,3.4)}
+  for(const q of[-1,1])k.tower(q*9,-87,6,14,'stone');box('dark',0,g(0,-87)+7,-87,12,2,3.4);
+  /* ---- the lower city: violet-roofed halls with lit windows, kept off the streets ---- */
+  let r=59;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<80;i++){const x=(rr()*2-1)*96,z=-80+rr()*120;if(Math.abs(x)<14)continue;if(F.TR.road(x/150,z/150)<.045)continue;
+   const y=g(x,z),w=5+rr()*5,h=4+rr()*8,d=5+rr()*5;box('stone',x,y+h/2,z,w,h,d);box('ice',x,y+h+.7,z,w*.9,1.4,d*.9);
+   for(const q of[-1,1])if(rr()>.4)box('lit',x+q*(w/2+.02),y+h*.55,z,.06,1.2,d*.4);
+   /* the fires of 1790: some of the halls burn */
+   if(rr()>.78){box('snow',x,y+h+1.6,z,w*.5,1.4,d*.5);F.lamps.push([x,y+h+2,z])}block(x,z,w+.4,d+.4)}
+  /* braziers and statues of the old Emperors along the avenue */
+  for(let z=36;z>=-78;z-=19)for(const q of[-1,1]){const x=q*8,y=g(x,z);box('stone',x,y+1,z,2,2,2);box('snow',x,y+2.4,z,1.2,.8,1.2);F.lamps.push([x,y+3,z])}
+  for(const z of[-20,-60])for(const q of[-1,1]){const x=q*13,y=g(x,z);box('stone',x,y+1.2,z,3,2.4,3);box('gold',x,y+4,z,1.3,3.4,1.1);box('gold',x,y+6.2,z,1,1,.9)}
+  /* ---- the outer wall and its gatehouse on the north road ---- */
+  for(const q of[-1,1]){box('stone',q*58,g(q*58,45)+3,45,100,7,3);block(q*58,45,100,3.4)}
+  for(const q of[-1,1])k.tower(q*10,45,7,16,'stone');box('dark',0,g(0,45)+8,45,13,2,3.4);
+  for(const q of[-1,1])k.tower(q*104,45,6,12,'stone');
+  /* ---- north: the road from the hills, and the camp of whoever comes to Alphinos ---- */
+  for(const[x,z]of[[-22,112],[22,112],[-34,96],[34,96],[-14,124],[14,124]]){const y=g(x,z);box('dark',x,y+1.6,z,6,3.2,5);box('fed',x,y+3.5,z,6.4,.6,5.4);block(x,z,6,5)}
+  for(const x of[-8,8]){const y=g(x,104);box('gold',x,y+5,104,.3,10,.3);box('fed',x+1.3,y+8,104,2.4,3.2,.1)}k.lamp(-6,96,4);k.lamp(6,96,4);
+  /* the hills: rocks and dark trees */
+  for(let i=0;i<46;i++){const x=(rr()*2-1)*130,z=(rr()*2-1)*130;if(Math.abs(x)<104&&z<50&&z>-110)continue;if(Math.abs(x)<40&&z>80)continue;if(F.TR.road(x/150,z/150)<.05)continue;
+   if(i%2)k.rock(x,z,1+rr()*2.2);else{const y=g(x,z),hh=3+rr()*5;box('dark',x,y+hh/2,z,.5,hh,.5);box('rock',x,y+hh+1,z,3+rr()*2,2.4,3);block(x,z,1,1)}}},
+ env:{room:3,sky0:[.58,.36,.48],sky1:[.10,.06,.20],stars:.6,haze:.5,body:[-.7,.22,.10,.9],bodyC:[1.3,.85,.5],groundSky:[.22,.16,.20],
+  fog:[.34,.22,.30],fogR:[50,185],moon:[-.4,.7,s*.4],lc:[1.15,.86,.78],spark:0,LC:[1.25,.95,.82,.22,.16,.30,.12,.08,.10],amb:[.32,.26,.32],sea:false,
+  part:[1,.6,.3,.42],tints:{stone:[.74,.68,.70],ice:[.50,.38,.66],gold:[1.3,1.0,.42],dark:[.20,.17,.22],fed:[.62,.18,.70],snow:[1.6,.55,.14],rock:[.48,.44,.44]},tex:{ice:'steel',snow:'white'}}});
+ return W};
+const ALPHINOS=ALPHINOS_OF(1),ALPHINOS_N=ALPHINOS_OF(-1);
+
+/* The Plain of Kesh, Aridaxx: a mile of golden grass between two camps, with four forts on the low rises and violet crystal breaking through the turf */
+const KESH=makeWorld({seed:127,anchor:[0,104],
+ roads:[[[0,.90],[0,.60],[.14,.30],[-.08,0],[.10,-.30],[0,-.60],[0,-.90]],[[.14,.30],[.47,.30]],[[-.08,0],[-.47,.08]],[[-.08,0],[.43,-.11]],[[.10,-.30],[-.37,-.31]],[[0,.60],[-.40,.56]],[[0,-.60],[.40,-.56]]],
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.6,z*.6),f=K.b(x*3,z*3);
+  let h=.05+.06*(a-.45)+.03*(b-.5)+.005*(f-.5);
+  h+=sstep(.80,1.02,Math.abs(x)+.08*(a-.5))*.12*(.5+a);
+  /* the four rises the forts stand on */
+  for(const[cx,cz]of[[.47,.30],[-.47,.08],[.43,-.11],[-.37,-.31]])h=K.flat(h+.02*Math.exp(-((Math.hypot(x-cx,z-cz)/.12)**2)),x,z,cx,cz,.09,.075);
+  const r=K.road(x,z);h=lerp(h,h*.7+.02,(1-sstep(.02,.05,r))*.4);
+  h=K.flat(h,x,z,0,.76,.14,.05);h=K.flat(h,x,z,0,-.76,.14,.05);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.5,z*2.5),a=K.a(x*1.1,z*1.1+.4),f=K.a(x*6,z*6);let c=[176,150,84];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([132,140,70],(a-.5)*1.4);m([204,178,104],(b-.55)*1.4);m([150,124,72],(f-.5)*.5);m([96,86,80],sstep(.15,.38,steep));
+  const cr=K.b(x*4+.3,z*4);if(cr>.68)m([150,120,196],(cr-.68)*2.2);return c},
+ roadCol:[168,140,104],light:[-.5,.7,-.3],
+ marks(put){for(const[x,z]of[[.47,.30],[-.47,.08],[.43,-.11],[-.37,-.31]]){put(x,z,.10,.06,.10,[.70,.62,.52]);put(x,z,.02,.10,.02,[.9,.8,.5])}
+  put(0,.78,.14,.03,.10,[.56,.42,.66]);put(0,-.78,.14,.03,.10,[.40,.52,.70])},
+ props(F,Kt){const k=kit(F,Kt),{box,block}=k,g=F.hAt;
+  /* the forts: a square of wall round a tower, a gate facing the road */
+  for(const[cx,cz]of[[.47,.30],[-.47,.08],[.43,-.11],[-.37,-.31]]){const X=cx*150,Z=cz*150,y=g(X,Z)-.3;
+   for(const[dx,dz,w,d]of[[0,-11,22,1.6],[-11,0,1.6,22],[11,0,1.6,22]]){box('stone',X+dx,y+2.6,Z+dz,w,5.2,d);block(X+dx,Z+dz,w+.4,d+.4)}
+   for(const q of[-1,1]){box('stone',X+q*7,y+2.6,Z+11,8,5.2,1.6);block(X+q*7,Z+11,8.4,2)}
+   k.tower(X,Z-3,6,12,'stone');for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])box('stone',X+a*11,y+4,Z+c*11,2.4,8,2.4)}
+  /* the two camps: rows of tents, the standards, and a palisade */
+  for(const[sz,col]of[[1,'fed'],[-1,'ti']]){const Z0=sz*114;
+   for(let i=-3;i<=3;i++)for(let j=0;j<2;j++){if(i===0)continue;const x=i*9,z=Z0+sz*(j*9-2),y=g(x,z);box('dark',x,y+1.4,z,5,2.8,5);box(col,x,y+3.2,z,5.4,.7,5.4);block(x,z,5,5)}
+   for(const x of[-6,6]){const y=g(x,Z0-sz*10);box('gold',x,y+5,Z0-sz*10,.3,10,.3);box(col,x+1.3,y+8,Z0-sz*10,2.4,3.2,.1)}
+   for(let x=-40;x<=40;x+=4)if(Math.abs(x)>8){const z=Z0-sz*16,y=g(x,z);box('rock',x,y+1.2,z,.6,2.4,.6)}k.lamp(-10,Z0-sz*14,4);k.lamp(10,Z0-sz*14,4)}
+  /* the crystal of Kesh: violet shards through the grass, and lone trees */
+  let r=71;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<60;i++){const x=(rr()*2-1)*126,z=(rr()*2-1)*100;if(F.TR.road(x/150,z/150)<.05)continue;if([[.47,.30],[-.47,.08],[.43,-.11],[-.37,-.31]].some(([a,b])=>Math.hypot(x/150-a,z/150-b)<.12))continue;
+   if(i%3===0)k.spire(x,z,1+rr()*2.4,'ice');else if(i%3===1)k.rock(x,z,.8+rr()*1.6);else{const y=g(x,z),hh=4+rr()*4;box('dark',x,y+hh/2,z,.5,hh,.5);box('fed',x,y+hh+1.2,z,3.4+rr()*2,2.8,3.4);block(x,z,1,1)}}},
+ env:{room:3,sky0:[.70,.62,.56],sky1:[.30,.34,.56],stars:0,haze:.5,body:[.6,.5,.08,.8],bodyC:[1.3,1.1,.8],groundSky:[.40,.36,.26],
+  fog:[.62,.58,.52],fogR:[60,210],moon:[-.5,.7,-.3],lc:[1.25,1.1,.9],spark:0,LC:[1.3,1.15,.95,.25,.28,.40,.14,.12,.10],amb:[.40,.38,.40],sea:false,
+  part:[1,.95,.8,.3],tints:{stone:[.82,.76,.66],ice:[.70,.55,1.1],fed:[.50,.62,.30],ti:[.30,.42,.70],dark:[.24,.20,.18],gold:[1.3,1.0,.45],rock:[.56,.50,.44]},tex:{ice:'white'}}});
+
+/* Carax in 1826, the mining world under Sagittarius A*: not the Bastion's avenue but the fields beyond it, the ridges where the settlers
+   lived and died, the old mine heads, and the shrine the Cult of Zark raised in the south */
+const CARAXF=(()=>{
+ const ROADS=[[[0,.90],[0,.52],[-.20,.24],[-.10,-.10],[0,-.46],[0,-.78]],[[0,.52],[.30,.30],[.36,-.04],[.18,-.36],[0,-.46]],[[-.20,.24],[-.62,.30]],[[.36,-.04],[.70,-.10]],[[-.10,-.10],[-.56,-.30]]];
+ const crack=(x,z,K)=>{const v=Math.abs(K.a(x*1.9+.1,z*1.9)-.5),u=Math.abs(K.b(x*3.1,z*3.1+.2)-.5);return Math.min(v*2.2,u*1.6)};
+ const W=makeWorld({seed:131,anchor:[0,104],roads:ROADS,
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.9,z*.9),f=K.b(x*3.4,z*3.4),rg=1-Math.abs(2*K.a(x*1.3+.4,z*1.3)-1);
+  let h=.05+.06*(a-.45)+.03*(b-.5)+.008*(f-.5);
+  /* the ridges the settlers farmed between, long and dark */
+  h+=.07*rg*rg*rg*sstep(.15,.5,Math.abs(x));
+  const e=Math.pow(Math.pow(Math.abs(x),5)+Math.pow(Math.abs(z),5),.2)+.06*(a-.5);h+=sstep(.72,1.0,e)*.17*(.5+a);
+  const r=K.road(x,z);h=lerp(h,.05+.02*(a-.45),(1-sstep(.02,.06,r))*.7);
+  /* the settlement, the landing and the shrine's ground */
+  h=K.flat(h,x,z,-.30,.10,.12,.06);h=K.flat(h,x,z,0,.72,.15,.05);h=K.flat(h,x,z,0,-.70,.20,.06);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.4,z*2.4),a=K.a(x*1.2+.3,z*1.2),f=K.a(x*5.4,z*5.4+.4);let c=[88,76,74];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([112,92,84],(b-.5)*1.2);m([60,50,54],sstep(.56,.74,a)*.8);m([78,66,66],(f-.5)*.6);m([46,40,44],sstep(.15,.38,steep));
+  /* the settlers' fields, red-brown and ploughed in strips */
+  if(Math.hypot(x+.30,z-.10)<.22&&Math.abs(Math.sin(x*70))<.4)m([116,70,52],.4);
+  /* the shrine's ground: black glass in rings */
+  const q=Math.hypot(x,z+.70);if(q<.2){m([24,18,22],.9);if(Math.abs(Math.sin(q*80))<.08)m([180,40,20],.6)}
+  const d=crack(x,z,K),r=K.road(x,z);if(r>.05&&q>.22&&d<.018){const k=1-d/.018;c=[lerp(c[0],255,k),lerp(c[1],110,k),lerp(c[2],36,k)]}return c},
+ roadCol:[96,82,80],light:[0,.7,-.7],
+ marks(put){put(0,-.72,.06,.18,.06,[.10,.08,.10]);put(0,-.72,.012,.30,.012,[.9,.2,.1]);for(const[x,z]of[[-.36,.14],[-.24,.04],[-.30,.20]])put(x,z,.04,.03,.04,[.6,.6,.66]);
+  for(const[x,z]of[[.44,.20],[-.58,-.20],[.56,-.36]])put(x,z,.012,.10,.012,[.5,.45,.4]);put(0,.72,.10,.01,.10,[.5,.52,.58])},
+ props(F,Kt){const k=kit(F,Kt),{box,block,tube}=k,g=F.hAt;
+  /* ---- the shrine of Zark: a black spire in a ring of obelisks, red fire in its heart ---- */
+  {const X=0,Z=-110,y=g(X,Z)-.4;box('dark',X,y+2,Z,24,4,24);box('dark',X,y+5,Z,16,2,16);box('dark',X,y+16,Z,5,22,5);box('dark',X,y+30,Z,2.4,8,2.4);box('snow',X,y+34.6,Z,1.2,1.6,1.2);
+   box('snow',X,y+6.2,Z,10,.5,10);F.lamps.push([X,y+8,Z]);F.lamps.push([X,y+35,Z]);F.masts.push([X,y+36,Z]);block(X,Z,25,25);
+   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,ox=X+Math.sin(a)*24,oz=Z+Math.cos(a)*24,oy=g(ox,oz);box('dark',ox,oy+6,oz,1.6,12,1.6);box('snow',ox,oy+12.6,oz,.9,1,.9);F.lamps.push([ox,oy+13,oz]);block(ox,oz,1.8,1.8)}
+   for(const q of[-1,1]){const px=X+q*9,pz=Z+34,py=g(px,pz);box('dark',px,py+8,pz,3,16,3);box('snow',px,py+16.4,pz,1.6,.8,1.6);block(px,pz,3,3)}}
+  /* ---- the settlement: the domes the settlers lived in, some of them broken open ---- */
+  for(const[x,z,R]of[[-54,21,6],[-36,6,5],[-45,30,4.5],[-62,4,4],[-30,24,3.5]])k.dome(x,z,R,'iron',1);
+  for(const[x,z]of[[-44,-2],[-58,32]]){const y=g(x,z);box('rock',x,y+.8,z,4,1.6,3);box('iron',x+1,y+1.6,z,2,.6,2.4)}
+  /* ---- the old mine heads: lattice towers over the shafts ---- */
+  for(const[x,z]of[[66,30],[-87,-30],[84,-54],[40,66]]){const y=g(x,z);for(const[a,c]of[[-1,-1],[-1,1],[1,-1],[1,1]])tube(x+a*2,z+c*2,y-.4,y+14,.25);box('iron',x,y+14,z,5,.6,5);box('iron',x,y+16,z,1.4,4,1.4);box('lit',x,y+17.5,z,.8,.8,.8);F.masts.push([x,y+19,z]);box('dark',x,y+.4,z,6,.8,6);block(x,z,6,6)}
+  /* ---- the Chompy landing, north ---- */
+  {const y=g(0,108);box('iron',0,y-.1,108,40,.3,34);for(const q of[-1,1])box('lit',q*19.8,y+.1,108,.4,.15,32);
+   for(const[x,z]of[[-12,112],[12,112]]){const yy=g(x,z);box('ice',x,yy+3,z,7,4,15);box('gold',x,yy+5.4,z,4,1,10);box('lit',x,yy+3,z-7.6,4,.5,.06);block(x,z,8,16)}
+   for(const x of[-6,6]){box('gold',x,y+5,92,.3,10,.3);box('fed',x+1.3,y+8,92,2.4,3.2,.1)}k.lamp(-14,90,4);k.lamp(14,90,4)}
+  /* ---- the ridges: black rock spires and boulders ---- */
+  let r=83;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<54;i++){const x=(rr()*2-1)*128,z=(rr()*2-1)*128;if(Math.hypot(x,z+110)<40)continue;if(Math.abs(x)<26&&z>84)continue;if(Math.hypot(x+45,z-15)<30)continue;if(F.TR.road(x/150,z/150)<.05)continue;
+   if(i%3)k.rock(x,z,1+rr()*2.6);else k.spire(x,z,1.4+rr()*2.4,'rock')}},
+ env:{room:5,sky0:[.48,.08,.05],sky1:[.06,.005,.01],stars:1,haze:.5,body:[.4,.34,.13,1],bodyC:[1.4,.70,.32],groundSky:[.14,.04,.04],
+  fog:[.20,.06,.05],fogR:[45,185],moon:[0,.7,-.7],lc:[1.1,.62,.46],spark:0,LC:[1.15,.66,.50,.18,.08,.10,.10,.05,.05],amb:[.26,.18,.20],sea:false,
+  part:[1,.45,.2,.45],tints:{stone:[.42,.38,.40],dark:[.08,.07,.09],iron:[.40,.38,.42],gold:[1.2,.9,.4],rock:[.36,.30,.30],ice:[.40,.30,.56],fed:[.62,.18,.70],snow:[1.7,.22,.08]},tex:{snow:'white',ice:'steel',dark:'iron'}}});
+ return W})();
+
+/* Timpur Prime, at the far edge of the galaxy, in 2000: the white city of the Republic, its canals of teal water, and the Senate under its dome
+   at the south end of the Consul's Way. The Chompy Empire comes down on the parade ground to the north */
+const TIMPUR=makeWorld({seed:149,anchor:[0,-66],
+ roads:[[[0,.90],[0,.48],[-.26,.20],[-.24,-.20],[0,-.52],[0,-.74]],[[0,.48],[.26,.20],[.24,-.20],[0,-.52]],[[-.26,.20],[-.68,.24]],[[.26,.20],[.68,.16]],[[-.24,-.20],[-.62,-.30]],[[.24,-.20],[.62,-.34]]],
+ wet:(x,z)=>(Math.abs(z-.02-.015*Math.sin(x*6))<.028||Math.abs(Math.abs(x)-.46)<.024&&z<.0&&z>-.62)&&Math.abs(Math.abs(x)-.25)>.045&&Math.abs(z+.25)>.04,
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.6,z*.6);let h=.05+.05*(a-.45)+.02*(b-.5);
+  h+=sstep(.70,1.0,Math.max(Math.abs(x),Math.abs(z)*1.05))*.14*(.4+a);
+  if(TIMPUR_WET(x,z))h=-.02;
+  h=K.flat(h,x,z,0,-.62,.30,.065);h=K.flat(h,x,z,0,.70,.16,.055);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.4,z*2.4),a=K.a(x*1.3,z*1.3+.2);let c=[80,132,128];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([120,96,168],sstep(.58,.74,a)*.6);m([120,170,150],(b-.55)*1.3);m([70,76,96],sstep(.18,.40,steep));
+  /* the white paving of the city and the Senate square */
+  const city=Math.max(Math.abs(x)/.64,Math.abs(z+.20)/.46);m([212,214,216],(1-sstep(.92,1.0,city))*.8);
+  if(Math.max(Math.abs(x)/.30,Math.abs(z+.62)/.20)<1){m([228,226,218],.9);if(Math.abs(Math.sin(x*50))<.05||Math.abs(Math.sin(z*50))<.05)m([60,180,170],.5)}
+  if(h<0)m([30,124,128],1);return c},
+ roadCol:[226,222,210],light:[.3,.6,-.6],
+ marks(put){put(0,-.70,.36,.10,.12,[.90,.90,.88]);put(0,-.70,.10,.14,.10,[.9,.92,.9]);put(0,-.70,.03,.04,.03,[.3,.9,.85],.16);for(const x of[-.3,.3])put(x,-.58,.04,.18,.04,[.86,.86,.84]);
+  for(const bx of[-.25,.25])put(bx,.02,.06,.012,.10,[.8,.8,.78]);put(0,.70,.06,.03,.06,[.56,.42,.66])},
+ props(F,Kt){const k=kit(F,Kt),{box,block}=k,g=F.hAt;
+  /* ---- the Senate of the Republic: a colonnade, the teal dome, the two spires of the Consuls ---- */
+  {const X=0,Z=-112,y=g(X,Z)-.4;box('stone',X,y+7,Z,60,14,22);box('stone',X,y+14.6,Z,62,1.2,23);for(let x=-28;x<=28;x+=3.5)box('stone',x,y+7,Z+11.8,1.1,14,1.1);
+   for(let x=-26;x<=26;x+=7)box('lit',x,y+8,Z+11.05,1.6,6,.06);box('lit',X,y+5,Z+11.1,6,9,.08);F.lamps.push([X,y+5,Z+14]);block(X,Z,62,24);
+   k.dome(X,Z-2,11,'ice',1);box('gold',X,y+27,Z-2,1.2,4,1.2);F.masts.push([X,y+30,Z-2]);
+   for(const q of[-1,1]){k.spire(q*45,Z-6,7,'stone');box('ice',q*45,y+37,Z-6,1,4,1)}
+   for(const x of[-18,-9,9,18]){box('gold',x,y+12,Z+12.2,.3,6,.3);box('ice',x,y+10,Z+12.25,2.6,5,.1)}}
+  /* ---- the white city: terraced halls with teal roofs ---- */
+  let r=43;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<70;i++){const x=(rr()*2-1)*94,z=-86+rr()*120;if(Math.abs(x)<12)continue;if(F.TR.road(x/150,z/150)<.045||TIMPUR_WET(x/150,z/150)||TIMPUR_WET(x/150+.03,z/150)||TIMPUR_WET(x/150-.03,z/150)||TIMPUR_WET(x/150,z/150+.03)||TIMPUR_WET(x/150,z/150-.03))continue;if(Math.hypot(x,z+110)<40)continue;
+   const y=g(x,z),w=5+rr()*6,h=5+rr()*12;box('stone',x,y+h/2,z,w,h,w);box('ice',x,y+h+.6,z,w*.85,1.2,w*.85);if(rr()>.5){box('stone',x,y+h+2.6,z,w*.5,3,w*.5);box('ice',x,y+h+4.4,z,w*.55,.6,w*.55)}
+   for(const q of[-1,1])if(rr()>.35)box('lit',x+q*(w/2+.02),y+h*.6,z,.06,1.4,w*.45);block(x,z,w+.4,w+.4)}
+  /* the bridges over the canal, and lamps along the Consul's Way */
+  for(const bx of[-.25,.25]){const X=bx*150,Z=3;box('stone',X,1.5,Z,8,1,16);for(const q of[-1,1])box('ice',X+q*3.8,2.3,Z,.4,.8,16)}
+  for(let z=64;z>=-90;z-=22)for(const q of[-1,1])k.lamp(q*10,z,5);
+  /* the Republic's guard posts, and the Chompy landing on the parade ground */
+  for(const[x,z,r]of[[-20,-30,0],[20,-30,0],[0,-44,0]])k.crate(x,z,'ice',r);
+  for(const[x,z]of[[-12,112],[12,112]]){const y=g(x,z);box('fed',x,y+3,z,7,4,15);box('gold',x,y+5.4,z,4,1,10);box('lit',x,y+3,z-7.6,4,.5,.06);block(x,z,8,16)}
+  for(const x of[-6,6]){const y=g(x,94);box('gold',x,y+5,94,.3,10,.3);box('fed',x+1.3,y+8,94,2.4,3.2,.1)}
+  for(let i=0;i<26;i++){const x=(rr()*2-1)*128,z=(rr()*2-1)*128;if(Math.abs(x)<100&&z<40&&z>-130)continue;if(Math.abs(x)<30&&z>80)continue;if(F.TR.road(x/150,z/150)<.05)continue;k.spire(x,z,1.2+rr()*2,'ice')}},
+ env:{room:3,sky0:[.30,.50,.62],sky1:[.04,.06,.16],stars:.9,haze:.6,body:[-.5,.40,.20,.4],bodyC:[.60,.80,1.0],groundSky:[.14,.22,.24],
+  fog:[.24,.36,.40],fogR:[55,190],moon:[.3,.6,-.6],lc:[.92,1.0,1.08],spark:0,LC:[1.05,1.12,1.18,.16,.30,.36,.10,.14,.16],amb:[.30,.34,.38],sea:false,
+  part:[.6,1,.95,.32],tints:{stone:[.92,.92,.90],ice:[.24,.78,.74],gold:[1.3,1.0,.45],fed:[.62,.18,.70],dark:[.22,.24,.28],rock:[.50,.52,.56]},tex:{ice:'steel',stone:'noise'}}});
+function TIMPUR_WET(x,z){return TIMPUR.wet(x,z)}
+Object.assign(TERRAIN,{alphinos:ALPHINOS,alphinosN:ALPHINOS_N,kesh:KESH,caraxF:CARAXF,timpur:TIMPUR});
