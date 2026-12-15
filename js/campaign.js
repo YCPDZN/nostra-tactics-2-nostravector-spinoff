@@ -1238,10 +1238,10 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
   {...GREK({name:'Archamus',rank:'The Prime Good',pos:[.64,.32],model:'traveller',star:1,morale:9,troops:1.3}),side:'y'},
   {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',star:1,pos:[.82,-.30],model:'wanderer',morale:8,troops:1,
    officers:['Khazglar','Charon','Kizna','Nyrexia Erisconos','Croxian Mascar','Orion Mascar','James Brown','Malia de Toro']},
-  /* Hak Chompjak V has come to stand with the Grek, with the sons of Arixal and Timpur IV, a human officer of Terra Imperia who serves under him
-     (there are no Timpur in this game: that is intended) */
+  /* Hak Chompjak V has come to stand with the Grek, with the sons of Arixal and Timpur IV, First Consul of the Republic of Timpur, who serves under him
+     with the Republic's own soldiers (Timpur Soldiers, assets/tared.js; see js/hak.js) */
   {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.80,.44],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak','Timpur IV']},
-  {side:'y',army:'ti',name:'Timpur IV',sub:'Hak Chompjak V',rank:'Officer of Terra Imperia',pos:[.90,.54],model:'trooper',morale:5,troops:.9,officers:[]},
+  {side:'y',army:'timpur',race:'timpur',name:'Timpur IV',sub:'Hak Chompjak V',rank:'First Consul of the Republic of Timpur',pos:[.90,.54],model:'timpur',morale:5,troops:.9,officers:[]},
   /* and Vishara Erisconos, with the oathsworn of her court (her sister Nyrexia marches with the wanderer) */
   {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',pos:[.84,-.48],model:'vishara',morale:7,troops:1.1,officers:['Corvane Ithe','Isolde Vrenn','Ilsa Dorne','Thaddar Vey']},
   {side:'y',army:'ti',name:'Corvane Ithe',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.38],model:'erisian',morale:5,troops:1,officers:[]},
@@ -1523,6 +1523,8 @@ const CAMPAIGNS=[
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',battles:['londonD','marsD','lunaD','exileD','janiraD','erisD','earthD','mercuryD','archiostalD','caraxD']},
  {id:'hak',who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',brief:'He ruled through fear and lost his sight. He swore the Chompy worlds would never be divided again.',need:'darius',needText:'Finish Darius Ancin’s campaign to unlock.',soon:'Hak’s chapters are not built yet.'},
  {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
+/* Hak's campaign (js/hak.js) adds Free mode battles (XFREE) and the weapons of its new characters (XGEAR) */
+const XFREE=[],XGEAR={};
 /* the order campaigns had before the Wanderer's came first, for saves written then */
 const OLD_ROWS=['croxian','wanderer','orion','thomas'];
 
@@ -1646,7 +1648,7 @@ function makeCampaign(U){ // U: what the menu lends us
   {key:'archiostal',name:BATTLES.archiostal.name,get lock(){return Progress.won('archiostal')?'':'Complete The Siege of Archiostal in Croxian’s campaign to fight here.'},
    sides:[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:'archiostal_ti',col:BLUE},{n:'GREK',t:'the Grek',army:'ti',key:'archiostal_grek',col:RED}]},
   {key:'carax',name:BATTLES.carax.name,get lock(){return Progress.won('carax')?'':'Complete The Siege of Carax in Croxian’s campaign to fight here.'},
-   sides:[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:'carax_ti',col:BLUE},{n:'FEDERATION',t:'the Federation',army:'fed',key:'carax_fed',col:RED},{n:'CATHARSIS',t:'the Catharsis',army:'ti',key:'carax_cath',col:YEL}]}];
+   sides:[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:'carax_ti',col:BLUE},{n:'FEDERATION',t:'the Federation',army:'fed',key:'carax_fed',col:RED},{n:'CATHARSIS',t:'the Catharsis',army:'ti',key:'carax_cath',col:YEL}]},...XFREE];
  /* the armies a battle can be fought for: Terra Imperia or the Federation, unless the battle names its own (fa picks one) */
  const fSides=f=>f.sides||[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:f.key==='ross'?'ross':f.key+'_ti',col:BLUE},{n:'FEDERATION',t:'the Federation',army:'fed',key:f.key==='ross'?'rossW':f.key,col:RED}],
   fSide=()=>{const L=fSides(FREE[fb]);return L[fa%L.length]},fOff=p=>p[1]>0?-.06:.06;
@@ -1719,7 +1721,7 @@ function makeCampaign(U){ // U: what the menu lends us
    const own=units.find(u=>u.name===o.owner)||lead;units.splice(units.indexOf(own)+1,0,{...o,side:'b',army:own.army||fArmy(),you:1,sub:own.name,officers:[],pos:[own.pos[0]+.05,own.pos[1]+fOff(own.pos)]})}
   else if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+fOff(lead.pos)]})}else units.find(u=>u.name===o.name).you=1;
   {const me=units.find(u=>u.you),d=dressOf(o.model);if(me&&d)me.outfit=d}
-  B={...base,units,defeat,gear:GEAR[o.model]||GEAR.trooper,free:1,storyYou:(base.units.find(u=>u.you)||{}).model,musicKey:fBaseKey()};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
+  B={...base,units,defeat,gear:GEAR[o.model]||XGEAR[o.model]||GEAR.trooper,free:1,storyYou:(base.units.find(u=>u.you)||{}).model,musicKey:fBaseKey()};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
   const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare(base.set||'ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
   const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
@@ -1731,7 +1733,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(o&&o.locked)U.para(o.locked,L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
   else if(o&&(o.guest||o.officer||o.defect))text(fRole(o),L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
   else if(f.lock&&!touch)text(f.lock,L+4,fY(2+FV())+16,{size:14,fill:'#ffb0a4',lw:3});
-  if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
+  if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||XGEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
  function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}
   {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of[...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;if(B.prelude&&ENDS[B.prelude]){pre=1;endKey=B.prelude;goto('end',.6);return}pre=0;goto('card',.6)}
