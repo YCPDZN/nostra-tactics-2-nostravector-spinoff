@@ -1643,8 +1643,8 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
   if(scr==='chap'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=false;const c=camp();beam(c.who);const k=cItems()[cc];tell('Chapters. '+c.name+'. '+(k?cLine(c,k):''))}
   if(scr==='fate'){st.stage=s;s.view='pier';s.set='janira';s.cast=FATE_CAST;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of Croxian Mascar. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
-  if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
+  if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.cutSet?null:B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
+  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const pm={view:'map',units:[],beacons:[],cam:{e:[0,3,4],l:[0,0,0],f:34}};  /* the briefing's war table, shown behind the pause screen */
  const stopVoice=()=>Sound.shut();
@@ -1929,12 +1929,14 @@ function makeCampaign(U){ // U: what the menu lends us
   fade=e(fade,want,want?4:9);const br=scr==='brief',to=then?thenTo:scr;const menuish=to==='select'||to==='free'||to==='chap'||to==='fate';duck=e(duck,menuish?1:br&&Sound.noMarch?.6:0,menuish?1.6:2.2);Sound.duck(duck);war=e(war,br&&to==='brief'?1:0,br&&to==='brief'?3:4);Sound.war(war);
   st.dim=dim;const t=now-t0;
   if(scr==='card'){const k=Math.min(1,t/7),q=B.cardCam||{e:[[12.5,4.2,16],[9.5,3.2,12.5]],l:[.6,1.5,-6]};s.cam={e:mix3(q.e[0],q.e[1],k),l:q.l,f:34};s.wind=1.6;if(t>5.4&&ready&&!then)goto('cut',.5)}
-  if(scr==='cut'){s.ct=t;const CT=CUT();let a=0,i=0;while(i<CT.length-1&&t>a+len(CT[i])){a+=len(CT[i]);i++}const c=CT[i],k=ez(clamp((t-a)/len(c)));
+  if(scr==='cut'){const SC=s.cast;s.ct=SC&&SC.warp?SC.warp(t):t;const CT=CUT();let a=0,i=0;while(i<CT.length-1&&t>a+len(CT[i])){a+=len(CT[i]);i++}const c=CT[i],k=ez(clamp((t-a)/len(c)));
    if(i!==shot){shot=i;if(c.v)say(c.v);s.wind=c.wind||1.1;s.clook=c.look||0;if(c.v===5)fx('ok');if(c.say)tell(speaker(c)+': '+c.say)}
    /* a shot can also: snap (the move lands in that many seconds, a whip), zoom ([from,to] field of view, punched in over zt seconds),
       shake (metres, settling after the cut), men:2 (the ranks are there from the first frame); flash and slam are drawn by cutHud */
    const lt=t-a,km=c.snap?ez(clamp(lt/c.snap)):k;
-   s.cam={e:mix3(c.cam[0],c.cam[1],km),l:mix3(c.cam[2],c.cam[3],km),f:c.zoom?lerp(c.zoom[0],c.zoom[1],ez(clamp(lt/(c.zt||.45)))):c.cam[4]};
+   /* camf: a camera that follows the cutscene's choreography (js/choreo.js), [eye,look,fov] from the anchor at its time */
+   if(c.camf){const q=c.camf(s.ct,lt);s.cam={e:q[0],l:q[1],f:q[2]}}
+   else s.cam={e:mix3(c.cam[0],c.cam[1],km),l:mix3(c.cam[2],c.cam[3],km),f:c.zoom?lerp(c.zoom[0],c.zoom[1],ez(clamp(lt/(c.zt||.45)))):c.cam[4]};
    if(c.shake&&!calm){const A=c.shake*(.3+.7*Math.exp(-lt*2.5)),j=n=>Math.sin(now*(41+n*17)+n*3.1)*A;s.cam.e=s.cam.e.map((v,n)=>v+j(n));s.cam.l=s.cam.l.map((v,n)=>v+j(n+3)*.6)}
    s.men=c.men===2?1:c.men?sstep(.8,2.6,t-a):0;s.glint=c.glint?Math.max(0,Math.sin(clamp((t-a-c.d)/1.1)*Math.PI)):0;
    if(t>a+len(c)-.45&&i===CT.length-1&&!then){if(aft)afterDone();else goto('brief',.5)}}
@@ -1976,6 +1978,9 @@ function makeCampaign(U){ // U: what the menu lends us
   line(118,sstep(.5,1.5,t),true);line(388,sstep(1.1,2.1,t),false);const k=sstep(.8,1.7,t),m=sstep(1.5,2.4,t);x.globalAlpha=k;if(CAMPAIGNS[row].battles.length>1)text('CHAPTER '+cNo(CAMPAIGNS[row],fightKey),30-(1-k)*26,70,{f:'Nostra',size:15,fill:'#ff9a8c',lw:4,track:1.2});text(B.name,30-(1-k)*26,102,{f:'Nostra',size:27,fill:chrome(102,19),lw:6,track:1+(1-k)*5});x.globalAlpha=m;text(B.when,w-30+(1-m)*26,372,{f:'Nostra',size:17,al:'right',fill:chrome(372,12),lw:5,track:.8});x.globalAlpha=1;
   if(t>5.4&&!ready)text('Loading',w/2,424,{size:14,al:'center',fill:'#9fb6cc',lw:3})}
  function cutHud(){const w=W(),t=now-t0,k=sstep(0,.5,t)*44;x.fillStyle='#000';x.fillRect(0,0,w,k);const z=U.big()?21:16,lb=z>16?86:66;x.fillRect(0,448-k/44*lb,w,lb);const c=CUT()[Math.max(0,shot)];
+  /* drawn under the slam and the lines: flashes timed to the choreography rather than to the shot: the scene's flashes [[t,colour,alpha,seconds],...], and its tint ct=>[colour,alpha] */
+  {const SC=s.cast;if(SC&&SC.tint){const q=SC.tint(s.ct||0);if(q&&q[1]>0){x.globalAlpha=Math.min(1,q[1]);x.fillStyle=q[0];x.fillRect(0,0,w,448);x.globalAlpha=1}}
+   if(SC&&SC.flashes&&!calm){const ct=s.ct||0;for(const[f0,col,fa,fd]of SC.flashes){const q=(ct-f0)/fd;if(q>=0&&q<1){x.globalAlpha=(1-q)*fa;x.fillStyle=col;x.fillRect(0,0,w,448);x.globalAlpha=1}}}}
   {let a0=0;for(let i=0;i<Math.max(0,shot);i++)a0+=len(CUT()[i]);const lt=t-a0;
    if(c.flash&&!calm){const q=clamp(1-lt/(c.flashT||.35));if(q>0){x.globalAlpha=q*(c.flashA||.85);x.fillStyle=c.flash;x.fillRect(0,0,w,448);x.globalAlpha=1}}
    if(c.slam){const q=clamp(lt/.18),o=1-sstep(len(c)-.35,len(c),lt),sz=Math.round(40*(calm?1:1.7-.7*ez(q)));x.globalAlpha=Math.min(q,o);

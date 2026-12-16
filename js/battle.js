@@ -231,7 +231,7 @@ const PERSONA={
  /* the Matriarch: a billion years of patience, hands clasped before her */
  vishara:{idle(p,t){A_(p,'lUp',-.25,0,-.16);A_(p,'lFore',-1.1);A_(p,'rUp',-.25,0,.16);A_(p,'rFore',-1.1);A_(p,'spine',-.05);A_(p,'head',-.06);p.o[1]+=.015*Math.sin(t*1.1)}}};
 /* what the body is doing this frame, from what the simulation says about it */
-function actorPose(a,t,s){const p=Pose.make(),st=a.style||STYLE.trooper;
+function actorPose(a,t,s){if(a.pq)return pqPose(a.pq);const p=Pose.make(),st=a.style||STYLE.trooper;
  if(a.dead||(a.down>0&&!a.air)){Pose.limp(p);return p}
  if(a.grief)return Pose.grieve(p,t,a.grief.k,a.grief.r);
  if(a.air>0){Pose.flail(p,t);return p}
@@ -376,10 +376,15 @@ function makeBattleRender(K,H){
   const vis=s.actors.filter(a=>seen(a)&&!(a.dead>1.3&&((t*14)|0)%2));
   for(const a of vis)flat(a.x,a.gy+.07,a.z,a.kind?.75:.6,0,0,0,a.dead?.3:.55);H.flush(T.glow,false);
   /* everyone */
-  const body=(a,o)=>{const rg=K.rig(a.model),M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);o.bones=a.bm;if(SWORD[a.model]&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}if(a.outfit)o.outfit=a.outfit;H.actor(a.model,M,o)};
+  /* the body's place and bones this frame, worked out once (a cutscene's extras ask for them too: js/choreo.js) */
+  const prepA=a=>{if(a.bmT===t&&a.M)return;const rg=K.rig(a.model);a.M=pose(a.x,a.y,a.z,a.ry,a.rp,CAST[a.model]?CAST[a.model].d.height*(a.kind===1&&a.model==='trooper'?1.06:1):1.8);
+   if(rg){a.bm=Rig.mats(rg,actorPose(a,t,s),a.bm);if(s.ch&&a.ch)choreoBones(a,s.ch,t,a.M)}a.bmT=t};
+  const body=(a,o)=>{prepA(a);const M=a.M;if(a.bm){o.bones=a.bm;if((SWORD[a.model]||(a.ch&&a.ch.blade))&&!a.dead&&a.bm.handR)a.blade=hilt(M,a.bm)}if(a.outfit)o.outfit=a.outfit;H.actor(a.model,M,o)};
   /* the energy sword sits in the right fist, angled forward out of the grip */
   const hilt=(M,bm)=>{const h=bm.hand[1],l=bm.hand[0],g=bm.handR,d0=[g[6]-g[3]*.35,g[7]-g[4]*.35,g[8]-g[5]*.35],X=v=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2],M[1]*v[0]+M[5]*v[1]+M[9]*v[2],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]],b=X(h),d=V3.nrm(X(d0)),c=X(l);return{p:[b[0]+M[12],b[1]+M[13],b[2]+M[14]],d,l:[c[0]+M[12],c[1]+M[13],c[2]+M[14]]}};
   P.use();for(const a of vis){const o=look(a);if((a.wrath||a.aura)&&!a.dead){const k=.9+.4*Math.sin(t*5);o.glow=[k,.08,.04]}if(a.flash>0)o.glow=[a.flash*1.2,a.flash*1.1,a.flash];if(a.frz>0){o.tint=[.55,.8,1.25];o.glow=[.15,.35,.6];o.env=2}body(a,o)}
+  /* a moving cutscene's heads, crown and blood */
+  if(s.ch)try{choreoDraw({ch:s.ch,t,H,push,flat,F,T,CAST,rig:K.rig,prep:prepA,ground:(X,Z)=>F.ground(X,Z),actor:(id,M,o)=>{P.use();H.actor(id,M,o)}})}catch(e){console.error('choreo',e)}
   /* afterimages */
   const gh=s.fx.filter(f=>f.kind==='ghost');if(gh.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);for(const f of gh){const k=1-f.t/f.life;body(f.a,{tint:f.col.map(v=>v*.5),glow:f.col.map(v=>v*.6*k),alpha:.55*k,em:0})}gl.depthMask(true);gl.disable(gl.BLEND)}
   /* light: lamps, mast beacons, beacons, items, glows under officers */
@@ -394,7 +399,7 @@ function makeBattleRender(K,H){
   for(const f of s.fx)if(f.kind==='meteor'){const k=f.t/f.life,h=12*(1-k);for(let i=0;i<6;i++)push(f.x+h*.25+i*.18,f.y+h+i*.7,f.z,.5-i*.06,...f.col,.9-i*.12);push(f.x,f.y+.1,f.z,1.2*k,...f.col,.5*k)}
   for(const a of vis)if(a.frz>0&&!a.dead)push(a.x,a.y+1,a.z,1.1,.5,.8,1.2,.35);
   if(s.latent>0){const c=s.p.style.col;push(s.p.x,s.p.y+1.1,s.p.z,2.6,...c,.35+.1*Math.sin(t*20))}
-  for(const a of vis){const S=SWORD[a.model];if(!S||a.dead||(s.scene&&!S.heart))continue;const fl=.9+.1*Math.sin(t*37+a.x);
+  for(const a of vis){const S=s.ch&&a.ch&&a.ch.blade?choreoBlade(a):SWORD[a.model];if(s.ch&&a.ch&&a.ch.drop){const d=choreoDropped(a,s.ch.ct,F.ground);if(d){a.blade=d}}if(!S||a.dead||(s.scene&&!S.heart&&!(s.ch&&a.ch&&a.ch.blade)))continue;const fl=.9+.1*Math.sin(t*37+a.x);
    if(S.heart){const y=a.y+1.3+.05*Math.sin(t*2),f=.16,x0=a.x+Math.sin(a.ry)*f,z0=a.z+Math.cos(a.ry)*f,beat=.75+.25*Math.max(0,Math.sin(t*7));push(x0,y,z0,.42*beat,...S.col,.6);push(x0,y,z0,.12,1.3,.8,.6,.9);continue}
    if(!a.blade)continue;const{p:b,d,l}=a.blade;
    if(S.shield){const n=V3.nrm([Math.sin(a.ry),0,Math.cos(a.ry)]),c=[l[0]+n[0]*.22,l[1]+.1,l[2]+n[2]*.22];push(...c,.75,...S.col,.22*fl);push(...c,.45,...S.col,.3);for(let i=0;i<8;i++){const q=i/8*6.2832,rx=Math.cos(q)*.42,ry=Math.sin(q)*.5;push(c[0]+n[2]*rx,c[1]+ry,c[2]-n[0]*rx,.09,...S.col,.8)}continue}
@@ -431,7 +436,7 @@ function makeBattleRender(K,H){
     and positions and cameras are measured from its anchor, on the ground there */
  function scene(t,st){const s0=st.stage,F=makeField(s0.set);if(!F)return;const an=F.TR.anchor||[0,0],gy=F.ground(an[0],an[1]),C=s0.cast||[],key=C.map(c=>c.join()).join('|')+s0.set;
   if(R.sk!==key){R.sk=key;R.cast=C.map(([id,x,z,r,o={}],n)=>{const X=an[0]+x,Z=an[1]+z,y=F.ground(X,Z),tr=id==='trooper';
-   return{model:id,outfit:o.outfit,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper'],
+   return{model:id,ch:o,outfit:o.outfit,x:X,z:Z,y,gy:y,yaw:r,ry:r,rp:0,kind:tr?0:1,side:o.side||'b',army:o.army||(tr?'ti':'fed'),men:!!o.men,walk:Math.random()*9,mv:0,dead:0,flash:0,frz:0,air:0,down:0,hurt:0,atk:0,aim:0,act:null,style:STYLE[STYLE_OF[id]||'trooper'],
     o,bx:X,bz:Z,r0:r,ph:(n*1.37)%3}})}
   /* a cutscene that moves (C.fx is set): s0.ct is the time into it. o.run [dx,dz,t0,t1] runs that far between those times;
      o.swing [t0,t1,period] strikes again and again; o.fall [t,dx,dz] is thrown through the air and lies where it lands */
@@ -443,11 +448,13 @@ function makeBattleRender(K,H){
    /* o.lie: lying on his back from the start; o.grieve [[t,k,r],...]: kneels and folds over (k 0 to 1) and rocks (r), between those keyframes */
    if(o.lie){a.down=1;a.rp=-1.45}
    if(o.grieve){const G=o.grieve;let i=0;while(i<G.length-1&&ct>=G[i+1][0])i++;const A=G[i],Bk=G[Math.min(i+1,G.length-1)],u=Bk===A?0:clamp((ct-A[0])/Math.max(.01,Bk[0]-A[0]));a.grief={k:lerp(A[1],Bk[1],u),r:lerp(A[2],Bk[2],u)}}
+   /* the prequel's way of moving (js/choreo.js): paths, its poses, falls, a raised floor */
+   {const q=choreoStep(a,o,ct,an);if(q.x!=null){x=q.x;z=q.z}lift+=q.lift}
    a.x=x;a.z=z;a.gy=F.ground(x,z);a.y=a.gy+lift}
-  const c=s0.cam,off=v=>[v[0]+an[0],v[1]+(C.local?F.ground(v[0]+an[0],v[2]+an[1]):gy),v[2]+an[1]],actors=R.cast.filter(a=>!a.men||s0.men>0);
+  const c=s0.cam,off=v=>[v[0]+an[0],v[1]+(C.local?F.ground(v[0]+an[0],v[2]+an[1]):gy),v[2]+an[1]],actors=R.cast.filter(a=>(!a.men||s0.men>0)&&!a.hidden);
   /* the cutscene's own fire: C.fx(ct) gives effects and bolts at positions measured from the anchor, heights above the ground there */
   let fx=[],bolts=[];if(C.fx){try{const E=C.fx(ct)||{},w=f=>{const X=f.x+an[0],Z=f.z+an[1];return{...f,x:X,z:Z,y:F.ground(X,Z)+(f.y||0)}};fx=(E.fx||[]).map(w);bolts=(E.bolts||[]).map(w)}catch(e){console.error('scene fx',e)}}
-  try{draw1(t,{stage:{scene:1,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx,bolts,items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
+  try{draw1(t,{stage:{scene:1,ch:C.fx?{cast:R.cast,ct,an,C}:null,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx,bolts,items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
   catch(e){console.error('scene draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
  return{draw,scene}}
 

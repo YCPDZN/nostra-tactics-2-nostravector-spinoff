@@ -1,10 +1,13 @@
 'use strict';
 /* RIG: every character is rigged when it loads, from its own mesh. All the models stand the same way (height 1, facing +z,
-   arms down), so one skeleton of 17 bones fits them all: the joints are measured from the mesh, each vertex is bound to
+   arms down), so one skeleton of 17 bones (and an 18th for a crown that can come off) fits them all: the joints are measured from the mesh, each vertex is bound to
    the two nearest bones of its limb, and separate pieces beyond the body (a scythe, a staff) are bolted to the hand that holds them.
    Model space: x to the character's left, y up, z forward. A pose is a list of local rotations [x,y,z] per bone. */
-const RIG_N=17,RIG_PARENT=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15];
-const B_={pelvis:0,spine:1,chest:2,neck:3,head:4,lUp:5,lFore:6,lHand:7,rUp:8,rFore:9,rHand:10,lThigh:11,lShin:12,lFoot:13,rThigh:14,rShin:15,rFoot:16};
+const RIG_N=18,RIG_PARENT=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15,4];
+const B_={pelvis:0,spine:1,chest:2,neck:3,head:4,lUp:5,lFore:6,lHand:7,rUp:8,rFore:9,rHand:10,lThigh:11,lShin:12,lFoot:13,rThigh:14,rShin:15,rFoot:16,crown:17};
+/* bone 17 is a crown: it sits on the head and moves with it, unless a cutscene takes it off (js/choreo.js). Jakal XVI's crown is the
+   part of his head above its band (the triangles whose middle is higher than this, in model units) */
+const RIG_CROWN={jakal:.897};
 /* hand-tuned where the automatic reading cannot see: Hak's arms are under his cape, Vishara holds a staff */
 const RIG_FIX={
  hak:{cape:1,arms:[[.13,.79,.01],[.16,.62,.04],[.12,.48,.08]]},
@@ -22,7 +25,7 @@ const Rig=(()=>{
   /* a model that brings its own skin (d.skin: the 17 joints, and per vertex the two bones and the weight of the first, from the skeleton it was made with)
      is bound exactly as its maker rigged it; nothing is guessed from the mesh */
   if(d.skin){const n=raw.byteLength/14,s=typeof atob==='function'?atob(d.skin.w):Buffer.from(d.skin.w,'base64').toString('binary'),W=new Uint8Array(n*4);
-   for(let i=0;i<n*4&&i<s.length;i++)W[i]=s.charCodeAt(i);return{J:d.skin.J.map(p=>[p[0],p[1],p[2]]),W,H:1,wHand:-1}}
+   for(let i=0;i<n*4&&i<s.length;i++)W[i]=s.charCodeAt(i);const J=d.skin.J.map(p=>[p[0],p[1],p[2]]);J[17]=[...J[4]];return{J,W,H:1,wHand:-1}}
   const n=raw.byteLength/14,dv=new DataView(raw.buffer,raw.byteOffset,raw.byteLength),U=d.unit||1,P=new Float32Array(n*3),mk=new Float32Array(n),fix=RIG_FIX[id]||{};
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)P[i*3+k]=dv.getInt16(i*14+k*2,true)/32767*U;mk[i]=dv.getUint8(i*14+9)/255}
   /* separate pieces: vertices that share a position are one piece */
@@ -61,7 +64,7 @@ const Rig=(()=>{
   let cz=0,cm=0;for(let i=0;i<n;i++){const y=P[i*3+1];if(y>.55*H&&y<.75*H&&Math.abs(P[i*3])<.06){cz+=P[i*3+2];cm++}}cz=cm?cz/cm*.5:0;
   const J=[[0,.52*H,cz],[0,.62*H,cz],[0,.72*H,cz],[0,.835*H,cz],[0,.885*H,cz],arm[1][0],arm[1][1],arm[1][2],arm[-1][0],arm[-1][1],arm[-1][2],
    [leg[1][0]*.9,.50*H,leg[1][1]],[leg[1][0],.28*H,leg[1][1]],[leg[1][0],.055*H,leg[1][1]],[leg[-1][0]*.9,.50*H,leg[-1][1]],[leg[-1][0],.28*H,leg[-1][1]],[leg[-1][0],.055*H,leg[-1][1]]];
-  const E=J.map((j,i)=>{const c=RIG_PARENT.indexOf(i);if(c>=0&&i!==2&&i!==0)return J[c];if(i===0)return J[1];if(i===2)return J[3];if(i===4)return[0,H,cz];if(i===7||i===10)return[j[0],j[1]-.08*H,j[2]+.01];return[j[0],0,j[2]+.08]});
+  const E=J.map((j,i)=>{const c=RIG_PARENT.indexOf(i,0);if(c===17)return[0,H,cz];if(c>=0&&i!==2&&i!==0)return J[c];if(i===0)return J[1];if(i===2)return J[3];if(i===4)return[0,H,cz];if(i===7||i===10)return[j[0],j[1]-.08*H,j[2]+.01];return[j[0],0,j[2]+.08]});
   const seg=(i,x,y,z)=>{const a=J[i],b=E[i],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],l=ux*ux+uy*uy+uz*uz||1e-9,t=clamp(((x-a[0])*ux+(y-a[1])*uy+(z-a[2])*uz)/l);return Math.hypot(x-a[0]-ux*t,y-a[1]-uy*t,z-a[2]-uz*t)};
   wh();if(fix.weapon)wHand=fix.weapon.hand==='l'?7:10;
   /* weights: two bones a vertex */
@@ -88,6 +91,9 @@ const Rig=(()=>{
   for(let t=0;t<n;t+=3){let m=0,ylo=9,yhi=-9;for(let k=0;k<3;k++){m|=1<<grp(W[(t+k)*4]);const y=P[(t+k)*3+1];ylo=Math.min(ylo,y);yhi=Math.max(yhi,y)}
    const arm=(m&6)!==0,leg=(m&24)!==0,bad=(arm&&leg)||((m&6)===6)||(arm&&(m&1)&&ylo<.7*H)||((m&24)===24&&yhi<.46*H);
    if(bad)for(let k=0;k<3;k++)W[(t+k)*4+3]=1}
+  /* the crown: whole triangles, so nothing stretches when it comes off */
+  J[17]=[...J[4]];const cr=RIG_CROWN[id];if(cr)for(let t=0;t<n;t+=3){let y=0,x=0;for(let k=0;k<3;k++){y+=P[(t+k)*3+1]/3;x=Math.max(x,Math.abs(P[(t+k)*3]))}
+   if(y>cr&&x<.12)for(let k=0;k<3;k++){const i=(t+k)*4;W[i]=17;W[i+1]=17;W[i+2]=255;W[i+3]=0}}
   return{J,W,H,wHand}}
 
  /* rotation matrices, 3x3 column-major as arrays */
@@ -95,14 +101,14 @@ const Rig=(()=>{
  const rot=(x,y,z)=>{const cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
   const X=[1,0,0,0,cx,sx,0,-sx,cx],Y=[cy,0,-sy,0,1,0,sy,0,cy],Z=[cz,sz,0,-sz,cz,0,0,0,1];return mul3(Y,mul3(X,Z))};
  const ap=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
- /* pose -> 17 bone matrices: pose.r[i] = [x,y,z] local rotation, pose.o = root offset */
+ /* pose -> 18 bone matrices: pose.r[i] = [x,y,z] local rotation, pose.o = root offset */
  function mats(rig,pose,out){const J=rig.J,G=[],Pp=[];out=out||new Float32Array(RIG_N*16);
   for(let i=0;i<RIG_N;i++){const r=pose.r[i],L=r?rot(r[0],r[1],r[2]):[1,0,0,0,1,0,0,0,1],p=RIG_PARENT[i];
    if(p<0){G[i]=L;Pp[i]=[J[i][0]+(pose.o?pose.o[0]:0),J[i][1]+(pose.o?pose.o[1]:0),J[i][2]+(pose.o?pose.o[2]:0)]}
    else{G[i]=mul3(G[p],L);const d=ap(G[p],[J[i][0]-J[p][0],J[i][1]-J[p][1],J[i][2]-J[p][2]]);Pp[i]=[Pp[p][0]+d[0],Pp[p][1]+d[1],Pp[p][2]+d[2]]}
    const g=G[i],t=ap(g,J[i]),o=i*16;out[o]=g[0];out[o+1]=g[1];out[o+2]=g[2];out[o+3]=0;out[o+4]=g[3];out[o+5]=g[4];out[o+6]=g[5];out[o+7]=0;out[o+8]=g[6];out[o+9]=g[7];out[o+10]=g[8];out[o+11]=0;
    out[o+12]=Pp[i][0]-t[0];out[o+13]=Pp[i][1]-t[1];out[o+14]=Pp[i][2]-t[2];out[o+15]=1}
-  out.hand=[Pp[7],Pp[10]];out.handR=G[10];return out}
+  out.hand=[Pp[7],Pp[10]];out.handR=G[10];out.P=Pp;out.G=G;return out}
  return{build,mats,rot}})();
 
 /* ---------- poses ---------- */

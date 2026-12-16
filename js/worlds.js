@@ -637,6 +637,9 @@ const ALPHINOS_OF=s=>{
    k.tower(X,Z-6,10,46,'ice');F.masts.push([X,y+52,Z-6]);
    /* the banners of the Empire on the hall */
    for(const x of[-16,-8,8,16]){box('gold',x,y+15,Z+11.2,.3,8,.3);box('fed',x,y+12.6,Z+11.25,2.6,5.6,.1)}}
+  /* the dais of the Chompjaks against the hall under its banners, and the throne on it (where the cutscenes of the Sevirrus years are played) */
+  {const X=-12,y=g(X,-114.5);box('stone',X,y+.3,-114.5,8,.6,5);box('ice',X,y+.61,-114.5,7.4,.02,4.4);box('gold',X,y+.62,-112.06,8.04,.06,.1);
+   box('dark',X,y+.85,-115.3,1.5,.5,.5);box('dark',X,y+2.2,-115.7,1.4,3.2,.5);box('fed',X,y+2.1,-115.44,1.0,2.4,.04);box('gold',X,y+3.86,-115.7,1.56,.12,.6);box('gold',X,y+1.12,-115.3,1.6,.06,.6);block(X,-114.5,8,5)}
   /* ---- the inner wall before the keep, its gate on the avenue ---- */
   for(const q of[-1,1]){box('stone',q*52,g(q*52,-87)+3.4,-87,88,8,3);block(q*52,-87,88,3.4)}
   for(const q of[-1,1])k.tower(q*9,-87,6,14,'stone');box('dark',0,g(0,-87)+7,-87,12,2,3.4);

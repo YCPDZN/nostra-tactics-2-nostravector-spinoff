@@ -18,7 +18,7 @@ const OUTFITS={orion:{ti:{name:'Terra Imperia',light:[.15,.8,1],
 function makeScene(G){
  const gl=G.gl;
  const VS=`
- layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in float aM;layout(location=4) in vec4 aB;uniform mat4 uBone[17];uniform float uSkin;
+ layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in float aM;layout(location=4) in vec4 aB;uniform mat4 uBone[18];uniform float uSkin;
  uniform mat4 uVP,uM,uV;uniform int uMode;uniform float uT,uPh,uShadow,uGl,uUnit;uniform vec3 uUp;uniform vec3 uLook;uniform vec4 uRig;uniform float uPv;uniform vec3 uLD[3],uLC[3],uAmb,uSun;uniform float uRep;
  out vec2 vU;out vec3 vC;out vec2 vE;out float vF;out float vFade;
  vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
