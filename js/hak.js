@@ -82,18 +82,6 @@ const XFALL={sevirrus:['Fall back. The cult will find me another night.','Enjoy 
 /* what the beaten officers of the new armies call out as they go */
 const XFALL_ARMY={cath:['The core is patient...','Back into the dark!','The Prime Evil will remake us...'],chompy:['Fall back to the keep!','The Empire... falls back...','I cannot hold them!'],cult:['Zark sees everything!','The Prince will avenge us!','Back to the shrine!'],
  timpur:['The Republic falls back!','Guard, to the Senate!','For Timpur... I cannot hold...'],eris:['Eris withdraws!','An oath... I could not keep...']};
-/* who says what to whom when they meet: MEET_VS[the officer met][the player] */
-const XMEET_VS={
- jakal:{sevirrus:'Hear me, Sevirrus. I said I would look you in the eye. Take off the mask.'},
- damix:{sevirrus:['Ha! The Emperor’s head? That’s all you came for, cousin?','Come on, then. Over and over.']},
- arixal:{sevirrus:'Cousin. Take off the mask. I want to see you when I do this.'},
- hanaxa:{sevirrus:'I know who you are. I knew the day they brought your father home.'},
- aniz:{sevirrus:'Brother. I used to hide behind you in the dark. Now look at you.'},
- jazmak:{sevirrus:'You took my boy’s heart. I am taking your crown.'},
- zark:{hakP:'My prince. You have come home to Carax.',hak:'Hello again, Sevirrus.'},
- timpur:{hak:'Emperor. You crossed the whole galaxy to stand in my square, and you cannot even see it.'},
- hak:{timpur:'Consul. Timpur keeps its oaths. Then keep this one.'},
- draven:{hak:'That is my prince’s armour you are looking at. Do not come any closer.'}};
 
 /* ---- the cutscenes: speakers, and the prequel's recorded lines (seconds) ---- */
 Object.assign(SPEAKERS,{sevirrus:'SEVIRRUS',hakP:'HAK CHOMPJAK',jakal:'JAKAL CHOMPJAK XVI',damix:'DAMIX CHOMPJAK',arixal:'ARIXAL CHOMPJAK',hanaxa:'HANAXA CHOMPJAK',aniz:'ANIZ CHOMPJAK',

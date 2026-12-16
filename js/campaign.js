@@ -1531,7 +1531,9 @@ const CAMPAIGNS=[
  /* Darius Ancin's opens once Orion's campaign is finished, and Hak's once Darius's is; until Hak's chapters are built, choosing him says so (soon) */
  {id:'darius',who:'darius',name:'DARIUS ANCIN',rank:'President of the Federation',brief:'He rebuilt the Federation from the ruins. He means to keep it.',need:'orion',needText:'Finish Orion’s campaign to unlock.',battles:['londonD','marsD','lunaD','exileD','janiraD','erisD','earthD','mercuryD','archiostalD','caraxD']},
  {id:'hak',who:'hak',name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire',brief:'He ruled through fear and lost his sight. He swore the Chompy worlds would never be divided again.',need:'darius',needText:'Finish Darius Ancin’s campaign to unlock.',soon:'Hak’s chapters are not built yet.'},
- {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Locked',lock:'Finish every other campaign to unlock.'}];
+ /* Hawthorne's opens once every other campaign is finished; until his chapters are built, choosing him says so (soon) */
+ {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia',brief:'He bled for the peace. Then he watched the stars come down to enjoy it.',
+  get lock(){return othersDone('thomas')?'':'Finish every other campaign to unlock.'},soon:'Thomas Hawthorne’s chapters are not built yet.'}];
 /* Hak's campaign (js/hak.js) adds Free mode battles (XFREE) and the weapons of its new characters (XGEAR) */
 const XFREE=[],XGEAR={};
 /* the order campaigns had before the Wanderer's came first, for saves written then */
@@ -1569,6 +1571,8 @@ const MUSIC_SHARE={londonD:'london',marsD:'mars',lunaD:'ross',exileD:'dover',jan
 const trackOf=(b,k)=>{const n=String(b.music||(b.free?b.musicKey:k)||'battle').replace(/_(ti|grek|fed|cath)$/,''),base=n.replace(/^(london|mars|luna|janira|eris|mercury)[BC]$/,'$1');
  return[...new Set([n,base,MUSIC_SHARE[base]].filter(Boolean))].map(m=>'assets/music/'+m+'.mp3')};
 const campaignDone=id=>Progress.camp(id),campaignOf=id=>CAMPAIGNS.find(c=>c.id===id);
+/* every campaign but this one is finished (Hawthorne's own can't count towards opening him) */
+const othersDone=id=>CAMPAIGNS.every(c=>c.id===id||campaignDone(c.id));
 /* who can be played in Free mode, and what it takes */
 const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
  orion:['london'],nico:['london'],josiah:['london'],khazglar:['mars'],nyrexia:['mars'],charon:['mars'],kizna:['mars'],james:['luna'],malia:['janira'],croxian:['janira'],alexia:[['eris','erisB']],josiah2:[['mercury','mercuryB']],
@@ -1576,13 +1580,13 @@ const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
  /* Vishara opens with her sister Alexia, on winning the Erisian Restoration (6A or 6B) */
  vishara:[['eris','erisB']],
  hak:[()=>campaignDone('darius'),'Complete Darius Ancin’s campaign.'],
- thomas:[()=>CAMPAIGNS.every(c=>campaignDone(c.id)),'Complete every campaign.'],
+ thomas:[()=>othersDone('thomas'),'Complete every other campaign.'],
  draven:[()=>Progress.won('carax'),'Complete The Siege of Carax.'],
  /* everyone else waits for the chapter they first fight in: the Traveller from the Wanderer's Chapter 7, Lord Zark from the Siege of Carax
     (Croxian's, or Orion's 8B), and the people of Orion's war from his own chapters */
  traveller:[['mercury','mercuryB']],
  zark:[()=>Progress.won('carax')||Progress.won('caraxO'),'Complete The Siege of Carax in Croxian’s campaign, or Chapter 8B of Orion’s.'],
- orionY:['london90'],thomasY:['london90'],warden:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hunter:['kaliningrad'],hawthorneC:['caraxO']};
+ orionY:['london90'],thomasY:['london90'],warden:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hunter:['kaliningrad'],hawthorneC:[()=>Progress.won('caraxO')||othersDone('thomas'),'Complete Chapter 8B of Orion’s campaign, or every other campaign.']};
 /* how a victory names a character with no Codex page of their own */
 const UNLOCK_NAME={traveller:'THE TRAVELLER',zark:'LORD ZARK',orionY:'YOUNG ORION MASCAR',orionE:'ORION MASCAR, WITH TALINA’S GIFT',thomasY:'YOUNG THOMAS HAWTHORNE',
  warden:'THE IRON WARDEN',talina:'TALINA ALVAREZ',ines:'INÉS ALVAREZ',hunter:'THE HUNTER',hawthorneC:'THOMAS HAWTHORNE OF THE CATHARSIS'};
@@ -1598,6 +1602,36 @@ const unlockLines=keys=>{const ks=keys.filter(k=>k[0]==='k'),rest=keys.filter(k=
  const head=cn.length===2?['BOTH CAMPAIGNS: '+cn.join(' AND ')]:cn.length>2?['NEW CAMPAIGNS: '+cn.join(', ')]:ks.map(unlockName);return[...head,...rest]};
 const unlockName=k=>{const[t,id,n]=k.split(':');if(t==='o'){const e=CODEX.find(c=>c.who===id),nm=e?e.name.split(' ')[0]:id.toUpperCase();return nm+'’S ALTERNATE OUTFIT'}if(t==='k'){const c=campaignOf(id);return(c.id==='wanderer'?'THE WANDERER':c.name)+'’S CAMPAIGN'}if(id==='wanderer')return'THE WANDERER';if(UNLOCK_NAME[id])return UNLOCK_NAME[id];const e=CODEX.find(c=>c.who===id);return e?e.name:id.toUpperCase()};
 
+/* ---------- Free mode: every campaign chapter that is not a Free mode battle yet, from each of its armies.
+   The chapter's own army fights it as the campaign does (FREEB); every other army fights it turned round (SIDE), with the hero's
+   scripted parts left out and the victory naming the other armies' leaders. Built once, when the campaign screen is made ---------- */
+const FREE_HAVE=new Set(['ross','rossW','london','mars','luna','janira','eris','mercury','archiostal','carax','hakA','hakK','hakD','hakC','hakT','caraxH',
+ /* Croxian's New London is New London from Terra Imperia's side, which Free mode already has (london_ti) */'londonC']);
+/* a chapter that shares its name with another Free mode battle is told apart by whose campaign, or which chapter, it is */
+const FREE_TAG={croxian:'CROXIAN',orion:'ORION',darius:'DARIUS',hak:'HAK',erisB:'6B',mercuryB:'7B',mercuryOA:'ORION 7A',mercuryOB:'ORION 7B'};
+const titleCase=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase()).replace(/(^|\s)([ivx]+)(?=\s|$)/gi,(m,a,w)=>a+w.toUpperCase());
+let autoFreeList=null;
+function autoFree(cols,have){if(autoFreeList)return autoFreeList;const out=[],names=new Set(have.map(f=>f.name));
+ for(const c of CAMPAIGNS){const P=PATHS[c.id],ks=P?[...P.root,...P.fork.A,...P.fork.B]:(c.battles||[]);
+  for(const k of ks){const R=BATTLES[k];if(FREE_HAVE.has(k)||!R||!R.units)continue;FREE_HAVE.add(k);
+   const S=['b','r','y'].filter(sd=>R.units.some(u=>u.side===sd&&!u.late)),nm={b:R.blue,r:R.red,y:R.yellow},
+    leadOf=sd=>R.units.find(u=>u.side===sd&&u.lead&&!u.late)||R.units.find(u=>u.side===sd&&!u.late);
+   const sides=S.map(sd=>{const l=leadOf(sd),label=nm[sd]||l.name,key=k+'_free'+sd,t=label.replace(/^The /,'the ');
+    if(!BATTLES[key]){if(sd==='b')BATTLES[key]={...FREEB(R),music:R.music||k};
+     else{const foes=S.filter(z=>z!==sd).map(z=>leadOf(z).name),two=foes.length>1;
+      BATTLES[key]=SIDE(R,sd,{music:R.music||k,win:null,event:null,wrath:null,bossLast:null,bossWith:null,bossTheme:null,leadWin:null,clockName:null,
+       bosses:two?foes:null,bossWin:two?foes.join(' and ')+' have both been defeated.':null,
+       victory:[...foes.map(n=>'Defeat '+n+'.'),...(two?['The other two armies fight each other as well as you.']:[])],
+       defeat:['You fall.',l.name+' falls.'],
+       intro:['You fight for '+t+(R.place?' on '+R.place:'')+', with '+l.name+' in command.','Defeat '+foes.join(' and ')+'.']})}}
+    return{n:label.replace(/^The /,'').toUpperCase(),t,army:l.army||(sd==='b'?'fed':'ti'),key,col:cols[sd]}});
+   let name=R.name;if(names.has(name))name+=' ('+(FREE_TAG[k]||FREE_TAG[c.id]||c.id.toUpperCase())+')';names.add(name);
+   const chap=P?'Chapter '+chapNo(k):'Chapter '+((c.battles||[]).indexOf(k)+1),whose=c.id==='wanderer'?'the Wanderer’s':titleCase(c.name)+'’s';
+   out.push({key:k,name,get lock(){return Progress.won(k)?'':'Complete '+chap+' of '+whose+' campaign to fight here.'},sides})}}
+ return autoFreeList=out}
+/* the weapon of someone with no Free mode gear of their own: the gear they carry in the chapter where they are the player */
+const youGear=m=>{for(const k in BATTLES){const B=BATTLES[k];if(B.gear&&!B.free&&(B.units||[]).some(u=>u.you&&u.model===m))return B.gear}return null};
+
 function makeCampaign(U){ // U: what the menu lends us
  const{x,S,st,text,chrome,para,wrap,fit,button,bar,rule,plateName,beam,calm,touch,tell,exit}=U,W=()=>U.W();
  /* the fighting: START hands the battle to battle.js, which hands back 'next', 'retry' or 'brief' */
@@ -1605,7 +1639,10 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a campaign victory: the chapter is won, the campaign may be finished, and whatever that opened is announced */
  function recordWin(){if(freeMode||!B||B.free)return[];const before=unlockedNow(),c=CAMPAIGNS[row];Progress.markWon(fightKey);
   if(c&&c.battles&&!c.more&&c.battles.every(k=>Progress.won(k)))Progress.markCamp(c.id);if(c&&c.battles)chap[c.id]=Math.min(mis+1,c.battles.length-1);
-  const after=unlockedNow();return unlockLines(after.filter(k=>!before.includes(k)))}
+  const after=unlockedNow(),got=after.filter(k=>!before.includes(k));
+  /* opening Hawthorne opens both his forms: the Catharsis one is announced with him even if Orion's 8B opened it already */
+  if(got.includes('c:thomas')&&!got.includes('c:hawthorneC'))got.splice(got.indexOf('c:thomas')+1,0,'c:hawthorneC');
+  return unlockLines(got)}
  /* ---------- saving: three slots, written only when the player chooses SAVE in the pause menu ---------- */
  const SLOT=i=>'nostra-tactics-2-save-'+(i+1),SAVE='nostra-tactics-2-save';let pending=null,slotCache=null;
  const okRec=v=>v&&v.v===1&&BATTLES[v.base]&&v.state?v:null;
@@ -1658,15 +1695,25 @@ function makeCampaign(U){ // U: what the menu lends us
    sides:[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:'archiostal_ti',col:BLUE},{n:'GREK',t:'the Grek',army:'ti',key:'archiostal_grek',col:RED}]},
   {key:'carax',name:BATTLES.carax.name,get lock(){return Progress.won('carax')?'':'Complete The Siege of Carax in Croxian’s campaign to fight here.'},
    sides:[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:'carax_ti',col:BLUE},{n:'FEDERATION',t:'the Federation',army:'fed',key:'carax_fed',col:RED},{n:'CATHARSIS',t:'the Catharsis',army:'ti',key:'carax_cath',col:YEL}]},...XFREE];
+ FREE.push(...autoFree({b:BLUE,r:RED,y:YEL},FREE));
  /* the armies a battle can be fought for: Terra Imperia or the Federation, unless the battle names its own (fa picks one) */
  const fSides=f=>f.sides||[{n:'TERRA IMPERIA',t:'Terra Imperia',army:'ti',key:f.key==='ross'?'ross':f.key+'_ti',col:BLUE},{n:'FEDERATION',t:'the Federation',army:'fed',key:f.key==='ross'?'rossW':f.key,col:RED}],
   fSide=()=>{const L=fSides(FREE[fb]);return L[fa%L.length]},fOff=p=>p[1]>0?-.06:.06;
  /* the battle from the chosen army's side: the Federation side is the campaign's, Terra Imperia's is the same field turned round */
  const fBaseKey=()=>fSide().key,fBase=()=>BATTLES[fBaseKey()];
  /* every Codex character who is not already on the field comes as a guest, and serves under the stage's commander */
- const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I',josiah2:'Josiah Williams II'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
+ const NAMEFIX={malia:'Malia de Toro',josiah:'Josiah Williams I',josiah2:'Josiah Williams II'},RANKFIX={thomas:'Grand Imperarch'},tc=n=>n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase()).replace(/(^|\s)([ivx]+)(?=\s|$)/gi,(m,a,w)=>a+w.toUpperCase());/* roman numerals stay capitals: Jakal Chompjak XVI */
  const onField=(b,m)=>b.units.some(u=>u.model===m||(u.officers||[]).some(n=>OFFICER_MODEL[n]&&OFFICER_MODEL[n][0]===m));
- const guests=b=>CODEX.filter(c=>!c.decks&&codexOpen(c)&&!onField(b,c.who)).map(c=>({name:NAMEFIX[c.who]||tc(c.name),rank:RANKFIX[c.who]||c.rank,model:c.who,morale:c.who==='thomas'||c.who==='orion'||c.who==='vishara'?7:6,troops:.8,officers:[],guest:1}));
+ /* nobody comes as a guest while someone of the same name is already on the field (Hawthorne of the Catharsis at Carax, say) */
+ const named_=(b,n)=>b.units.some(u=>u.name===n||(u.officers||[]).includes(n)),gName=c=>NAMEFIX[c.who]||tc(c.name);
+ /* everyone who can be played comes: the Codex's people, and everyone else Free mode can unlock (still locked until they are opened).
+    Those with no Codex page take their name and rank from the battle they first fight in; the young and changed ones are named apart */
+ const GNAME={orionY:'Young Orion Mascar',orionE:'Orion, with Talina’s Gift',thomasY:'Young Thomas Hawthorne',hawthorneC:'Hawthorne of the Catharsis',warden:'The Iron Warden'},
+  STRONG=new Set(['thomas','orion','vishara','zark','traveller','hawthorneC','hak']);
+ let castCache=null;const cast=()=>{if(castCache)return castCache;const first={};for(const k in BATTLES)for(const u of BATTLES[k].units||[])if(!first[u.model])first[u.model]=u;
+  castCache=[...new Set([...CODEX.filter(c=>!c.decks).map(c=>c.who),...Object.keys(UNLOCKS)])].map(m=>{const c=CODEX.find(e=>e.who===m&&!e.decks),u=first[m]||{};
+   return{name:GNAME[m]||(c?gName(c):u.name||m),rank:RANKFIX[m]||(c?c.rank:u.rank)||'',model:m}}).filter(g=>!generic(g.model));return castCache};
+ const guests=b=>cast().filter(g=>!onField(b,g.model)&&!named_(b,g.name)).map(g=>({...g,morale:STRONG.has(g.model)?7:6,troops:.8,officers:[],guest:1}));
  const GEAR={croxian:BATTLES.ross.gear,wanderer:BATTLES.rossW.gear,
   draven:{weapon:'Crimson blade',about:'Wide sweeps and a lunging charge, in the Usurper\u2019s black plate.',stats:[['Attack',.75],['Reach',.62],['Speed',.48],['Defence',.82]]},
   trooper:{weapon:'Service baton and sidearm',about:'Fists and a baton up close; a full magazine when it counts.',stats:[['Attack',.62],['Reach',.42],['Speed',.7],['Defence',.58]]},
@@ -1696,8 +1743,12 @@ function makeCampaign(U){ // U: what the menu lends us
  function crossOver(b,o){const units=b.units.map(u=>({...u,officers:[...(u.officers||[])]}));let heir=null;
   if(o.off){const own=units.find(u=>u.name===o.from);own.officers=own.officers.filter(n=>n!==o.name)}
   else{const i=units.findIndex(u=>u.name===o.name),u=units[i];
-   if(u.officers.length){const n=u.officers[0],om=OFFICER_MODEL[n];heir=n;units.splice(i,1,{...u,name:n,rank:om?om[1]:'Officer',model:om?om[0]:'trooper',morale:Math.max(3,(u.morale|0)-1),officers:u.officers.slice(1),outfit:undefined})}
-   else{units.splice(i,1);if(u.lead){const nx=units.find(v=>v.side==='r');if(!nx)return null;nx.lead=1;heir=nx.name}}}
+   /* the first officer who is not already a unit of their own takes the defector's place (the Wanderer under Hak at Janira keeps their own unit) */
+   const offs=u.officers.filter(n=>!units.some(v=>v.name===n));
+   if(offs.length){const n=offs[0],om=OFFICER_MODEL[n];heir=n;units.splice(i,1,{...u,name:n,rank:om?om[1]:'Officer',model:om?om[0]:'trooper',morale:Math.max(3,(u.morale|0)-1),officers:offs.slice(1),outfit:undefined})}
+   else{units.splice(i,1);if(u.lead){const nx=units.find(v=>v.side==='r'&&v.sub===u.name)||units.find(v=>v.side==='r');if(!nx)return null;nx.lead=1;delete nx.sub;heir=nx.name}}
+   /* whoever served under the defector now serves under whoever took their place, or leads on their own: never under someone on the other side */
+   for(const v of units)if(v.sub===o.name){if(heir&&heir!==v.name&&units.some(w=>w.name===heir&&w.side===v.side))v.sub=heir;else delete v.sub}}
   return units.some(v=>v.side==='r')?{units,heir}:null}
  const officersOf=(b,u)=>(u.officers||[]).filter(n=>OFFICER_MODEL[n]&&!generic(OFFICER_MODEL[n][0])&&!b.units.some(v=>v.name===n)).map(n=>{const m=OFFICER_MODEL[n][0];return{name:n,rank:OFFICER_MODEL[n][1],model:m,morale:m==='thomas'||m==='orion'||m==='vishara'?7:6,troops:.6,officers:[],officer:1,owner:u.name}});
  const fArmy=()=>fSide().army,fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
@@ -1705,7 +1756,13 @@ function makeCampaign(U){ // U: what the menu lends us
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
  const TAKES={thomas:'ti'},fTakes=o=>!!(o&&o.guest&&TAKES[o.model]===fArmy());
- const fRole=o=>o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
+ /* another self of someone on your side takes their place, and their whole force, instead of joining as a guest: Hawthorne of the Catharsis
+    and Young Thomas for Thomas Hawthorne, Sevirrus for Hak (the Emperor or the prince). Hawthorne keeps his name; under the Catharsis his
+    army is the Catharsis's, and so is the side when he leads it */
+ const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP']}};
+ const fTwin=o=>{const w=o&&o.guest&&SELF[o.model];return w?fBase().units.find(u=>u.side==='b'&&!u.late&&w.of.includes(u.model))||null:null};
+ const fSideN=o=>{const t=fTwin(o),w=t&&SELF[o.model];return w&&w.side&&t.lead?w.side.replace(/^The /,'').toUpperCase():fSide().n};
+ const fRole=o=>fTwin(o)?'Takes the place of '+fTwin(o).name+(fTwin(o).lead?', and command of '+(SELF[o.model].side||fSide().t):', and his force'):o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
  const fLead=()=>fBase().units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
  function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked);st.outfit=o&&!o.locked&&dressOf(o.model)?{[o.model]:dressOf(o.model)}:null}
@@ -1721,8 +1778,13 @@ function makeCampaign(U){ // U: what the menu lends us
    base={...base,units:c.units,bosses,bossWin:bosses&&base.bossWin?ren(base.bossWin):null,wrath:base.wrath&&base.wrath.name===o.name?null:base.wrath,
     victory:base.bosses&&!bosses?['Defeat '+foeLead.name+'.']:(base.victory||[]).map(ren)}}
   const units=base.units.map(u=>({...u,you:0,officers:[...(u.officers||[])]})),lead=units.find(u=>u.side==='b'&&u.lead);
-  let defeat=base.defeat;
-  if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
+  let defeat=base.defeat,sideAs=null;const tw=fTwin(o);
+  if(tw){const w=SELF[o.model],i=units.findIndex(u=>u.name===tw.name),t=units[i],nm=w.keep?t.name:o.name;
+   units.splice(i,1,{...t,name:nm,rank:o.rank,model:o.model,you:1,outfit:undefined,morale:Math.max(t.morale|0,o.morale|0),...(w.army?{army:w.army}:{})});
+   /* anyone who served under the old self serves under the new one; the defeat terms name him */
+   if(nm!==t.name){for(const u of units)if(u.sub===t.name)u.sub=nm;defeat=(base.defeat||[]).map(d=>d.split(t.name).join(nm))}
+   if(w.side&&t.lead)sideAs=w.side}
+  else if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
    units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
    defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
   else if(o.defect){lead.officers.push(o.name);units.splice(1,0,{name:o.name,rank:o.rank,model:o.model,morale:o.morale,troops:o.troops,side:'b',army:lead.army||fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+fOff(lead.pos)]})}
@@ -1730,13 +1792,15 @@ function makeCampaign(U){ // U: what the menu lends us
    const own=units.find(u=>u.name===o.owner)||lead;units.splice(units.indexOf(own)+1,0,{...o,side:'b',army:own.army||fArmy(),you:1,sub:own.name,officers:[],pos:[own.pos[0]+.05,own.pos[1]+fOff(own.pos)]})}
   else if(o.guest){lead.officers.push(o.name);units.splice(1,0,{...o,side:'b',army:fArmy(),you:1,sub:lead.name,officers:[],pos:[lead.pos[0]+.05,lead.pos[1]+fOff(lead.pos)]})}else units.find(u=>u.name===o.name).you=1;
   {const me=units.find(u=>u.you),d=dressOf(o.model);if(me&&d)me.outfit=d}
-  B={...base,units,defeat,gear:GEAR[o.model]||XGEAR[o.model]||GEAR.trooper,free:1,storyYou:(base.units.find(u=>u.you)||{}).model,musicKey:fBaseKey()};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
+  B={...base,units,defeat,...(sideAs?{blue:sideAs,lists:[sideAs,...(base.lists||[]).slice(1)],key:[sideAs,...(base.key||[]).slice(1)]}:{}),gear:GEAR[o.model]||XGEAR[o.model]||youGear(o.model)||GEAR.trooper,free:1,storyYou:(base.units.find(u=>u.you)||{}).model,musicKey:fBaseKey()};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
   const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare(base.set||'ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
-  const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:z,fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
+  /* a long name shrinks to fit between the arrows (THE IMPERARCH IS DEAD (ORION 7B)), or before the label on the right */
+  const fitZ=(v,room)=>{let q=z;for(;q>9;q--){x.font=q+'px Nostra';if(x.measureText(v).width+v.length*.3<=room)break}return q};
+  const row=(i,lab,val,col)=>{if(!fVis(i))return;const y=fRowY(i)+6,on=i===fr;if(on)bar(L,y-6,352,touch?15:12);if(lab)text(lab,L+4,y,{f:'Nostra',size:z-2,fill:on?'#bfe6ff':'#7f98b2',track:.5});text(val,L+(lab?96:4),y,{f:'Nostra',size:fitZ(val,lab?250:200),fill:col||(on?'#fff':'#b4c4d4'),track:.3})};
   const arrows=i=>{if(i!==fr)return;const y=fY(i)+1;x.fillStyle='#bfe6ff';for(const[X,s]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s*6,y);x.lineTo(X-s*3,y-6);x.lineTo(X-s*3,y+6);x.fill()}};
-  row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: ').replace('THE BLOCKADE OF ','BLOCKADE: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fSide().n,fr===1?'#fff':fSide().col);arrows(1);
-  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase(),u.locked?(i===fr?'#9aa6b4':'#5a6676'):null);const dz=!u.locked&&dressList(u.model).length>1,dn=dressName(u.model,dressOf(u.model))+' outfit';text(u.locked?'Locked':dz?(i===fr?'< '+dn+' >':dn):u.guest?'Codex guest':u.defect?'From the enemy':u.officer?'Sub-officer':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.locked?(i===fr?'#ffb0a4':'#8a5a56'):dz?(i===fr?'#ffd970':'#bfa860'):u.guest?GOLDT:u.defect?(i===fr?'#ffb0a4':'#c0786e'):i===fr?'#cfe0f0':'#7f98b2',lw:3})});
+  row(0,'BATTLE',f.name.replace('THE BATTLE OF ','').replace('EXODUS FROM ','EXODUS: ').replace('THE BLOCKADE OF ','BLOCKADE: '),f.lock?'#8a5a56':null);arrows(0);row(1,'ARMY',fSideN(o),fr===1?'#fff':fSide().col);arrows(1);
+  fList().forEach((u,k)=>{const i=k+2;if(!fVis(i))return;row(i,'',u.name.toUpperCase(),u.locked?(i===fr?'#9aa6b4':'#5a6676'):null);const dz=!u.locked&&dressList(u.model).length>1,dn=dressName(u.model,dressOf(u.model))+' outfit';text(u.locked?'Locked':dz?(i===fr?'< '+dn+' >':dn):u.guest?(fTwin(u)?'Takes over':'Guest'):u.defect?'From the enemy':u.officer?'Sub-officer':u.lead?'Commander':u.rank,L+346,fRowY(i)+6,{size:touch?14:12,al:'right',fill:u.locked?(i===fr?'#ffb0a4':'#8a5a56'):dz?(i===fr?'#ffd970':'#bfa860'):u.guest?GOLDT:u.defect?(i===fr?'#ffb0a4':'#c0786e'):i===fr?'#cfe0f0':'#7f98b2',lw:3})});
   if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
   {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
   if(o&&o.locked)U.para(o.locked,L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
