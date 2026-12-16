@@ -109,8 +109,6 @@ const RV=(by,foe,v,d,say,cam,o={})=>({by,foe,v,d:d+.15,say,cam,...o});
 /* soldiers drawn up for a cutscene: rows of n, facing r, from z0 going away from the camera along dir */
 const ROWS=(m0,m1,z0,{n=5,r=0,dir=-1,side='b',x0=0,rows=2}={})=>[...Array(n*rows)].map((_,i)=>[i%3===1?m1:m0,x0+(i%n-(n-1)/2)*1.9,z0+dir*((i/n)|0)*1.7,r,{men:1,side}]);
 /* when each shot of a cut starts, by its id */
-/* the Chompjaks of the Sevirrus years are drawn with big heads, so their close shots stand further back */
-const CUc=(x,z,fx,fz,o={})=>CU(x,z,fx,fz,{...o,d:(o.d||2.6)*1.8,fov:(o.fov||26)+2,h:(o.h||1.66)-.08});
 const SHOT_T=cut=>{const T={};let a=0;for(const c of cut){if(c.id)T[c.id]=a;a+=c.d+(c.hold==null?.55:c.hold)}return T};
 const SCN=(list,o={})=>Object.assign(list,o);
 const STILL=()=>({fx:[],bolts:[]});
@@ -145,8 +143,8 @@ const HAKA_CUT=(()=>{const JK=[0,-8],DM=[-2.2,-5.6],SV0=[0,5];
  const cut=[
   {d:4.6,hold:.2,cam:[[9,7,26],[7,6,21],[0,4,-14],[0,3.4,-16],44],wind:1.3,flash:'#ffb060',flashA:.35,slam:{name:'ALPHINOS',rank:'Aridaxx, capital of the Chompy Empire'}},
   /* the Emperor's words to Aridaxx, a month before: he swore to find the monster */
-  RV('jakal',1,'sev_17a',7.13,'Hear me, Sevirrus, wherever you hide. You have no throne, no name, and no house.',CUc(JK[0],JK[1],0,5,{h:1.86,d:3.2,fov:30}),{card:{name:'JAKAL CHOMPJAK XVI',rank:'Emperor of the Chompy Empire'},hold:.1}),
-  RV('jakal',1,'sev_17b',5.69,'And when I find you, I will look you in the eye… and I will not look away.',CUc(JK[0],JK[1],0,5,{h:1.86,d:2.6,fov:26,side:-.4}),{zoom:[26,21]}),
+  RV('jakal',1,'sev_17a',7.13,'Hear me, Sevirrus, wherever you hide. You have no throne, no name, and no house.',CU(JK[0],JK[1],0,5,{h:1.76,d:3.2,fov:30}),{card:{name:'JAKAL CHOMPJAK XVI',rank:'Emperor of the Chompy Empire'},hold:.1}),
+  RV('jakal',1,'sev_17b',5.69,'And when I find you, I will look you in the eye… and I will not look away.',CU(JK[0],JK[1],0,5,{h:1.76,d:2.6,fov:26,side:-.4}),{zoom:[26,21]}),
   /* tonight the monster comes to him */
   {d:2.2,hold:.05,cam:[[3,1.2,14],[2,1.5,10],[0,1.4,5],[0,1.5,5],40],shake:.08,flash:'#ff2a2a',flashA:.4,wind:1.6},
   SV('sevirrus',0,50,'Look at him. Still surprised.',CU(SV0[0],SV0[1],1.6,4,{h:1.72,d:2.2,fov:26}),{card:SEV_CARD}),
@@ -154,10 +152,10 @@ const HAKA_CUT=(()=>{const JK=[0,-8],DM=[-2.2,-5.6],SV0=[0,5];
   SV('sevirrus',0,52,'I didn’t come for them.',CU(SV0[0],SV0[1],0,-6,{h:1.72,d:1.8,fov:22,side:-.4})),
   SV('sevirrus',0,53,'Bring me the head of Jakal Chompjak XVI.',CU(SV0[0],SV0[1],0,-6,{h:1.72,d:1.6,fov:22}),{zoom:[24,17],zt:.35,shake:.04}),
   /* Damix laughs it off */
-  SV('damix',1,54,'Ha! Ha ha ha… The Emperor’s head? That’s all you came for, cousin?',CUc(DM[0],DM[1],0,5,{h:1.66}),{card:{name:'DAMIX CHOMPJAK',rank:'Cousin of the heir'}}),
-  SV('damix',1,55,'Look at you, Hak. Still the little prince, playing monster in the dark.',CUc(DM[0],DM[1],0,5,{h:1.66,side:-.4,d:2.2})),
-  {by:'jakal',foe:1,d:2.6,hold:.2,say:'Damix. What did you call him?',cam:CUc(JK[0],JK[1],DM[0],DM[1],{h:1.86,d:2.0,fov:24})},
-  SV('damix',1,56,'You want my uncle? Come and take him.',CUc(DM[0],DM[1],0,5,{h:1.66,d:1.8,fov:24})),
+  SV('damix',1,54,'Ha! Ha ha ha… The Emperor’s head? That’s all you came for, cousin?',CU(DM[0],DM[1],0,5,{h:1.66}),{card:{name:'DAMIX CHOMPJAK',rank:'Cousin of the heir'}}),
+  SV('damix',1,55,'Look at you, Hak. Still the little prince, playing monster in the dark.',CU(DM[0],DM[1],0,5,{h:1.66,side:-.4,d:2.2})),
+  {by:'jakal',foe:1,d:2.6,hold:.2,say:'Damix. What did you call him?',cam:CU(JK[0],JK[1],DM[0],DM[1],{h:1.76,d:2.0,fov:24})},
+  SV('damix',1,56,'You want my uncle? Come and take him.',CU(DM[0],DM[1],0,5,{h:1.66,d:1.8,fov:24})),
   SV('sevirrus',0,69,'Run, cousin. I do so love a chase.',CU(SV0[0],SV0[1],0,-6,{h:1.72,fov:30}),{men:1,hold:1.3})];
  const scene=SCN([['jakal',JK[0],JK[1],0],['damix',DM[0],DM[1],.2],['sevirrus',SV0[0],SV0[1],Math.PI],['chompy',1.6,4,Math.PI*.5,{lie:1,side:'r'}],
   ['chompyf',-1.2,2.6,-.4,{lie:1,side:'r'}],...ROWS('chompy','chompyf',-11,{side:'r'}),...ROWS('cultist','cultistf',8,{r:Math.PI,dir:1})],{fx:STILL});
@@ -167,14 +165,14 @@ const HAKA_CUT=(()=>{const JK=[0,-8],DM=[-2.2,-5.6],SV0=[0,5];
 const HAKA_END=(()=>{const JK=[0,-6],DM=[-1.7,-4.6],SV0=[0,-2.8];
  const cut=[
   {d:3.6,hold:.2,cam:[[5,3.4,7],[4,3,5],[0,1,-4.4],[0,1.1,-4.8],40],wind:1.1},
-  SV('jakal',1,75,'Hak. Put it down. You are still my son.',CUc(JK[0],JK[1],SV0[0],SV0[1],{h:1.62,d:1.8,fov:28})),
+  SV('jakal',1,75,'Hak. Put it down. You are still my son.',CU(JK[0],JK[1],SV0[0],SV0[1],{h:1.48,d:1.8,fov:28})),
   SV('sevirrus',0,76,'Your son died the day you chose the throne over him.',CU(SV0[0],SV0[1],JK[0],JK[1],{h:1.72,d:2.0,fov:26})),
   {id:'rise',...SV('damix',1,77,'You will not touch him!',[[-4,1.3,-1],[-3.4,1.4,-1.6],[-1,1.2,-3.6],[-.6,1.3,-3.4],38]),shake:.05},
   {id:'cut',...SV('sevirrus',0,78,'Stay down, cousin.',CU(SV0[0],SV0[1],-1,-4,{h:1.72,d:1.8,fov:28})),flash:'#ff2a2a',flashA:.45,shake:.1},
-  SV('jakal',1,79,'DAMIX!',CUc(JK[0],JK[1],DM[0],DM[1],{h:1.62,d:1.6,fov:26}),{shake:.05}),
-  SV('jakal',1,80,'I gave you everything.',CUc(JK[0],JK[1],SV0[0],SV0[1],{h:1.62,d:1.6,fov:24})),
+  SV('jakal',1,79,'DAMIX!',CU(JK[0],JK[1],DM[0],DM[1],{h:1.48,d:1.6,fov:26}),{shake:.05}),
+  SV('jakal',1,80,'I gave you everything.',CU(JK[0],JK[1],SV0[0],SV0[1],{h:1.48,d:1.6,fov:24})),
   SV('sevirrus',0,81,'You gave me a crown to kneel beneath. I’d rather wear it.',CU(SV0[0],SV0[1],JK[0],JK[1],{h:1.72,d:1.7,fov:24})),
-  SV('jakal',1,82,'…I loved you.',CUc(JK[0],JK[1],SV0[0],SV0[1],{h:1.62,d:1.4,fov:22}),{zoom:[24,19]}),
+  SV('jakal',1,82,'…I loved you.',CU(JK[0],JK[1],SV0[0],SV0[1],{h:1.48,d:1.4,fov:22}),{zoom:[24,19]}),
   SV('sevirrus',0,83,'I know. That’s why it had to be you.',CU(SV0[0],SV0[1],JK[0],JK[1],{h:1.72,d:1.4,fov:22})),
   {id:'end',d:1.6,hold:.1,cam:[[2.6,1.4,-2.4],[2.4,1.5,-2.8],[0,1,-5],[0,.9,-5.4],34],flash:'#ff2a2a',flashA:.8,flashT:.6,shake:.14},
   SV('sevirrus',0,84,'Long live the Emperor.',[[1.5,.7,-5.4],[1.1,.8,-4.9],[0,1.6,-2.8],[0,1.7,-2.8],34],{hold:2.4})];
@@ -288,10 +286,10 @@ const HAKD_CUT=(()=>{const SV0=[0,4],GD=[1.8,2.2],JZ=[-46,-78];
   SV('sevirrus',0,145,'For Damix. Of course. Fathers never forget.',CU(SV0[0],SV0[1],0,-6,{h:1.72,d:1.7,fov:24})),
   /* under the western wall: Jazmak, Jakal's brother, Damix's father, talking to his host */
   {d:2.6,hold:.05,cam:[[JZ[0]+10,6,JZ[1]+12],[JZ[0]+7,5,JZ[1]+9],[JZ[0],1.6,JZ[1]],[JZ[0],1.7,JZ[1]],44],wind:1.4},
-  SV('jazmak',2,104,'The enemy is at Alphinos.',CUc(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,fov:30}),{card:{name:'JAZMAK CHOMPJAK',rank:'Brother of Jakal XVI, father of Damix'}}),
-  SV('jazmak',2,105,'That little bastard took his own father’s head and parked his arse on a dead man’s throne.',CUc(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,d:2.0})),
-  SV('jazmak',2,107,'He’s hiding behind my brother’s walls like a rat in a bloody drain. So we go down the drain.',CUc(JZ[0],JZ[1],JZ[0]-2,JZ[1]+6,{h:1.66,d:2.2,side:-.4})),
-  SV('jazmak',2,108,'Sevirrus. Hak. Emperor. I don’t give a damn what he calls himself. He bleeds the same as the rest of us.',CUc(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,d:1.7,fov:24})),
+  SV('jazmak',2,104,'The enemy is at Alphinos.',CU(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,fov:30}),{card:{name:'JAZMAK CHOMPJAK',rank:'Brother of Jakal XVI, father of Damix'}}),
+  SV('jazmak',2,105,'That little bastard took his own father’s head and parked his arse on a dead man’s throne.',CU(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,d:2.0})),
+  SV('jazmak',2,107,'He’s hiding behind my brother’s walls like a rat in a bloody drain. So we go down the drain.',CU(JZ[0],JZ[1],JZ[0]-2,JZ[1]+6,{h:1.66,d:2.2,side:-.4})),
+  SV('jazmak',2,108,'Sevirrus. Hak. Emperor. I don’t give a damn what he calls himself. He bleeds the same as the rest of us.',CU(JZ[0],JZ[1],JZ[0]+3,JZ[1]+6,{h:1.66,d:1.7,fov:24})),
   SV('jazmak',2,109,'Sharpen everything you own. By tomorrow night I want that son of a bitch’s crown in the mud.',[[JZ[0]+1,1.0,JZ[1]+4],[JZ[0]+.8,1.2,JZ[1]+3.2],[JZ[0],1.8,JZ[1]],[JZ[0],1.8,JZ[1]],34],{shake:.05}),
   /* back at the keep */
   SV('sevirrus',0,146,'Open the gates. I will not wait for them inside my own house.',CU(SV0[0],SV0[1],0,-6,{h:1.72,d:2.2,fov:28})),
@@ -304,15 +302,15 @@ const HAKD_CUT=(()=>{const SV0=[0,4],GD=[1.8,2.2],JZ=[-46,-78];
 const HAKD_END=(()=>{const HK=[0,3],HX=[-1.3,-1],AX=[1.4,-1.2],AZ=[-2.8,-.4];
  const cut=[
   {d:3.8,hold:.2,cam:[[6,4,-8],[5,3.4,-6],[0,1.2,1],[0,1.3,1.4],40],wind:1},
-  RV('hakP',0,'sev_112',SEV_D[112],'Go on, then. Look at me. This is what the Emperor of Aridaxx comes to.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:2.2,fov:26}),{by:'sevirrus',card:{name:'HAK CHOMPJAK',rank:'Sevirrus, without the mask'}}),
-  RV('hakP',0,'sev_113',SEV_D[113],'You want to know why. All of you want to know why.',CUc(HK[0],HK[1],HX[0],HX[1],{h:1.72,d:1.9,fov:24}),{by:'sevirrus'}),
-  RV('hakP',0,'sev_114',SEV_D[114],'The Cult of Zark. They found me years ago. They called me their Prince.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:24,side:-.4})),
-  {by:'hanaxa',foe:1,d:3.2,say:'Hak...',cam:CUc(HX[0],HX[1],HK[0],HK[1],{h:1.48,d:1.6,fov:24})},
-  RV('hakP',0,'sev_115',SEV_D[115],'Every word I spoke was theirs. Carax. My father. Damix. They told me what to do, and I did it.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:1.6,fov:22})),
-  RV('hakP',0,'sev_116',SEV_D[116],'I’m not asking you to forgive me. I don’t deserve it, and I wouldn’t want it.',CUc(HK[0],HK[1],AX[0],AX[1],{h:1.72,d:1.8,fov:24})),
-  RV('hakP',0,'sev_117',SEV_D[117],'Let me do the time. Lock me in the deepest cell in Alphinos. I won’t fight you.',CUc(HK[0],HK[1],AX[0],AX[1],{h:1.72,d:1.5,fov:22})),
-  {by:'arixal',foe:1,d:3.4,say:'Guards. Take the Emperor below.',cam:CUc(AX[0],AX[1],HK[0],HK[1],{h:1.74,d:1.8,fov:26})},
-  RV('hakP',0,'sev_118',SEV_D[118],'And when I come out… I will find the Cult of Zark, and I will stop them. Every last one.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:1.3,fov:20}),{zoom:[22,17]}),
+  RV('hakP',0,'sev_112',SEV_D[112],'Go on, then. Look at me. This is what the Emperor of Aridaxx comes to.',CU(HK[0],HK[1],0,-6,{h:1.72,d:2.2,fov:26}),{by:'sevirrus',card:{name:'HAK CHOMPJAK',rank:'Sevirrus, without the mask'}}),
+  RV('hakP',0,'sev_113',SEV_D[113],'You want to know why. All of you want to know why.',CU(HK[0],HK[1],HX[0],HX[1],{h:1.72,d:1.9,fov:24}),{by:'sevirrus'}),
+  RV('hakP',0,'sev_114',SEV_D[114],'The Cult of Zark. They found me years ago. They called me their Prince.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:24,side:-.4})),
+  {by:'hanaxa',foe:1,d:3.2,say:'Hak...',cam:CU(HX[0],HX[1],HK[0],HK[1],{h:1.56,d:1.6,fov:24})},
+  RV('hakP',0,'sev_115',SEV_D[115],'Every word I spoke was theirs. Carax. My father. Damix. They told me what to do, and I did it.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.6,fov:22})),
+  RV('hakP',0,'sev_116',SEV_D[116],'I’m not asking you to forgive me. I don’t deserve it, and I wouldn’t want it.',CU(HK[0],HK[1],AX[0],AX[1],{h:1.72,d:1.8,fov:24})),
+  RV('hakP',0,'sev_117',SEV_D[117],'Let me do the time. Lock me in the deepest cell in Alphinos. I won’t fight you.',CU(HK[0],HK[1],AX[0],AX[1],{h:1.72,d:1.5,fov:22})),
+  {by:'arixal',foe:1,d:3.4,say:'Guards. Take the Emperor below.',cam:CU(AX[0],AX[1],HK[0],HK[1],{h:1.74,d:1.8,fov:26})},
+  RV('hakP',0,'sev_118',SEV_D[118],'And when I come out… I will find the Cult of Zark, and I will stop them. Every last one.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.3,fov:20}),{zoom:[22,17]}),
   {by:'narr',foe:0,d:6.4,hold:1.6,say:'Hak Chompjak spent twenty-six years in the deepest cell in Alphinos. Arixal ruled in his place.',cam:[[0,9,-14],[0,11,-18],[0,4,8],[0,6,14],46]}];
  const scene=SCN([['hakP',HK[0],HK[1],Math.PI],['hanaxa',HX[0],HX[1],0],['arixal',AX[0],AX[1],-.2],['aniz',AZ[0],AZ[1],.4],['sevirrus',.9,3.6,Math.PI,{lie:1}],
   ...ROWS('chompy','chompyf',-4,{side:'r',n:4,rows:1})],{fx:STILL});
@@ -358,15 +356,15 @@ BATTLES.hakD={name:'THE BATTLE OF ALPHINOS',title:'The Battle of Alphinos',when:
 const HAKC_CUT=(()=>{const HK=[0,6],AX=[-1.9,6.6],AZ=[1.9,6.5],ZK=[0,-10];
  const cut=[
   {d:4.6,hold:.2,cam:[[6,6,24],[5,5,19],[0,6,-22],[0,7,-26],44],wind:1.5,slam:{name:'CARAX',rank:'Thirty-six years after the massacre'}},
-  LINE('arixal',0,'Twenty-six years in a cell, cousin, and the first thing you ask for is a ship to Carax.',CUc(AX[0],AX[1],0,-6,{h:1.74}),{card:{name:'ARIXAL CHOMPJAK',rank:'Regent of the Chompy Empire'}}),
-  LINE('hakP',0,'I made a promise in that throne room. I keep my promises now.',CUc(HK[0],HK[1],0,-6,{h:1.72}),{card:{name:'HAK CHOMPJAK',rank:'Out of his cell'}}),
-  LINE('aniz',0,'The settlers’ domes are still standing. Nobody has lived in them since that night.',CUc(AZ[0],AZ[1],0,-6,{h:1.58})),
-  LINE('hakP',0,'I know. I was there.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:1.9,fov:22,side:-.4}),{hold:.9}),
+  LINE('arixal',0,'Twenty-six years in a cell, cousin, and the first thing you ask for is a ship to Carax.',CU(AX[0],AX[1],0,-6,{h:1.74}),{card:{name:'ARIXAL CHOMPJAK',rank:'Regent of the Chompy Empire'}}),
+  LINE('hakP',0,'I made a promise in that throne room. I keep my promises now.',CU(HK[0],HK[1],0,-6,{h:1.72}),{card:{name:'HAK CHOMPJAK',rank:'Out of his cell'}}),
+  LINE('aniz',0,'The settlers’ domes are still standing. Nobody has lived in them since that night.',CU(AZ[0],AZ[1],0,-6,{h:1.55})),
+  LINE('hakP',0,'I know. I was there.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.9,fov:22,side:-.4}),{hold:.9}),
   {d:2.4,hold:.05,cam:[[3,2.4,-3],[2.4,2.2,-4],[0,3,ZK[1]],[0,3.2,ZK[1]],40],shake:.1,flash:'#ff2a2a',flashA:.5,wind:2},
   LINE('zarkP',1,'My prince. You have come home.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:4.2,fov:30}),{slam:{name:'ZARK',rank:'High Priest of Destruction'}}),
-  LINE('hakP',0,'I am not your prince. I was a boy you poured poison into.',CUc(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:22})),
+  LINE('hakP',0,'I am not your prince. I was a boy you poured poison into.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:22})),
   LINE('zarkP',1,'And you drank every drop. Carax remembers how you laughed.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:3.4,fov:26}),{zoom:[30,22]}),
-  LINE('hakP',0,'Then let Carax watch me finish it. Chompjaks, with me!',CUc(HK[0],HK[1],0,-6,{h:1.72,fov:30}),{men:1,hold:1.3,shake:.05})];
+  LINE('hakP',0,'Then let Carax watch me finish it. Chompjaks, with me!',CU(HK[0],HK[1],0,-6,{h:1.72,fov:30}),{men:1,hold:1.3,shake:.05})];
  const scene=SCN([['hakP',HK[0],HK[1],Math.PI],['arixal',AX[0],AX[1],Math.PI-.2],['aniz',AZ[0],AZ[1],Math.PI+.2],...ROWS('chompy','chompyf',9,{r:Math.PI,dir:1}),
   ['zark',ZK[0],ZK[1],0],...ROWS('cultist','cathalien',-14,{side:'r'})],{fx:STILL});
  return{cut,scene}})();
@@ -375,11 +373,11 @@ const HAKC_END=(()=>{const HK=[0,2],AX=[-1.6,3.4],ZK=[0,-5];
  const cut=[
   {d:3.4,hold:.2,cam:[[5,3,7],[4,2.6,5],[0,2,-3],[0,2.2,-3.4],40],wind:1.6},
   LINE('zarkP',1,'You think you have won, little prince? Look at me. Look into the core.',CU(ZK[0],ZK[1],HK[0],HK[1],{h:3.1,d:3.6,fov:28})),
-  {id:'burn',d:2.6,hold:.1,cam:CUc(HK[0],HK[1],ZK[0],ZK[1],{h:1.72,d:1.6,fov:22}),flash:'#ffffff',flashA:1,flashT:2.2,shake:.18},
-  LINE('hakP',0,'My eyes... Arixal, I cannot see. I cannot see!',CUc(HK[0],HK[1],0,-6,{h:1.2,d:1.8,fov:26}),{shake:.06}),
-  LINE('arixal',0,'I have you. Hold on to me. Hold on.',CUc(AX[0],AX[1],HK[0],HK[1],{h:1.5,d:1.7,fov:26})),
+  {id:'burn',d:2.6,hold:.1,cam:CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.72,d:1.6,fov:22}),flash:'#ffffff',flashA:1,flashT:2.2,shake:.18},
+  LINE('hakP',0,'My eyes... Arixal, I cannot see. I cannot see!',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.8,fov:26}),{shake:.06}),
+  LINE('arixal',0,'I have you. Hold on to me. Hold on.',CU(AX[0],AX[1],HK[0],HK[1],{h:1.5,d:1.7,fov:26})),
   {id:'gone',...LINE('zarkP',1,'Carax keeps what it takes. I will see you again, Sevirrus.',[[3,2.2,-1],[2.6,2.4,-1.6],[0,2.6,-5],[0,2.4,-6],36]),flash:'#ff2a2a',flashA:.6},
-  LINE('hakP',0,'Then I will learn to rule without eyes. And when you come back, Zark, I will hear you coming.',CUc(HK[0],HK[1],0,-6,{h:1.2,d:1.5,fov:22}),{zoom:[24,18]}),
+  LINE('hakP',0,'Then I will learn to rule without eyes. And when you come back, Zark, I will hear you coming.',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.5,fov:22}),{zoom:[24,18]}),
   {by:'narr',foe:0,d:6.6,hold:1.6,say:'Hak Chompjak came home to Janira Prime blind. In time the Empire forgave him, and crowned him Hak Chompjak V.',cam:[[0,10,14],[0,13,18],[0,3,-6],[0,5,-12],46]}];
  const T=SHOT_T(cut);
  const scene=SCN([['hakP',HK[0],HK[1],Math.PI,{grieve:[[0,0,0],[T.burn+.6,0,0],[T.burn+1.4,.55,.05],[T.gone,.55,0]]}],['arixal',AX[0],AX[1],Math.PI-.6],['aniz',2,3.6,Math.PI+.5],

@@ -9,8 +9,10 @@ const B_={pelvis:0,spine:1,chest:2,neck:3,head:4,lUp:5,lFore:6,lHand:7,rUp:8,rFo
 const RIG_FIX={
  hak:{cape:1,arms:[[.13,.79,.01],[.16,.62,.04],[.12,.48,.08]]},
  vishara:{gown:1,weapon:{box:[.18,.32,.36,.9,.06,.3],hand:'l'}}};
-/* Vishara's sisters wear her model */
-RIG_FIX.nyrexia=RIG_FIX.alexia=RIG_FIX.vishara;
+/* Vishara's sisters wear her model, and so does Hanaxa Chompjak (Aniz too, without the staff); Jakal XVI and Jazmak wear Hak's */
+RIG_FIX.nyrexia=RIG_FIX.alexia=RIG_FIX.hanaxa=RIG_FIX.vishara;
+RIG_FIX.aniz={gown:1};
+RIG_FIX.jakal=RIG_FIX.jazmak=RIG_FIX.hak;
 /* Draven: a Chompy in the Armor of Lord Sevirrus. Its pieces are separate from his body and stand out past it, so none of them is a weapon;
    each piece up to .2 across moves whole with one bone, so the plates keep their shape */
 RIG_FIX.draven={noWeap:1,rigid:.2,armJ:[[.169,.795,-.014],[.172,.63,-.025],[.19,.48,.034]]};

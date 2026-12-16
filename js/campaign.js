@@ -574,7 +574,7 @@ const CARAX_CUT=(()=>{
  return{scene:sc,cut}})();
 BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2126 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Catharsis takes the Bastion in',place:'Carax',
  blue:'Terra Imperia',red:'Grek-HFOS',yellow:'Chompy-Catharsis',lists:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],key:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],
- cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','darius','josiah2','nico','zark','cathalien','draven','hak','chompy','chompyf','vishara','nyrexia','erisian','erisianf','trooper'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','darius','josiah2','nico','zark','cathalien','draven','hak','chompy','chompyf','vishara','nyrexia','erisian','erisianf','timpur','tared','trooper'],
  units:[
   /* the stars: Hawthorne, Am-Grek and Lord Zark lead their armies; Archamus, Darius Ancin, Hak Chompjak V and Vishara Erisconos carry one of their own.
      On the other side, only the player can harm a commander with a star */
@@ -592,7 +592,8 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grekf',morale:5,troops:.9}),
   GREK({name:'Archamus',rank:'The Prime Good',pos:[-.34,-.30],model:'traveller',star:1,morale:9,troops:1.3}),
   {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',star:1,pos:[.36,-.34],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II','Nico Brown']},
-  /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia */
+  /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia;
+     Timpur IV with four officers of the Republic of Timpur */
   CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core']}),
   /* Draven, the disciple of Sevirrus, in the Armor of Lord Sevirrus (assets/draven.js), is Zark's second: first of his officers, so he takes Zark's force if Zark falls */
   CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[.80,.04],model:'draven',morale:7,troops:1.4}),
@@ -614,12 +615,20 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   {side:'y',army:'ti',name:'Corvane Ithe',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.20],model:'erisian',morale:5,troops:1,officers:[]},
   {side:'y',army:'ti',name:'Isolde Vrenn',sub:'Vishara Erisconos',rank:'Oathsworn of Eris',pos:[.92,-.42],model:'erisianf',morale:5,troops:.95,officers:[]},
   {side:'y',army:'ti',name:'Ilsa Dorne',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.80,-.54],model:'erisianf',morale:4,troops:.9,officers:[]},
-  {side:'y',army:'ti',name:'Thaddar Vey',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.72,-.62],model:'erisian',morale:4,troops:.9,officers:[]}],
+  {side:'y',army:'ti',name:'Thaddar Vey',sub:'Vishara Erisconos',rank:'Frost Warden of Eris',pos:[.72,-.62],model:'erisian',morale:4,troops:.9,officers:[]},
+  /* and Timpur IV, First Consul of the Republic of Timpur, north of Hak, with four of the Republic's own as his sub officers. Their soldiers are
+     Timpur Soldiers (Taredesibans, assets/tared.js); his body, style and lines are set up in js/hak.js. Listed last, so the units above keep their
+     place in the order that decides when each one marches and on whom */
+  {side:'y',army:'timpur',race:'timpur',name:'Timpur IV',rank:'First Consul of the Republic of Timpur',pos:[.74,.50],model:'timpur',morale:7,troops:1.1,officers:['Legate Isharo','Legate Veyren','Tribune Kassial','Tribune Omeyra']},
+  {side:'y',army:'timpur',race:'timpur',name:'Legate Isharo',sub:'Timpur IV',rank:'Legate of the Republic',pos:[.84,.58],model:'tared',morale:5,troops:1,officers:[]},
+  {side:'y',army:'timpur',race:'timpur',name:'Legate Veyren',sub:'Timpur IV',rank:'Legate of the Republic',pos:[.62,.58],model:'tared',morale:5,troops:1,officers:[]},
+  {side:'y',army:'timpur',race:'timpur',name:'Tribune Kassial',sub:'Timpur IV',rank:'Tribune of the Republic Guard',pos:[.80,.64],model:'tared',morale:4,troops:.9,officers:[]},
+  {side:'y',army:'timpur',race:'timpur',name:'Tribune Omeyra',sub:'Timpur IV',rank:'Tribune of the Republic Guard',pos:[.66,.44],model:'tared',morale:4,troops:.9,officers:[]}],
  beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[.86,.04,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
  bosses:['Am-Grek','Archamus','Darius Ancin','Lord Zark','Hak Chompjak V','Vishara Erisconos'],bossWin:'Every leader of Grek-HFOS and Chompy-Catharsis has fallen. The Bastion of Carax belongs to Terra Imperia.',
  victory:['Defeat Am-Grek, Archamus and Darius Ancin of Grek-HFOS.','Defeat Lord Zark, Hak Chompjak V and Vishara Erisconos of Chompy-Catharsis.','The two alliances fight each other as well as you.'],defeat:['Croxian Mascar falls.','The Catharsis takes the Bastion.'],
  intro:['Archiostal has fallen. What is left of the Grek has run home to Carax, their capital, circling the black hole at the heart of the galaxy. Am-Grek holds the Bastion, and Archamus stands with him.',
-  'Darius Ancin has brought the Human Federation of Sol to stand with them. And Hawthorne is not the only one who has come for the Bastion: Lord Zark, the Prime Evil, has come out of the core with the Catharsis, and Hak Chompjak V and Vishara Erisconos march with him.',
+  'Darius Ancin has brought the Human Federation of Sol to stand with them. And Hawthorne is not the only one who has come for the Bastion: Lord Zark, the Prime Evil, has come out of the core with the Catharsis, and Hak Chompjak V, Vishara Erisconos and Timpur IV, First Consul of the Republic of Timpur, march with him.',
   'Three armies, one fortress. Land at the spaceport, march up the grand avenue, and bring down every leader of Grek-HFOS and Chompy-Catharsis. The two alliances will tear at each other as hard as at you.'],
  gear:BATTLES.ross.gear,
  open:[['Thomas Hawthorne','Up the avenue! The Bastion is ours by nightfall.'],['Am-Grek','Wardens, to the Bastion! Carax does not fall twice!'],['Lord Zark','Kneel, Hierarch. You knelt to me once before.'],['you','Two armies against us. Good. Companies, with me.']],
@@ -652,13 +661,13 @@ BATTLES.carax_fed=SIDE(BATTLES.carax,'r',{bosses:['Thomas Hawthorne','Lord Zark'
  victory:['Defeat Thomas Hawthorne of Terra Imperia.','Defeat Lord Zark, Hak Chompjak V and Vishara Erisconos of Chompy-Catharsis.','The other two armies fight each other as well as you.'],
  defeat:['You fall.','The Catharsis takes the Bastion.'],
  intro:['Terra Imperia has come for Carax, the Grek capital circling the black hole at the heart of the galaxy. You stand with Am-Grek, Archamus and the Human Federation of Sol under Darius Ancin.',
-  'From the east, Lord Zark has come out of the core with the Catharsis, and Hak Chompjak V and Vishara Erisconos march with him.',
+  'From the east, Lord Zark has come out of the core with the Catharsis, and Hak Chompjak V, Vishara Erisconos and Timpur IV, First Consul of the Republic of Timpur, march with him.',
   'Hold the Bastion against both of them. Break Hawthorne, and break the Catharsis.']});
 BATTLES.carax_cath=SIDE(BATTLES.carax,'y',{bosses:['Thomas Hawthorne','Am-Grek','Archamus','Darius Ancin'],
  bossWin:'Terra Imperia and Grek-HFOS are broken. The Catharsis climbs the Bastion of Carax.',
  victory:['Defeat Thomas Hawthorne of Terra Imperia.','Defeat Am-Grek, Archamus and Darius Ancin of Grek-HFOS.','The other two armies fight each other as well as you.'],
  defeat:['You fall.','Terra Imperia’s fleet reaches Carax.'],clockName:'Terra Imperia’s fleet arrives in',
- intro:['The Catharsis has come out of the core. Lord Zark wants the Bastion of Carax, the heart of the galaxy, and Hak Chompjak V and Vishara Erisconos march with him.',
+ intro:['The Catharsis has come out of the core. Lord Zark wants the Bastion of Carax, the heart of the galaxy, and Hak Chompjak V, Vishara Erisconos and Timpur IV, First Consul of the Republic of Timpur, march with him.',
   'The Grek hold the Bastion with the Human Federation of Sol, and Terra Imperia is landing at the spaceport to take it from them.',
   'Take the Bastion. Break Hawthorne, and break Grek-HFOS, before Terra Imperia’s fleet arrives.']});
 
