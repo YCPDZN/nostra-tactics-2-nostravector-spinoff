@@ -1534,6 +1534,14 @@ const CAMPAIGNS=[
  /* Hawthorne's opens once every other campaign is finished; until his chapters are built, choosing him says so (soon) */
  {id:'thomas',who:'thomas',name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia',brief:'He bled for the peace. Then he watched the stars come down to enjoy it.',
   get lock(){return othersDone('thomas')?'':'Finish every other campaign to unlock.'},soon:'Thomas Hawthorne’s chapters are not built yet.'}];
+/* how far into its campaign a battle is, as in Dynasty Warriors: the first stages are gentle and the last ones are hard.
+   {i: its place (0 is the first), n: how many stages that campaign has, k: 0 at the first stage to 1 at the last}. A battle in two
+   campaigns counts by the later place; a fork counts along its own branch. Free mode's versions of a battle (london_ti, carax_cath,
+   mars_freer...) count as the battle itself. null for a battle in no campaign */
+function stageOf(key){if(!key)return null;const base=String(key).replace(/_(ti|fed|cath|grek|free[bry])$/,'');let best=null;
+ const at=L=>{const i=L.indexOf(base);if(i<0)return;const k=L.length>1?i/(L.length-1):0;if(!best||k>best.k)best={i,n:L.length,k}};
+ for(const c of CAMPAIGNS){const P=PATHS[c.id];if(P){at([...P.root,...P.fork.A]);at([...P.root,...P.fork.B])}else if(Array.isArray(c.battles))at(c.battles)}
+ return best}
 /* Hak's campaign (js/hak.js) adds Free mode battles (XFREE) and the weapons of its new characters (XGEAR) */
 const XFREE=[],XGEAR={};
 /* the order campaigns had before the Wanderer's came first, for saves written then */
@@ -1657,7 +1665,7 @@ function makeCampaign(U){ // U: what the menu lends us
   try{localStorage.setItem(SLOT(slot),JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));readSlots()[slot]=rec;return true}catch(e){return false}}
  /* load: rebuild the battle the save came from, then put everyone back where they stood */
  function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;Route.b=freeMode?'':forkOf(sv.key);Route.c=freeMode?'':pathOf(sv.key);
-  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
+  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1,musicKey:sv.base}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
   const ms=[...new Set([...(B.cast||[]),...battleModels(B.units)])];
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
  /* the campaigns (with their locks as they stand), then one row for each filled save slot */
@@ -1783,7 +1791,16 @@ function makeCampaign(U){ // U: what the menu lends us
    units.splice(i,1,{...t,name:nm,rank:o.rank,model:o.model,you:1,outfit:undefined,morale:Math.max(t.morale|0,o.morale|0),...(w.army?{army:w.army}:{})});
    /* anyone who served under the old self serves under the new one; the defeat terms name him */
    if(nm!==t.name){for(const u of units)if(u.sub===t.name)u.sub=nm;defeat=(base.defeat||[]).map(d=>d.split(t.name).join(nm))}
-   if(w.side&&t.lead)sideAs=w.side}
+   if(w.side&&t.lead)sideAs=w.side;
+   /* Hawthorne of the Catharsis is Zark's now: in any battle he takes over, once he is down to a quarter of his health Lord Zark comes
+      for him out of the dark, with Draven and two broods at his back, and they come in round Hawthorne wherever he is. Not if Zark is
+      on the field already (at Carax he is fighting for the Bastion himself) */
+   if(o.model==='hawthorneC'&&!units.some(u=>u.model==='zark'||u.name==='Lord Zark'||(u.officers||[]).includes('Lord Zark'))){
+    const me=units[i],army=me.army||fArmy(),at=me.pos,ZK='Lord Zark';
+    units.push({side:'b',army,name:ZK,rank:'The Prime Evil',model:'zark',race:'catharsis',morale:9,troops:2.2,officers:['Draven'],pos:[...at],
+      late:{hp:.25,near:[8,0],big:'LORD ZARK',note:' has come out of the dark for Hawthorne!',say:'Get up, Hawthorne. I did not pull you out of the ash on Mercury to watch you die twice.'}},
+     ...[['Brood of Xonexi',-11],['Brood of the Hollow',11]].map(([nm,o])=>({side:'b',army,name:nm,sub:ZK,rank:'Catharsis Spawn',model:'cathalien',race:'catharsis',morale:6,troops:1.3,officers:[],pos:[...at],
+      late:{hp:.25,near:[5,o],quiet:1}})))}}
   else if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
    units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
    defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
@@ -2054,7 +2071,9 @@ function makeCampaign(U){ // U: what the menu lends us
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
  function head(){const w=W();plate(22,18,B.yellow?366:316,62);text(B.name,38,43,{f:'Nostra',size:15,fill:chrome(43,11),lw:4,track:.4});x.font='15px Heros';/* a three-way battle names the armies short: Terra Imperia vs Grek vs Catharsis */
   const NM=B.yellow?[B.key[0],B.key[1],B.key[2]]:[B.blue,B.red];let hx=38;NM.forEach((n,i)=>{if(i){text('vs',hx+10,67,{f:'HerosIt',size:14,fill:'#cfd9e4',lw:3});hx+=32}x.font='15px Heros';const wd=x.measureText(n).width;text(n,hx,67,{size:15,fill:[BLUE,RED,YEL][i],lw:3});hx+=wd});
-  text(freeMode?'FREE MODE':'CAMPAIGN',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5})}
+  text((freeMode?'FREE MODE':'CAMPAIGN')+'  \u00b7  '+DIFFS[diffIndex()].n,w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName,w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(B.clock,w-22,79,{f:'Nostra',size:21,al:'right',fill:chrome(79,15),lw:5});
+  /* the stage's enemy strength, one to five stars by how far into its campaign it is */
+  {const sg=stageOf(freeMode?B.musicKey:fightKey);if(sg){const n=1+Math.round(sg.k*4);for(let i=0;i<5;i++)star(w-29-(4-i)*15,99,6.2,i<n?(n>=5?'#ff8a6a':'#ffd94a'):'rgba(70,92,124,.75)');text('ENEMY STRENGTH',w-22-5*15-8,104,{f:'Nostra',size:11,al:'right',fill:'#9fb6cc',lw:3,track:.6})}}}
  function briefHud(){const w=W();
   if(panel==='units'){unitsHud();return}
   head();

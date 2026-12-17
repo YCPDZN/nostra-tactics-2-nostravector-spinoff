@@ -5,19 +5,20 @@ const tv=document.getElementById('tv'),say=document.getElementById('say');
 const ITEMS=[
  {id:'campaign',name:'CAMPAIGN',desc:'Fight the war from the first battle to the last.'},
  {id:'free',name:'FREE',desc:'Fight any battle that is ready, on either side, as any named character.'},
- {id:'options',name:'OPTIONS',desc:'Change the sound, picture and screen settings.'},
+ {id:'options',name:'OPTIONS',desc:'Change the difficulty, sound, picture and screen settings.'},
  {id:'codex',name:'CODEX',desc:'Read about the officers, armies and battles of the war.'}];
 const COPY='©2003 NOSTRAVECTOR';
 const touch=matchMedia('(pointer: coarse)').matches;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* settings */
-const cfg={music:6,sfx:8,tv:0,wide:0};
+const cfg={music:6,sfx:8,tv:0,wide:0,diff:DIFF_DEFAULT};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('nostra-tactics-2-settings')||'{}'))}catch(e){}
+if(!DIFFS[cfg.diff])cfg.diff=DIFF_DEFAULT;DIFF.i=cfg.diff;
 const save=()=>{try{localStorage.setItem('nostra-tactics-2-settings',JSON.stringify(cfg))}catch(e){}};
 const TVN=['2003 TV','Sharp','Pixels'],WIDEN=['4:3','Wide'];
 const full=document.fullscreenEnabled;
-const OPTS=[{k:'music',n:'Music volume',max:10},{k:'sfx',n:'Effects volume',max:10},{k:'tv',n:'Picture',list:TVN},...(touch?(full?[{k:'full',n:'Full screen',list:['Off','On']}]:[]):[{k:'wide',n:'Screen shape',list:WIDEN},{k:'back',n:'Back'}])];
+const OPTS=[{k:'diff',n:'Difficulty',list:DIFFS.map(d=>d.n)},{k:'music',n:'Music volume',max:10},{k:'sfx',n:'Effects volume',max:10},{k:'tv',n:'Picture',list:TVN},...(touch?(full?[{k:'full',n:'Full screen',list:['Off','On']}]:[]):[{k:'wide',n:'Screen shape',list:WIDEN},{k:'back',n:'Back'}])];
 
 const G=makeGL(tv);
 if(!G){tv.hidden=true;document.getElementById('err').hidden=false}else boot();
@@ -53,8 +54,8 @@ async function boot(){
  function select(i){i=(i+4)%4;if(i===cur)return;cur=i;Sound.fx('move');tell(ITEMS[i].name+'. '+ITEMS[i].desc)}
  function confirm(){Sound.fx('ok');st.flare=1;st.hit[cur]=1;st.flash[3]=calm?0:.35;lock=now+1.15;pending=now+.62;opt=0}
  function toMenu(){if(mode==='camp')C.close();Sound.fx('back');save();go('menu');beam('thomas');lock=now+.3;tell('Main menu. '+ITEMS[cur].name)}
- function change(o,d){if(!o.k||o.k==='back')return;if(o.k==='full'){Sound.fx('move');onClick=fullScreen;return}const n=o.list?(cfg[o.k]+d+o.list.length)%o.list.length:clamp(cfg[o.k]+d,0,o.max);if(n===cfg[o.k])return;cfg[o.k]=n;
-  Sound.vol.music=cfg.music;Sound.vol.sfx=cfg.sfx;Sound.apply();st.tv=cfg.tv;if(o.k==='wide')layout();Sound.fx('move');save();tell(o.n+' '+(o.list?o.list[n]:n))}
+ function change(o,d){if(!o.k||o.k==='back')return;if(o.k==='full'){Sound.fx('move');onClick=fullScreen;return}const n=o.list?(cfg[o.k]+d+o.list.length)%o.list.length:clamp(cfg[o.k]+d,0,o.max);if(n===cfg[o.k])return;cfg[o.k]=n;DIFF.i=cfg.diff;
+  Sound.vol.music=cfg.music;Sound.vol.sfx=cfg.sfx;Sound.apply();st.tv=cfg.tv;if(o.k==='wide')layout();Sound.fx('move');save();tell(o.n+' '+(o.list?o.list[n]:n)+(o.k==='diff'?'. '+DIFFS[n].d:''))}
  /* full screen is only allowed from a finished tap */
  let onClick=null;
  function fullScreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
@@ -176,6 +177,8 @@ async function boot(){
     if(o.max){for(let q=0;q<o.max;q++){x.fillStyle=q<cfg[o.k]?(on?'#bfe6ff':'#5c8cb8'):'rgba(0,0,0,.6)';const hh=(8+q*1.1)*(touch?1.5:1);x.fillRect(L+sX+q*sP,y+(touch?14:9)-hh,sP-4,hh)}}
     else if(o.list){const X=L+(touch?268:252);text(o.list[value(o)],X,y+6,{size:touch?20:17,al:'center',fill:on?'#ffffff':'#9fb6cc'});x.fillStyle=on?'#bfe6ff':'#4a6c8e';for(const s of[-1,1]){x.beginPath();const m=touch?1.5:1;const a0=touch?66:58;x.moveTo(X+s*(a0+10*m),y);x.lineTo(X+s*a0,y-7*m);x.lineTo(X+s*a0,y+7*m);x.fill()}}});
   else{text('This mode is not built yet.',L,132,{size:20,fill:'#ffffff'});text(it.desc,L,164,{size:big?20:16});if(touch){plateName(a,HERO);x.globalAlpha=1;return}const y=rowY(4);const h=x.createLinearGradient(L-12,0,L+200,0);h.addColorStop(0,'rgba(34,104,220,.95)');h.addColorStop(1,'rgba(10,40,110,.10)');x.fillStyle=h;x.fillRect(L-12,y-16,212,32);x.fillStyle='#bfe6ff';x.fillRect(L-12,y-16,4,32);text('Back',L+4,y+6,{f:'HerosIt',size:18,fill:'#ffffff'})}
+  /* what the chosen difficulty means, under the list while it is picked */
+  if(mode==='options'&&OPTS[opt].k==='diff')text(DIFFS[cfg.diff].d,L+4,rowY(OPTS.length)-rS*.3,{f:'HerosIt',size:touch?17:15,fill:'#ffd970',lw:3});
   plateName(a,HERO);
   x.globalAlpha=1}
 
