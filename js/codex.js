@@ -65,6 +65,18 @@ const CODEX=[
  {h:'THE HEART',p:['Hawthorne’s men winched his frozen body out of the black water. Every Pontifex carries the heart of Terra Imperia, Hawthorne said, and this one had stopped. He gave James a better one: a reactor that never tires.',
   'Now James holds the old research station on the ice, in crimson armour, and remembers every second under that water.',
   'He is no relation to Nico or Daniel Brown.']}]},
+/* not a person: James Brown's title, and where Hawthorne found it (a history of the Confederation of Timpur). Shown with James in the armour, who wore it first (lookups by who find his own entry, above) */
+{who:'james',open:'luna',name:'PONTIFEX MAXIMUS',rank:'High priest of Terra Imperia',
+ brief:'A title from the far edge of the galaxy, found in a book and given a burning heart.',
+ pages:[
+ {h:'PROFILE',facts:[['Office','High priest of Terra Imperia'],['Duty','Keeper of the Grand Imperarch’s oaths'],['First held by','James Brown'],['Heart','A Terra Imperia reactor, in place of their own'],['Taken from','A history of the Confederation of Timpur'],['Answers to','Thomas Hawthorne']],
+  q:'In the name of the Grand Imperarch. Kneel.'},
+ {h:'A TITLE FROM A BOOK',p:['Thomas Hawthorne found the title in a book: a history of the Confederation of Timpur, as the Taredesiban worlds at the far edge of the galaxy were called before they became the Republic. Every world of the Confederation swore its oaths before one high priest of Archamus.',
+  'The human who translated it heard consuls and a senate, and gave that priest the oldest Latin title he knew: Pontifex Maximus. Hawthorne underlined it. He hated every xeno who set foot on Earth, and he never told anyone where Terra Imperia’s keeper of oaths came from.']},
+ {h:'THE FIRST PONTIFEX',p:['James Brown wore the title first: Terra Imperia’s highest priest and Hawthorne’s keeper of oaths, hidden behind a friendly explorer from New London, until the wanderer pushed him off a pier into the Southern Ocean.',
+  'Hawthorne had his frozen body winched out of the water and burned him back to life with a reactor where his heart had stopped. He rose in the Pontifex’s armour, with a crescent scythe and a reason to hunt.']},
+ {h:'THE ANOINTED',p:['The title did not stay James’s alone. A beaten soldier of Terra Imperia can be anointed: a man rises as a Pontifex Maximus, a woman as a Sister of Hawthorne, each with a reactor burning in their chest.',
+  'They obey, and they would rather be cruel. They serve whoever beat them last.']}]},
 {who:'nico',name:'NICO BROWN',rank:'Lady Luck',
  brief:'Frozen in 2030, awake in 2123, and not about to lose another century.',
  pages:[

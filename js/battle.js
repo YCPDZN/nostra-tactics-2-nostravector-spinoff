@@ -20,6 +20,24 @@ const RACE_OF={hawthorneC:'catharsis',draven:'chompy',zark:'catharsis',cathalien
 /* the Catharsis fight in the body of the creature that boarded the Nostra (assets/cathalien.js) */
 const RACE_MEN={chompy:['chompy','chompyf'],erisian:['erisian','erisianf'],grek:['grek','grekf'],catharsis:['cathalien','cathalien']},RACE_NAME={chompy:'Chompy',erisian:'Erisian',grek:'Grek',catharsis:'Catharsis'};
 const RACE_TITLE={};
+/* ---------- difficulty: chosen in Options (cfg.diff), fixed for a battle when it starts, and kept in its saves ----------
+   taken: damage you take. foe: how much tougher the other armies are (every blow they take is divided by it, from you or your allies).
+   pace: the wait between enemy attacks (under 1 is quicker). heal: what a ration pack restores. drop: how often ration packs fall.
+   gauge: how fast Latent Power fills. noFall: you cannot be beaten in battle (the battle can still be lost another way) */
+const DIFFS=[
+ {n:'EXPLORER',d:'For the story. Light fighting, and you cannot fall.',taken:.25,foe:.55,pace:1.5,heal:2,drop:2,gauge:1.5,noFall:1},
+ {n:'EASY',d:'Enemies hit softer and fall faster.',taken:.55,foe:.8,pace:1.2,heal:1.5,drop:1.5,gauge:1.25},
+ {n:'MEDIUM',d:'The standard challenge.',taken:1,foe:1,pace:1,heal:1,drop:1,gauge:1},
+ {n:'HARD',d:'Enemies hit harder, last longer and attack sooner.',taken:1.45,foe:1.3,pace:.85,heal:.8,drop:.8,gauge:.9},
+ {n:'EXTREME',d:'Tougher, quicker enemies. Fewer ration packs.',taken:2,foe:1.65,pace:.72,heal:.6,drop:.6,gauge:.8},
+ {n:'BRUTAL',d:'Every officer is a real fight. Healing is scarce.',taken:2.7,foe:2.1,pace:.6,heal:.45,drop:.4,gauge:.7},
+ {n:'HELL',d:'A few blows will finish you. Almost no healing.',taken:3.6,foe:2.8,pace:.5,heal:.3,drop:.25,gauge:.6}];
+/* on top of the difficulty, a stage's place in its campaign (k: 0 at the first stage, 1 at the last; see stageOf in campaign.js):
+   the first stages are a little gentler than the battle as it was made and the last ones a good deal harder, as in Dynasty Warriors */
+const stageScale=(D,k)=>k==null?D:{...D,taken:D.taken*(.8+.7*k),foe:D.foe*(.85+.6*k),pace:D.pace*(1.1-.3*k)};
+const stageK=(b,k)=>{const key=k==='free'||b.free?b.musicKey:k,sg=typeof stageOf==='function'?stageOf(key):null;return sg?sg.k:null};
+/* the menu keeps DIFF.i in step with its saved setting */
+const DIFF_DEFAULT=2,DIFF={i:DIFF_DEFAULT},diffIndex=()=>DIFFS[DIFF.i]?DIFF.i:DIFF_DEFAULT;
 const raceOf=u=>u&&(u.race||RACE_OF[u.model])||'human',menModel=(race,k)=>RACE_MEN[race]?RACE_MEN[race][k%3===1?1:0]:'trooper';
 /* the rank and file, human or not: they fall in silence, stop no battle for a scene and are not playable */
 const GENERIC=new Set(['trooper',...Object.values(RACE_MEN).flat()]),generic=m=>GENERIC.has(m);
@@ -513,6 +531,21 @@ function makeBattle(U){
  /* every Orion, young, one-eyed or old, in British or Imperial colours, says Orion Mascar's own combat lines in his own recorded voice */
  DLG.orionY=DLG.orionE=DLG.orion;Object.assign(DLG,typeof XDLG!=='undefined'?XDLG:{});
  /* recorded lines: the words as written above, the file in assets/voice, and how long it runs. A line without a recording is shown only. */
+ /* Hawthorne losing his nerve at the sight of Archamus, and Archamus mocking him (HAWTHORNEVSARCHAMUS, ARCHAMUSFINALBOSS).
+    In the campaign they come with the Traveller's entrance (B.panic, B.mock); in Free mode they come whenever Hawthorne and
+    Archamus are on opposite sides and come within sight of each other, whoever you are playing. The last line names Croxian
+    only if he is fighting at Hawthorne's side */
+ const ARCH_PANIC={panic:[['No. No, no, no. Archamus. Not him. Anyone but him.','thomas_crox_1',5.80],
+   ['I know that armour. I saw it once, a long time ago, and I prayed I would never see it again.','thomas_crox_2',7.47],
+   ['They swore he was gone. They swore to me he would never come back to Sol!','thomas_crox_3',5.33],
+   ['Seal the bunker! Get my shuttle ready! He has not come for the wanderer. He has come for me!','thomas_crox_4',6.03],
+   ['You do not understand what he is. Stop him. Whatever it costs, stop him!','thomas_crox_5o',5.36],
+   ['Croxian, you do not understand what he is. Stop him. Whatever it costs, stop him!','thomas_crox_5',6.43]],
+  mock:[['Listen to him. The Grand Imperarch of Terra Imperia, calling for his shuttle like a child calling for its mother.','traveller_mock_1',12.04],
+   ['You told them you crawled out of the rubble a hero, Thomas. I remember you crawling. I do not remember the hero.','traveller_mock_2',8.28],
+   ['All those speeches about protecting your own. And here you are, hiding behind the last of them.','traveller_mock_3',7.24],
+   ['Sol is yours, you said. Then come out of your bunker and hold it.','traveller_mock_4',5.15],
+   ['Run if you like, Imperarch. I crossed the dark to find you. A shuttle will not take you far enough.','traveller_mock_5',7.81]],sight:30};
  const VOICE=Object.fromEntries([
   ['Sorry in advance. You picked the wrong side of the wanderer.','kizna_1',4.44],['Sorry. That was quicker than you deserved. I mean that kindly.','kizna_2',4.68],
   ['Ow. Sorry, I\u2019m fine. Plating\u2019s dented, not broken.','kizna_3',4.75],['Wanderer! Your vitals are dropping. Get behind me, I\u2019ve got you.','kizna_4',4.52],
@@ -695,13 +728,15 @@ function makeBattle(U){
   ['mercuryC|You told them you crawled out of the rubble a hero, Thomas. I remember you crawling. I do not remember the hero.','traveller_mock_2',8.28],
   ['mercuryC|All those speeches about protecting your own. And here you are, hiding behind the last of them.','traveller_mock_3',7.24],
   ['mercuryC|Sol is yours, you said. Then come out of your bunker and hold it.','traveller_mock_4',5.15],
-  ['mercuryC|Run if you like, Imperarch. I crossed the dark to find you. A shuttle will not take you far enough.','traveller_mock_5',7.81]
+  ['mercuryC|Run if you like, Imperarch. I crossed the dark to find you. A shuttle will not take you far enough.','traveller_mock_5',7.81],
+  /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
+  ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
  /* a recording plays only for the one who owns it: by model, or by name for Pike and Silas, who wear the generic soldier model */
  const VOICE_NAME={pike:'Rowan Pike',silas:'Silas Brennan'},voiceOf=(a,txt)=>{const bv=B&&B.voice&&B.voice[txt],v=bv?{src:'assets/voice/'+bv[0]+'.mp3',d:bv[1],m:bv[2]}:VOICE[bkey+'|'+txt]||VOICE[txt];return v&&(v.m===a.model||String(v.m).split('|').includes(a.model)||VOICE_NAME[v.m]===a.name)?v:undefined};
  const dl=(k,arm)=>{const d=s&&DLG[s.p.model];if(!d||!d[k])return null;const v=d[k];return Array.isArray(v)?v[(Math.random()*v.length)|0]:typeof v==='object'?v[arm||s.p.army]||v.ti:v};
  const ARMY={ti:'Terra Imperia',fed:'Federation',pact:'Sino-Russian Pact',bc:'British Command'},FALL={pact:['Fall back! Regroup at the guns!','Impossible... the Pact does not retreat...','The Red Sun will avenge this...'],bc:['I can\u2019t hold here... sorry, Commander.','Pull back! Pull back to the beacon!'],mine:['I cannot hold here... forgive me.','I must fall back... I am sorry.'],fed:['Fall back! Fall back to the station!','I underestimated you...','I can’t... hold them...'],ti:['Pull back to the terminal!','Impossible... beaten here?','The General will not forgive this...']};Object.assign(FALL,typeof XFALL_ARMY!=='undefined'?XFALL_ARMY:{});
- const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'atk',Space:'atk',Enter:'atk',NumpadEnter:'atk',KeyZ:'atk',KeyK:'chg',KeyX:'chg',KeyL:'mus',KeyC:'mus',KeyQ:'cl',KeyE:'cr',Escape:'pause',KeyP:'pause'};
+ const KEY={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'atk',Space:'atk',Enter:'atk',NumpadEnter:'atk',KeyZ:'atk',KeyK:'chg',KeyX:'chg',KeyL:'mus',KeyC:'mus',KeyQ:'cl',KeyE:'cr',Escape:'pause',KeyP:'pause',Digit1:'o1',Digit2:'o2',Digit3:'o3',Digit4:'o4',Digit5:'o5',Numpad1:'o1',Numpad2:'o2',Numpad3:'o3',Numpad4:'o4',Numpad5:'o5'};
  let man=null,s=null,B=null,bkey='',keys={},hit={},padWas={},stick=null,tbt={},now=0;
  addEventListener('keydown',e=>{if(!s||e.ctrlKey||e.metaKey||e.altKey)return;const k=KEY[e.code];if(!k)return;if(!keys[k]&&!e.repeat)hit[k]=1;keys[k]=1});
  addEventListener('keyup',e=>{const k=KEY[e.code];if(k)keys[k]=0});addEventListener('blur',()=>{keys={}});
@@ -710,16 +745,21 @@ function makeBattle(U){
  const canFight=b=>!!(TERRAIN[b.set||'ross']||{}).props;
  function start(b,k){const F=makeField(b.set||'ross');if(!F)return null;B=b;bkey=k;const SC=F.SC,g=b.gear.stats.reduce((o,[n,v])=>(o[n]=v,o),{});
   s={view:'battle',F,t:0,actors:[],squads:[],bolts:[],fx:[],items:[],ports:[],cam:{e:[0,5,0],l:[0,0,0],f:46},camYaw:0,mb:.5,mr:.5,my:b.units.some(u=>u.side==='y')?.5:undefined,ko:0,lvl:1,kills:0,band:[],cur:null,msgT:0,big:null,met:new Set(),clash:new Set(),
-   clock:(m=>m?(+m[1])*60+(+m[2]):1800)(/(\d+)'(\d+)/.exec(b.clock)),said:{},paused:false,resumeT:-9,sel:0,end:null,intro:0,latent:0,pend:[],gauge:0,target:null,targetT:0,shake:0,slow:1,warn:{},hint:0};
+   clock:(m=>m?(+m[1])*60+(+m[2]):1800)(/(\d+)'(\d+)/.exec(b.clock)),diff:diffIndex(),said:{},paused:false,resumeT:-9,sel:0,end:null,intro:0,latent:0,pend:[],gauge:0,target:null,targetT:0,shake:0,slow:1,warn:{},hint:0};
+  s.stageK=stageK(b,k);s.D=stageScale(DIFFS[s.diff],s.stageK);
   man=o=>{const a={x:0,z:0,y:0,gy:0,yaw:0,ry:0,rp:0,vx:0,vz:0,vy:0,air:0,hp:70,max:70,cd:1+Math.random()*2,atk:0,hurt:0,down:0,dead:0,flash:0,walk:Math.random()*9,mv:0,spd:4.4,tgt:null,re:Math.random()*.6,kind:0,gun:false,model:'trooper',stun:0,...o};a.gy=s.F.ground(a.x,a.z);a.y=a.gy;s.actors.push(a);return a};
   const enemyLead=side=>b.units.find(u=>u.side!==side&&u.lead);
   /* one unit onto the field: its commander and men. A unit with `late` is not here at the start; it arrives later (see arrive) */
-  const spawnUnit=(u,i)=>{const[hx,hz]=F.free(u.pos[0]*SC,u.pos[1]*SC),foe=enemyLead(u.side),face=foe?Math.atan2(foe.pos[0]-u.pos[0],foe.pos[1]-u.pos[1]):0;
+  const spawnUnit=(u,i,at)=>{const[hx,hz]=at?F.free(at[0],at[1]):F.free(u.pos[0]*SC,u.pos[1]*SC),foe=enemyLead(u.side),face=foe?Math.atan2(foe.pos[0]-u.pos[0],foe.pos[1]-u.pos[1]):0;
    const k=b.units.filter((v,j)=>j<i&&v.side===u.side&&!v.lead&&!v.you&&v.model!=='wanderer').length,mine=u.side==='b',me=b.units.find(v=>v.you);
    /* in a three-way battle every army hunts whoever is nearest, and the third army's units split between the other two */
    const three=b.units.some(v=>v.side==='y'),tg=u.side==='y'?(L=>L[k%L.length])(b.units.filter(v=>v.side!==u.side&&v.lead)):null;
-   const q={u,side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:mine||three,
-    wait:u.charge?u.charge:u.lead||u.you||u.model==='wanderer'?1e9:mine?28+k*22+Math.random()*8:three?14+k*10+Math.random()*6:(k%2?16:32)+k*10+Math.random()*8,goal:tg?F.free(tg.pos[0]*SC,tg.pos[1]*SC):mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
+   /* commanders hold their post for the first minute or so, then advance with everyone else, as in Dynasty Warriors (cmdr).
+      Not the one making a run for the way out (the wanderer to the ferry at the Ross Sea, to the transport at New London; B.runner),
+      who keeps to that, nor a warlord the player must not fight (B.wrath), who stays where the battle put him */
+   const runs=!!(F.TR&&F.TR.goal)&&(b.runner?u.name===b.runner:u.model==='wanderer'),stays=runs||!!(b.wrath&&b.wrath.name===u.name),cmdr=!!(u.lead&&!u.you&&!u.charge&&!u.late&&!stays);
+   const q={u,side:u.side,home:[hx,hz],men:[],mode:'hold',path:[],think:Math.random()*.5,hunt:mine||three,cmdr,
+    wait:u.charge?u.charge:u.you||stays||(u.lead&&!cmdr)?1e9:cmdr?(mine?80:60)+Math.random()*30:mine?28+k*22+Math.random()*8:three?14+k*10+Math.random()*6:(k%2?16:32)+k*10+Math.random()*8,goal:tg?F.free(tg.pos[0]*SC,tg.pos[1]*SC):mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
    const hpO=(220+u.morale*110)*(u.lead?1.5:1);q.mo=clamp(u.morale|0,1,MOR);q.cmd=u.sub||u.name;/* a leader holds his post, but fights anyone who comes within his leash */q.leash=u.lead&&!u.you&&!u.late&&!u.charge?42:0;/* charge: a leader who does not hold his post, but marches on the player's start after that many seconds */
    q.o=u.you?man({kind:2,side:u.side,model:u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead,star:u.star});
    const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
@@ -742,10 +782,17 @@ function makeBattle(U){
   for(const q of s.squads){if(!q.u||!q.u.sub)continue;const t=s.squads.find(z=>z!==q&&z.u&&z.u.name===q.u.sub&&z.side===q.side);if(t){q.top=s.squads.indexOf(t);if(q.o)q.o.stars=t.mo}}
   for(const a of s.actors)a.style=styleOf(a.model);
   s.p=s.squads.find(q=>q.u.you).o;Object.assign(s.p,{trail:[],act:null,queue:0,atkK:g.Attack,R:1.6+2.2*g.Reach,dmg:12+48*g.Attack,run:5.6+3*g.Speed,dur:.46-.22*g.Speed,def:1.35-g.Defence});s.camYaw=s.p.yaw;
-  /* late units: each arrives once enough time has passed (late.t seconds) or the player has beaten enough officers (late.kills), and marches in */
+  /* late units: each arrives once enough time has passed (late.t seconds), the player has beaten enough officers (late.kills),
+     or the player is down to that share of their health (late.hp: .25 is a quarter), and marches in.
+     late.near:[back,aside] brings them in round the player instead of at their own post (that far behind, and that far to the side);
+     late.quiet: no news of their own (the rest of a force whose leader is announced) */
   s.late=b.units.filter(u=>u.late);s.arrived=[];
-  s.arrive=u=>{if(s.arrived.includes(u.name))return;s.arrived.push(u.name);s.late=s.late.filter(v=>v!==u);onField.add(u.name);const n0=s.actors.length,q=spawnUnit(u,b.units.indexOf(u));spawnOfficers(q);
+  s.arrive=u=>{if(s.arrived.includes(u.name))return;s.arrived.push(u.name);s.late=s.late.filter(v=>v!==u);onField.add(u.name);const n0=s.actors.length,p=s.p,nr=u.late.near,fy=[Math.sin(p.yaw),Math.cos(p.yaw)];
+   const q=spawnUnit(u,b.units.indexOf(u),nr?[p.x-fy[0]*nr[0]+fy[1]*nr[1],p.z-fy[1]*nr[0]-fy[0]*nr[1]]:null);spawnOfficers(q);
    for(const a of s.actors.slice(n0))a.style=styleOf(a.model);q.wait=2;for(const z of s.squads)if(z!==q&&z.u&&z.u.sub===u.name)z.top=s.squads.indexOf(q);
+   /* one who serves under someone already on the field shares their morale, as at the start */
+   if(u.sub){const t=s.squads.find(z=>z!==q&&z.u&&z.u.name===u.sub&&z.side===q.side);if(t){q.top=s.squads.indexOf(t);if(q.o)q.o.stars=t.mo}}
+   if(u.late.quiet)return;
    note({t:u.name,c:u.side},u.late.note||' has arrived on the field!');if(u.late.say)say(q.o,u.late.say);s.big={t:u.late.big||'REINFORCEMENTS',k:0,win:u.side===s.p.side};sfx('meet')};
   /* the reinforcement beacons, each with a small guard */
   /* B.raceBeacons: a beacon's guard are its owner's people, by the race of that army's commander */
@@ -798,9 +845,10 @@ function makeBattle(U){
  /* in every battle, a commander with a star on the other side (red or yellow) can be harmed only by the player: no officer or soldier can touch him.
     The star is an army's leader (lead), or a unit given one of its own (star: Archamus); every other commander, and every commander on the player's side,
     can be harmed by anyone */
+ const paceOf=a=>a.side!==s.p.side?s.D.pace:1;/* the wait between an enemy's attacks, by the difficulty */
  const playerOnly=v=>v.kind===1&&!!(v.lead||v.star)&&v.side!==s.p.side;
- function hurt(v,dmg,from,o={}){if(v.dead||(v.kind===2&&(s.latent>0||s.end)))return false;if(from!==s.p&&playerOnly(v))return false;if(from&&from.might)dmg*=from.might;if(v.kind===2)dmg*=s.p.def;else if(from!==s.p)dmg*=v.kind===1?(s.runner&&s.runner.a===v?.06:.16):.6;v.hp-=dmg;if(v.spare&&v.hp<1)v.hp=1;v.flash=1;if(v.kind===2){s.gauge=Math.min(100,s.gauge+dmg*.25);s.shake=.25}
-  if(from===s.p){s.target=v;s.targetT=4;s.gauge=Math.min(100,s.gauge+(s.latent>0?0:1.6))}
+ function hurt(v,dmg,from,o={}){if(v.dead||(v.kind===2&&(s.latent>0||s.end)))return false;if(from!==s.p&&playerOnly(v))return false;if(from&&from.might)dmg*=from.might;if(v.kind===2)dmg*=s.p.def*s.D.taken;else if(from!==s.p)dmg*=v.kind===1?(s.runner&&s.runner.a===v?.06:.16):.6;if(v.side!==s.p.side)dmg/=s.D.foe;v.hp-=dmg;if(v.spare&&v.hp<1)v.hp=1;if(v.kind===2&&s.D.noFall&&v.hp<1)v.hp=1;v.flash=1;if(v.kind===2){s.gauge=Math.min(100,s.gauge+dmg/s.D.taken*s.D.gauge*.25);s.shake=.25}
+  if(from===s.p){s.target=v;s.targetT=4;s.gauge=Math.min(100,s.gauge+(s.latent>0?0:1.6*s.D.gauge))}
   if(v.kind===2&&v.hp>0&&v.hp<v.max*.25&&!s.said.low){s.said.low=1;const l=dl('low');if(l)say(v,l)}
   /* the wanderer making a run for it shrugs off everyone's blows but the player's: no knockback, stagger or knockdown, or a crowd of troopers could pin them for good */
   const tough=from!==s.p&&running(v);
@@ -826,7 +874,7 @@ function makeBattle(U){
   h.acting=1;h.wait=0;h.leash=0;h.back=0;h.think=0;
   note(nm(h.o),' takes command of ',nm(v),'\u2019s force!');if(!generic(h.o.model))say(h.o,(B.rally&&B.rally[h.o.name])||'Rally to me! I lead now!')}
  /* the last boss's entrance: on the field, straight to his lines, his theme, and anyone's panic and his mockery */
- function lastArrives(u){s.arrive(u);const q=s.squads.find(z=>z.u===u);if(q&&q.o){s.forceMeet=q.o;q.o.aura=1}if(B.bossTheme){Sound.boss(B.bossTheme);s.bossOn=1}if(B.panic||B.mock){/* the mockery answers the panic: if the one who would panic is already down, there is nobody left to mock */const pv=!B.panic||s.actors.some(a=>a.kind&&a.name===B.panic.who&&!a.dead);s.panicQ=[...(B.panic?B.panic.lines.map(l=>({who:B.panic.who,l})):[]),...(B.mock&&pv?B.mock.lines.map(l=>({last:1,l})):[])];s.panicNext=0}}
+ function lastArrives(u){s.arrive(u);const q=s.squads.find(z=>z.u===u);if(q&&q.o){s.forceMeet=q.o;q.o.aura=1}if(B.bossTheme){Sound.boss(B.bossTheme);s.bossOn=1}if(B.panic||B.mock){/* the mockery answers the panic: if the one who would panic is already down, there is nobody left to mock */s.panicSet=null;s.said.archPanic=1;const pv=!B.panic||s.actors.some(a=>a.kind&&a.name===B.panic.who&&!a.dead);s.panicQ=[...(B.panic?B.panic.lines.map(l=>({who:B.panic.who,l})):[]),...(B.mock&&pv?B.mock.lines.map(l=>({last:1,l})):[])];s.panicNext=0}}
  /* each named character calls their own retreat when beaten; a battle's own line for them (B.fall) still comes first */
  const FALL_OF={
   wanderer:['Not here. I have somewhere to be.','I have outrun worse. I will outrun this.'],
@@ -864,19 +912,21 @@ function makeBattle(U){
    if(v.lead){const seen=new Set();for(const q of s.squads){const t=topQ(q);if(!t||t.mo==null||seen.has(t))continue;seen.add(t);if(t!==topQ(v.sq))lift(t,t.side===v.side?-1:1)}}
    const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
    /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=B.fall&&B.fall[v.name]?[].concat(B.fall[v.name]):FALL_OF[v.model]||FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
-   if(v.side!==s.p.side)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
+   if(v.side!==s.p.side&&Math.random()<s.D.drop)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    /* a fallen leader's force does not scatter: the next officer in charge takes it over. The men keep their old leader's name on top of their panel */
    {const h=heirOf(v.sq);if(h)takeOver(v.sq,h,v);else for(const m of v.sq.men)if(!m.dead)m.rout=1}
    if(v.side!==s.p.side){/* B.bossWith: commanders who must be down as well as the last boss, in either order */const withLeft=()=>(B.bossWith||[]).filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead}),lastDown=()=>!!B.bossLast&&(s.arrived||[]).includes(B.bossLast)&&!s.actors.some(a=>isLast(a)&&!a.dead);if(B.bossLast&&isLast(v)){const w=withLeft();if(w.length)note({t:w.join(' and '),c:'r'},' still stand'+(w.length>1?'':'s')+'!');else finish(true,B.bossWin||v.name+' has been defeated.')}else if(B.bossWith&&B.bossWith.includes(v.name)&&lastDown()&&!withLeft().length)finish(true,B.bossWin||v.name+' has been defeated.');else if(B.bosses&&B.bosses.includes(v.name)){const left=B.bosses.filter(n=>{const a=s.actors.find(q=>q.kind===1&&q.name===n);return a&&!a.dead});if(!left.length){/* B.bossLast: one more commander comes onto the field once every boss is down, speaks his B.meet lines at once, and is the one to beat */const u=B.bossLast&&B.units.find(z=>z.name===B.bossLast);if(u&&s.late.includes(u)){lastArrives(u);}else finish(true,B.bossWin||(B.bosses.join(' and ')+' have been defeated.'))}else note({t:left.join(' and '),c:'r'},' still stand'+(left.length>1?'':'s')+'!')}else if(v.lead&&!B.bosses&&B.win!=='goal')finish(true,B.leadWin||v.name+' has been defeated.')}}
-  if(v.kind===0&&from===s.p&&Math.random()<.025)s.items.push({x:v.x,z:v.z,y:v.gy});
+  if(v.kind===0&&from===s.p&&Math.random()<.025*s.D.drop)s.items.push({x:v.x,z:v.z,y:v.gy});
   if(v.kind===2)finish(false,v.name+' has fallen.')}
 
  /* ----- the player ----- */
- function input(){const p=Object.assign({mx:0,my:0},(()=>{const P=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!P)return{};const b=i=>!!P.buttons[i]?.pressed,ax=P.axes;let mx=ax[0]||0,my=-(ax[1]||0);if(Math.hypot(mx,my)<.25)mx=my=0;if(b(14))mx=-1;if(b(15))mx=1;if(b(12))my=1;if(b(13))my=-1;return{mx,my,atk:b(2)||b(0),chg:b(3),mus:b(1),cl:b(4)||b(6),cr:b(5)||b(7),pause:b(9)}})());
-  const now2={};for(const k of['atk','chg','mus','pause'])now2[k]=p[k]&&!padWas[k];for(const k of['atk','chg','mus','pause','cl','cr'])padWas[k]=p[k];
+ function input(){const p=Object.assign({mx:0,my:0},(()=>{const P=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!P)return{};const b=i=>!!P.buttons[i]?.pressed,ax=P.axes;let mx=ax[0]||0,my=-(ax[1]||0);if(Math.hypot(mx,my)<.25)mx=my=0;if(b(14))mx=-1;if(b(15))mx=1;if(b(12))my=1;if(b(13))my=-1;return{mx,my,atk:b(2)||b(0),chg:b(3),mus:b(1),cl:b(4)||b(6),cr:b(5)||b(7),pause:b(9),sel:b(8)}})());
+  const now2={};for(const k of['atk','chg','mus','pause','sel'])now2[k]=p[k]&&!padWas[k];for(const k of['atk','chg','mus','pause','cl','cr','sel'])padWas[k]=p[k];
   let mx=p.mx+(keys.r?1:0)-(keys.l?1:0),my=p.my+(keys.f?1:0)-(keys.b?1:0);if(stick){mx+=stick.dx;my+=stick.dy}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
-  const e={mx,my,atk:hit.atk||now2.atk||tbt.atk,chg:hit.chg||now2.chg||tbt.chg,mus:hit.mus||now2.mus||tbt.mus,pause:hit.pause||now2.pause||tbt.pause,cam:(keys.cr||p.cr?1:0)-(keys.cl||p.cl?1:0)};hit={};tbt={};return e}
+  const e={mx,my,atk:hit.atk||now2.atk||tbt.atk,chg:hit.chg||now2.chg||tbt.chg,mus:hit.mus||now2.mus||tbt.mus,pause:hit.pause||now2.pause||tbt.pause,cam:(keys.cr||p.cr?1:0)-(keys.cl||p.cl?1:0),
+   /* orders: 1 to 5 on the keyboard or the touch order buttons; the pad's Select gives the next order in turn */
+   ord:[1,2,3,4,5].find(i=>hit['o'+i]||tbt['o'+i])||(now2.sel?'next':0),ordMenu:!!tbt.ord};hit={};tbt={};return e}
  function player(dt,I){const p=s.p,a=p.act,st=p.style;if(p.dead)return;
   const cy=s.camYaw,f=[Math.sin(cy),Math.cos(cy)],r=[-Math.cos(cy),Math.sin(cy)],dx=f[0]*I.my+r[0]*I.mx,dz=f[1]*I.my+r[1]*I.mx,m=Math.hypot(dx,dz);
   if(I.mus&&s.gauge>=100&&s.latent<=0&&!p.down){s.latent=2.8;s.lpT=0;s.lpTick=0;s.lpN=0;p.act=null;p.hurt=0;p.trail.length=0;sfx('latent');note({t:p.name,c:p.side},' unleashes ',{t:st.lp,c:'g'},'!');{const l=dl('latent');if(l)say(p,l)}s.flashK=.5;s.big={t:st.lp.toUpperCase(),k:0}}
@@ -974,6 +1024,50 @@ function makeBattle(U){
  /* ----- everyone else ----- */
  /* battles are announced between leaders only: when a sub officer engages, it is their leader who has begun battle */
  const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||null};
+ /* ---------- orders: when you command the battle (your unit leads it), your whole force does as you say ----------
+    s.order: 0 until you give one (everyone fights as they would on their own), then 1 to 5 as ORDERS. Each officer keeps a
+    place of its own in the order (q.oj), so they spread out round you or the camp instead of piling onto one spot */
+ const ORDERS=[{n:'ADVANCE',say:'All forces, advance! Take the fight to them!'},{n:'FOLLOW ME',say:'Follow me! Stay with me!'},
+  {n:'FOLLOW BACK',say:'Fall in behind me, and keep back!'},{n:'CAPTURE BEACONS',say:'Take the beacons! Every one of them!'},
+  {n:'RETURN TO MAIN CAMP',say:'Back to the main camp! Hold it!'}];
+ const canOrder=()=>!!(s&&s.p&&s.p.sq&&s.p.sq.u&&s.p.sq.u.lead&&!s.end);
+ /* the officers who take your orders: every unit on your side but your own, the beacon guards and anyone making a run for the way out */
+ const ordered=q=>!!s.order&&q!==s.p.sq&&q.side===s.p.side&&!q.guard&&q.o&&q.o.kind===1&&!(s.runner&&s.runner.q===q);
+ function order(n){const p=s.p;if(!canOrder()){if(!s.said.noOrd){s.said.noOrd=1;note('Only the commander of this battle can give orders.')}return}
+  if(n==='next')n=(s.order||0)%ORDERS.length+1;
+  if(n===4){if(!s.beacons.length){note('There are no beacons on this field.');sfx('back');return}if(!s.beacons.some(b=>b.own!==p.side)){note('Every beacon is already ours.');sfx('back');return}}
+  const O=ORDERS[n-1];s.order=n;s.said.allB=0;
+  s.squads.filter(ordered).forEach((q,j)=>{q.oj=j;q.wait=0;q.leash=0;q.back=0;q.cmdr=false;q.rp=0;q.path=[];q.bcn=-1;q.fled=0;if(q.mode==='fall'||q.mode==='hold')q.mode='march';q.think=Math.random()*.4});
+  note({t:'ORDER: ',c:p.side},O.n);say(p,O.say);if(!(s.intro>0))s.big={t:O.n,k:0,win:true};/* not over the battle's opening title */sfx('ok');tell('Order: '+O.n.toLowerCase())}
+ /* carry out the standing order; false lets the officer fight on its own (ADVANCE) */
+ function obey(q,o,p,F){const n=s.order,j=q.oj|0;if(n===1)return false;
+  const fight=f=>{if(f&&!f.dead){q.foe=f;q.mode='fight';return true}q.foe=null;return false};
+  /* make for a spot: by the paths of the field while far, then straight to it and wait there */
+  /* an officer who gets no closer for three seconds (caught on something the quick route did not see) is given the careful route
+     the wanderer uses to escape, and keeps to it for a while */
+  const goTo=(x,z,close)=>{const[tx,tz]=F.free(x,z),d=Math.hypot(o.x-tx,o.z-tz);if(d>close){unstick(q,o);q.rp=(q.rp||0)-.5;const end=q.path[q.path.length-1];
+    if(!q.og||Math.hypot(q.og[0]-tx,q.og[1]-tz)>6){q.og=[tx,tz];q.gd=d;q.gt=0;q.esc=0}else if(d<q.gd-1){q.gd=d;q.gt=0}else q.gt+=.5;
+    if(q.gt>=3){q.gt=0;q.gd=d;q.esc=8;q.rp=4;q.mode='march';q.path=F.escape(o.x,o.z,tx,tz)||F.route(o.x,o.z,tx,tz)||[[tx,tz]];return}
+    if(q.mode!=='march'||!q.path.length||q.rp<=0||(end&&Math.hypot(end[0]-tx,end[1]-tz)>6)){q.mode='march';if(q.esc>0){q.esc--;q.rp=4;q.path=F.escape(o.x,o.z,tx,tz)||F.route(o.x,o.z,tx,tz)||[[tx,tz]]}else{q.rp=2;q.path=F.route(o.x,o.z,tx,tz)||[[tx,tz]]}}}
+   else{q.mode='hold';q.path=[];q.home=[tx,tz];q.gt=0}};
+  const dp=dist(o,p);
+  if(n===2){/* FOLLOW ME: a ring round you; they take on anyone near them, and anyone at your side */
+   if(fight(nearestFoe(o,14)||(dp<30?nearestFoe(p,16):null)))return true;const a=j*2.4+.6,r=6+(j%3)*3;goTo(p.x+Math.sin(a)*r,p.z+Math.cos(a)*r,9);return true}
+  if(n===3){/* FOLLOW BACK: a line behind you, holding back: they fight only what comes right up to them */
+   if(fight(nearestFoe(o,9)))return true;const fy=[Math.sin(p.yaw),Math.cos(p.yaw)],bk=12+(j%3)*3,sd=((j%5)-2)*4;
+   goTo(p.x-fy[0]*bk+fy[1]*sd,p.z-fy[1]*bk-fy[0]*sd,7);return true}
+  if(n===4){/* CAPTURE BEACONS: each officer to an enemy beacon, spread between them; once all are ours, each holds the one it took */
+   const open=s.beacons.map((b,i)=>i).filter(i=>s.beacons[i].own!==q.side);
+   if(!open.length&&!s.said.allB){s.said.allB=1;note({t:'Every beacon is ours!',c:p.side})}
+   if(q.bcn<0||!s.beacons[q.bcn]||(open.length&&s.beacons[q.bcn].own===q.side)){const L=open.length?open:s.beacons.map((b,i)=>i),load=i=>s.squads.filter(z=>z!==q&&ordered(z)&&z.bcn===i).length;
+    let best=-1,bd=1e9;for(const i of L){const b=s.beacons[i],d=Math.hypot(o.x-b.x,o.z-b.z)+load(i)*40;if(d<bd){bd=d;best=i}}q.bcn=best}
+   const b=s.beacons[q.bcn],dB=b?Math.hypot(o.x-b.x,o.z-b.z):0;
+   /* on the way they deal only with what is right in front of them; near the beacon they clear out its guard */
+   if(fight(nearestFoe(o,dB<28?18:7)))return true;if(b)goTo(b.x,b.z,3);return true}
+  if(n===5){/* RETURN TO MAIN CAMP: back to where you started; they slip past the enemy on the way, then hold the camp against anyone who comes */
+   const c=s.p.sq.home,a=j*2.4+.3,r=7+(j%3)*3,tx=c[0]+Math.sin(a)*r,tz=c[1]+Math.cos(a)*r,there=Math.hypot(o.x-tx,o.z-tz)<14;
+   if(fight(nearestFoe(o,there?24:6)))return true;goTo(tx,tz,4);return true}
+  return false}
  function think(q){const o=q.o,p=s.p,F=s.F;if(q.guard||!o||o.dead||o.kind===2)return;
   const run=s.runner&&s.runner.q===q;if(run&&s.t>=s.runner.go){unstick(q,o);
    /* the next point to make for: the next waypoint not yet reached, then the goal */
@@ -984,6 +1078,8 @@ function makeBattle(U){
    if(q.mode!=='run'){q.mode='run';q.rp=4;q.path=F.escape(o.x,o.z,...aim)||F.route(o.x,o.z,...aim);const gw=B.goalWord||'the ferry';if(!s.runner.lose)note(nm(o),' is making for '+gw+'. Clear the way!');if(s.runner.lose){note(nm(o),' is making for '+gw+'!');const L=s.squads.find(z=>z.side===q.side&&z.u.lead);if(L&&L.o&&!L.o.dead&&!B.goalWord)say(L.o,'Get the survivor to the ferry! We will hold them here.')}}return}
   /* pulling back to regroup: keep going until there */
   if(q.mode==='fall'&&q.path.length)return;
+  /* your standing order, if you command the battle and have given one */
+  if(ordered(q)&&obey(q,o,p,F))return;
   /* a commander whose men are all gone and who is badly hurt pulls back once to the nearest friend, then fights on beside them */
   if(!q.fled&&!q.leash&&!o.wrath&&!o.lead&&o.hp<o.max*.28&&!q.men.some(m=>!m.dead&&!m.rout)){const f=allyNear(q,o,80);if(f){q.fled=1;q.mode='fall';q.foe=null;o.tgt=null;q.path=F.route(o.x,o.z,f.x,f.z);if(!s.said['fall'+o.name]){s.said['fall'+o.name]=1;note(nm(o),' is falling back to regroup!')}return}}
   const foe=nearestFoe(o,q.leash?34:26),pd=p.side!==q.side&&!p.dead?dist(o,p):1e9;
@@ -991,8 +1087,10 @@ function makeBattle(U){
   if(q.foe){q.mode='fight';const e=q.foe;if(e.kind===1&&e.side!==o.side){const A=chiefOf(o),E=chiefOf(e);
     if(A&&E&&!A.dead&&!E.dead&&!s.clash.has(A.name+E.name)){s.clash.add(A.name+E.name);s.clash.add(E.name+A.name);const bb=A.side==='b'?A:E,rr=A.side==='b'?E:A;note(nm(bb),' has begun battle with ',nm(rr),'!!')}}return}
   /* a unit still waiting its turn moves at once when a friend nearby is fighting, or the enemy general comes close */
-  if(q.wait>0&&q.wait<1e8&&(pd<60||s.squads.some(z=>z!==q&&z.side===q.side&&z.mode==='fight'&&z.o&&!z.o.dead&&dist(o,z.o)<55)))q.wait=0;
+  if(q.wait>0&&q.wait<1e8&&!q.cmdr&&(pd<60||s.squads.some(z=>z!==q&&z.side===q.side&&z.mode==='fight'&&z.o&&!z.o.dead&&dist(o,z.o)<55)))q.wait=0;
   if(q.wait>0){q.mode='hold';return}
+  /* a commander's time has come: he leaves his post and comes on (an enemy one coming at you is announced on the march, below) */
+  if(q.cmdr&&q.leash){q.leash=0;q.back=0;if(q.hunt)note(nm(o),o.side===p.side?' is moving up to join the fight!':' is advancing!')}
   unstick(q,o);
   /* on the march, look again every few seconds: the target moves, and a better one may turn up */
   q.rp=(q.rp||0)-.5;
@@ -1022,9 +1120,9 @@ function makeBattle(U){
   if(a.atk>0){const k0=a.atk;a.atk-=dt;a.rp=0;if(k0>.25&&a.atk<=.25&&t&&dist(a,t)<(a.kind===1?2.6:2.2)&&!t.down){const m=.7+.6*mor(a.side),dmg=(a.kind===1?18+a.stars*4:9)*m;if(hurt(t,dmg,a,{kb:a.kind===1?4:1.4}))fx('spark',t.x,t.y+1.2,t.z,{s:.4,life:.15,col:[1,.8,.5]});if(t===s.p)sfx('hit')}return}
   if(t){const d=dist(a,t);
    if(a.gun&&a.kind===0&&d<4.2&&a.cd>.6){const fa=face(a,t);step(a,-Math.sin(fa)*a.spd*.8*dt,-Math.cos(fa)*a.spd*.8*dt);a.mv=a.spd*.8;turn(a,fa,dt*6);return}
-   if(a.gun&&d>5&&d<17){a.mv=0;turn(a,face(a,t),dt*6);if(a.cd<=0){a.cd=1.9+Math.random()*1.7;const sp=26,yy=a.gy+1.35,e=(Math.random()-.5)*.08,lt=d/sp*.85,ang=Math.atan2(t.x+(t.ux||0)*lt-a.x,t.z+(t.uz||0)*lt-a.z)+e;s.bolts.push({x:a.x+Math.sin(ang)*.6,y:yy,z:a.z+Math.cos(ang)*.6,vx:Math.sin(ang)*sp,vz:Math.cos(ang)*sp,side:a.side,life:.9,from:a});a.aim=.45;if(dist(a,s.p)<40)sfx('shot')}return}
+   if(a.gun&&d>5&&d<17){a.mv=0;turn(a,face(a,t),dt*6);if(a.cd<=0){a.cd=(1.9+Math.random()*1.7)*paceOf(a);const sp=26,yy=a.gy+1.35,e=(Math.random()-.5)*.08,lt=d/sp*.85,ang=Math.atan2(t.x+(t.ux||0)*lt-a.x,t.z+(t.uz||0)*lt-a.z)+e;s.bolts.push({x:a.x+Math.sin(ang)*.6,y:yy,z:a.z+Math.cos(ang)*.6,vx:Math.sin(ang)*sp,vz:Math.cos(ang)*sp,side:a.side,life:.9,from:a});a.aim=.45;if(dist(a,s.p)<40)sfx('shot')}return}
    if(d>(a.kind===1?1.9:1.6)){if(a.kind===0&&a.slot&&d<7){const an=Math.atan2(a.slot[0],a.slot[1]);toward(a,t.x+Math.sin(an)*1.25,t.z+Math.cos(an)*1.25,a.spd,dt,.25)}else toward(a,t.x,t.z,a.spd,dt,a.kind===1?1.7:1.4);return}
-   a.mv=0;if(a.kind===1&&a.cd>.35&&d<2.4){const fa=face(a,t),sd=a.sd||1;step(a,Math.cos(fa)*sd*a.spd*.35*dt,-Math.sin(fa)*sd*a.spd*.35*dt);a.mv=a.spd*.35}turn(a,face(a,t),dt*8);if(a.cd<=0&&Math.abs(Math.atan2(Math.sin(face(a,t)-a.yaw),Math.cos(face(a,t)-a.yaw)))<.6){a.atk=.5;a.n=(a.n|0)+1;a.cd=(a.kind===1?1.3:2.0)+Math.random()*(a.kind===1?.8:2.2)}return}
+   a.mv=0;if(a.kind===1&&a.cd>.35&&d<2.4){const fa=face(a,t),sd=a.sd||1;step(a,Math.cos(fa)*sd*a.spd*.35*dt,-Math.sin(fa)*sd*a.spd*.35*dt);a.mv=a.spd*.35}turn(a,face(a,t),dt*8);if(a.cd<=0&&Math.abs(Math.atan2(Math.sin(face(a,t)-a.yaw),Math.cos(face(a,t)-a.yaw)))<.6){a.atk=.5;a.n=(a.n|0)+1;a.cd=((a.kind===1?1.3:2.0)+Math.random()*(a.kind===1?.8:2.2))*paceOf(a)}return}
   /* no one to fight: officers march, troopers keep their places round them */
   if(a.kind===1){if(q.mode==='march'||q.mode==='run'||q.mode==='fall'){const w=q.path[0];if(w){const d=toward(a,w[0],w[1],q.mode==='run'?3.4:q.mode==='fall'?a.spd*1.1:a.spd,dt,.5);if(d<(q.mode==='run'?1.2:3))q.path.shift()}else{a.mv=0;if(q.mode==='march')q.path=[];else if(q.mode==='fall'){q.mode='hold';q.think=0}}}
    else{const d=Math.hypot(a.x-q.home[0],a.z-q.home[1]);if(d>4)toward(a,...q.home,a.spd,dt,1);else a.mv=0}return}
@@ -1063,7 +1161,7 @@ function makeBattle(U){
   /* morale news */
   const ours=mor(p.side),theirs=Math.max(...live().filter(z=>z!==p.side).map(mor)),k=ours/(ours+theirs);if(k>.62&&s.said.m!=='u'){s.said.m='u';note('Our forces have the upper hand!')}if(k<.38&&s.said.m!=='d'){s.said.m='d';note('The enemy has the upper hand!')}
   /* late units arrive when their time comes, or once the player has beaten enough officers */
-  if(s.late&&s.late.length)for(const u of s.late.slice())if(s.t>=(u.late.t||1e9)||s.kills>=(u.late.kills||1e9))s.arrive(u);
+  if(s.late&&s.late.length)for(const u of s.late.slice())if(s.t>=(u.late.t||1e9)||s.kills>=(u.late.kills||1e9)||(u.late.hp&&!p.dead&&p.hp<=p.max*u.late.hp))s.arrive(u);
    /* and the last boss, should every boss be gone without his cue (a save from before he was added, say) */
    if(B.bossLast&&B.bosses&&!s.end){const u=s.late.find(z=>z.name===B.bossLast);if(u&&!B.bosses.some(n=>s.actors.some(a=>a.kind===1&&a.name===n&&!a.dead)))lastArrives(u)}
   /* beacons: reinforcements, and capture by standing in the ring with no enemy near */
@@ -1073,7 +1171,7 @@ function makeBattle(U){
    if(who&&!mine){b.cap+=dt/(who.kind===2?2.5:4);if(b.cap>=1){b.cap=0;const was=b.own;b.own=who.side;b.q.side=b.q.u.side=who.side;b.q.u.army=who.army;for(const m of b.q.men)if(!m.dead)m.rout=1;b.q.men=[];b.spawn=6;const W1=mk(who.side),L1=mk(was);s[W1]=clamp(s[W1]+.05,.05,1);if(s[L1]!==undefined)s[L1]=clamp(s[L1]-.05,.05,1);
      note(nm(who),' has captured a beacon!');sfx('capture')}}else b.cap=Math.max(0,b.cap-dt*.5)}
   /* items */
-  for(const it of s.items)if(!it.got&&Math.hypot(it.x-p.x,it.z-p.z)<1.6){it.got=1;const h=it.big?.4:.15;p.hp=Math.min(p.max,p.hp+p.max*h);sfx('pick');note('Ration pack: health restored.')}s.items=s.items.filter(i=>!i.got);
+  for(const it of s.items)if(!it.got&&Math.hypot(it.x-p.x,it.z-p.z)<1.6){it.got=1;const h=(it.big?.4:.15)*s.D.heal;p.hp=Math.min(p.max,p.hp+p.max*h);sfx('pick');note('Ration pack: health restored.')}s.items=s.items.filter(i=>!i.got);
   /* B.event: a scripted death in the middle of the battle. The victim cannot fall before it; at B.event.at seconds the killer is set
      in front of him and the player, they say B.event.before (each line [speaker, text], 'you' is the player), the killer strikes and
      the victim falls in slow motion, they say B.event.after, and the killer pulls back to where he came from */
@@ -1090,11 +1188,20 @@ function makeBattle(U){
   if(!s.meet&&!p.act&&s.latent<=0&&s.forceMeet){const m=s.forceMeet;s.forceMeet=null;if(!m.dead){s.met.add(m.name);meet(m)}}
    /* B.panic: once the last boss has had his say, someone on your side loses their nerve, one line every few seconds */
    /* B.mock: then the last boss answers, one line at a time; a line nobody recorded stays up long enough to read */
-   if(s.panicQ&&s.panicQ.length&&!s.meet&&!s.forceMeet&&s.t>=s.panicNext){const n=(B.panic?B.panic.lines.length:0)+(B.mock?B.mock.lines.length:0)-s.panicQ.length,{who,last,l}=s.panicQ.shift(),
-     h=last?s.actors.find(a=>isLast(a)&&!a.dead):s.actors.find(a=>a.kind&&a.name===who&&!a.dead),vo=h&&voiceOf(h,l),rd=Math.max(3.6,l.split(' ').length*.33+1.2);
-    if(h)say(h,l,rd);s.panicNext=s.t+(vo?vo.d+.6:Math.max(B.panic&&B.panic.gap||4.5,rd+.4));
+   /* Free mode: Hawthorne sees Archamus across the field (ARCH_PANIC), unless the battle has its own panic on the way with its last boss */
+   if(B.free&&!s.panicSet&&!s.said.archPanic&&!(B.panic&&B.bossLast&&s.late.some(u=>u.name===B.bossLast))){
+    const th=s.actors.find(a=>a.kind&&a.model==='thomas'&&!a.dead),ar=th&&s.actors.find(a=>a.kind&&a.model==='traveller'&&!a.dead&&a.side!==th.side);
+    if(ar&&dist(th,ar)<ARCH_PANIC.sight){s.said.archPanic=1;const crox=s.actors.some(a=>a.kind&&a.model==='croxian'&&!a.dead&&a.side===th.side),P=ARCH_PANIC.panic;
+     s.panicSet={panic:{who:th.name,gap:4.5,reveal:ar.name==='Archamus'?null:{at:0,name:'Archamus'},lines:[...P.slice(0,4),P[crox?5:4]].map(x=>x[0])},mock:{lines:ARCH_PANIC.mock.map(x=>x[0])},th,ar};
+     s.panicQ=[...s.panicSet.panic.lines.map(l=>({who:th.name,l})),...s.panicSet.mock.lines.map(l=>({last:1,l}))];s.panicNext=s.t+1.5/* a meeting that opens now goes first */}}
+   if(s.panicQ&&s.panicQ.length&&!s.meet&&!s.forceMeet&&s.t>=s.panicNext){const PB=s.panicSet||B,n=(PB.panic?PB.panic.lines.length:0)+(PB.mock?PB.mock.lines.length:0)-s.panicQ.length,{who,last,l}=s.panicQ.shift(),
+     boss=()=>s.panicSet?(!s.panicSet.ar.dead&&s.panicSet.ar):s.actors.find(a=>isLast(a)&&!a.dead),
+     h=last?boss():s.panicSet?(!s.panicSet.th.dead&&s.panicSet.th):s.actors.find(a=>a.kind&&a.name===who&&!a.dead),vo=h&&voiceOf(h,l),rd=Math.max(3.6,l.split(' ').length*.33+1.2);
+    if(h)say(h,l,rd);s.panicNext=s.t+(vo?vo.d+.6:Math.max(PB.panic&&PB.panic.gap||4.5,rd+.4));
+    /* the mockery answers the panic: once Hawthorne is down there is nobody left to mock */
+    if(s.panicSet&&s.panicSet.th.dead)s.panicQ=s.panicQ.filter(q=>!q.last);
     /* B.panic.reveal: once that line is said, the last boss goes by his true name from then on */
-    const R=B.panic&&B.panic.reveal;if(R&&n===R.at){const w=s.actors.find(isLast);if(w&&!w.dead){const was=w.name;w.name=R.name;s.met.add(R.name);note({t:was,c:w.side},' is ',{t:R.name,c:w.side},'!')}}}
+    const R=PB.panic&&PB.panic.reveal;if(R&&n===R.at){const w=boss();if(w&&!w.dead){const was=w.name;w.name=R.name;s.met.add(R.name);note({t:was,c:w.side},' is ',{t:R.name,c:w.side},'!')}}}
    if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
  const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>(!generic(a.model)||SCENE_ALSO.has(a.name))&&!(B.noMeet&&B.noMeet.includes(a.name));
@@ -1138,6 +1245,7 @@ function makeBattle(U){
   else if(I.pause&&!s.end&&!s.meet&&!s.left&&n-s.resumeT>.3){s.paused=!s.paused;s.sel=0;s.pmsg=null;s.slotMode=null;sfx(s.paused?'ok':'back');if(!s.paused)s.resumeT=n;tell(s.paused?'Paused. '+B.name+'. Resume, Save, Load, Controls, or Retreat.':'Resume')}
   if(s.paused){keys.atk=0;return}
   if(s.meet){const m=s.meet;m.t+=dt;m.lt+=dt;if(((I.atk&&m.lt>.5)||m.lt>m.d)&&m.i<m.lines.length-1)meetLine(m.i+1);else if((I.atk&&m.lt>.5)||m.lt>m.d){s.meet=null;s.camInit=0;if(m.done)m.done();else{const l=dl('meet');if(l)say(s.p,l)}}camera(dt,I);return}
+  if(I.ordMenu)s.ordMenu=!s.ordMenu&&canOrder();if(I.ord&&!s.end){order(I.ord);s.ordMenu=0}
   if(s.hitStop>0){s.hitStop-=dt;dt*=.15}
   dt*=s.slow;s.t+=dt;if(s.intro>0)s.intro-=dt;if(s.hint>0)s.hint-=dt;if(s.shake>0)s.shake-=dt;if(s.targetT>0)s.targetT-=dt;if(s.flashK>0)s.flashK-=dt;
   rehash();if(!s.end||s.end.t<1.5)player(dt,s.end?{mx:0,my:0,cam:0}:I);
@@ -1186,7 +1294,9 @@ function makeBattle(U){
  const endT=()=>s&&s.end?Math.max(s.end.t,s.end.t2||0):0,endOpts=()=>{try{return endOpts1()}catch(e){if(!endOpts.said){endOpts.said=1;console.error('endOpts',e)}return s.end&&s.end.win?[['CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']]}},endOpts1=()=>U.free&&U.free()?(s.end.win?[['OFFICER SELECT','next'],['RETRY','retry']]:[['RETRY','retry'],['OFFICER SELECT','next']]):s.end.win?[[U.hasNext()?'NEXT MISSION':'CONTINUE','next'],['BRIEFING','brief']]:[['RETRY','retry'],['BRIEFING','brief']];
 
  /* ----- touch: a stick wherever the left thumb lands, three buttons for the right ----- */
- const tB=()=>{const w=W();return{atk:[w-80,370,44],chg:[w-170,400,32],mus:[w-100,292,32],pause:[w/2,26,22]}};
+ const tB=()=>{const w=W(),B0={atk:[w-80,370,44],chg:[w-170,400,32],mus:[w-100,292,32],pause:[w/2,26,22]};
+  /* the commander's ORDERS button, and while it is open the five orders in a row across the top */
+  if(s&&canOrder()){B0.ord=[w-196,250,24];if(s.ordMenu)for(let i=0;i<5;i++)B0['o'+(i+1)]=[w/2+(i-2)*70,132,30]}return B0};
  const pts=new Map();
  const tdown=e=>{if(!s||e.pointerType!=='touch')return;const[X,Y]=U.pos(e);if(s.paused||(s.end&&endT()>2.4)){menuTap(X,Y);return}if(s.meet){tbt.atk=1;return}
   for(const[k,[bx,by,r]]of Object.entries(tB()))if(Math.hypot(X-bx,Y-by)<r+10){tbt[k]=1;pts.set(e.pointerId,{btn:k});return}
@@ -1249,7 +1359,11 @@ function makeBattle(U){
    if(big&&(a.lead||run))text(a.name,ax,ay-7,{f:'HerosIt',size:12,al:'center',fill:sc(a.side,BLUE,RED,YEL),lw:3})}
   /* you: the green arrow */
   x.save();x.translate(px,py);x.rotate(Math.PI-p.yaw);if(big)x.scale(1.3,1.3);x.beginPath();x.moveTo(0,-7);x.lineTo(5,5);x.lineTo(0,2.5);x.lineTo(-5,5);x.closePath();x.fillStyle='#3cff7a';x.fill();x.lineWidth=1.2;x.strokeStyle='#033a14';x.stroke();x.restore()}
- function playerHud(){const p=s.p,Y=touch?10:358,X=14,sz=64;face2(X,Y,sz,p,RIM.me);
+ function playerHud(){const p=s.p,Y=touch?10:358,X=14,sz=64;
+  /* the commander's standing order, or how to give one */
+  if(canOrder()){const oy=touch?Y+sz+16:Y-8,O=ORDERS[(s.order||0)-1];text('ORDERS',X+2,oy,{f:'Nostra',size:11,fill:'#9fc6ea',lw:3,track:.6});
+   text(O?O.n:(touch?'tap ORDERS':'press 1 to 5'),X+64,oy,{f:O?'Nostra':'HerosIt',size:O?13:12,fill:O?'#ffd970':'#cfe0f0',lw:3,track:O?.4:0})}
+  face2(X,Y,sz,p,RIM.me);
   const nx=X+sz+4;const g=x.createLinearGradient(nx,0,nx+300,0);g.addColorStop(0,'rgba(220,232,246,.82)');g.addColorStop(.75,'rgba(220,232,246,.5)');g.addColorStop(1,'rgba(220,232,246,0)');x.fillStyle=g;x.fillRect(nx,Y+3,300,24);
   text(p.name,nx+14,Y+21,{f:'HerosIt',size:19,fill:'#2a1e5c',lw:0,sh:false});
   barH(nx+6,Y+32,240,10,p.hp/p.max,p.hp/p.max<.25?'#ff8a7a':'#7af0d8',p.hp/p.max<.25?'#c0302a':'#1a9a86');
@@ -1285,7 +1399,9 @@ function makeBattle(U){
   x.globalAlpha=Math.min(1,Math.max(0,(m.i?m.lt*4:(m.t-.3)*3)));L.slice(0,3).forEach((l,r)=>text(l,w/2,y0+r*lh,{size:sz,al:'center',fill:'#e8e8ec',lw:3}));x.globalAlpha=1;
   if(!touch)text(m.i<m.lines.length-1?'J: next':'J: skip',w-16,16,{size:12,al:'right',fill:'#9fb6cc',lw:3})}
  function touchHud(){const b=tB();x.globalAlpha=.55;for(const[k,[bx,by,r]]of Object.entries(b)){x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle=k==='mus'&&s.gauge>=100?'rgba(255,200,60,.7)':'rgba(20,40,80,.6)';x.fill();x.lineWidth=2;x.strokeStyle='#cfe6f8';x.stroke();
-   text({atk:'ATTACK',chg:'CHARGE',mus:'LATENT',pause:'II'}[k],bx,by+5,{f:'Nostra',size:k==='atk'?15:k==='pause'?15:12,al:'center',fill:'#fff',lw:3})}
+   const lb={atk:'ATTACK',chg:'CHARGE',mus:'LATENT',pause:'II',ord:'ORDERS',o1:'ADVANCE',o2:['FOLLOW','ME'],o3:['FOLLOW','BACK'],o4:['CAPTURE','BEACONS'],o5:['MAIN','CAMP']}[k];
+   if(Array.isArray(lb))lb.forEach((t,i)=>text(t,bx,by+i*11,{f:'Nostra',size:9,al:'center',fill:s.order===+k.slice(1)?'#ffd970':'#fff',lw:3}));
+   else text(lb,bx,by+5,{f:'Nostra',size:k==='atk'?15:k==='pause'?15:k==='ord'||k[0]==='o'?9:12,al:'center',fill:k==='o1'&&s.order===1?'#ffd970':'#fff',lw:3})}
   if(stick){x.beginPath();x.arc(stick.x,stick.y,46,0,7);x.strokeStyle='#cfe6f8';x.stroke();x.beginPath();x.arc(stick.x+stick.dx*46,stick.y-stick.dy*46,18,0,7);x.fillStyle='rgba(200,230,255,.5)';x.fill()}x.globalAlpha=1}
  /* the pause screen is the briefing again: the war table behind (the stage draws it, with every standard where it stands now),
     the battle's name top left, its clock top right, the menu down the left with RETREAT where START was, and the key to the map */
@@ -1321,7 +1437,7 @@ function makeBattle(U){
   {const me=B.units.find(u=>u.you);if(me&&me.sub&&!s.slotMode)text('Under '+me.sub,38,96,{f:'HerosIt',size:13,fill:'#ffd970',lw:3})}
   /* top right: paused, and the clock still standing where it stopped */
   const T=Math.max(0,s.clock),clk=`${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}"${String(Math.floor((T*100)%100)).padStart(2,'0')}`;
-  text('PAUSED',w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName||'Time left',w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(clk,w-22,79,{f:'Nostra',size:21,al:'right',fill:T<60?'#ff9a8c':chrome(79,15),lw:5});
+  text('PAUSED  \u00b7  '+s.D.n,w-22,34,{f:'Nostra',size:13,al:'right',fill:'#bfe6ff',lw:4,track:.8});text(B.clockName||'Time left',w-22,54,{size:14,al:'right',fill:'#9fb6cc',lw:3});text(clk,w-22,79,{f:'Nostra',size:21,al:'right',fill:T<60?'#ff9a8c':chrome(79,15),lw:5});
   {const own=s.beacons.filter(b=>b.own===s.p.side).length;text(`K.O. ${s.ko}   Officers ${s.kills}`+(s.beacons.length?`   Beacons ${own}/${s.beacons.length}`:''),w-22,100,{size:13,al:'right',fill:'#cfe0f0',lw:3})}
   /* left: the menu, or the save slots */
   if(s.slotMode){const slots=U.slots?U.slots():[];text(s.slotMode==='save'?'SAVE TO':'LOAD FROM',24,touch?84:96,{f:'Nostra',size:13,fill:chrome(touch?84:96,10),lw:4,track:1});
@@ -1339,7 +1455,7 @@ function makeBattle(U){
   /* a panel over the map, as on the briefing: the controls, or the conditions */
   if(s.showKeys||s.showCond){const[X,Y,bw,bh]=touch?[246,92,w-268,290]:[232,110,w-254,286];plate(X,Y,bw,bh,{top:'rgba(14,26,48,.95)',bot:'rgba(5,9,20,.95)'});
    text(s.showKeys?'CONTROLS':'CONDITIONS',X+18,Y+34,{f:'Nostra',size:19,fill:chrome(Y+34,14),lw:5,track:.8});x.fillStyle='rgba(140,190,240,.5)';x.fillRect(X+18,Y+44,bw-60,1);let y=Y+72;const z=touch?15:14;
-   if(s.showKeys){const L=touch?[['Move','Left thumb, anywhere'],['Attack','ATTACK: press again to keep the combo going'],['Charge','CHARGE: each officer’s own heavy blow'],['Latent','LATENT, when the gauge under your health is full']]:[['Move','W A S D or arrows, left stick'],['Attack','J, Space or Enter; pad Square. Press again to combo'],['Charge','K or X; pad Triangle. Each officer’s own heavy blow'],['Latent Power','L or C; pad Circle, when the yellow gauge is full'],['Camera','Q and E; shoulder buttons'],['Pause','Esc or P; pad Start']];
+   if(s.showKeys){const L=touch?[['Move','Left thumb, anywhere'],['Attack','ATTACK: press again to keep the combo going'],['Charge','CHARGE: each officer’s own heavy blow'],['Latent','LATENT, when the gauge under your health is full'],['Orders','ORDERS, when you command the battle: pick one of the five']]:[['Move','W A S D or arrows, left stick'],['Attack','J, Space or Enter; pad Square. Again to combo'],['Charge','K or X; pad Triangle. Each officer’s own heavy blow'],['Latent Power','L or C; pad Circle, when the yellow gauge is full'],['Camera','Q and E; shoulder buttons'],['Orders','As commander: 1 Advance, 2 Follow me, 3 Follow back, 4 Beacons, 5 Main camp; pad Select'],['Pause','Esc or P; pad Start']];
     y-=6;for(const[a,b]of L){text(a,X+18,y,{size:z-1,fill:'#8fb2d0',lw:3});y=U.para(b,X+120,y,bw-140,z+2,{size:z-1,fill:'#eef5fb',lw:3})+3}
     if(y<Y+bh-44)U.para('Beacons send reinforcements. Stand in an enemy beacon’s ring with no enemy near to capture it.',X+18,y+4,bw-36,z+2,{size:z-2,fill:'#cfe6f8',lw:3})}
    else{text('VICTORY',X+18,y,{f:'Nostra',size:14,fill:BLUE,lw:4,track:.6});y+=24;for(const q of B.victory||[]){tee(X+26,y-5,.8,'#3f86ff');y=U.para(q,X+42,y,bw-60,20,{size:z+2,fill:'#fff',lw:3})+6}
@@ -1394,7 +1510,7 @@ function makeBattle(U){
  function snapshot(){const A=s.actors,ai=a=>a?A.indexOf(a):-1,Q=s.squads,qi=q=>Q.indexOf(q);
   const actors=A.map(a=>{const o=plain(a);delete o.bm;o.sqI=qi(a.sq);return o});
   const squads=Q.map(q=>{const o=plain(q);o.uI=B.units.indexOf(q.u);o.uN=q.u&&q.u.name;if(o.uI<0)o.u={name:q.u.name,side:q.u.side,army:q.u.army};o.o=ai(q.o);o.men=q.men.map(ai).filter(i=>i>=0);o.foe=ai(q.foe);return o});
-  const keep=['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived'];
+  const keep=['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived','diff','order'];
   return{roster:B.units.map(u=>u.name),actors,squads,p:ai(s.p),beacons:s.beacons.map(b=>({...plain(b),q:qi(b.q)})),runner:s.runner&&{q:qi(s.runner.q),a:ai(s.runner.a),lose:s.runner.lose,you:s.runner.you,go:s.runner.go,vi:s.runner.vi||0},
    met:[...s.met],clash:[...s.clash],...Object.fromEntries(keep.filter(k=>s[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(s[k]))]))}}
  /* a save only fits the battle it was made in: one made before its line-up changed (units added, removed or reordered) cannot be put back, so the battle starts fresh instead of breaking */
@@ -1406,7 +1522,7 @@ function makeBattle(U){
   Q.forEach(q=>{q.u=q.uI>=0?B.units[q.uI]:q.u;delete q.uN;q.o=q.o>=0?A[q.o]:null;q.men=q.men.map(i=>A[i]);q.foe=q.foe>=0?A[q.foe]:null;delete q.uI});
   A.forEach(a=>{a.sq=Q[a.sqI]||null;delete a.sqI;a.style=styleOf(a.model);a.tgt=null;a.re=0});
   Object.assign(s,{actors:A,squads:Q,p:A[d.p],met:new Set(d.met),clash:new Set(d.clash),bolts:[],fx:[],pend:[],band:[],cur:null,big:null,target:null,targetT:0,intro:0,shake:0,slow:1,hitStop:0,flashK:0,camInit:0,meet:null,end:null,left:0,showKeys:0,paused:true,sel:0});
-  for(const k of['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived'])if(d[k]!==undefined)s[k]=d[k];
+  for(const k of['t','mb','mr','my','ko','lvl','kills','clock','gauge','latent','lpT','lpTick','lpN','camYaw','said','warn','items','arrived','diff','order'])if(d[k]!==undefined)s[k]=d[k];if(!DIFFS[s.diff])s.diff=DIFF_DEFAULT;s.D=stageScale(DIFFS[s.diff],s.stageK);
   s.arrived=s.arrived||[];if(B.bossLast&&s.arrived.includes(B.bossLast)){const w=s.actors.find(isLast);if(w)w.aura=1;if(B.bossTheme)Sound.boss(B.bossTheme)}s.late=B.units.filter(u=>u.late&&!s.arrived.includes(u.name));
   s.beacons=d.beacons.map(b=>({...b,q:Q[b.q]}));s.runner=d.runner&&{...d.runner,q:Q[d.runner.q],a:A[d.runner.a]};
   Object.assign(s.p,{trail:[],act:null,queue:0,hurt:0});rehash();camera(1,{cam:0});pmsg('Saved game loaded. Choose RESUME to carry on.',1);return true}
