@@ -696,6 +696,7 @@ function makeBattle(U){
   ['No, Josiah. Beside you. Go.','darius_exile_4',3.87],
   ['Mr President. The Grand Imperarch wants you alive. He did not say how much of you.','croxian_exile_2',6.56],
   ['There is nowhere left on Earth for you, Darius. I made sure of it.','thomas_exile_4',5.33],
+  ['The Federation keeps its friends, Emperor. Marines, over the bridges!','darius_janira_2',4.52],   /* Darius Ancin's Chapter 5 */
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],

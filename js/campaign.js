@@ -1041,7 +1041,7 @@ BATTLES.janiraD=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of 
  open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['Croxian Mascar','Hold the forecourt. Nobody crosses the canal.'],['you','The Federation keeps its friends, Emperor. Marines, over the bridges!']],
  epitaph:{darius:['Darius Ancin falls in the forecourt of Karribassa, a long way from any Federation world.','The blockade closes. Hak’s guard falls back to the refuge, and the Federation’s last ally goes dark.']},
  scene:[...R.scene,['darius',-3.8,5.2,Math.PI-.3],['josiah2',-5.4,5.9,Math.PI-.4]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'The Federation has not forgotten its friends, Emperor. Not one of them.',CU(-3.8,5.2,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.janira);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'The Federation has not forgotten its friends, Emperor. Not one of them.',CU(-3.8,5.2,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_janira_1',d:4.9}))}))(BATTLES.janira);
 
 /* Chapter 6: The Erisian Restoration. The wanderer spared Croxian in Karribassa; now Darius helps Vishara take Eris back */
 BATTLES.erisD=(R=>({...R,cast:[...R.cast,'darius','josiah2'],
