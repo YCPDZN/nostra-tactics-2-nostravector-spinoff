@@ -698,6 +698,13 @@ function makeBattle(U){
   ['There is nowhere left on Earth for you, Darius. I made sure of it.','thomas_exile_4',5.33],
   ['The Federation keeps its friends, Emperor. Marines, over the bridges!','darius_janira_2',4.52],   /* Darius Ancin's Chapter 5 */
   ['The Federation recognises one Matriarch of Eris. Forward!','darius_eris_2',4.13],   /* Darius Ancin's Chapter 6 */
+  /* Darius Ancin's Chapter 7, The Recapture of Earth: the orders at the start, Hawthorne when Darius meets him, and his line when he is beaten */
+  ['Hold the square. The President does not set foot in my Parliament.','thomas_earth_3',4.91],
+  ['Your Parliament? I had the floor last time, sweetheart.','nico_earth_2',4.68],
+  ['For the Federation. For Josiah. Take the square!','darius_earth_3',4.21],
+  ['Darius. You always did let other people bleed for your speeches.','thomas_earth_4',4.52],
+  ['Josiah died in this square for you. How many more will it take?','thomas_earth_5',4.68],
+  ['Not here... Get me to Mercury!','thomas_earth_6',4.91],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],

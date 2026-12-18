@@ -1089,18 +1089,18 @@ BATTLES.earthD={name:'THE RECAPTURE OF EARTH',title:'The Recapture of Earth',whe
  scene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25],['thomas',0,-8,0],...RANKS(-13)],
  cut:[
   {d:4.2,cam:WIDE(18,6,46),wind:.8},
-  LINE('darius',0,'New London. Six months ago I ran out of this square with Josiah Williams dying behind me.',CU(0,4,0,-8,{h:1.74}),{card:DARIUS_CARD}),
-  LINE('josiah2',0,'My father fell here, Mr President. I would like to be the one who takes it back.',CU(1.7,4.8,0,-8,{h:1.7})),
-  LINE('nico',0,'The House of Commons is still standing. Shall we go in and finish my speech?',CU(-1.7,4.8,0,-8,{h:1.66})),
+  LINE('darius',0,'New London. Six months ago I ran out of this square with Josiah Williams dying behind me.',CU(0,4,0,-8,{h:1.74}),{card:DARIUS_CARD,v:'darius_earth_1',d:6.9}),
+  LINE('josiah2',0,'My father fell here, Mr President. I would like to be the one who takes it back.',CU(1.7,4.8,0,-8,{h:1.7}),{v:'josiah2_earth_1',d:5.9}),
+  LINE('nico',0,'The House of Commons is still standing. Shall we go in and finish my speech?',CU(-1.7,4.8,0,-8,{h:1.66}),{v:'nico_earth_1',d:6.0}),
   {d:1.4,cam:[[0,1.2,-1],[0,1.6,-2.4],[0,3.2,-8],[0,3.3,-8],38],snap:.5,shake:.06,flash:'#ff4030',flashA:.35},
-  LINE('thomas',1,'Darius. Of course it is you. Twenty years beside you, and I know exactly what you are.',CU(0,-8,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}}),
-  LINE('darius',0,'It is over, Thomas. The Earth is coming home.',CU(0,4,0,-8,{h:1.74,fov:24}),{zoom:[26,22]}),
-  LINE('thomas',1,'Nothing is over. Terra Imperia never needed the Earth. It needs me. Praetorians!',CU(0,-8,0,4,{h:1.68,fov:30}),{men:1,hold:1.3})],
+  LINE('thomas',1,'Darius. Of course it is you. Twenty years beside you, and I know exactly what you are.',CU(0,-8,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'},v:'thomas_earth_1',d:6.5}),
+  LINE('darius',0,'It is over, Thomas. The Earth is coming home.',CU(0,4,0,-8,{h:1.74,fov:24}),{zoom:[26,22],v:'darius_earth_2',d:4.7}),
+  LINE('thomas',1,'Nothing is over. Terra Imperia never needed the Earth. It needs me. Praetorians!',CU(0,-8,0,4,{h:1.68,fov:30}),{men:1,hold:1.3,v:'thomas_earth_2',d:8.6})],
  /* after the battle: the square is theirs, and Hawthorne is gone */
  after:[
-  LINE('josiah2',0,'He reached his shuttle, sir. The pilots say it was bound for Mercury.',CU(1.7,4.8,0,4,{h:1.7})),
-  LINE('nico',0,'Mercury? Nothing lives on Mercury.',CU(-1.7,4.8,0,4,{h:1.66})),
-  LINE('darius',0,'Then let him run there. Mercury is a very small place to hide.',CU(0,4,0,-8,{h:1.74,fov:28}),{hold:1.4})],
+  LINE('josiah2',0,'He reached his shuttle, sir. The pilots say it was bound for Mercury.',CU(1.7,4.8,0,4,{h:1.7}),{v:'josiah2_earth_2',d:4.5}),
+  LINE('nico',0,'Mercury? Nothing lives on Mercury.',CU(-1.7,4.8,0,4,{h:1.66}),{v:'nico_earth_3',d:4.1}),
+  LINE('darius',0,'Then let him run there. Mercury is a very small place to hide.',CU(0,4,0,-8,{h:1.74,fov:28}),{hold:1.4,v:'darius_earth_4',d:5.2})],
  afterScene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25]]};
 
 /* Chapter 8: The Imperarch is Dead. The Wanderer's own Chapter 7A, from where Darius stood. Hawthorne dies on the basalt;
