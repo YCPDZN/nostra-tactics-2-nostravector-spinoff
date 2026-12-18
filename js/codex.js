@@ -33,7 +33,7 @@ const CODEX=[
   'He had bled for British Command to win this peace. When London burned, no alien came. Now they walked the streets his dead had paid for, and enjoyed the life he had suffered to earn.',
   'Discomfort became resentment. In time he despised them.']},
  {h:'GRAND IMPERARCH',p:['In 2123 a new president, Darius Ancin, made him Head of Government of the Human Federation of Sol: its Prime Minister, an independent in no party. Darius made friends of every xeno he met. Thomas thought him weak.',
-  'His answer was Terra Imperia: an army sworn to him and not to any vote.',
+  'His answer was Terra Imperia: an army sworn to him and not to any vote. Nobody asked where its first soldiers came from.',
   'Orion came home and learned to take strangers in. Thomas came home and learned to lock the door. He still believes in rules. He has changed his mind about who they protect.']}]},
 {who:'malia',name:'MALIA DE TORO',rank:'General of Terra Imperia',
  brief:'Her campaigns run on time, and her soldiers come home.',
