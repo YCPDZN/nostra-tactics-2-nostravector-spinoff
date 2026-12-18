@@ -4,7 +4,7 @@
    and the Grek see his lights moving through the canopy at night).
    His body is the remastered game's assets/models/vectors/apolinothanatus.glb (assets/apolinothanatus.js, made with tools/characters/conv.py).
    Here: who he is in battle and what he says. He stands with the Grek at the Siege of Archiostal, Croxian's (BATTLES.archiostal) and
-   Darius Ancin's (BATTLES.archiostalD), as an officer of Am-Grek's (campaign.js); neither battle gives him lines of its own ---------- */
+   Darius Ancin's (BATTLES.archiostalD), as one of Archamus's command (campaign.js); neither battle gives him lines of its own ---------- */
 
 /* ---- in battle: his body, how he fights, how he stands ---- */
 Object.assign(OFFICER_MODEL,{'Apolinothanatus':['apolinothanatus','Vector of Light']});

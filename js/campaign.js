@@ -403,16 +403,17 @@ BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiosta
   {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.14,.78],model:'trooper',morale:4,troops:.85,officers:[]},
   {side:'b',army:'ti',name:'Lucan Ashby',rank:'Optio',pos:[.18,.80],model:'trooper',morale:4,troops:.8,officers:[]},
   /* the Grek: Am-Grek and the wardens of Archiostal. Am-Grek has no body of his own in this game yet, so he wears a warden's */
-  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.55],lead:1,morale:8,troops:1.6,officers:['Apolinothanatus']}),
-  /* Apolinothanatus, the Vector of Light (js/apolinothanatus.js): Archamus's nephew, who keeps the station in his care, stands with Am-Grek */
-  GREK({name:'Apolinothanatus',sub:'Am-Grek',rank:'Vector of Light',pos:[-.16,-.62],model:'apolinothanatus',morale:8,troops:.35}),
+  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.55],lead:1,morale:8,troops:1.6}),
+  /* Apolinothanatus, the Vector of Light (js/apolinothanatus.js): Archamus's nephew, who keeps the station in his care, and one of
+     Archamus's command. Until Archamus comes down, he holds his uncle's place: unit info heads his row 'Archamus', with his name below */
+  GREK({name:'Apolinothanatus',sub:'Archamus',rank:'Vector of Light',pos:[-.16,-.62],model:'apolinothanatus',morale:8,troops:.35}),
   GREK({name:'Ulmavek',rank:'Warden of Archiostal',pos:[-.30,-.40],morale:5,troops:1}),
   GREK({name:'Ossithar',rank:'Warden of Archiostal',pos:[.30,-.40],morale:5,troops:1}),
   GREK({name:'Kethrin',rank:'Warden of the Groves',pos:[-.58,-.16],model:'grekf',morale:4,troops:.9}),
   GREK({name:'Vorgaal',rank:'Warden of the Groves',pos:[.58,-.12],morale:4,troops:.9}),
   GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[0,-.66],model:'grekf',morale:5,troops:.9}),
   /* Archamus: he comes down from his light when Am-Grek falls */
-  GREK({name:'Archamus',rank:'The Prime Good',pos:[0,-.72],model:'traveller',star:1,morale:9,troops:1.2,late:{note:' has come down from his light!',big:'ARCHAMUS'}})],
+  GREK({name:'Archamus',rank:'The Prime Good',pos:[0,-.72],model:'traveller',star:1,morale:9,troops:1.2,officers:['Apolinothanatus'],late:{note:' has come down from his light!',big:'ARCHAMUS'}})],
  beacons:[[-.40,-.48,0],[.40,-.48,0],[0,-.62,0],[-.72,.02,0],[.72,.10,0],[-.30,.82,1],[.30,.82,1]],
  bosses:['Am-Grek'],bossLast:'Archamus',bossTheme:'assets/the_light_egg.mp3',
  bossWin:'Archamus falls beneath his own Spire, and the gardens of Archiostal go quiet. The siege is over.',
@@ -1848,7 +1849,10 @@ function makeCampaign(U){ // U: what the menu lends us
   {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of[...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;if(B.prelude&&ENDS[B.prelude]){pre=1;endKey=B.prelude;goto('end',.6);return}pre=0;goto('card',.6)}
  /* the units listed in the briefing: someone serving under another unit is one of its officers, not a unit of their own */
  const isSub=u=>!!u.sub&&B.units.some(v=>v.name===u.sub&&v.side===u.side);
- const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side&&!isSub(B.units[i])&&!B.units[i].late);
+ /* the late commander of one who serves under him: until he comes, the officer's row is headed with his name (Apolinothanatus under Archamus) */
+ const proxyOf=u=>u&&u.sub?B.units.find(v=>v.name===u.sub&&v.side===u.side&&v.late)||null:null;
+ const mates=side=>B.units.map((u,i)=>i).filter(i=>B.units[i].side===side&&(!isSub(B.units[i])||proxyOf(B.units[i]))&&!B.units[i].late);
+ const rowH=i=>proxyOf(B.units[i])?2*uH():uH(),listH=side=>mates(side).reduce((t,i)=>t+rowH(i),0);
  function pick(i){if(i===unit)return;unit=i;s.focus=i;fx('move');const u=B.units[i];tell(u.name+', '+u.rank+'. Morale '+u.morale+' of '+MORALE+'.')}
  function press(){const b=BTN[item];fx('ok');
   if(b==='UNIT INFO'){{const me=B.units.find(u=>u.you);unit=Math.max(0,B.units.findIndex(u=>me&&isSub(me)?u.name===me.sub&&u.side===me.side:u.you))}panel='units';s.focus=unit;tell('Unit info. '+B.units[unit].name)}
@@ -2118,9 +2122,11 @@ function makeCampaign(U){ // U: what the menu lends us
  const servesUnder=u=>!!u.sub&&B.units.some(v=>v.name===u.sub);
  const cardPad=u=>{const n=offsOf(u).length;return n<3?0:n>4?28:16};  /* officers in two columns need a wider unit card, three rows wider still */
  /* a third army's list goes under the enemy's, on the right */
- const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:side==='y'?[W()-22-w,y+40+mates('r').length*uH(),w]:[W()-22-w,y,w]},sidesIn=()=>SIDES.filter(z=>B.units.some(u=>u.side===z));
+ const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:side==='y'?[W()-22-w,y+40+listH('r'),w]:[W()-22-w,y,w]},sidesIn=()=>SIDES.filter(z=>B.units.some(u=>u.side===z));
  function unitsHud(){const w=W(),u=B.units[unit];plate(22,touch?12:18,158,40);text('UNIT INFO',38,touch?38:44,{f:'Nostra',size:17,fill:chrome(touch?38:44,12),lw:5,track:.8});
-  for(const side of sidesIn()){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+m.length*H,{edge:sc(side,'#4f8fd8','#c05048','#c0a040')});text(B.lists[side==='b'?0:side==='y'?2:1],X+14,Y+21,{f:'HerosIt',size:15,fill:sc(side,BLUE,RED,YEL),lw:3});m.forEach((i,k)=>{const y=Y+30+k*H,on=i===unit;if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=sc(side,'44,120,236','214,44,50','214,170,40');g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}if(B.units[i].lead||B.units[i].star){star(X+14,y+H/2,5,'#ffd970')}text(B.units[i].name,X+(B.units[i].lead||B.units[i].star?24:14),y+H/2+5,{size:touch?18:16,fill:on?'#fff':sc(side,'#a9cdf6','#f6b4aa','#f6e2a0'),lw:3})})}
+  for(const side of sidesIn()){const[X,Y,bw]=listBox(side),m=mates(side);const H=uH();plate(X,Y,bw,30+listH(side),{edge:sc(side,'#4f8fd8','#c05048','#c0a040')});text(B.lists[side==='b'?0:side==='y'?2:1],X+14,Y+21,{f:'HerosIt',size:15,fill:sc(side,BLUE,RED,YEL),lw:3});let y=Y+30;m.forEach(i=>{const on=i===unit,hh=rowH(i),fill=on?'#fff':sc(side,'#a9cdf6','#f6b4aa','#f6e2a0');if(on){const g=x.createLinearGradient(X,0,X+bw,0);const c=sc(side,'44,120,236','214,44,50','214,170,40');g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,hh-2)}
+   /* a row stood in by an officer for his late commander: the commander's name, and the officer's below it */
+   const L0=proxyOf(B.units[i]),hd=L0||B.units[i];if(hd.lead||hd.star){star(X+14,y+H/2,5,'#ffd970')}text(hd.name,X+(hd.lead||hd.star?24:14),y+H/2+5,{size:touch?18:16,fill,lw:3});if(L0)text(B.units[i].name,X+34,y+H+H/2+4,{size:touch?17:15,fill,lw:3});y+=hh})}
   if(s.pin){const p=s.pin(unit);if(p[1]>70&&p[1]<300)text(u.name,p[0],p[1]-8,{f:'HerosIt',size:15,al:'center',fill:'#fff',lw:4})}
   const cx=Math.round(w/2),d=cardPad(u),X=cx-192-d,Y=322,bw=384+2*d,bh=96;x.save();x.beginPath();x.rect(0,0,w,448);const[rx,ry,rw,rh]=s.portrait.rect;x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');const zm=()=>{x.translate(cx,418);x.scale(uK(),uK());x.translate(-cx,-418)};zm();plate(X,Y,bw,bh,{edge:sc(u.side,'#4f8fd8','#c05048','#c0a040')});x.restore();x.lineWidth=2;x.strokeStyle=sc(u.side,'#8fc6ff','#ff9a8c','#ffe08c');x.strokeRect(rx,ry,rw,rh);x.save();zm();
   text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(offsOf(u).length>2||servesUnder(u)?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:sc(u.side,BLUE,RED,YEL),lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
@@ -2134,7 +2140,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){const n=cItems().length+!touch;if(X<24||X>400)return null;for(let i=0;i<n;i++)if(Math.abs(Y-cRY(i)+5)<cSp()/2)return['crow',i];return null}
   if(scr==='fate'){for(let i=0;i<2;i++)if(inR(X,Y,fOptR(i)))return['fopt',i];return null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
-  if(panel==='units'){for(const side of sidesIn()){const[A,T0,bw]=listBox(side),m=mates(side),k=Math.floor((Y-T0-30)/uH());if(X>A&&X<A+bw&&k>=0&&k<m.length)return['unit',m[k]]}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if(isSub(B.units[i])||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
+  if(panel==='units'){for(const side of sidesIn()){const[A,T0,bw]=listBox(side),m=mates(side);if(X>A&&X<A+bw){let y=T0+30;for(const i of m){const hh=rowH(i);if(Y>=y&&Y<y+hh)return['unit',i];y+=hh}}}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if((isSub(B.units[i])&&!proxyOf(B.units[i]))||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
  function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(fdrag){const d=Y-fdrag.y;if(Math.abs(d)>12)fdrag.moved=1;if(fdrag.moved){const t=clamp(fdrag.top-Math.round(d/31),0,Math.max(0,fN()-2-FV()));if(t!==ftop){ftop=t;fx('move')}}return''}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
  function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(tap&&h[1]>=2){fdrag={y:Y,top:ftop,X,h,moved:0};return}freeTap(X,h);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
