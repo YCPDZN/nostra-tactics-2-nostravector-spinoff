@@ -1287,7 +1287,16 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
   LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26})),
   LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
   LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
+  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22})),
+  /* and the second: Sagittarius A*, rising behind the Bastion (seen from down the avenue), is the way to Andromeda, and Alt-Zerry, the frozen world nobody has claimed at the heart of it
+     (as in Nostravector Remastered: fly through the event horizon and you come out at M31*) */
+  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
+  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4}),
+  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
+  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22})),
+  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
+  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
+  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
  afterScene:Object.assign([['darius',0,-20,Math.PI],['josiah2',2.2,-18.6,Math.PI+.6],['grek',.3,-24,Math.PI/2,{lie:1}]],{local:1,fx:()=>({fx:[],bolts:[]})})};
 
 /* Chapter 6: The Blockade of Janira Prime. Orion fights under Hak beside the wanderer, against his own son */
