@@ -127,7 +127,7 @@ function makeScene(G){
     for(let t=0;t<n;t+=3){if(Math.min(Y(t),Y(t+1),Y(t+2))<top)continue;Q.beginPath();for(let k=0;k<3;k++){const o=(t+k)*14;Q.lineTo(dv.getUint16(o+10,true)/65535*w,dv.getUint16(o+12,true)/65535*h)}Q.closePath();Q.fill();Q.stroke()}
     K=Q.getImageData(0,0,w,h).data}
    for(let i=0;i<D.length;i+=4){const o=(K&&K[i]>127?F.head:F.px)(D[i],D[i+1],D[i+2]);D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2]}X.putImageData(im,0,0);return A.alt[name]={t:G.tex(c),light:F.light||A.d.light}},
-  load=id=>CAST[id]?Promise.resolve():asked[id]||(asked[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/'+id+'.js';s.onload=res;s.onerror=()=>{delete asked[id];rej(Error(id))};document.head.append(s)}).then(()=>join(id,CASTDATA[id])));
+  load=id=>CAST[id]?Promise.resolve():asked[id]||(asked[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/'+id+'.js?v=20261218a';s.onload=res;s.onerror=()=>{delete asked[id];rej(Error(id))};document.head.append(s)}).then(()=>join(id,CASTDATA[id])));
 
  /* --- framebuffers --- */
  let W=0,fb=null;
