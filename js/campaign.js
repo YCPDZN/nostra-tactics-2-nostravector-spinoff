@@ -2119,7 +2119,8 @@ function makeCampaign(U){ // U: what the menu lends us
  const offsOf=u=>{if(!u)return[];const on=new Set(B.units.filter(v=>!v.late).map(v=>v.name)),own=[];
   for(const v of B.units){if(v.late)continue;for(const n of v.officers||[]){if(on.has(n))continue;on.add(n);if(v===u)own.push(n)}}
   return[...B.units.filter(v=>v!==u&&!v.late&&v.sub===u.name&&v.side===u.side).map(v=>v.name),...own]};
- const servesUnder=u=>!!u.sub&&B.units.some(v=>v.name===u.sub);
+ /* one standing in for a late commander (proxyOf) is a leader until he comes: his card lists his own officers */
+ const servesUnder=u=>!!u.sub&&B.units.some(v=>v.name===u.sub)&&!proxyOf(u);
  const cardPad=u=>{const n=offsOf(u).length;return n<3?0:n>4?28:16};  /* officers in two columns need a wider unit card, three rows wider still */
  /* a third army's list goes under the enemy's, on the right */
  const listBox=side=>{const w=touch?190:158,y=touch?62:84;return side==='b'?[22,y,w]:side==='y'?[W()-22-w,y+40+listH('r'),w]:[W()-22-w,y,w]},sidesIn=()=>SIDES.filter(z=>B.units.some(u=>u.side===z));

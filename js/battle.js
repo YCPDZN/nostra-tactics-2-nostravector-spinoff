@@ -1427,12 +1427,13 @@ function makeBattle(U){
   const d=uiPad(q),cx=Math.round(w/2),X=cx-192-d,Y=322,cw=384+2*d,ch=96,[rx,ry,rw,rh]=uiRect(q);
   x.save();x.beginPath();x.rect(0,0,w,448);x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');plate(X,Y,cw,ch,{edge:sc(q.side,'#4f8fd8','#c05048','#c0a040')});x.restore();
   x.lineWidth=2;x.strokeStyle=sc(q.side,'#8fc6ff','#ff9a8c','#ffe08c');x.strokeRect(rx,ry,rw,rh);if(!up){x.fillStyle='rgba(8,10,16,.7)';x.fillRect(rx,ry,rw,rh);text('FALLEN',rx+rw/2,ry+rh/2+5,{f:'Nostra',size:12,al:'center',fill:'#ff9a8c',lw:3})}
-  const L0=cx-96-d,nm0=cu?cu.o.name:u.name,rk0=cu?cu.u.rank:u.rank;text(nm0.toUpperCase(),L0,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(uiOffs(q).length>2||u.sub?40:76)+88;let rz=14;for(;rz>9;rz--){x.font=rz+'px Heros';if(x.measureText(rk0||'').width<=room)break}text(rk0||'',L0,Y+42,{size:rz,fill:sc(q.side,BLUE,RED,YEL),lw:3})}
+  const L0=cx-96-d,nm0=cu?cu.o.name:u.name,rk0=cu?cu.u.rank:u.rank;text(nm0.toUpperCase(),L0,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(uiOffs(q).length>2||(u.sub&&!uiProxy(q))?40:76)+88;let rz=14;for(;rz>9;rz--){x.font=rz+'px Heros';if(x.measureText(rk0||'').width<=room)break}text(rk0||'',L0,Y+42,{size:rz,fill:sc(q.side,BLUE,RED,YEL),lw:3})}
   text('Morale',L0,Y+60,{size:13,fill:'#9fb6cc',lw:3});for(let i=0;i<MOR;i++)star(L0+56+i*11,Y+56,5,i<mo?'#ffd970':'rgba(255,255,255,.16)');
   const bar=(lab,y,v,c0,c1)=>{text(lab,L0,y,{size:13,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(L0+50,y-10,84,10);const g=x.createLinearGradient(0,y-10,0,y);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(L0+51,y-9,82*clamp(v),8)};
   const QM=Q.men,men=QM.filter(m=>!m.dead).length;bar('Health',Y+75,up?Q.o.hp/Q.o.max:0,'#ff9a8c','#c0392b');bar('Troops',Y+89,QM.length?men/QM.length:0,'#9df07a','#2f9a48');text(men+'/'+QM.length,L0+92,Y+88,{size:10,al:'center',fill:'#fff',lw:3});
   /* officers, greyed once they have fallen; or who this unit serves under */
-  const O=uiOffs(q),sub=u.sub&&B.units.some(v=>v.name===u.sub),grid=O.length>2,tall=O.length>4,four=O.length>6,ox=grid?cx+40:cx+76;
+  /* one standing in for a commander not yet on the field is a leader for now: his card lists his own officers, not whom he serves */
+  const O=uiOffs(q),sub=u.sub&&B.units.some(v=>v.name===u.sub)&&!uiProxy(q),grid=O.length>2,tall=O.length>4,four=O.length>6,ox=grid?cx+40:cx+76;
   text(sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});
   const names=sub?[[u.sub,1]]:O.map(z=>[z.u.name,!z.o.dead]);(names.length?names:[['None',1]]).forEach(([n,al],i)=>text(n,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:!names.length?'#7d8ea0':al?(sc(q.side,'#a9cdf6','#f6b4aa','#f6e2a0')):'#5d6b7a',lw:3}));
   if(!touch)text('Arrows: choose   Esc: back',w-22,440,{size:12,al:'right',fill:'#9fb6cc',lw:3})}
