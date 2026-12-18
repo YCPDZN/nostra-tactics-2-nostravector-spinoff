@@ -393,7 +393,7 @@ const GREKS=(z0,n=5)=>[...Array(n*2)].map((_,i)=>[i%3===1?'grekf':'grek',(i%n-(n
 const GREK=n=>({side:'r',army:'ti',model:'grek',race:'grek',officers:[],...n});
 BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiostal',when:'THE SANCTUM RING, ARCHIOSTAL, OVER MALANA, 2126 A.D.',set:'archiostal',clock:"30'00\"00",clockName:'The Grek fleet arrives in',place:'Archiostal',
  blue:'Terra Imperia',red:'The Grek Empire',lists:['Terra Imperia','The Grek Empire'],key:['Terra Imperia','Grek'],
- cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','trooper'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','trooper','apolinothanatus'],
  units:[
   /* Hawthorne commands the siege; Croxian leads his own company beside him */
   {side:'b',army:'ti',name:'Thomas Hawthorne',rank:'Grand Imperarch',pos:[0,.60],lead:1,model:'thomas',morale:8,troops:1.6,officers:['Orion Mascar','Malia de Toro','James Brown','Alexia Erisconos','Khazglar','Charon']},
@@ -403,7 +403,9 @@ BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiosta
   {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.14,.78],model:'trooper',morale:4,troops:.85,officers:[]},
   {side:'b',army:'ti',name:'Lucan Ashby',rank:'Optio',pos:[.18,.80],model:'trooper',morale:4,troops:.8,officers:[]},
   /* the Grek: Am-Grek and the wardens of Archiostal. Am-Grek has no body of his own in this game yet, so he wears a warden's */
-  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.55],lead:1,morale:8,troops:1.6}),
+  GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.55],lead:1,morale:8,troops:1.6,officers:['Apolinothanatus']}),
+  /* Apolinothanatus, the Vector of Light (js/apolinothanatus.js): Archamus's nephew, who keeps the station in his care, stands with Am-Grek */
+  GREK({name:'Apolinothanatus',sub:'Am-Grek',rank:'Vector of Light',pos:[-.16,-.62],model:'apolinothanatus',morale:8,troops:.35}),
   GREK({name:'Ulmavek',rank:'Warden of Archiostal',pos:[-.30,-.40],morale:5,troops:1}),
   GREK({name:'Ossithar',rank:'Warden of Archiostal',pos:[.30,-.40],morale:5,troops:1}),
   GREK({name:'Kethrin',rank:'Warden of the Groves',pos:[-.58,-.16],model:'grekf',morale:4,troops:.9}),
@@ -1139,7 +1141,7 @@ BATTLES.archiostalD=(R=>({...R,
  /* the chapter opens with Darius Ancin's ending from Mercury: the Nostra, the black ship, and the President on its bridge */
  prelude:'mercury',
  blue:'The Federation',red:'The Grek Empire',lists:['The Federation','The Grek Empire'],key:['Federation','Grek'],
- cast:['darius','josiah2','grek','grekf','traveller','trooper'],
+ cast:['darius','josiah2','grek','grekf','traveller','trooper','apolinothanatus'],
  units:[
   ALLY({name:'Darius Ancin',rank:'President of the Federation',pos:[0,.60],lead:1,you:1,model:'darius',morale:8,troops:1.2,officers:[]}),
   ALLY({name:'Josiah Williams II',rank:'Son of British Command',pos:[.08,.68],sub:'Darius Ancin',model:'josiah2',morale:6,troops:1,officers:[]}),
