@@ -574,7 +574,7 @@ const CARAX_CUT=(()=>{
  return{scene:sc,cut}})();
 BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2126 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Catharsis takes the Bastion in',place:'Carax',
  blue:'Terra Imperia',red:'Grek-HFOS',yellow:'Chompy-Catharsis',lists:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],key:['Terra Imperia','Grek-HFOS','Chompy-Catharsis'],
- cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','darius','josiah2','nico','zark','cathalien','draven','hak','chompy','chompyf','vishara','nyrexia','erisian','erisianf','timpur','tared','trooper'],
+ cast:['croxian','thomas','orion','malia','james','alexia','khazglar','charon','grek','grekf','traveller','darius','josiah2','nico','zark','cathalien','draven','hak','chompy','chompyf','vishara','nyrexia','erisian','erisianf','timpur','tared','trooper','tyrotaronus'],
  units:[
   /* the stars: Hawthorne, Am-Grek and Lord Zark lead their armies; Archamus, Darius Ancin, Hak Chompjak V and Vishara Erisconos carry one of their own.
      On the other side, only the player can harm a commander with a star */
@@ -594,9 +594,12 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',star:1,pos:[.36,-.34],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II','Nico Brown']},
   /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia;
      Timpur IV with four officers of the Republic of Timpur */
-  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core']}),
+  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core','Tyrotaronus']}),
   /* Draven, the disciple of Sevirrus, in the Armor of Lord Sevirrus (assets/draven.js), is Zark's second: first of his officers, so he takes Zark's force if Zark falls */
   CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[.80,.04],model:'draven',morale:7,troops:1.4}),
+  /* Tyrotaronus, the Vector of Neutrality (js/tyrotaronus.js), has come with his father, with a few of the broods; no lines of his own here,
+     only one of his combat quotes when he is met */
+  CATH({name:'Tyrotaronus',sub:'Lord Zark',rank:'Vector of Neutrality',pos:[.84,-.14],model:'tyrotaronus',morale:8,troops:.3}),
   /* two broods answer to no one but themselves */
   CATH({name:'Brood of Ulmira',rank:'Catharsis Broodlord',pos:[.56,.10],morale:6,troops:1.4}),
   CATH({name:'Brood of Tallax',rank:'Catharsis Broodlord',pos:[.58,-.22],morale:6,troops:1.4}),
@@ -1659,7 +1662,9 @@ function makeCampaign(U){ // U: what the menu lends us
   const after=unlockedNow(),got=after.filter(k=>!before.includes(k));
   /* opening Hawthorne opens both his forms: the Catharsis one is announced with him even if Orion's 8B opened it already */
   if(got.includes('c:thomas')&&!got.includes('c:hawthorneC'))got.splice(got.indexOf('c:thomas')+1,0,'c:hawthorneC');
-  return unlockLines(got)}
+  justGot=got.slice();return unlockLines(got)}
+ /* what the last victory unlocked, for a cutscene after it to announce (a shot's unlock: a character it shows only if this win opened them) */
+ let justGot=[];
  /* ---------- saving: three slots, written only when the player chooses SAVE in the pause menu ---------- */
  const SLOT=i=>'nostra-tactics-2-save-'+(i+1),SAVE='nostra-tactics-2-save';let pending=null,slotCache=null;
  const okRec=v=>v&&v.v===1&&BATTLES[v.base]&&v.state?v:null;
@@ -2021,7 +2026,7 @@ function makeCampaign(U){ // U: what the menu lends us
   st.dim=dim;const t=now-t0;
   if(scr==='card'){const k=Math.min(1,t/7),q=B.cardCam||{e:[[12.5,4.2,16],[9.5,3.2,12.5]],l:[.6,1.5,-6]};s.cam={e:mix3(q.e[0],q.e[1],k),l:q.l,f:34};s.wind=1.6;if(t>5.4&&ready&&!then)goto('cut',.5)}
   if(scr==='cut'){const SC=s.cast;s.ct=SC&&SC.warp?SC.warp(t):t;const CT=CUT();let a=0,i=0;while(i<CT.length-1&&t>a+len(CT[i])){a+=len(CT[i]);i++}const c=CT[i],k=ez(clamp((t-a)/len(c)));
-   if(i!==shot){shot=i;if(c.v)say(c.v);s.wind=c.wind||1.1;s.clook=c.look||0;if(c.v===5)fx('ok');if(c.say)tell(speaker(c)+': '+c.say)}
+   if(i!==shot){shot=i;if(c.v)say(c.v);s.wind=c.wind||1.1;s.clook=c.look||0;if(c.v===5)fx('ok');if(c.say)tell(speaker(c)+': '+c.say);if(c.unlock&&justGot.includes('c:'+c.unlock))tell('Congratulations, you have now unlocked '+unlockName('c:'+c.unlock)+'. Play them in Free mode.')}
    /* a shot can also: snap (the move lands in that many seconds, a whip), zoom ([from,to] field of view, punched in over zt seconds),
       shake (metres, settling after the cut), men:2 (the ranks are there from the first frame); flash and slam are drawn by cutHud */
    const lt=t-a,km=c.snap?ez(clamp(lt/c.snap)):k;
@@ -2075,7 +2080,10 @@ function makeCampaign(U){ // U: what the menu lends us
   {let a0=0;for(let i=0;i<Math.max(0,shot);i++)a0+=len(CUT()[i]);const lt=t-a0;
    if(c.flash&&!calm){const q=clamp(1-lt/(c.flashT||.35));if(q>0){x.globalAlpha=q*(c.flashA||.85);x.fillStyle=c.flash;x.fillRect(0,0,w,448);x.globalAlpha=1}}
    if(c.slam){const q=clamp(lt/.18),o=1-sstep(len(c)-.35,len(c),lt),sz=Math.round(40*(calm?1:1.7-.7*ez(q)));x.globalAlpha=Math.min(q,o);
-    text(c.slam.name,w/2,176,{f:'Nostra',size:sz,al:'center',fill:chrome(176,28),lw:8,track:2});text(c.slam.rank,w/2,204,{size:17,al:'center',fill:c.foe===2?YEL:foeSpeaks(c)?RED:BLUE,lw:4});x.globalAlpha=1}}
+    text(c.slam.name,w/2,176,{f:'Nostra',size:sz,al:'center',fill:chrome(176,28),lw:8,track:2});text(c.slam.rank,w/2,204,{size:17,al:'center',fill:c.foe===2?YEL:foeSpeaks(c)?RED:BLUE,lw:4});x.globalAlpha=1}
+   /* the victory screen's congratulations, again over a cutscene's shot, for a character the win has just unlocked */
+   if(c.unlock&&justGot.includes('c:'+c.unlock)){const q=sstep(.8,1.6,lt)*(1-sstep(len(c)-.6,len(c),lt)),msg='CONGRATULATIONS, YOU HAVE NOW UNLOCKED '+unlockName('c:'+c.unlock)+'!';let zz=20;for(;zz>9;zz--){x.font=zz+'px Nostra';if(x.measureText(msg).width+msg.length*.6<w-40)break}
+    x.globalAlpha=q;text(msg,w/2,188,{f:'Nostra',size:zz,al:'center',fill:'#ffd970',line:'#5a3a00',lw:5,track:.6});text('Play as '+unlockName('c:'+c.unlock).split(' ').map(v=>v[0]+v.slice(1).toLowerCase()).join(' ')+' in Free mode.',w/2,214,{size:16,al:'center',fill:'#fff3c8',lw:4});x.globalAlpha=1}}
   if(c.say){const f=z+'px Heros',L=wrap(c.say,f,w-150),ny=448-lb+17;text(speaker(c),w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:c.foe===2?YEL:foeSpeaks(c)?RED:BLUE,lw:4,track:.6});L.forEach((l,i)=>text(l,w/2,(L.length>1?ny+z*1.2:ny+z*1.8)+i*z*1.12,{size:z,al:'center',fill:'#fff',lw:3}))}
   if(c.card){let a=0;for(let i=0;i<shot;i++)a+=len(CUT()[i]);const q=sstep(1.0,1.7,t-a)*(1-sstep(6.6,7.2,t-a)),X=w-36;x.globalAlpha=q;const g=x.createLinearGradient(X-300,0,X,0);const hue=foeSpeaks(c)?'255,110,96':'90,180,255',nc=c.card.name?c.card:{name:'CROXIAN MASCAR',rank:'General of Terra Imperia'};g.addColorStop(0,`rgba(${hue},0)`);g.addColorStop(1,`rgba(${hue},.9)`);x.fillStyle=g;x.fillRect(X-300,322,300,2);text(nc.name,X+(1-q)*24,312,{f:'Nostra',size:24,al:'right',fill:chrome(312,17),lw:6,track:1});text(nc.rank,X+(1-q)*24,345,{size:17,al:'right',fill:ICE,lw:4});x.globalAlpha=1}
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}

@@ -1,4 +1,7 @@
 'use strict';
+/* unit info portraits: [height looked at, distance], in model units (height 1). The wanderer's suit is taller than their face;
+   Tyrotaronus's head stands on a long neck, with horns and a crest above it */
+const PORTRAIT_CAM={wanderer:[.82,1.15],tyrotaronus:[.89,.84]};
 /* sides: 'b' is the player's (blue), 'r' the enemy (red), and 'y' a third army (yellow) that fights both, for three-way battles.
    sc picks a side's value from the blue, red and yellow ones */
 const SIDES=['b','r','y'],sc=(side,b,r,y)=>side==='b'?b:side==='y'?y:r;
@@ -286,8 +289,9 @@ function makeStage(K){
   gl.depthMask(true);gl.disable(gl.BLEND);
   s.pin=i=>{const a=at3(s.units[i].pos,s.units[i].lead?.30:.24);return K.project([a[0],a[1],a[2]])};
   /* the selected officer's portrait, straight into the picture under the HUD frame */
+  /* PORTRAIT_CAM (top of the file): where the portrait looks, as a share of the model's height, and how far back, for anyone not shaped like everyone else */
   if(s.portrait){const[x,y,w,h]=s.portrait.rect,u=s.units[s.focus],A=CAST[u.model],sx=K.W()/640;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,448-y-h,w,h);gl.viewport(x,448-y-h,w,h);const b=u.side==='b';gl.clearColor(...sc(u.side,[.03,.08,.20],[.20,.035,.05],[.18,.15,.03]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   if(A){const hy=u.model==='wanderer'?.82:.915,dd=u.model==='wanderer'?1.15:.68,v=M4.look([Math.sin(t*.5)*.10,hy+.01,dd],[0,hy-.035,0]),vp=M4.mul(M4.persp(26*Math.PI/180,w/h*.9333,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
+   if(A){const pc=PORTRAIT_CAM[u.model]||[.915,.68],hy=pc[0],dd=pc[1],v=M4.look([Math.sin(t*.5)*.10,hy+.01,dd],[0,hy-.035,0]),vp=M4.mul(M4.persp(26*Math.PI/180,w/h*.9333,.05,9),v),L2=[...V3.nrm([-.5,.5,.8]),...V3.nrm([.8,.3,-.4]),...V3.nrm([.2,-.4,.8])];
     P.use().set({...base({t,LD:L2,LC:[1.05,1.0,.95,...(b?[.2,.6,1.2]:[1.2,.3,.2]),.14,.16,.22],amb:[.30,.31,.35]}),uVP:vp,uV:v});actor(u.model,M4.trs(0,0,0,-.12,1),u.model==='trooper'?{tint:u.army==='fed'?FED.map(q=>q*1.2):TI.map(q=>q*2.2),em:0}:{})}
    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,K.W(),448)}
  }

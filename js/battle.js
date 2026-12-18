@@ -1234,7 +1234,8 @@ function makeBattle(U){
 
  /* ----- the camera ----- */
  function camera(dt,I){const p=s.p,F=s.F;
-  if(s.meet){const a=s.meet.a,k=s.meet.t,y=a.yaw+.5-k*.06,f=[Math.sin(y),Math.cos(y)];s.cam={e:[a.x+f[0]*5.2,a.gy+3.1,a.z+f[1]*5.2],l:[a.x,a.gy+1.0,a.z],f:34};return}
+  /* the encounter's shot, pulled back and up for anyone taller than two metres (Lord Zark, Tyrotaronus), so their head is in it */
+  if(s.meet){const a=s.meet.a,k=s.meet.t,y=a.yaw+.5-k*.06,f=[Math.sin(y),Math.cos(y)],d=S.def&&S.def(a.model),g=Math.max(1,((d&&d.height)||1.8)/2);s.cam={e:[a.x+f[0]*5.2*g,a.gy+3.1*g,a.z+f[1]*5.2*g],l:[a.x,a.gy+1.0*g,a.z],f:34};return}
   s.camYaw+=I.cam*dt*2.2;if(p.mv&&!p.act&&s.latent<=0){let d=p.yaw-s.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<2.3)s.camYaw+=d*Math.min(1,dt*1.5)}
   const f=[Math.sin(s.camYaw),Math.cos(s.camYaw)],D=7.4,sh=s.shake>0?(Math.random()-.5)*s.shake*.5:0;let ex=p.x-f[0]*D,ez=p.z-f[1]*D,ey=Math.max(F.ground(ex,ez)+1.4,p.gy+3.3);
   const E=[ex+sh,ey+sh,ez],L=[p.x+f[0]*2.2,p.gy+1.3,p.z+f[1]*2.2],k=1-Math.exp(-dt*9);if(!s.camInit){s.camInit=1;s.cam={e:E,l:L,f:46};return}s.cam={e:s.cam.e.map((v,i)=>lerp(v,E[i],k)),l:s.cam.l.map((v,i)=>lerp(v,L[i],k*1.4)),f:46}}
