@@ -730,6 +730,10 @@ function makeBattle(U){
   ['It was you all along, Ancin. Hawthorne tried to tell me. I did not listen.','wanderer_carax_4',5.88],
   ['This is not over, Ancin...','wanderer_carax_5',2.43],
   ['This galaxy... is still... mine...','zark_carax_5',3.79],
+  /* Tyrotaronus at Carax in Darius Ancin's Chapter 10 (js/tyrotaronus.js): his two lines to the President, and how he leaves the field */
+  ['President Ancin. I held a whole galaxy once. You are not ready to hold even this one.','tyrotaronus_carax_1',7.47],
+  ['You look at that black hole and see a door. I see the way home.','tyrotaronus_carax_2',4.86],
+  ['Andromeda has waited for me this long. It can wait a little longer.','tyrotaronus_carax_3',5.15],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],
