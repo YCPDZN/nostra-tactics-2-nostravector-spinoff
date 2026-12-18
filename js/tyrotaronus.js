@@ -62,6 +62,6 @@ UNLOCKS.tyrotaronus=[['caraxD']];UNLOCK_NAME.tyrotaronus='TYROTARONUS';
   LINE('tyrotaronus',2,'Neither kindly nor cruelly. Only in balance. And then I lost my hold on it.',F(0,-60,{fov:24,d:4.2})),
   LINE('tyrotaronus',2,'Alt-Zerry has waited a few billion years for someone to claim it. It can wait a little longer.',[[1.8,2.0,1.2],[1.6,1.9,.4],[0,8,-60],[0,9,-60],48]),
   LINE('tyrotaronus',2,'Come through, President. Bring your crown jewels. The scales always settle.',F(0,-60,{fov:28,d:4.4}),{zoom:[30,22]}),
-  /* and back, until he is small against the disc */
-  {d:5.5,hold:1.8,cam:[[1.2,2.4,1],[3.2,3.4,20],[0,9,-60],[0,11,-60],56],wind:1.8}];
+  /* and back, until he is small against the disc; if this win has just unlocked him, the congratulations from the victory screen again */
+  {d:6.5,hold:1.8,cam:[[1.2,2.4,1],[3.2,3.4,20],[0,9,-60],[0,11,-60],56],wind:1.8,unlock:'tyrotaronus'}];
 })(BATTLES.caraxD);
