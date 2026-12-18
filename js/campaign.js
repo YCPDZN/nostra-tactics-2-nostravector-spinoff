@@ -594,11 +594,11 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',star:1,pos:[.36,-.34],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II','Nico Brown']},
   /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia;
      Timpur IV with four officers of the Republic of Timpur */
-  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core','Tyrotaronus']}),
+  CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.72,-.04],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Tyrotaronus','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Membrane','Brood of the Shard-Ships','Brood of Tallax IV','Brood of the Core']}),
   /* Draven, the disciple of Sevirrus, in the Armor of Lord Sevirrus (assets/draven.js), is Zark's second: first of his officers, so he takes Zark's force if Zark falls */
   CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[.80,.04],model:'draven',morale:7,troops:1.4}),
   /* Tyrotaronus, the Vector of Neutrality (js/tyrotaronus.js), has come with his father, with a few of the broods; no lines of his own here,
-     only one of his combat quotes when he is met */
+     only one of his combat quotes when he is met. Second of Zark's officers: once Zark and Draven are down, the force is his */
   CATH({name:'Tyrotaronus',sub:'Lord Zark',rank:'Vector of Neutrality',pos:[.84,-.14],model:'tyrotaronus',morale:8,troops:.3}),
   /* two broods answer to no one but themselves */
   CATH({name:'Brood of Ulmira',rank:'Catharsis Broodlord',pos:[.56,.10],morale:6,troops:1.4}),
