@@ -1041,7 +1041,7 @@ BATTLES.janiraD=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of 
  open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['Croxian Mascar','Hold the forecourt. Nobody crosses the canal.'],['you','The Federation keeps its friends, Emperor. Marines, over the bridges!']],
  epitaph:{darius:['Darius Ancin falls in the forecourt of Karribassa, a long way from any Federation world.','The blockade closes. Hak’s guard falls back to the refuge, and the Federation’s last ally goes dark.']},
  scene:[...R.scene,['darius',-3.8,5.2,Math.PI-.3],['josiah2',-5.4,5.9,Math.PI-.4]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'The Federation has not forgotten its friends, Emperor. Not one of them.',CU(-3.8,5.2,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.janira);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'The Federation has not forgotten its friends, Emperor. Not one of them.',CU(-3.8,5.2,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_janira_1',d:4.9}))}))(BATTLES.janira);
 
 /* Chapter 6: The Erisian Restoration. The wanderer spared Croxian in Karribassa; now Darius helps Vishara take Eris back */
 BATTLES.erisD=(R=>({...R,cast:[...R.cast,'darius','josiah2'],
@@ -1053,7 +1053,7 @@ BATTLES.erisD=(R=>({...R,cast:[...R.cast,'darius','josiah2'],
  open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','The Federation recognises one Matriarch of Eris. Forward!']],
  epitaph:{darius:['Darius Ancin falls in the snow below the citadel. Alexia keeps her stolen crown.','The citadel locks down. Eris stays Alexia’s, and the Federation loses one more friend.']},
  scene:[...R.scene,['darius',3.7,5.1,Math.PI+.35],['josiah2',5.2,5.8,Math.PI+.45]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'Alexia. The Federation never recognised your throne. It will not start today.',CU(3.7,5.1,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.eris);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'Alexia. The Federation never recognised your throne. It will not start today.',CU(3.7,5.1,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_eris_1',d:6.1}))}))(BATTLES.eris);
 
 /* Chapter 7: The Recapture of Earth. The Federation comes home to New London, where Hawthorne holds Parliament Square.
    Staged on the battlefield itself (worlds.js, london90); beating Hawthorne wins, and he runs for Mercury */
@@ -1089,18 +1089,18 @@ BATTLES.earthD={name:'THE RECAPTURE OF EARTH',title:'The Recapture of Earth',whe
  scene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25],['thomas',0,-8,0],...RANKS(-13)],
  cut:[
   {d:4.2,cam:WIDE(18,6,46),wind:.8},
-  LINE('darius',0,'New London. Six months ago I ran out of this square with Josiah Williams dying behind me.',CU(0,4,0,-8,{h:1.74}),{card:DARIUS_CARD}),
-  LINE('josiah2',0,'My father fell here, Mr President. I would like to be the one who takes it back.',CU(1.7,4.8,0,-8,{h:1.7})),
-  LINE('nico',0,'The House of Commons is still standing. Shall we go in and finish my speech?',CU(-1.7,4.8,0,-8,{h:1.66})),
+  LINE('darius',0,'New London. Six months ago I ran out of this square with Josiah Williams dying behind me.',CU(0,4,0,-8,{h:1.74}),{card:DARIUS_CARD,v:'darius_earth_1',d:6.9}),
+  LINE('josiah2',0,'My father fell here, Mr President. I would like to be the one who takes it back.',CU(1.7,4.8,0,-8,{h:1.7}),{v:'josiah2_earth_1',d:5.9}),
+  LINE('nico',0,'The House of Commons is still standing. Shall we go in and finish my speech?',CU(-1.7,4.8,0,-8,{h:1.66}),{v:'nico_earth_1',d:6.0}),
   {d:1.4,cam:[[0,1.2,-1],[0,1.6,-2.4],[0,3.2,-8],[0,3.3,-8],38],snap:.5,shake:.06,flash:'#ff4030',flashA:.35},
-  LINE('thomas',1,'Darius. Of course it is you. Twenty years beside you, and I know exactly what you are.',CU(0,-8,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}}),
-  LINE('darius',0,'It is over, Thomas. The Earth is coming home.',CU(0,4,0,-8,{h:1.74,fov:24}),{zoom:[26,22]}),
-  LINE('thomas',1,'Nothing is over. Terra Imperia never needed the Earth. It needs me. Praetorians!',CU(0,-8,0,4,{h:1.68,fov:30}),{men:1,hold:1.3})],
+  LINE('thomas',1,'Darius. Of course it is you. Twenty years beside you, and I know exactly what you are.',CU(0,-8,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'},v:'thomas_earth_1',d:6.5}),
+  LINE('darius',0,'It is over, Thomas. The Earth is coming home.',CU(0,4,0,-8,{h:1.74,fov:24}),{zoom:[26,22],v:'darius_earth_2',d:4.7}),
+  LINE('thomas',1,'Nothing is over. Terra Imperia never needed the Earth. It needs me. Praetorians!',CU(0,-8,0,4,{h:1.68,fov:30}),{men:1,hold:1.3,v:'thomas_earth_2',d:8.6})],
  /* after the battle: the square is theirs, and Hawthorne is gone */
  after:[
-  LINE('josiah2',0,'He reached his shuttle, sir. The pilots say it was bound for Mercury.',CU(1.7,4.8,0,4,{h:1.7})),
-  LINE('nico',0,'Mercury? Nothing lives on Mercury.',CU(-1.7,4.8,0,4,{h:1.66})),
-  LINE('darius',0,'Then let him run there. Mercury is a very small place to hide.',CU(0,4,0,-8,{h:1.74,fov:28}),{hold:1.4})],
+  LINE('josiah2',0,'He reached his shuttle, sir. The pilots say it was bound for Mercury.',CU(1.7,4.8,0,4,{h:1.7}),{v:'josiah2_earth_2',d:4.5}),
+  LINE('nico',0,'Mercury? Nothing lives on Mercury.',CU(-1.7,4.8,0,4,{h:1.66}),{v:'nico_earth_3',d:4.1}),
+  LINE('darius',0,'Then let him run there. Mercury is a very small place to hide.',CU(0,4,0,-8,{h:1.74,fov:28}),{hold:1.4,v:'darius_earth_4',d:5.2})],
  afterScene:[['darius',0,4,Math.PI],['josiah2',1.7,4.8,Math.PI+.25],['nico',-1.7,4.8,Math.PI-.25]]};
 
 /* Chapter 8: The Imperarch is Dead. The Wanderer's own Chapter 7A, from where Darius stood. Hawthorne dies on the basalt;
@@ -1110,13 +1110,13 @@ const D_END=(()=>{const HD=[-1.95,0],TH=[-.2,0],DA=[-1.4,1.6],JO=[1.6,2.6],WN=[2
  const sc=[['thomas',TH[0],TH[1],Math.PI/2,{lie:1}],['darius',DA[0],DA[1],at(DA,TH)],['josiah2',JO[0],JO[1],at(JO,DA)],['wanderer',WN[0],WN[1],at(WN,DA)]];
  const cut=[
   {d:3.8,hold:.3,cam:[[-5.6,3.3,-3.6],[-4.6,2.9,-2.9],[.2,.4,.5],[.2,.4,.5],40],wind:.5},
-  LINE('josiah2',0,'He is dead, Mr President. The stranger in violet walked back into the heat haze. Nobody saw where he went.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{wind:.5}),
-  LINE('darius',0,'Thomas. We grew up in the same rubble, you and I.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,fov:26}),{wind:.5}),
-  LINE('darius',0,'I am sorry it ended here. I truly am.',[[HD[0]-.7,.95,HD[1]+1.7],[HD[0]-.72,.9,HD[1]+1.55],[HD[0],.25,HD[1]],[HD[0],.24,HD[1]],32],{wind:.5}),
-  LINE('wanderer',0,'It is over. The Nostra is fuelled. I am leaving Sol.',CU(WN[0],WN[1],DA[0],DA[1],{h:1.68}),{wind:.5}),
-  LINE('darius',0,'Of course. The Federation owes you everything, wanderer. Go well.',CU(DA[0],DA[1],WN[0],WN[1],{h:1.74,fov:24}),{wind:.5}),
-  LINE('josiah2',0,'Shall I tell the fleet to stand down, sir?',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{wind:.5}),
-  LINE('darius',0,'Not yet, Josiah. Give the wanderer a head start.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,d:1.8,fov:20}),{zoom:[22,17],wind:.5,hold:1.6})];
+  LINE('josiah2',0,'He is dead, Mr President. The stranger in violet walked back into the heat haze. Nobody saw where he went.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{wind:.5,v:'josiah2_mercury_1',d:8.5}),
+  LINE('darius',0,'Thomas. We grew up in the same rubble, you and I.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,fov:26}),{wind:.5,v:'darius_mercury_3',d:4.7}),
+  LINE('darius',0,'I am sorry it ended here. I truly am.',[[HD[0]-.7,.95,HD[1]+1.7],[HD[0]-.72,.9,HD[1]+1.55],[HD[0],.25,HD[1]],[HD[0],.24,HD[1]],32],{wind:.5,v:'darius_mercury_4',d:4.2}),
+  LINE('wanderer',0,'It is over. The Nostra is fuelled. I am leaving Sol.',CU(WN[0],WN[1],DA[0],DA[1],{h:1.68}),{wind:.5,v:'wanderer_mercury_1',d:5.3}),
+  LINE('darius',0,'Of course. The Federation owes you everything, wanderer. Go well.',CU(DA[0],DA[1],WN[0],WN[1],{h:1.74,fov:24}),{wind:.5,v:'darius_mercury_5',d:6.3}),
+  LINE('josiah2',0,'Shall I tell the fleet to stand down, sir?',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{wind:.5,v:'josiah2_mercury_2',d:2.6}),
+  LINE('darius',0,'Not yet, Josiah. Give the wanderer a head start.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,d:1.8,fov:20}),{zoom:[22,17],wind:.5,hold:1.6,v:'darius_mercury_6',d:4.6})];
  /* a still scene, but o.lie only works in a scene that moves */
  sc.fx=()=>({fx:[],bolts:[]});
  return{scene:sc,cut}})();
@@ -1132,7 +1132,7 @@ BATTLES.mercuryD=(R=>({...R,cast:[...new Set([...R.cast,'darius','croxian'])],
  epitaph:{darius:['Darius Ancin falls on Mercury. Hawthorne steps over the President of the Federation and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
  scene:[...R.scene,['darius',3.6,5.0,Math.PI+.3]],
  cut:[R.cut[0],R.cut[1],R.cut[2],
-  LINE('darius',0,'Thomas. I gave you every chance a man could be given. You will not get another.',CU(3.6,5.0,0,-5,{h:1.74}),{card:DARIUS_CARD}),
+  LINE('darius',0,'Thomas. I gave you every chance a man could be given. You will not get another.',CU(3.6,5.0,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_mercury_1',d:6.2}),
   R.cut[3],R.cut[4]]}))(BATTLES.mercury);
 
 /* Chapter 9: The Siege of Archiostal, 2126. Hawthorne is dead, and the President takes the Federation to the Grek's garden station
@@ -1170,12 +1170,12 @@ BATTLES.archiostalD=(R=>({...R,
  scene:[['darius',0,4,Math.PI],['josiah2',-1.9,4.6,Math.PI-.2],...FEDS(6.6),['grek',0,-5,0],...GREKS(-10)],
  cut:[
   R.cut[0],
-  LINE('grek',1,'President Ancin. Three treaties I signed with you. Three. And now you come to my holy station with guns.',CU(0,-5,0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}}),
-  LINE('darius',0,'Hierarch. The Federation has been very patient with the Grek. Patience is not the same as permission.',CU(0,4,0,-5,{h:1.74}),{card:DARIUS_CARD}),
-  LINE('grek',1,'The god of my people walked into Sol and ended your tyrant for you. Is this how humans give thanks?',CU(0,-5,0,4,{h:1.86,d:2.4,fov:26,side:-.4})),
-  LINE('darius',0,'Archamus killed a citizen of the Federation on Mercury. The Federation would like a word with him.',CU(0,4,0,-5,{h:1.74,fov:24}),{zoom:[26,22]}),
-  LINE('josiah2',0,'Dropships are down at Dock Seven, sir. There is always another war. My father used to say so.',CU(-1.9,4.6,0,-5,{h:1.7})),
-  LINE('grek',1,'Homo sapiens. You bury one tyrant and crown the next before the grave is cold.',CU(0,-5,0,4,{h:1.86,d:1.9,fov:22}),{zoom:[24,18],zt:.4}),
+  LINE('grek',1,'President Ancin. Three treaties I signed with you. Three. And now you come to my holy station with guns.',CU(0,-5,0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'},v:'grek_archiostal_1',d:10.5}),
+  LINE('darius',0,'Hierarch. The Federation has been very patient with the Grek. Patience is not the same as permission.',CU(0,4,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_archiostal_1',d:8.0}),
+  LINE('grek',1,'The god of my people walked into Sol and ended your tyrant for you. Is this how humans give thanks?',CU(0,-5,0,4,{h:1.86,d:2.4,fov:26,side:-.4}),{v:'grek_archiostal_2',d:8.7}),
+  LINE('darius',0,'Archamus killed a citizen of the Federation on Mercury. The Federation would like a word with him.',CU(0,4,0,-5,{h:1.74,fov:24}),{zoom:[26,22],v:'darius_archiostal_2',d:6.5}),
+  LINE('josiah2',0,'Dropships are down at Dock Seven, sir. There is always another war. My father used to say so.',CU(-1.9,4.6,0,-5,{h:1.7}),{v:'josiah2_archiostal_1',d:6.9}),
+  LINE('grek',1,'Homo sapiens. You bury one tyrant and crown the next before the grave is cold.',CU(0,-5,0,4,{h:1.86,d:1.9,fov:22}),{zoom:[24,18],zt:.4,v:'grek_archiostal_3',d:9.1}),
   R.cut[R.cut.length-1]]}))(BATTLES.archiostal);
 
 /* Chapter 10: Carax: The Grand Jewel, 2127. The Grek capital, circling Sagittarius A*, three ways. The Catharsis got there first:
@@ -1226,6 +1226,12 @@ const CARAX_D=(()=>{
   /* the gate is the Catharsis' now (red), the landing ground the Grek's (yellow) */
   if(o.foe===1)o.foe=2;else if(o.foe===2)o.foe=1;if(by==='zark'||by==='hawthorneC')o.foe=1;if(by==='grek'||by==='traveller'||by==='wanderer')o.foe=2;
   if(cam){o.cam=cam;delete o.zoom}if(slam)o.slam=slam;return o});
+ /* the recorded lines, in the order they are said (assets/voice/*_carax_*): each shot lasts at least as long as its line */
+ {const VN=['darius_carax_1','darius_carax_2','darius_carax_3','darius_carax_4','fed_carax_1','zark_carax_1','hawthorneC_carax_1','grek_carax_1','grek_carax_2','traveller_carax_1','traveller_carax_2','wanderer_carax_1','traveller_carax_3','wanderer_carax_2','grek_carax_3','josiah2_carax_1'],VD=[2.43,5.15,4.28,3.47,1.80,4.52,3.97,8.28,3.97,6.22,5.15,6.77,5.07,2.35,3.47,3.87];let m=0;for(const c of cut)if(c.say){c.v=VN[m];c.d=Math.max(c.d,VD[m]+.15);m++}}
+ /* where a shot was made longer for its line, the scene's clock runs slower while it plays (sc.warp), so the charges, shells and falls
+    still land on the shots they were timed for in Croxian's opening */
+ {const L=c=>c.d+(c.hold||.55),O=CARAX_CUT.cut.map(L),N=cut.map(L);
+  sc.warp=t=>{let a=0,b=0;for(let k=0;k<N.length;k++){if(t<a+N[k]||k===N.length-1)return b+(t-a)*O[k]/N[k];a+=N[k];b+=O[k]}return t}}
  return{scene:sc,cut}})();
 BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2127 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Grek take back the Bastion in',place:'Carax',
  blue:'The Federation',red:'The Catharsis',yellow:'The Grek Empire',lists:['The Federation','The Catharsis','The Grek Empire'],key:['Federation','Catharsis','Grek Empire'],
@@ -1288,21 +1294,21 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
  /* after the battle: the President at the gate of the Bastion, with the Hierarch at his feet. Heights are above the ground where they stand */
  after:(()=>{const DA=[0,-20],JO=[2.2,-18.6],AG=[.3,-24],AH=[-1.45,-24];return[
   {d:3.6,hold:.3,cam:[[6,3.2,-9],[4.6,2.8,-11],[0,1.2,-22],[0,1.3,-22],40],wind:1.2},
-  LINE('josiah2',0,'The Bastion is ours, Mr President. The Catharsis has gone back into the dark, and the Grek are laying down their arms.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7})),
-  LINE('grek',1,'You... called us friends... for thirty years...',[[AH[0]-.7,1.0,AH[1]+1.7],[AH[0]-.72,.95,AH[1]+1.55],[AH[0],.3,AH[1]],[AH[0],.28,AH[1]],32]),
-  LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26})),
-  LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22})),
+  LINE('josiah2',0,'The Bastion is ours, Mr President. The Catharsis has gone back into the dark, and the Grek are laying down their arms.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{v:'josiah2_carax_2',d:8.8}),
+  LINE('grek',1,'You... called us friends... for thirty years...',[[AH[0]-.7,1.0,AH[1]+1.7],[AH[0]-.72,.95,AH[1]+1.55],[AH[0],.3,AH[1]],[AH[0],.28,AH[1]],32],{v:'grek_carax_6',d:5.4}),
+  LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26}),{v:'darius_carax_6',d:5.9}),
+  LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_3',d:4.4}),
+  LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_7',d:8.2}),
+  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{v:'darius_carax_8',d:6.5}),
   /* and the second: Sagittarius A*, rising behind the Bastion (seen from down the avenue), is the way to Andromeda, and Alt-Zerry, the frozen world nobody has claimed at the heart of it
      (as in Nostravector Remastered: fly through the event horizon and you come out at M31*) */
-  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4}),
-  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22})),
-  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
+  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_4',d:6.5}),
+  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4,v:'darius_carax_9',d:6.2}),
+  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_10',d:7.6}),
+  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22}),{v:'darius_carax_11',d:10.5}),
+  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_5',d:4.2}),
+  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_12',d:7.7}),
+  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8,v:'darius_carax_13',d:4.1})]})(),
  afterScene:Object.assign([['darius',0,-20,Math.PI],['josiah2',2.2,-18.6,Math.PI+.6],['grek',.3,-24,Math.PI/2,{lie:1}]],{local:1,fx:()=>({fx:[],bolts:[]})})};
 
 /* Chapter 6: The Blockade of Janira Prime. Orion fights under Hak beside the wanderer, against his own son */

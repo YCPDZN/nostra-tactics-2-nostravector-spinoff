@@ -55,12 +55,12 @@ UNLOCKS.tyrotaronus=[()=>campaignDone('darius'),'Complete Darius Ancin’s campa
   /* from far back on the ice: the plain, the ridge, and M31* rising over it in its disc of violet fire */
   {d:5.2,hold:.3,cam:[[3.4,2.2,18],[2.6,1.9,12],[0,9,-60],[0,12,-60],62],wind:1.6,slam:{name:'ALT-ZERRY',rank:'The Andromeda Galaxy, under M31*'}},
   /* over his shoulder, up at the black hole */
-  LINE('tyrotaronus',2,'A door, he called it. He is right about that.',[[1.5,2.5,-.4],[1.3,2.45,-1.0],[0,10,-60],[0,12,-60],52]),
-  LINE('tyrotaronus',2,'He simply has no idea what is on the other side of it.',F(0,-60,{fov:30})),
-  LINE('tyrotaronus',2,'I held this galaxy once. Every star of it, for longer than his kind has had a name.',F(-40,-50,{fov:30,side:-.6})),
-  LINE('tyrotaronus',2,'Neither kindly nor cruelly. Only in balance. And then I lost my hold on it.',F(0,-60,{fov:24,d:4.2})),
-  LINE('tyrotaronus',2,'Alt-Zerry has waited a few billion years for someone to claim it. It can wait a little longer.',[[1.8,2.0,1.2],[1.6,1.9,.4],[0,8,-60],[0,9,-60],48]),
-  LINE('tyrotaronus',2,'Come through, President. Bring your crown jewels. The scales always settle.',F(0,-60,{fov:28,d:4.4}),{zoom:[30,22]}),
+  LINE('tyrotaronus',2,'A door, he called it. He is right about that.',[[1.5,2.5,-.4],[1.3,2.45,-1.0],[0,10,-60],[0,12,-60],52],{v:'tyrotaronus_altzerry_1',d:4.6}),
+  LINE('tyrotaronus',2,'He simply has no idea what is on the other side of it.',F(0,-60,{fov:30}),{v:'tyrotaronus_altzerry_2',d:4.5}),
+  LINE('tyrotaronus',2,'I held this galaxy once. Every star of it, for longer than his kind has had a name.',F(-40,-50,{fov:30,side:-.6}),{v:'tyrotaronus_altzerry_3',d:7.7}),
+  LINE('tyrotaronus',2,'Neither kindly nor cruelly. Only in balance. And then I lost my hold on it.',F(0,-60,{fov:24,d:4.2}),{v:'tyrotaronus_altzerry_4',d:8.1}),
+  LINE('tyrotaronus',2,'Alt-Zerry has waited a few billion years for someone to claim it. It can wait a little longer.',[[1.8,2.0,1.2],[1.6,1.9,.4],[0,8,-60],[0,9,-60],48],{v:'tyrotaronus_altzerry_5',d:8.0}),
+  LINE('tyrotaronus',2,'Come through, President. Bring your crown jewels. The scales always settle.',F(0,-60,{fov:28,d:4.4}),{zoom:[30,22],v:'tyrotaronus_altzerry_6',d:7.6}),
   /* and back, until he is small against the disc; if this win has just unlocked him, the congratulations from the victory screen again */
   {d:6.5,hold:1.8,cam:[[1.2,2.4,1],[3.2,3.4,20],[0,9,-60],[0,11,-60],56],wind:1.8,unlock:'tyrotaronus'}];
 })(BATTLES.caraxD);
