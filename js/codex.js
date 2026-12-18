@@ -100,7 +100,9 @@ const CODEX=[
   'He has spent his presidency turning xenos into allies: Eris, the Chompy Empire and the Grek.']},
  {h:'THE MAN BESIDE HIM',p:['In 2123 Darius appointed Thomas Hawthorne, an independent who belonged to no party, as his head of government, and installed him as Prime Minister. He never explained why.',
   'In 2125 Nico Brown stood up in the House of Commons and exposed what Hawthorne had been doing in his name. Darius took the government back. Hawthorne took Terra Imperia.',
-  'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']}]},
+  'Both grew up in the rubble. One swore it would never happen again. The other swore it would never happen to him.']},
+ {h:'WHAT HE DOES NOT KNOW',p:['What Darius does not know is what Hawthorne did with those two years. From 2123 to 2125, behind the President’s back, he went to the Earth First Party’s cabal in Antarctica and convinced it to stand down and work for him.',
+  'In the same two years the Earth First Party changed its name. Darius noticed. He never found out why.']}]},
 {who:'josiah',name:'JOSIAH WILLIAMS I',rank:'Chief of Federation Command',
  brief:'He gave every order of the war, and never once went himself.',
  pages:[
