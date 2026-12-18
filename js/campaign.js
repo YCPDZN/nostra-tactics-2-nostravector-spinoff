@@ -1793,8 +1793,9 @@ function makeCampaign(U){ // U: what the menu lends us
  /* another self of someone on your side takes their place, and their whole force, instead of joining as a guest: Hawthorne of the Catharsis
     and Young Thomas for Thomas Hawthorne, Sevirrus for Hak (the Emperor or the prince), and Hak (the Emperor, or the prince of 1826) for
     Sevirrus at the Assassination of Jakal XVI, Kesh and Alphinos. Hawthorne keeps his name; under the Catharsis his army is the Catharsis's,
-    and so is the side when he leads it */
- const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP']},
+    and so is the side when he leads it. rename: the name of an army that no longer fits once he is there (Sevirrus in Hak's place at Croxian's Siege of Carax:
+    without the Chompy Empire, Chompy-Catharsis is only the Catharsis) */
+ const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP'],rename:['Chompy-Catharsis','The Catharsis']},
   hak:{of:['sevirrus']},hakP:{of:['sevirrus']}};
  const fTwin=o=>{const w=o&&o.guest&&SELF[o.model];return w?fBase().units.find(u=>u.side==='b'&&!u.late&&w.of.includes(u.model))||null:null};
  const fSideN=o=>{const t=fTwin(o),w=t&&SELF[o.model];return w&&w.side&&t.lead?w.side.replace(/^The /,'').toUpperCase():fSide().n};
@@ -1820,6 +1821,9 @@ function makeCampaign(U){ // U: what the menu lends us
    /* anyone who served under the old self serves under the new one; the defeat terms name him */
    if(nm!==t.name){for(const u of units)if(u.sub===t.name)u.sub=nm;defeat=(base.defeat||[]).map(d=>d.split(t.name).join(nm))}
    if(w.side&&t.lead)sideAs=w.side;
+   if(w.rename){const[was,now]=w.rename,lab=x=>x===was?now:x,txt=x=>typeof x==='string'?x.split(was).join(now.replace(/^The /,'the ')):x;
+    base={...base,blue:lab(base.blue),red:lab(base.red),yellow:lab(base.yellow),lists:base.lists&&base.lists.map(lab),key:base.key&&base.key.map(lab),
+     victory:base.victory&&base.victory.map(txt),bossWin:txt(base.bossWin),intro:base.intro&&base.intro.map(txt)};defeat=defeat&&defeat.map(txt)}
    /* Hawthorne of the Catharsis is Zark's now: in any battle he takes over, once he is down to a quarter of his health Lord Zark comes
       for him out of the dark, with Draven and two broods at his back, and they come in round Hawthorne wherever he is. Not if Zark is
       on the field already (at Carax he is fighting for the Bastion himself) */
