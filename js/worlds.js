@@ -795,3 +795,24 @@ const TIMPUR=makeWorld({seed:149,anchor:[0,-66],
   part:[.6,1,.95,.32],tints:{stone:[.92,.92,.90],ice:[.24,.78,.74],gold:[1.3,1.0,.45],fed:[.62,.18,.70],dark:[.22,.24,.28],rock:[.50,.52,.56]},tex:{ice:'steel',stone:'noise'}}});
 function TIMPUR_WET(x,z){return TIMPUR.wet(x,z)}
 Object.assign(TERRAIN,{alphinos:ALPHINOS,alphinosN:ALPHINOS_N,kesh:KESH,caraxF:CARAXF,timpur:TIMPUR});
+
+/* ---------- Alt-Zerry: the frozen world circling M31*, the black hole at the heart of the Andromeda Galaxy (NOSTRAVECTOR Remastered).
+   Nobody has ever claimed it. Only Darius Ancin's last cutscene comes here (js/tyrotaronus.js): a plain of blue-white ice and
+   frost-split rock under M31*, thirty times the mass of Sagittarius A*, in its disc of violet fire ---------- */
+const ALTZERRY=makeWorld({seed:163,anchor:[0,0],roads:[],
+ height(x,z,K){const a=K.a(x*.5+.5,z*.5+.5),b=K.b(x*.9,z*.9),rg=1-Math.abs(2*K.a(x*1.4+.3,z*1.4)-1);
+  let h=.05+.05*(a-.45)+.025*(b-.5)+.06*rg*rg*sstep(.25,.7,Math.hypot(x,z));
+  h+=sstep(.55,1.0,Math.max(Math.abs(x),Math.abs(z)))*.18*(.4+a);return h},
+ colour(x,z,h,steep,K){const b=K.b(x*2.8,z*2.8),a=K.a(x*1.1+.2,z*1.1);let c=[206,212,236];const m=(q,k)=>{k=clamp(k);c=c.map((v,i)=>lerp(v,q[i],k))};
+  m([150,150,196],(.5-b)*1.3);m([228,230,248],(a-.55)*1.6);m([84,80,110],sstep(.14,.36,steep));return c},
+ light:[0,.5,-.8],
+ props(F,Kt){const k=kit(F,Kt),g=F.hAt;
+  /* ice spires and frost-split rock across the plain, none close to where Tyrotaronus stands */
+  let r=29;const rr=()=>((r=(r*9301+49297)%233280)/233280);
+  for(let i=0;i<46;i++){const x=(rr()*2-1)*130,z=(rr()*2-1)*130;if(Math.hypot(x,z)<16)continue;if(rr()<.6)k.spire(x,z,1.4+rr()*3.4);else k.rock(x,z,.8+rr()*2.4)}
+  /* and one great split spire on the ridge behind him, black against the disc */
+  k.spire(-6,-46,7,'rock');k.spire(9,-58,5,'ice')},
+ env:{room:5,sky0:[.26,.16,.42],sky1:[.02,.01,.05],stars:1.5,haze:.35,body:[0,.36,.17,1],bodyC:[.95,.80,1.45],groundSky:[.14,.12,.22],
+  fog:[.13,.10,.20],fogR:[50,210],moon:[0,.5,-.8],lc:[.86,.80,1.12],spark:.6,LC:[.95,.92,1.25,.22,.18,.34,.10,.09,.16],amb:[.26,.25,.36],sea:false,
+  part:[.85,.82,1,.4],tints:{ice:[.62,.66,.98],rock:[.30,.28,.38],stone:[.80,.80,.92]},tex:{ice:'noise'}}});
+Object.assign(TERRAIN,{altzerry:ALTZERRY});

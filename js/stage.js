@@ -82,17 +82,18 @@ function makeStage(K){
      half-lit beyond it, and the far side of the ring curving up ahead and behind: gardens, its winding river, the lights
      of other districts and the hull walls along its edges, fading into the station's blue-grey haze */
   /* room 5: the red sky of Carax, under Sagittarius A*: the black hole's shadow, its thin photon ring, the accretion disc
-     across it (brighter on the side turning towards you) and the disc's far side lensed up over the top */
+     across it (brighter on the side turning towards you) and the disc's far side lensed up over the top. A violet body colour
+     (bluer than it is red) makes it M31*, over Alt-Zerry, whose disc burns violet */
   if(uRoom==5){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;if(y<0.){o=vec4(uGround,1.);return;}
    vec3 c=mix(uC0,uC1,smoothstep(-.02,.6,y));vec2 s=floor(vec2(x*190.,y*190.));c+=step(.996,h2(s))*h2(s+3.)*smoothstep(.15,.4,y)*uSt*vec3(1.,.8,.7);
    float n=texture(uN,vec2(x*.10+uT*.003,y*.6)).r;c+=uC0*uHaze*smoothstep(.45,.8,n)*smoothstep(.5,.0,y);
    float bx=mod(x-uBody.x+3.1416,6.2832)-3.1416;vec2 q=vec2(bx,y-uBody.y);float R=uBody.z,d=length(q);
    float tilt=.16,dy=q.y+q.x*tilt,dsk=abs(dy)/(R*.22),rr=length(vec2(q.x,dy*4.2));
    float disc=smoothstep(1.,.0,dsk)*smoothstep(R*1.05,R*1.25,rr)*smoothstep(R*5.2,R*1.6,rr);float dop=1.+.8*clamp(-q.x/(R*3.),-1.,1.);
-   float sw=texture(uN,vec2(atan(dy*4.2,q.x)*.6-uT*.02,rr*1.5)).r;vec3 dc=mix(vec3(1.,.42,.12),vec3(1.,.9,.7),smoothstep(R*2.4,R*1.1,rr))*(.6+.6*sw);
+   float sw=texture(uN,vec2(atan(dy*4.2,q.x)*.6-uT*.02,rr*1.5)).r;bool vi=uBodyC.b>uBodyC.r;vec3 dc=mix(vi?vec3(.58,.36,1.):vec3(1.,.42,.12),vi?vec3(.9,.86,1.):vec3(1.,.9,.7),smoothstep(R*2.4,R*1.1,rr))*(.6+.6*sw);
    float lens=smoothstep(R*1.9,R*1.3,abs(d-R*1.45))*smoothstep(.0,R*.4,q.y-abs(q.x)*.15)*.55;
    c+=uBodyC*exp(-max(d-R,0.)*7.)*.35*uBody.w;c+=dc*lens*(.7+.5*sw);
-   c=mix(c,vec3(0.),smoothstep(R,R*.97,d));c+=vec3(1.,.85,.6)*smoothstep(R*.07,0.,abs(d-R*1.03))*1.2;
+   c=mix(c,vec3(0.),smoothstep(R,R*.97,d));c+=(vi?vec3(.85,.8,1.):vec3(1.,.85,.6))*smoothstep(R*.07,0.,abs(d-R*1.03))*1.2;
    c+=dc*disc*dop*1.3*(dy<0.?1.:smoothstep(R*.98,R*1.02,d));
    o=vec4(c,1.);return;}
   if(uRoom==4){float y=u.y-uHz;float x=(u.x-.5)*uAsp+uYaw;if(y<0.){o=vec4(uGround,1.);return;}

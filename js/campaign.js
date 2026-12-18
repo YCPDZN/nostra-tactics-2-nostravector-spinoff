@@ -1287,7 +1287,16 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
   LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26})),
   LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
   LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
+  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22})),
+  /* and the second: Sagittarius A*, rising behind the Bastion (seen from down the avenue), is the way to Andromeda, and Alt-Zerry, the frozen world nobody has claimed at the heart of it
+     (as in Nostravector Remastered: fly through the event horizon and you come out at M31*) */
+  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
+  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4}),
+  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
+  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22})),
+  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
+  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
+  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
  afterScene:Object.assign([['darius',0,-20,Math.PI],['josiah2',2.2,-18.6,Math.PI+.6],['grek',.3,-24,Math.PI/2,{lie:1}]],{local:1,fx:()=>({fx:[],bolts:[]})})};
 
 /* Chapter 6: The Blockade of Janira Prime. Orion fights under Hak beside the wanderer, against his own son */
@@ -1689,7 +1698,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=false;const c=camp();beam(c.who);const k=cItems()[cc];tell('Chapters. '+c.name+'. '+(k?cLine(c,k):''))}
   if(scr==='fate'){st.stage=s;s.view='pier';s.set='janira';s.cast=FATE_CAST;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of Croxian Mascar. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.cutSet?null:B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
+  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft===2?B.codaSet:aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft===2&&B.codaScene)||(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft===2&&B.coda)||(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const pm={view:'map',units:[],beacons:[],cam:{e:[0,3,4],l:[0,0,0],f:34}};  /* the briefing's war table, shown behind the pause screen */
  const stopVoice=()=>Sound.shut();
@@ -1935,7 +1944,8 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a chapter's after-scene (B.after): played once the battle is won, on the same field, then on to whatever comes next */
  /* the script is taken once, when the cutscene starts: an after-scene that ends must not show the next chapter's lines while it fades out */
  let aft=0,cutNow=null;const CUT=()=>cutNow||(aft&&B&&B.after?B.after:B.cut);
- function afterDone(){if(then)return;stopVoice();aft=0;advance()}
+ /* a battle's coda (B.coda): a second scene after the first, somewhere else (B.codaSet, B.codaScene), before the campaign goes on */
+ function afterDone(){if(then)return;stopVoice();if(B&&B.coda&&aft===1){aft=2;goto('cut',.9);return}aft=0;advance()}
  let chanTo=0,chI=-1;const ch={k:0,r:0};
  function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;begin(chanTo)}
  function chanFrame(dt,t,e){let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],q=ez(clamp((t-a)/c.d));
