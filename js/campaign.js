@@ -1053,7 +1053,7 @@ BATTLES.erisD=(R=>({...R,cast:[...R.cast,'darius','josiah2'],
  open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','The Federation recognises one Matriarch of Eris. Forward!']],
  epitaph:{darius:['Darius Ancin falls in the snow below the citadel. Alexia keeps her stolen crown.','The citadel locks down. Eris stays Alexia’s, and the Federation loses one more friend.']},
  scene:[...R.scene,['darius',3.7,5.1,Math.PI+.35],['josiah2',5.2,5.8,Math.PI+.45]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'Alexia. The Federation never recognised your throne. It will not start today.',CU(3.7,5.1,0,-5,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.eris);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'Alexia. The Federation never recognised your throne. It will not start today.',CU(3.7,5.1,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_eris_1',d:6.1}))}))(BATTLES.eris);
 
 /* Chapter 7: The Recapture of Earth. The Federation comes home to New London, where Hawthorne holds Parliament Square.
    Staged on the battlefield itself (worlds.js, london90); beating Hawthorne wins, and he runs for Mercury */
