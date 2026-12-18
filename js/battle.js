@@ -705,6 +705,10 @@ function makeBattle(U){
   ['Darius. You always did let other people bleed for your speeches.','thomas_earth_4',4.52],
   ['Josiah died in this square for you. How many more will it take?','thomas_earth_5',4.68],
   ['Not here... Get me to Mercury!','thomas_earth_6',4.91],
+  /* Darius Ancin's Chapter 8, The Imperarch is Dead: his answer to Hawthorne's speech, and Hawthorne when Darius meets him */
+  ['Say what you like, Thomas. Nobody here is listening.','darius_mercury_2',4.08],
+  ['Darius. You came yourself. You never come yourself.','thomas_mercury_1',4.60],
+  ['Look at me. Look at what I did for your Federation while you smiled at the xenos!','thomas_mercury_2',5.25],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],

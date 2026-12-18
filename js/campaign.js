@@ -1110,13 +1110,13 @@ const D_END=(()=>{const HD=[-1.95,0],TH=[-.2,0],DA=[-1.4,1.6],JO=[1.6,2.6],WN=[2
  const sc=[['thomas',TH[0],TH[1],Math.PI/2,{lie:1}],['darius',DA[0],DA[1],at(DA,TH)],['josiah2',JO[0],JO[1],at(JO,DA)],['wanderer',WN[0],WN[1],at(WN,DA)]];
  const cut=[
   {d:3.8,hold:.3,cam:[[-5.6,3.3,-3.6],[-4.6,2.9,-2.9],[.2,.4,.5],[.2,.4,.5],40],wind:.5},
-  LINE('josiah2',0,'He is dead, Mr President. The stranger in violet walked back into the heat haze. Nobody saw where he went.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{wind:.5}),
-  LINE('darius',0,'Thomas. We grew up in the same rubble, you and I.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,fov:26}),{wind:.5}),
-  LINE('darius',0,'I am sorry it ended here. I truly am.',[[HD[0]-.7,.95,HD[1]+1.7],[HD[0]-.72,.9,HD[1]+1.55],[HD[0],.25,HD[1]],[HD[0],.24,HD[1]],32],{wind:.5}),
-  LINE('wanderer',0,'It is over. The Nostra is fuelled. I am leaving Sol.',CU(WN[0],WN[1],DA[0],DA[1],{h:1.68}),{wind:.5}),
-  LINE('darius',0,'Of course. The Federation owes you everything, wanderer. Go well.',CU(DA[0],DA[1],WN[0],WN[1],{h:1.74,fov:24}),{wind:.5}),
-  LINE('josiah2',0,'Shall I tell the fleet to stand down, sir?',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{wind:.5}),
-  LINE('darius',0,'Not yet, Josiah. Give the wanderer a head start.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,d:1.8,fov:20}),{zoom:[22,17],wind:.5,hold:1.6})];
+  LINE('josiah2',0,'He is dead, Mr President. The stranger in violet walked back into the heat haze. Nobody saw where he went.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{wind:.5,v:'josiah2_mercury_1',d:8.5}),
+  LINE('darius',0,'Thomas. We grew up in the same rubble, you and I.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,fov:26}),{wind:.5,v:'darius_mercury_3',d:4.7}),
+  LINE('darius',0,'I am sorry it ended here. I truly am.',[[HD[0]-.7,.95,HD[1]+1.7],[HD[0]-.72,.9,HD[1]+1.55],[HD[0],.25,HD[1]],[HD[0],.24,HD[1]],32],{wind:.5,v:'darius_mercury_4',d:4.2}),
+  LINE('wanderer',0,'It is over. The Nostra is fuelled. I am leaving Sol.',CU(WN[0],WN[1],DA[0],DA[1],{h:1.68}),{wind:.5,v:'wanderer_mercury_1',d:5.3}),
+  LINE('darius',0,'Of course. The Federation owes you everything, wanderer. Go well.',CU(DA[0],DA[1],WN[0],WN[1],{h:1.74,fov:24}),{wind:.5,v:'darius_mercury_5',d:6.3}),
+  LINE('josiah2',0,'Shall I tell the fleet to stand down, sir?',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{wind:.5,v:'josiah2_mercury_2',d:2.6}),
+  LINE('darius',0,'Not yet, Josiah. Give the wanderer a head start.',CU(DA[0],DA[1],JO[0],JO[1],{h:1.74,d:1.8,fov:20}),{zoom:[22,17],wind:.5,hold:1.6,v:'darius_mercury_6',d:4.6})];
  /* a still scene, but o.lie only works in a scene that moves */
  sc.fx=()=>({fx:[],bolts:[]});
  return{scene:sc,cut}})();
@@ -1132,7 +1132,7 @@ BATTLES.mercuryD=(R=>({...R,cast:[...new Set([...R.cast,'darius','croxian'])],
  epitaph:{darius:['Darius Ancin falls on Mercury. Hawthorne steps over the President of the Federation and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
  scene:[...R.scene,['darius',3.6,5.0,Math.PI+.3]],
  cut:[R.cut[0],R.cut[1],R.cut[2],
-  LINE('darius',0,'Thomas. I gave you every chance a man could be given. You will not get another.',CU(3.6,5.0,0,-5,{h:1.74}),{card:DARIUS_CARD}),
+  LINE('darius',0,'Thomas. I gave you every chance a man could be given. You will not get another.',CU(3.6,5.0,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_mercury_1',d:6.2}),
   R.cut[3],R.cut[4]]}))(BATTLES.mercury);
 
 /* Chapter 9: The Siege of Archiostal, 2126. Hawthorne is dead, and the President takes the Federation to the Grek's garden station
