@@ -984,7 +984,7 @@ BATTLES.lunaD=(R=>({...R,cast:[...R.cast,'darius'],
  open:[['James Brown','Come in, friend. The doors are open. They will not be for long.'],['you','Marines, with me. That station is Federation property.']],
  epitaph:{darius:['Darius Ancin falls on the ice below the fortress, inside a station his own government built.','The fortress seals. The Pontifex keeps his oaths behind its walls, and the President is left out in the cold.']},
  scene:[...R.scene,['darius',3.4,5.0,Math.PI+.3]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'I signed your expedition papers, Mr Brown. I never signed whatever Hawthorne turned you into.',CU(3.4,5.0,0,-6,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.luna);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'I signed your expedition papers, Mr Brown. I never signed whatever Hawthorne turned you into.',CU(3.4,5.0,0,-6,{h:1.74}),{card:DARIUS_CARD,v:'darius_luna_1',d:6.6}))}))(BATTLES.luna);
 
 /* Chapter 4: Exile from Earth. Terra Imperia holds the Earth; the Federation's last shuttle waits in the inner bailey of Dover Castle,
    and Darius has to reach it. Hawthorne has come to Dover himself, three times the soldier anyone else here is: do not fight him.
