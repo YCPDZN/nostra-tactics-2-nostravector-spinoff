@@ -1798,8 +1798,10 @@ function makeCampaign(U){ // U: what the menu lends us
  const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP'],rename:['Chompy-Catharsis','The Catharsis']},
   hak:{of:['sevirrus']},hakP:{of:['sevirrus']}};
  const fTwin=o=>{const w=o&&o.guest&&SELF[o.model];return w?fBase().units.find(u=>u.side==='b'&&!u.late&&w.of.includes(u.model))||null:null};
+ /* Hawthorne of the Catharsis in the place of a Hawthorne who leads, on a field where Lord Zark leads a third army: they are one army (fGo) */
+ const fMerge=o=>{const t=fTwin(o);return!!(t&&o.model==='hawthorneC'&&t.lead&&fBase().units.some(u=>u.side==='y'&&u.lead&&u.model==='zark'))};
  const fSideN=o=>{const t=fTwin(o),w=t&&SELF[o.model];return w&&w.side&&t.lead?w.side.replace(/^The /,'').toUpperCase():fSide().n};
- const fRole=o=>fTwin(o)?'Takes the place of '+fTwin(o).name+(fTwin(o).lead?', and command of '+(SELF[o.model].side||fSide().t.replace(fTwin(o).name+' and ','')):', and his force'):o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
+ const fRole=o=>fMerge(o)?'Takes the place of '+fTwin(o).name+'. Terra Imperia joins the Catharsis, under Lord Zark':fTwin(o)?'Takes the place of '+fTwin(o).name+(fTwin(o).lead?', and command of '+(SELF[o.model].side||fSide().t.replace(fTwin(o).name+' and ','')):', and his force'):o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
  const fLead=()=>fBase().units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
  function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked);st.outfit=o&&!o.locked&&dressOf(o.model)?{[o.model]:dressOf(o.model)}:null}
@@ -1832,7 +1834,21 @@ function makeCampaign(U){ // U: what the menu lends us
     units.push({side:'b',army,name:ZK,rank:'The Prime Evil',model:'zark',race:'catharsis',morale:9,troops:2.2,officers:['Draven'],pos:[...at],
       late:{hp:.25,near:[8,0],big:'LORD ZARK',note:' has come out of the dark for Hawthorne!',say:'Get up, Hawthorne. I did not pull you out of the ash on Mercury to watch you die twice.'}},
      ...[['Brood of Xonexi',-11],['Brood of the Hollow',11]].map(([nm,o])=>({side:'b',army,name:nm,sub:ZK,rank:'Catharsis Spawn',model:'cathalien',race:'catharsis',morale:6,troops:1.3,officers:[],pos:[...at],
-      late:{hp:.25,near:[5,o],quiet:1}})))}}
+      late:{hp:.25,near:[5,o],quiet:1}})))}
+   /* and where Lord Zark leads a third army (Croxian's Siege of Carax), Hawthorne is his man: Terra Imperia and the Catharsis are one army.
+      The Catharsis's force (yellow) fights beside him (blue), its beacons are his side's, Lord Zark commands the whole field with Hawthorne
+      under him, and the army is the Catharsis. Only the third army, Grek-HFOS, is left to beat */
+   if(fMerge(o)){const me=units[i],zk=units.find(u=>u.side==='y'&&u.lead&&u.model==='zark'),reds=units.filter(u=>u.side==='r').map(u=>u.name);
+    for(const u of units)if(u.side==='y')u.side='b';
+    delete me.lead;me.sub=zk.name;
+    const foes=(base.bosses||[]).filter(n=>reds.includes(n)),and=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'';
+    base={...base,yellow:undefined,lists:[w.side,base.red],key:[w.side,base.red],beacons:(base.beacons||[]).map(([x,z,ow])=>[x,z,ow===2?1:ow]),
+     bosses:foes.length?foes:null,victory:['Defeat '+and(foes)+' of '+base.red+'.'],
+     bossWin:'Every leader of '+base.red+' has fallen. The Bastion of Carax belongs to the Catharsis.',clockName:'The Grek fleet reaches Carax in',
+     intro:['Lord Zark pulled Hawthorne out of the ash on Mercury, and Hawthorne has brought Terra Imperia with him. The Imperial legions and the Catharsis are one army now.',
+      'The legions land at the spaceport; Lord Zark comes down in the east with the broods, Hak Chompjak V, Vishara Erisconos and Timpur IV. He commands the whole field, and you serve under him.',
+      'Am-Grek, Archamus and Darius Ancin hold the Bastion for '+base.red+'. Break them before the Grek fleet comes, and give Carax to the Catharsis.']};
+    defeat=['You fall.','The Grek fleet reaches Carax.']}}
   else if(fTakes(o)){/* he takes over the commander's whole force: the old commander becomes the first of his officers, and is not on the field twice */
    units.splice(units.indexOf(lead),1,{...o,side:'b',army:fArmy(),you:1,lead:1,troops:Math.max(lead.troops,o.troops),officers:[lead.name,...lead.officers],pos:[...lead.pos]});
    defeat=base.defeat.map(d=>d.replace(lead.name,o.name))}
