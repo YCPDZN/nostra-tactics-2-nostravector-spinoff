@@ -1791,12 +1791,14 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
  const TAKES={thomas:'ti'},fTakes=o=>!!(o&&o.guest&&TAKES[o.model]===fArmy());
  /* another self of someone on your side takes their place, and their whole force, instead of joining as a guest: Hawthorne of the Catharsis
-    and Young Thomas for Thomas Hawthorne, Sevirrus for Hak (the Emperor or the prince). Hawthorne keeps his name; under the Catharsis his
-    army is the Catharsis's, and so is the side when he leads it */
- const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP']}};
+    and Young Thomas for Thomas Hawthorne, Sevirrus for Hak (the Emperor or the prince), and Hak (the Emperor, or the prince of 1826) for
+    Sevirrus at the Assassination of Jakal XVI, Kesh and Alphinos. Hawthorne keeps his name; under the Catharsis his army is the Catharsis's,
+    and so is the side when he leads it */
+ const SELF={hawthorneC:{of:['thomas'],keep:1,army:'cath',side:'The Catharsis'},thomasY:{of:['thomas'],keep:1},sevirrus:{of:['hak','hakP']},
+  hak:{of:['sevirrus']},hakP:{of:['sevirrus']}};
  const fTwin=o=>{const w=o&&o.guest&&SELF[o.model];return w?fBase().units.find(u=>u.side==='b'&&!u.late&&w.of.includes(u.model))||null:null};
  const fSideN=o=>{const t=fTwin(o),w=t&&SELF[o.model];return w&&w.side&&t.lead?w.side.replace(/^The /,'').toUpperCase():fSide().n};
- const fRole=o=>fTwin(o)?'Takes the place of '+fTwin(o).name+(fTwin(o).lead?', and command of '+(SELF[o.model].side||fSide().t):', and his force'):o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
+ const fRole=o=>fTwin(o)?'Takes the place of '+fTwin(o).name+(fTwin(o).lead?', and command of '+(SELF[o.model].side||fSide().t.replace(fTwin(o).name+' and ','')):', and his force'):o.defect?'Crosses over from '+(fBase().red||'the other army')+' to fight under '+fLead().name:o.officer?'Fights as a sub-officer under '+o.owner:fTakes(o)?'Takes command of '+fSide().t+', with '+fLead().name+' as his officer':'Joins as a sub-officer under '+fLead().name;
  const fLead=()=>fBase().units.find(u=>u.side==='b'&&u.lead);
  const fPick=()=>fList()[fr-2];
  function fShow(){const o=fPick();if(o)beam(o.model);st.veil=!!(o&&o.locked);st.outfit=o&&!o.locked&&dressOf(o.model)?{[o.model]:dressOf(o.model)}:null}
