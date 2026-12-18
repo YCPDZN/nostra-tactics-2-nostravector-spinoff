@@ -7,7 +7,7 @@ const CODEX=[
 {who:'orion',name:'ORION MASCAR',rank:'Commander of British Command',
  brief:'The man who ended the Third World War by letting his enemy live.',
  pages:[
- {h:'PROFILE',facts:[['Born','London, 2069 AD'],['Alignment','Chaotic Good'],['Service','Commander, British Command'],['Weapon','Thermal sabre'],['Battles','New London, Dover, Normandy, Kaliningrad, Harbin'],['Family','Talina, and their son Croxian']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','London, 2069 AD'],['Alignment','Chaotic Good'],['Service','Commander, British Command'],['Weapon','Thermal sabre'],['Battles','New London, Dover, Normandy, Kaliningrad, Harbin'],['Family','Talina, and their son Croxian']],
   q:'Ten years of war won’t end tonight, Tom. But tonight, London breathes.'},
  {h:'THE YOUNGEST COMMANDER',p:['Orion was eleven when the Third World War began in 2080. He joined British Command the day he was old enough, and became the youngest commander it ever had.',
   'In November 2090 the Sino-Russian Pact took London in a single night. Shot down short of the line, Orion and his apprentice, Thomas Hawthorne, fought through the ruins on foot and destroyed the Iron Warden in the cathedral plaza. Orion was twenty-one.']},
@@ -22,7 +22,7 @@ const CODEX=[
 {who:'thomas',name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia',
  brief:'He bled for the peace. Then he watched the stars come down to enjoy it.',
  pages:[
- {h:'PROFILE',facts:[['Born','2074 AD'],['In the war','Lawful Good'],['Now','Lawful Evil'],['Service','Apprentice to Commander Mascar, British Command'],['Since 2123','Prime Minister, Human Federation of Sol'],['Rival','President Darius Ancin']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','2074 AD'],['In the war','Lawful Good'],['Now','Lawful Evil'],['Service','Apprentice to Commander Mascar, British Command'],['Since 2123','Prime Minister, Human Federation of Sol'],['Rival','President Darius Ancin']],
   q:'We dug our children out of the rubble with our bare hands, and not one xeno came to help.'},
  {h:'THE APPRENTICE',p:['Thomas was six when the war began, and grew up in the shelters beneath a Britain under siege. At sixteen he was too young for the front, so British Command made him Orion Mascar’s apprentice. They were the closest thing to family either of them had.',
   'He was Lawful Good. He believed in the rules: protect the people who can’t protect themselves, and never shoot a man with his hands up.']},
@@ -38,7 +38,7 @@ const CODEX=[
 {who:'malia',name:'MALIA DE TORO',rank:'General of Terra Imperia',
  brief:'Her campaigns run on time, and her soldiers come home.',
  pages:[
- {h:'PROFILE',facts:[['Born','Spain, 2096 AD'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Serves','Thomas Hawthorne'],['Partner','Croxian Mascar']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','Spain, 2096 AD'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Serves','Thomas Hawthorne'],['Partner','Croxian Mascar']],
   q:'Where he goes, I go.'},
  {h:'THE GENERAL WHO PLANS',p:['Malia was born in Spain the year after the Third World War ended. She joined Terra Imperia and became one of the youngest generals it has ever had.',
   'She earned it through planning, not bravado. She is hard to surprise, and better at her job than most of the people who give her orders.',
@@ -49,7 +49,7 @@ const CODEX=[
 {who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',
  brief:'Orion’s only son, and Hawthorne’s best soldier.',
  pages:[
- {h:'PROFILE',facts:[['Born','Kaliningrad, 2094 AD'],['Raised','England'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Weapon','Four-bladed scythe'],['Family','Orion and Talina Mascar']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','Kaliningrad, 2094 AD'],['Raised','England'],['Alignment','Lawful Neutral'],['Service','General, Terra Imperia'],['Weapon','Four-bladed scythe'],['Family','Orion and Talina Mascar']],
   q:'My name is Croxian Mascar. Remember it, wanderer. It is the last name you are going to learn.'},
  {h:'BORN IN A SIEGE',p:['Croxian was born in the winter of 2094, in a field hospital the Pact had cut off at Kaliningrad. His mother, Talina, said this one would see the war end. He was months old when his father ended it at Harbin.',
   'He grew up in a rebuilt England as the son of a hero, and joined the army young. Orion had warned him not to.']},
@@ -58,7 +58,7 @@ const CODEX=[
 {who:'james',name:'JAMES BROWN',rank:'Pontifex Maximus of Terra Imperia',
  brief:'He drowned off Antarctica. Hawthorne had other plans for him.',
  pages:[
- {h:'PROFILE',facts:[['Hometown','New London'],['Alignment','Lawful Evil'],['Service','Pontifex Maximus, Terra Imperia'],['Cover','Explorer, Human Federation of Sol'],['Weapon','Scythe'],['Died','Antarctica, 2125 AD']],
+ {h:'PROFILE',facts:[['Species','Human'],['Hometown','New London'],['Alignment','Lawful Evil'],['Service','Pontifex Maximus, Terra Imperia'],['Cover','Explorer, Human Federation of Sol'],['Weapon','Scythe'],['Died','Antarctica, 2125 AD']],
   q:'Kindness is a very convincing disguise when someone is desperate enough to need it.'},
  {h:'THE EXPLORER',p:['James was a good-humoured explorer from New London, handy with a rifle. In 2125 he found a wanderer collapsing on the Antarctic ice and kept them alive through a blizzard.',
   'It was a cover. James was Terra Imperia’s highest priest and Hawthorne’s keeper of oaths. At the ferry pier he turned on the wanderer, who pushed him into the sea. He drowned.']},
@@ -80,7 +80,7 @@ const CODEX=[
 {who:'nico',name:'NICO BROWN',rank:'Lady Luck',
  brief:'Frozen in 2030, awake in 2123, and not about to lose another century.',
  pages:[
- {h:'PROFILE',facts:[['Born','2000 AD'],['Frozen','2030 to 2123 AD'],['Alignment','Neutral Good'],['Home','A farmhouse east of Ad-Nostra'],['Weapons','Pistols, and luck'],['Family','Daniel Brown, and baby Orion']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','2000 AD'],['Frozen','2030 to 2123 AD'],['Alignment','Neutral Good'],['Home','A farmhouse east of Ad-Nostra'],['Weapons','Pistols, and luck'],['Family','Daniel Brown, and baby Orion']],
   q:'I slept through one century. I’m not losing you in this one.'},
  {h:'THE LOST CENTURY',p:['Nico was born in 2000 and frozen in 2030. She slept through the Third World War, the rebuilding, and the day humanity met the stars.',
   'In 2123 she woke to a world that had done it all without her. She made a new life anyway: a farmhouse on the African savannah, a husband named Daniel Brown, and a name for herself with a pair of pistols. They call her Lady Luck.']},
@@ -89,7 +89,7 @@ const CODEX=[
 {who:'darius',name:'DARIUS ANCIN',rank:'President of the Human Federation of Sol',
  brief:'He cleared the rubble as a boy, and never stopped building.',
  pages:[
- {h:'PROFILE',facts:[['Born','2085 AD'],['Alignment','Lawful Good'],['Party','Earth People’s Party'],['Office','President, Human Federation of Sol, since 2123'],['Allies','Eris, the Chompy Empire and the Grek'],['Rival','Thomas Hawthorne']],
+ {h:'PROFILE',facts:[['Species','Human'],['Born','2085 AD'],['Alignment','Lawful Good'],['Party','Earth People’s Party'],['Office','President, Human Federation of Sol, since 2123'],['Allies','Eris, the Chompy Empire and the Grek'],['Rival','Thomas Hawthorne']],
   q:'You fought a war for this Federation’s laws. You don’t get to set them aside.'},
  {h:'THE RUBBLE GENERATION',p:['Darius was born in 2085 AD, five years into the Third World War. His father was a civil servant of the Federation, in public administration. His mother worked in healthcare.',
   'He grew up in the war and the hard years after it. His generation cleared the rubble, rebuilt the cities and swore it would never happen again.']},
@@ -106,7 +106,7 @@ const CODEX=[
 {who:'josiah',name:'JOSIAH WILLIAMS I',rank:'Chief of Federation Command',
  brief:'He gave every order of the war, and never once went himself.',
  pages:[
- {h:'PROFILE',facts:[['Office','Chief of Federation Command'],['Formerly','Head of British Command'],['Serves','President Darius Ancin'],['Weapon','Service rifle, grenades'],['Alignment','Lawful Neutral'],['Rival','Thomas Hawthorne']],
+ {h:'PROFILE',facts:[['Species','Human'],['Office','Chief of Federation Command'],['Formerly','Head of British Command'],['Serves','President Darius Ancin'],['Weapon','Service rifle, grenades'],['Alignment','Lawful Neutral'],['Rival','Thomas Hawthorne']],
   q:'I gave you every order you ever followed. Here is the last one: kneel.'},
  {h:'BRITISH COMMAND',p:['In the Third World War, Josiah Williams I ran British Command from New London. Every order Orion Mascar and Thomas Hawthorne ever followed came from his desk.',
   'He sent them to Dover, to Normandy and to Kaliningrad. He never once went himself. When the war ended at Harbin, the men he had sent came home heroes, and he stayed where he had always been.']},
@@ -115,7 +115,7 @@ const CODEX=[
 {who:'josiah2',name:'JOSIAH WILLIAMS II',rank:'Son of British Command',
  brief:'His father gave the orders. He means to finish the war they started.',
  pages:[
- {h:'PROFILE',facts:[['Father','Josiah Williams I'],['Grandfather','Gareth Williams'],['Weapon','His father\u2019s service rifle'],['Wears','A hooded cape'],['Alignment','Lawful Good'],['Enemy','Thomas Hawthorne']],
+ {h:'PROFILE',facts:[['Species','Human'],['Father','Josiah Williams I'],['Grandfather','Gareth Williams'],['Weapon','His father\u2019s service rifle'],['Wears','A hooded cape'],['Alignment','Lawful Good'],['Enemy','Thomas Hawthorne']],
   q:'My father gave orders. I carry them out.'},
  {h:'THE LAST WILLIAMS',p:['Josiah Williams II comes from a long line of men who ran things from behind a desk. His great-grandfather was a Cabinet Secretary, his grandfather another, and his father led British Command through the Third World War.',
   'He is the first of them to carry a rifle himself.']},
@@ -124,7 +124,7 @@ const CODEX=[
 {who:'khazglar',name:'KHAZGLAR',rank:'Craftsman of Olympus Mons',
  brief:'An old craftsman who lives above the clouds, and listens to engines.',
  pages:[
- {h:'PROFILE',facts:[['Home','A hut at the summit of Olympus Mons, Mars'],['Trade','Ships, engines and anything else that is broken'],['Weapon','A craftsman\u2019s hammer'],['Companion','Charon'],['Alignment','Neutral Good']],
+ {h:'PROFILE',facts:[['Species','Martian'],['Home','A hut at the summit of Olympus Mons, Mars'],['Trade','Ships, engines and anything else that is broken'],['Weapon','A craftsman\u2019s hammer'],['Companion','Charon'],['Alignment','Neutral Good']],
   q:'I would rather help you build something dependable than watch you chase a promise that fails halfway home.'},
  {h:'ABOVE THE CLOUDS',p:['Khazglar lives alone at the top of Olympus Mons, the tallest mountain in Sol. Most travellers see the height, hear the wind and turn back before they find his door.',
   'He says the mountain gives a craftsman something the settlements never could: quiet enough to hear what a damaged engine is trying to say.']},
@@ -136,7 +136,7 @@ const CODEX=[
 {who:'charon',name:'CHARON',rank:'Keeper of Charon Station',
  brief:'A maintenance robot from the station on Pluto\u2019s moon, with opinions.',
  pages:[
- {h:'PROFILE',facts:[['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Alignment','True Neutral']],
+ {h:'PROFILE',facts:[['Species','Robot'],['Made for','Maintenance, Charon Station'],['Home','Charon, moon of Pluto'],['Weapon','Grinding cutters'],['Alignment','True Neutral']],
   q:'Visitors logged. All of them are being followed.'},
  {h:'THE STATION',p:['Charon Station sits on Pluto\u2019s largest moon, at the cold edge of Sol. Its robot kept the airlock, the supply cache and the reactor running for longer than anyone remembers ordering it to.',
   'Nobody is sure who named it after the moon, or whether it named itself.']},
@@ -144,7 +144,7 @@ const CODEX=[
 {who:'kizna',name:'KIZNA',rank:'Loyal Guardian',
  brief:'Charon\u2019s sister. Where he was made to lift, she was made to watch over things.',
  pages:[
- {h:'PROFILE',facts:[['Type','Humanoid robot'],['Origin','Charon, moon of Pluto'],['Brother','Charon'],['Serves','The wanderer'],['Alignment','Lawful Good']],
+ {h:'PROFILE',facts:[['Species','Robot'],['Type','Humanoid robot'],['Origin','Charon, moon of Pluto'],['Brother','Charon'],['Serves','The wanderer'],['Alignment','Lawful Good']],
   q:'Wanderer! Your vitals are dropping. Get behind me, I\u2019ve got you.'},
  {h:'THE SISTER',p:['Kizna is Charon\u2019s sister, built alongside him on the moon of Pluto: lighter, quicker and more precise than her brother. Where Charon was made to lift, Kizna was made to watch over things.',
   'The two of them kept the moon\u2019s reactor running until the alignment let them leave. Then they heard Hak\u2019s call on every channel in Sol, and came to find the wanderer.']},
