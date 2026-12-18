@@ -34,7 +34,7 @@ SPEAKERS.tyrotaronus='TYROTARONUS';
 TITLE_PLAIN.add('tyrotaronus');
 
 /* playable in Free mode once Darius Ancin's Carax is won */
-UNLOCKS.tyrotaronus=[['caraxD']];UNLOCK_NAME.tyrotaronus='TYROTARONUS';
+UNLOCKS.tyrotaronus=[()=>campaignDone('darius'),'Complete Darius Ancin’s campaign.'];UNLOCK_NAME.tyrotaronus='TYROTARONUS';
 
 /* ---- Darius Ancin's Chapter 10: Tyrotaronus walks with the wanderer, with a few soldiers of the wanderer's own ---- */
 (B=>{

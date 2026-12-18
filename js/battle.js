@@ -1025,7 +1025,7 @@ function makeBattle(U){
 
  /* ----- everyone else ----- */
  /* battles are announced between leaders only: when a sub officer engages, it is their leader who has begun battle */
- const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||null};
+ const chiefOf=a=>{const n=a.sq&&a.sq.cmd;if(!n||n===a.name)return a;return s.actors.find(v=>v.kind&&v.side===a.side&&v.name===n)||(s.late.some(v=>v.name===n)?a:null)};
  /* ---------- orders: when you command the battle (your unit leads it), your whole force does as you say ----------
     s.order: 0 until you give one (everyone fights as they would on their own), then 1 to 5 as ORDERS. Each officer keeps a
     place of its own in the order (q.oj), so they spread out round you or the camp instead of piling onto one spot */
@@ -1268,7 +1268,10 @@ function makeBattle(U){
  const PAUSE=['RESUME','SAVE','LOAD','UNIT INFO','CONTROLS','CONDITIONS','RETREAT'];
  const pmsg=(t,ok)=>{s.pmsg={t,ok,at:now};tell(t)};
  /* unit info while paused: each side's units as they stand now (a unit serving under another is listed as its officer), and the one chosen */
- const uiList=side=>s.squads.filter(q=>q.u&&q.side===side&&B.units.includes(q.u)&&!(q.u.sub&&B.units.some(v=>v.name===q.u.sub&&v.side===q.side)));
+ /* one who serves under a commander who has not come onto the field yet (Apolinothanatus under Archamus at Archiostal) stands in his row
+    in his place, the row headed with the commander's name and his own below it; if he falls first, the row is gone until the commander comes */
+ const uiProxy=q=>!!(q&&q.u&&q.u.sub&&s.late&&s.late.some(v=>v.name===q.u.sub&&v.side===q.side));
+ const uiList=side=>s.squads.filter(q=>q.u&&q.side===side&&B.units.includes(q.u)&&(uiProxy(q)?q.o&&!q.o.dead:!(q.u.sub&&B.units.some(v=>v.name===q.u.sub&&v.side===q.side))));
  /* the other armies, in order: the right-hand list shows the one you are looking at, and Right moves on to the next */
  const uiOthers=()=>SIDES.filter(z=>z!==s.p.side&&B.units.some(u=>u.side===z)),uiOther=()=>s.ui&&s.ui.side!==s.p.side?s.ui.side:uiOthers()[0],
   uiNext=()=>{const o=uiOthers();return!s.ui||s.ui.side===s.p.side?o[0]:o[(o.indexOf(s.ui.side)+1)%o.length]};
@@ -1415,20 +1418,22 @@ function makeBattle(U){
  function unitHud(){const w=W(),q=s.ui.q,u=q.u,t=topQ(q),mo=t&&t.mo!=null?t.mo:q.mo|0,cu=inCharge(q),Q=cu||q,up=!!(Q.o&&!Q.o.dead),star=(X,Y,r,col)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;x.lineTo(X+Math.cos(a)*k,Y+Math.sin(a)*k)}x.closePath();x.fillStyle=col;x.fill()};
   plate(22,18,158,40);text('UNIT INFO',38,44,{f:'Nostra',size:17,fill:chrome(44,12),lw:5,track:.8});
   const H=touch?34:24,bw=touch?190:158;
-  for(const side of[s.p.side,uiOther()]){const mine=side===s.p.side,X=mine?22:w-22-bw,Y=touch?62:84,L=uiList(side);plate(X,Y,bw,30+L.length*H,{edge:sc(side,'#4f8fd8','#c05048','#c0a040')});
+  for(const side of[s.p.side,uiOther()]){const mine=side===s.p.side,X=mine?22:w-22-bw,Y=touch?62:84,L=uiList(side),rh=z=>uiProxy(z)?H*2:H;plate(X,Y,bw,30+L.reduce((t,z)=>t+rh(z),0),{edge:sc(side,'#4f8fd8','#c05048','#c0a040')});
    text(mine?(B.lists||[])[0]||'Allies':(B.lists||[])[side==='y'?2:1]||'Enemy',X+14,Y+21,{f:'HerosIt',size:15,fill:sc(side,BLUE,RED,YEL),lw:3});
-   L.forEach((z,k)=>{const y=Y+30+k*H,on=z===q,zc=inCharge(z),alive=!!zc||!!(z.o&&!z.o.dead);if(on){const g=x.createLinearGradient(X,0,X+bw,0),c=sc(side,'44,120,236','214,44,50','214,170,40');g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,H-2)}
-    if(z.u.lead||z.u.star)star(X+14,y+H/2,5,alive?'#ffd970':'#6b6b6b');text(zc?zc.o.name:z.u.name,X+(z.u.lead||z.u.star?24:14),y+H/2+5,{size:touch?17:15,fill:!alive?'#66788c':on?'#fff':sc(side,'#a9cdf6','#f6b4aa','#f6e2a0'),lw:3})})}
+   let y=Y+30;L.forEach(z=>{const on=z===q,zc=inCharge(z),alive=!!zc||!!(z.o&&!z.o.dead),px=uiProxy(z),hh=rh(z),fill=!alive?'#66788c':on?'#fff':sc(side,'#a9cdf6','#f6b4aa','#f6e2a0');if(on){const g=x.createLinearGradient(X,0,X+bw,0),c=sc(side,'44,120,236','214,44,50','214,170,40');g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(1,`rgba(${c},.15)`);x.fillStyle=g;x.fillRect(X+3,y,bw-6,hh-2)}
+    if(px){const L0=s.late.find(v=>v.name===z.u.sub);if(L0.lead||L0.star)star(X+14,y+H/2,5,'#ffd970');text(L0.name,X+(L0.lead||L0.star?24:14),y+H/2+5,{size:touch?17:15,fill,lw:3});text(zc?zc.o.name:z.u.name,X+34,y+H+H/2+4,{size:touch?16:14,fill,lw:3})}
+    else{if(z.u.lead||z.u.star)star(X+14,y+H/2,5,alive?'#ffd970':'#6b6b6b');text(zc?zc.o.name:z.u.name,X+(z.u.lead||z.u.star?24:14),y+H/2+5,{size:touch?17:15,fill,lw:3})}y+=hh})}
   /* the card, with a hole for the portrait the stage draws */
   const d=uiPad(q),cx=Math.round(w/2),X=cx-192-d,Y=322,cw=384+2*d,ch=96,[rx,ry,rw,rh]=uiRect(q);
   x.save();x.beginPath();x.rect(0,0,w,448);x.rect(rx+rw,ry,-rw,rh);x.clip('evenodd');plate(X,Y,cw,ch,{edge:sc(q.side,'#4f8fd8','#c05048','#c0a040')});x.restore();
   x.lineWidth=2;x.strokeStyle=sc(q.side,'#8fc6ff','#ff9a8c','#ffe08c');x.strokeRect(rx,ry,rw,rh);if(!up){x.fillStyle='rgba(8,10,16,.7)';x.fillRect(rx,ry,rw,rh);text('FALLEN',rx+rw/2,ry+rh/2+5,{f:'Nostra',size:12,al:'center',fill:'#ff9a8c',lw:3})}
-  const L0=cx-96-d,nm0=cu?cu.o.name:u.name,rk0=cu?cu.u.rank:u.rank;text(nm0.toUpperCase(),L0,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(uiOffs(q).length>2||u.sub?40:76)+88;let rz=14;for(;rz>9;rz--){x.font=rz+'px Heros';if(x.measureText(rk0||'').width<=room)break}text(rk0||'',L0,Y+42,{size:rz,fill:sc(q.side,BLUE,RED,YEL),lw:3})}
+  const L0=cx-96-d,nm0=cu?cu.o.name:u.name,rk0=cu?cu.u.rank:u.rank;text(nm0.toUpperCase(),L0,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(uiOffs(q).length>2||(u.sub&&!uiProxy(q))?40:76)+88;let rz=14;for(;rz>9;rz--){x.font=rz+'px Heros';if(x.measureText(rk0||'').width<=room)break}text(rk0||'',L0,Y+42,{size:rz,fill:sc(q.side,BLUE,RED,YEL),lw:3})}
   text('Morale',L0,Y+60,{size:13,fill:'#9fb6cc',lw:3});for(let i=0;i<MOR;i++)star(L0+56+i*11,Y+56,5,i<mo?'#ffd970':'rgba(255,255,255,.16)');
   const bar=(lab,y,v,c0,c1)=>{text(lab,L0,y,{size:13,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(L0+50,y-10,84,10);const g=x.createLinearGradient(0,y-10,0,y);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(L0+51,y-9,82*clamp(v),8)};
   const QM=Q.men,men=QM.filter(m=>!m.dead).length;bar('Health',Y+75,up?Q.o.hp/Q.o.max:0,'#ff9a8c','#c0392b');bar('Troops',Y+89,QM.length?men/QM.length:0,'#9df07a','#2f9a48');text(men+'/'+QM.length,L0+92,Y+88,{size:10,al:'center',fill:'#fff',lw:3});
   /* officers, greyed once they have fallen; or who this unit serves under */
-  const O=uiOffs(q),sub=u.sub&&B.units.some(v=>v.name===u.sub),grid=O.length>2,tall=O.length>4,four=O.length>6,ox=grid?cx+40:cx+76;
+  /* one standing in for a commander not yet on the field is a leader for now: his card lists his own officers, not whom he serves */
+  const O=uiOffs(q),sub=u.sub&&B.units.some(v=>v.name===u.sub)&&!uiProxy(q),grid=O.length>2,tall=O.length>4,four=O.length>6,ox=grid?cx+40:cx+76;
   text(sub?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});
   const names=sub?[[u.sub,1]]:O.map(z=>[z.u.name,!z.o.dead]);(names.length?names:[['None',1]]).forEach(([n,al],i)=>text(n,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:!names.length?'#7d8ea0':al?(sc(q.side,'#a9cdf6','#f6b4aa','#f6e2a0')):'#5d6b7a',lw:3}));
   if(!touch)text('Arrows: choose   Esc: back',w-22,440,{size:12,al:'right',fill:'#9fb6cc',lw:3})}

@@ -18,6 +18,7 @@ npm install meshoptimizer
 | `tared.js` (Timpur Soldier) | Remastered's `taredesiban.glb`, 3,500 triangles | `conv.py ... --recolor "Cape 0|Cape 1|Cape 2=0.05,0.34,0.36"` (the sheer cape made teal) |
 | `cultist.js`, `cultistf.js` | this game's `chompy.js` and `chompyf.js` | `python3 cultist.py`: purple plate to slate black, cyan to crimson |
 | `tyrotaronus.js` (Tyrotaronus, Darius Ancin's Carax and its coda, `js/tyrotaronus.js`) | Remastered's `assets/models/vectors/tyrotaronus.glb` (flat colours only) | `conv.py tyrotaronus tyrotaronus.glb 11500 1024 2.95 "..." --em .9`, then shine 0.2; rigged with `RIG_FIX.tyrotaronus={noWeap:1}` so his head, horns and crest are not taken for a weapon |
+| `apolinothanatus.js` (Apolinothanatus, the Siege of Archiostal in Croxian's and Darius Ancin's campaigns, `js/apolinothanatus.js`) | Remastered's `assets/models/vectors/apolinothanatus.glb` (flat colours only) | `conv.py apolinothanatus apolinothanatus.glb 11500 1024 3.0 "..." --em .9`, then shine 0.2; rigged with `RIG_FIX.apolinothanatus={noWeap:1}` |
 
 `conv.py id file.glb triangles texture-size height "comment" [--cloth meshnames] [--uvw 4]` reads the model with its node transforms, keeps its textures and puts its flat colours in a palette in the same atlas, welds it, simplifies it with meshoptimizer keeping the texture coordinates, and packs it as the game's 14-byte vertices (height 1, facing +z).
 

@@ -1,7 +1,7 @@
 'use strict';
 /* unit info portraits: [height looked at, distance], in model units (height 1). The wanderer's suit is taller than their face;
    Tyrotaronus's head stands on a long neck, with horns and a crest above it */
-const PORTRAIT_CAM={wanderer:[.82,1.15],tyrotaronus:[.89,.84]};
+const PORTRAIT_CAM={wanderer:[.82,1.15],tyrotaronus:[.89,.84],apolinothanatus:[.87,.88]};
 /* sides: 'b' is the player's (blue), 'r' the enemy (red), and 'y' a third army (yellow) that fights both, for three-way battles.
    sc picks a side's value from the blue, red and yellow ones */
 const SIDES=['b','r','y'],sc=(side,b,r,y)=>side==='b'?b:side==='y'?y:r;
