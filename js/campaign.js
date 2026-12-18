@@ -1535,7 +1535,9 @@ const ROOT=PATHS.wanderer.root,FORK=PATHS.wanderer.fork,Route={b:'',c:''};
 const pathOf=k=>Object.keys(PATHS).find(id=>{const P=PATHS[id];return P.root.includes(k)||P.fork.A.includes(k)||P.fork.B.includes(k)})||'';
 const forkOf=k=>{const P=PATHS[pathOf(k)];return!P?'':P.fork.A.includes(k)?'A':P.fork.B.includes(k)?'B':''};
 const pPath=(id,b)=>{const P=PATHS[id];return[...P.root,...P.fork[b||(Route.c===id&&Route.b)||Progress.branch(id)||'A']]},wPath=b=>pPath('wanderer',b);
-const chapNo=k=>{const P=PATHS[pathOf(k)];if(!P)return'';const f=forkOf(k);return f?(P.fork[f].indexOf(k)+P.root.length+1)+f:String(P.root.indexOf(k)+1)};
+/* the campaign (other than the Wanderer's and Orion's, which have paths) whose chapter this is */
+const campOfKey=k=>CAMPAIGNS.find(c=>!PATHS[c.id]&&(c.battles||[]).includes(k));
+const chapNo=k=>{const P=PATHS[pathOf(k)];if(!P){const c=campOfKey(k);return c?String(c.battles.indexOf(k)+1):''}const f=forkOf(k);return f?(P.fork[f].indexOf(k)+P.root.length+1)+f:String(P.root.indexOf(k)+1)};
 const CAMPAIGNS=[
  {id:'wanderer',who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',brief:'Pulled off the ice and sold out. Now the war follows you across Sol.',get battles(){return wPath()}},
  {id:'croxian',who:'croxian',name:'CROXIAN MASCAR',rank:'General of Terra Imperia',brief:'Hawthorne sent his best soldier to the ice after one wanderer.',battles:['ross','londonC','marsC','janiraC','mercuryC','archiostal','carax'],need:'wanderer'},
@@ -1612,7 +1614,8 @@ const UNLOCK_NAME={traveller:'THE TRAVELLER',zark:'LORD ZARK',orionY:'YOUNG ORIO
  warden:'THE IRON WARDEN',talina:'TALINA ALVAREZ',ines:'INÉS ALVAREZ',hunter:'THE HUNTER',hawthorneC:'THOMAS HAWTHORNE OF THE CATHARSIS'};
 const charOpen=m=>{const u=UNLOCKS[m];if(!u)return true;return typeof u[0]==='function'?u[0]():[].concat(u[0]).some(Progress.won)};
 const chapterNames=ks=>'CHAPTER '+[].concat(ks).map(chapNo).join(' or ')+': '+BATTLES[[].concat(ks)[0]].name;
-const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';return typeof u[0]==='function'?u[1]:'Complete '+chapterNames(u[0])+(pathOf([].concat(u[0])[0])==='orion'?' in Orion’s campaign':'')+'.'};
+const charNeed=m=>{const u=UNLOCKS[m];if(!u)return'';if(typeof u[0]==='function')return u[1];const k=[].concat(u[0])[0],c=campOfKey(k);
+ return'Complete '+chapterNames(u[0])+(pathOf(k)==='orion'?' in Orion’s campaign':c?' in '+titleCase(c.name)+'’s campaign':'')+'.'};
 const campLock=c=>c.lock||(c.need&&!campaignDone(c.need)?c.needText||'Finish the '+(c.need==='wanderer'?'Wanderer’s':campaignOf(c.need).name+'’s')+' campaign to unlock.':'');
 /* everything unlocked right now, so a victory can say what it opened */
 const unlockedNow=()=>[...Object.keys(OUTFIT_OPEN).filter(k=>OUTFIT_OPEN[k]()).map(k=>'o:'+k),...Object.keys(UNLOCKS).filter(charOpen).map(m=>'c:'+m),...CAMPAIGNS.filter(c=>(c.battles||c.soon)&&!campLock(c)).map(c=>'k:'+c.id)];
