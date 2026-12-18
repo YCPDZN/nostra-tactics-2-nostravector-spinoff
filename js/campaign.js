@@ -972,7 +972,7 @@ BATTLES.marsD=(R=>({...R,cast:[...R.cast,'darius'],
  open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.'],['you','Hold the line. The Federation is still standing, and so am I.']],
  epitaph:{darius:['Darius Ancin falls on the summit of Olympus Mons. The Federation has lost its President on a mountain nobody on Earth has heard of.','The legions take the summit, and the President of the Federation is taken with it.']},
  scene:[...R.scene,['darius',-3.4,-3.0,.3]],
- cut:BEFORE_LAST(R.cut,LINE('darius',0,'Hawthorne would follow us to the edge of Sol. Good. Let him spread his legions thin.',CU(-3.4,-3.0,0,6,{h:1.74}),{card:DARIUS_CARD}))}))(BATTLES.mars);
+ cut:BEFORE_LAST(R.cut,LINE('darius',0,'Hawthorne would follow us to the edge of Sol. Good. Let him spread his legions thin.',CU(-3.4,-3.0,0,6,{h:1.74}),{card:DARIUS_CARD,v:'darius_mars_1',d:6.0}))}))(BATTLES.mars);
 
 /* Chapter 3: Pontifex Maximus. Darius signed James Brown's expedition papers */
 BATTLES.lunaD=(R=>({...R,cast:[...R.cast,'darius'],

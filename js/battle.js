@@ -688,6 +688,7 @@ function makeBattle(U){
   ['Up here, they will find nothing but my hammer.','khazglar_mars_1',3.40],
   ['They want the summit. They are not having it.','wanderer_mars_1',3.97],
   ['Olympus Mons was in my plan, wanderer. You were not.','malia_mars_2',3.32],
+  ['Hold the line. The Federation is still standing, and so am I.','darius_mars_2',4.44],   /* Darius Ancin's Chapter 2 */
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],
