@@ -672,6 +672,17 @@ function makeBattle(U){
   ['Stay with me. The bridges are our way out.','orion_london_1',3.47],
   ['The transport is across the river. Go.','wanderer_london_1',3.24],
   ['You were in my House, wanderer. You will not leave my city.','thomas_london_2',5.07],
+  /* Darius Ancin's Chapter 1: his order at the start and Josiah's answer, and Josiah Williams I's death in Parliament Square (B.event) */
+  ['Josiah, with me. We hold the bridges until the wanderer is across.','darius_london_1',4.60],
+  ['Fifty years behind a desk, Mr President. Let us see if I still remember how.','josiah_london_1',5.56],
+  ['Chief Williams. You sent me to Dover. You sent me everywhere. You never once came yourself.','thomas_london_3',7.71],
+  ['I am here now, Thomas. Stand down. That is an order.','josiah_london_2',4.36],
+  ['You do not give the orders any more.','thomas_london_4',2.85],
+  ['Josiah, get behind me.','darius_london_2',2.04],
+  ['No, Mr President. Get to the river. That is an order too.','josiah_london_3',4.28],
+  ['Josiah!','darius_london_3',1.23],
+  ['Fifty years of orders, and he finally came to the front. Run, Mr President.','thomas_london_5',7.89],
+  ['You will answer for this, Thomas. Every one of you will.','darius_london_4',4.21],
   /* The Martian on Mars */
   ['Landing formations, advance. We take the summit on schedule.','malia_mars_1',3.97],
   ['Up here, they will find nothing but my hammer.','khazglar_mars_1',3.40],
