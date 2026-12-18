@@ -1226,6 +1226,12 @@ const CARAX_D=(()=>{
   /* the gate is the Catharsis' now (red), the landing ground the Grek's (yellow) */
   if(o.foe===1)o.foe=2;else if(o.foe===2)o.foe=1;if(by==='zark'||by==='hawthorneC')o.foe=1;if(by==='grek'||by==='traveller'||by==='wanderer')o.foe=2;
   if(cam){o.cam=cam;delete o.zoom}if(slam)o.slam=slam;return o});
+ /* the recorded lines, in the order they are said (assets/voice/*_carax_*): each shot lasts at least as long as its line */
+ {const VN=['darius_carax_1','darius_carax_2','darius_carax_3','darius_carax_4','fed_carax_1','zark_carax_1','hawthorneC_carax_1','grek_carax_1','grek_carax_2','traveller_carax_1','traveller_carax_2','wanderer_carax_1','traveller_carax_3','wanderer_carax_2','grek_carax_3','josiah2_carax_1'],VD=[2.43,5.15,4.28,3.47,1.80,4.52,3.97,8.28,3.97,6.22,5.15,6.77,5.07,2.35,3.47,3.87];let m=0;for(const c of cut)if(c.say){c.v=VN[m];c.d=Math.max(c.d,VD[m]+.15);m++}}
+ /* where a shot was made longer for its line, the scene's clock runs slower while it plays (sc.warp), so the charges, shells and falls
+    still land on the shots they were timed for in Croxian's opening */
+ {const L=c=>c.d+(c.hold||.55),O=CARAX_CUT.cut.map(L),N=cut.map(L);
+  sc.warp=t=>{let a=0,b=0;for(let k=0;k<N.length;k++){if(t<a+N[k]||k===N.length-1)return b+(t-a)*O[k]/N[k];a+=N[k];b+=O[k]}return t}}
  return{scene:sc,cut}})();
 BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2127 A.D.',set:'carax',clock:"30'00\"00",clockName:'The Grek take back the Bastion in',place:'Carax',
  blue:'The Federation',red:'The Catharsis',yellow:'The Grek Empire',lists:['The Federation','The Catharsis','The Grek Empire'],key:['Federation','Catharsis','Grek Empire'],
@@ -1288,21 +1294,21 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
  /* after the battle: the President at the gate of the Bastion, with the Hierarch at his feet. Heights are above the ground where they stand */
  after:(()=>{const DA=[0,-20],JO=[2.2,-18.6],AG=[.3,-24],AH=[-1.45,-24];return[
   {d:3.6,hold:.3,cam:[[6,3.2,-9],[4.6,2.8,-11],[0,1.2,-22],[0,1.3,-22],40],wind:1.2},
-  LINE('josiah2',0,'The Bastion is ours, Mr President. The Catharsis has gone back into the dark, and the Grek are laying down their arms.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7})),
-  LINE('grek',1,'You... called us friends... for thirty years...',[[AH[0]-.7,1.0,AH[1]+1.7],[AH[0]-.72,.95,AH[1]+1.55],[AH[0],.3,AH[1]],[AH[0],.28,AH[1]],32]),
-  LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26})),
-  LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22})),
+  LINE('josiah2',0,'The Bastion is ours, Mr President. The Catharsis has gone back into the dark, and the Grek are laying down their arms.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7}),{v:'josiah2_carax_2',d:8.8}),
+  LINE('grek',1,'You... called us friends... for thirty years...',[[AH[0]-.7,1.0,AH[1]+1.7],[AH[0]-.72,.95,AH[1]+1.55],[AH[0],.3,AH[1]],[AH[0],.28,AH[1]],32],{v:'grek_carax_6',d:5.4}),
+  LINE('darius',0,'And the Federation keeps its friends, Hierarch. It keeps them very close.',CU(DA[0],DA[1],AG[0],AG[1],{h:1.74,fov:26}),{v:'darius_carax_6',d:5.9}),
+  LINE('josiah2',0,'The Chompy Empire and Eris will have heard by now, sir.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_3',d:4.4}),
+  LINE('darius',0,'Let them hear, Josiah. We crawled out of the rubble once. Now we find out how high we can climb.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_7',d:8.2}),
+  LINE('darius',0,'Carax. A crown jewel. And it is only the first.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{v:'darius_carax_8',d:6.5}),
   /* and the second: Sagittarius A*, rising behind the Bastion (seen from down the avenue), is the way to Andromeda, and Alt-Zerry, the frozen world nobody has claimed at the heart of it
      (as in Nostravector Remastered: fly through the event horizon and you come out at M31*) */
-  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4}),
-  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22})),
-  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24})),
-  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24})),
-  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8})]})(),
+  LINE('josiah2',0,'The first, sir? This is the heart of the galaxy. There is nowhere further to go.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_4',d:6.5}),
+  LINE('darius',0,'Look up, Josiah. That black hole is not the end of the road. It is a door.',[[3,2,16],[2.6,1.8,12],[0,28,-60],[0,34,-60],66],{wind:1.4,v:'darius_carax_9',d:6.2}),
+  LINE('darius',0,'Go through its event horizon and you come out two and a half million light-years away, in the Andromeda Galaxy.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_10',d:7.6}),
+  LINE('darius',0,'At its heart there is a black hole thirty times the size of this one. And a frozen world circling it, Alt-Zerry, that no one has ever claimed.',CU(DA[0],DA[1],DA[0]-1.6,DA[1]-4,{h:1.74,fov:22}),{v:'darius_carax_11',d:10.5}),
+  LINE('josiah2',0,'Andromeda, sir? No human has ever been there.',CU(JO[0],JO[1],DA[0],DA[1],{h:1.7,fov:24}),{v:'josiah2_carax_5',d:4.2}),
+  LINE('darius',0,'Then the Federation will be the first. Whoever holds Carax holds the door, and I hold Carax.',CU(DA[0],DA[1],DA[0]+1.2,DA[1]-4,{h:1.74,fov:24}),{v:'darius_carax_12',d:7.7}),
+  LINE('darius',0,'Alt-Zerry. That will be the second jewel.',CU(DA[0],DA[1],0,-60,{h:1.74,d:2.0,fov:22}),{zoom:[24,18],hold:1.8,v:'darius_carax_13',d:4.1})]})(),
  afterScene:Object.assign([['darius',0,-20,Math.PI],['josiah2',2.2,-18.6,Math.PI+.6],['grek',.3,-24,Math.PI/2,{lie:1}]],{local:1,fx:()=>({fx:[],bolts:[]})})};
 
 /* Chapter 6: The Blockade of Janira Prime. Orion fights under Hak beside the wanderer, against his own son */
