@@ -709,6 +709,13 @@ function makeBattle(U){
   ['Say what you like, Thomas. Nobody here is listening.','darius_mercury_2',4.08],
   ['Darius. You came yourself. You never come yourself.','thomas_mercury_1',4.60],
   ['Look at me. Look at what I did for your Federation while you smiled at the xenos!','thomas_mercury_2',5.25],
+  /* Darius Ancin's Chapter 9, The Siege of Archiostal: the orders at the start, Am-Grek when Darius meets him and when he falls, and Archamus when Darius meets him */
+  ['Dock Seven is ours, Mr President. The gardens are open.','josiah2_archiostal_2',4.60],
+  ['Federation, with me. Nobody stops until we reach the Spire.','darius_archiostal_3',4.91],
+  ['Three treaties I signed with you, President. Three. You did not even wait for the ink on the last one.','grek_archiostal_4',6.84],
+  ['Wardens... fall back... to Carax...','grek_archiostal_5',3.71],
+  ['President Ancin. I walked a long way to end one tyrant. I did not expect to find another one standing behind him.','traveller_archiostal_1',8.20],
+  ['On Mercury, everyone looked at Hawthorne’s body. Everyone but you. You were looking at me.','traveller_archiostal_2',6.69],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],

@@ -1170,12 +1170,12 @@ BATTLES.archiostalD=(R=>({...R,
  scene:[['darius',0,4,Math.PI],['josiah2',-1.9,4.6,Math.PI-.2],...FEDS(6.6),['grek',0,-5,0],...GREKS(-10)],
  cut:[
   R.cut[0],
-  LINE('grek',1,'President Ancin. Three treaties I signed with you. Three. And now you come to my holy station with guns.',CU(0,-5,0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}}),
-  LINE('darius',0,'Hierarch. The Federation has been very patient with the Grek. Patience is not the same as permission.',CU(0,4,0,-5,{h:1.74}),{card:DARIUS_CARD}),
-  LINE('grek',1,'The god of my people walked into Sol and ended your tyrant for you. Is this how humans give thanks?',CU(0,-5,0,4,{h:1.86,d:2.4,fov:26,side:-.4})),
-  LINE('darius',0,'Archamus killed a citizen of the Federation on Mercury. The Federation would like a word with him.',CU(0,4,0,-5,{h:1.74,fov:24}),{zoom:[26,22]}),
-  LINE('josiah2',0,'Dropships are down at Dock Seven, sir. There is always another war. My father used to say so.',CU(-1.9,4.6,0,-5,{h:1.7})),
-  LINE('grek',1,'Homo sapiens. You bury one tyrant and crown the next before the grave is cold.',CU(0,-5,0,4,{h:1.86,d:1.9,fov:22}),{zoom:[24,18],zt:.4}),
+  LINE('grek',1,'President Ancin. Three treaties I signed with you. Three. And now you come to my holy station with guns.',CU(0,-5,0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'},v:'grek_archiostal_1',d:10.5}),
+  LINE('darius',0,'Hierarch. The Federation has been very patient with the Grek. Patience is not the same as permission.',CU(0,4,0,-5,{h:1.74}),{card:DARIUS_CARD,v:'darius_archiostal_1',d:8.0}),
+  LINE('grek',1,'The god of my people walked into Sol and ended your tyrant for you. Is this how humans give thanks?',CU(0,-5,0,4,{h:1.86,d:2.4,fov:26,side:-.4}),{v:'grek_archiostal_2',d:8.7}),
+  LINE('darius',0,'Archamus killed a citizen of the Federation on Mercury. The Federation would like a word with him.',CU(0,4,0,-5,{h:1.74,fov:24}),{zoom:[26,22],v:'darius_archiostal_2',d:6.5}),
+  LINE('josiah2',0,'Dropships are down at Dock Seven, sir. There is always another war. My father used to say so.',CU(-1.9,4.6,0,-5,{h:1.7}),{v:'josiah2_archiostal_1',d:6.9}),
+  LINE('grek',1,'Homo sapiens. You bury one tyrant and crown the next before the grave is cold.',CU(0,-5,0,4,{h:1.86,d:1.9,fov:22}),{zoom:[24,18],zt:.4,v:'grek_archiostal_3',d:9.1}),
   R.cut[R.cut.length-1]]}))(BATTLES.archiostal);
 
 /* Chapter 10: Carax: The Grand Jewel, 2127. The Grek capital, circling Sagittarius A*, three ways. The Catharsis got there first:
