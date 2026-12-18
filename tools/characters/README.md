@@ -19,6 +19,7 @@ npm install meshoptimizer
 | `cultist.js`, `cultistf.js` | this game's `chompy.js` and `chompyf.js` | `python3 cultist.py`: purple plate to slate black, cyan to crimson |
 | `tyrotaronus.js` (Tyrotaronus, Darius Ancin's Carax and its coda, `js/tyrotaronus.js`) | Remastered's `assets/models/vectors/tyrotaronus.glb` (flat colours only) | `conv.py tyrotaronus tyrotaronus.glb 11500 1024 2.95 "..." --em .9`, then shine 0.2; rigged with `RIG_FIX.tyrotaronus={noWeap:1}` so his head, horns and crest are not taken for a weapon |
 | `apolinothanatus.js` (Apolinothanatus, the Siege of Archiostal in Croxian's and Darius Ancin's campaigns, `js/apolinothanatus.js`) | Remastered's `assets/models/vectors/apolinothanatus.glb` (flat colours only) | `conv.py apolinothanatus apolinothanatus.glb 11500 1024 3.0 "..." --em .9`, then shine 0.2; rigged with `RIG_FIX.apolinothanatus={noWeap:1}` |
+| `darius.js` (Darius Ancin): his hair | his own grey-haired model | `python3 darius_hair.py ../../assets/darius.js ../../assets/darius.js`, run once: the grey hair made black, as he is in his forties (the scalp chosen by a hairline round the head and by colour; the texture's shading kept) |
 
 `conv.py id file.glb triangles texture-size height "comment" [--cloth meshnames] [--uvw 4]` reads the model with its node transforms, keeps its textures and puts its flat colours in a palette in the same atlas, welds it, simplifies it with meshoptimizer keeping the texture coordinates, and packs it as the game's 14-byte vertices (height 1, facing +z).
 
