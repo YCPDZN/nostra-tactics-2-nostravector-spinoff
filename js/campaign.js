@@ -1021,14 +1021,14 @@ BATTLES.exileD={name:'EXILE FROM EARTH',title:'Exile from Earth',when:'DOVER CAS
  scene:[['darius',0,4,Math.PI],['josiah2',1.9,4.6,Math.PI+.2],['thomas',0,-6,0],['croxian',-1.8,-6.4,.1],...RANKS(-11)],
  cut:[
   {d:4.4,cam:WIDE(18,6,46),wind:1.4},
-  LINE('josiah2',0,'President Ancin. My father died in New London so you could get out. I would like to know it was worth it.',CU(1.9,4.6,0,-6,{h:1.7}),{card:{name:'JOSIAH WILLIAMS II',rank:'Son of British Command'}}),
-  LINE('darius',0,'So would I, Josiah. Get me to that shuttle, and I will spend the rest of my life proving it.',CU(0,4,0,-6,{h:1.74}),{card:DARIUS_CARD}),
-  LINE('josiah2',0,'The garrison is holding the inner bailey. Terra Imperia is already on the cliff road.',CU(1.9,4.6,0,-6,{h:1.7,side:-.5})),
-  LINE('thomas',1,'Darius. You ran from New London. There is nowhere left on Earth to run.',CU(0,-6,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'}}),
-  LINE('darius',0,'The Earth will still be here when I come back for it, Thomas.',CU(0,4,0,-6,{h:1.74,fov:24}),{zoom:[26,22]}),
-  LINE('thomas',1,'Twenty years I sat beside you. I know exactly what you are.',CU(0,-6,0,4,{h:1.68,side:-.5,d:2.2})),
-  LINE('darius',0,'Then you know I always get where I am going.',CU(0,4,0,-6,{h:1.74,d:2.2,fov:22})),
-  LINE('croxian',1,'The Grand Imperarch wants the President alive. Companies, close the road!',CU(-1.8,-6.4,0,4,{h:1.76,fov:30}),{men:1,hold:1.3})]};
+  LINE('josiah2',0,'President Ancin. My father died in New London so you could get out. I would like to know it was worth it.',CU(1.9,4.6,0,-6,{h:1.7}),{card:{name:'JOSIAH WILLIAMS II',rank:'Son of British Command'},v:'josiah2_exile_1',d:7.7}),
+  LINE('darius',0,'So would I, Josiah. Get me to that shuttle, and I will spend the rest of my life proving it.',CU(0,4,0,-6,{h:1.74}),{card:DARIUS_CARD,v:'darius_exile_1',d:6.5}),
+  LINE('josiah2',0,'The garrison is holding the inner bailey. Terra Imperia is already on the cliff road.',CU(1.9,4.6,0,-6,{h:1.7,side:-.5}),{v:'josiah2_exile_2',d:5.9}),
+  LINE('thomas',1,'Darius. You ran from New London. There is nowhere left on Earth to run.',CU(0,-6,0,4,{h:1.68}),{card:{name:'THOMAS HAWTHORNE',rank:'Grand Imperarch of Terra Imperia'},v:'thomas_exile_1',d:7.4}),
+  LINE('darius',0,'The Earth will still be here when I come back for it, Thomas.',CU(0,4,0,-6,{h:1.74,fov:24}),{zoom:[26,22],v:'darius_exile_2',d:4.3}),
+  LINE('thomas',1,'Twenty years I sat beside you. I know exactly what you are.',CU(0,-6,0,4,{h:1.68,side:-.5,d:2.2}),{v:'thomas_exile_2',d:5.8}),
+  LINE('darius',0,'Then you know I always get where I am going.',CU(0,4,0,-6,{h:1.74,d:2.2,fov:22}),{v:'darius_exile_3',d:4.0}),
+  LINE('croxian',1,'The Grand Imperarch wants the President alive. Companies, close the road!',CU(-1.8,-6.4,0,4,{h:1.76,fov:30}),{men:1,hold:1.3,v:'croxian_exile_1',d:5.8})]};
 
 /* Chapter 5: The Siege of Janira Prime. The Federation in exile comes to Karribassa to fight under Hak */
 BATTLES.janiraD=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of Janira Prime',cast:[...R.cast,'darius','josiah2'],

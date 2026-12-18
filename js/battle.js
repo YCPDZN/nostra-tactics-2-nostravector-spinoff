@@ -690,6 +690,12 @@ function makeBattle(U){
   ['Olympus Mons was in my plan, wanderer. You were not.','malia_mars_2',3.32],
   ['Hold the line. The Federation is still standing, and so am I.','darius_mars_2',4.44],   /* Darius Ancin's Chapter 2 */
   ['Marines, with me. That station is Federation property.','darius_luna_2',4.99],   /* Darius Ancin's Chapter 3 */
+  /* Darius Ancin's Chapter 4, Exile from Earth: the orders at the start, and Croxian's and Hawthorne's lines when Darius meets them */
+  ['Close the cliff road. The President does not leave Earth.','thomas_exile_3',4.39],
+  ['The shuttle is in the inner bailey, sir. Stay behind me.','josiah2_exile_3',3.40],
+  ['No, Josiah. Beside you. Go.','darius_exile_4',3.87],
+  ['Mr President. The Grand Imperarch wants you alive. He did not say how much of you.','croxian_exile_2',6.56],
+  ['There is nowhere left on Earth for you, Darius. I made sure of it.','thomas_exile_4',5.33],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],
