@@ -672,11 +672,30 @@ function makeBattle(U){
   ['Stay with me. The bridges are our way out.','orion_london_1',3.47],
   ['The transport is across the river. Go.','wanderer_london_1',3.24],
   ['You were in my House, wanderer. You will not leave my city.','thomas_london_2',5.07],
+  /* Darius Ancin's Chapter 1: his order at the start and Josiah's answer, and Josiah Williams I's death in Parliament Square (B.event) */
+  ['Josiah, with me. We hold the bridges until the wanderer is across.','darius_london_1',4.60],
+  ['Fifty years behind a desk, Mr President. Let us see if I still remember how.','josiah_london_1',5.56],
+  ['Chief Williams. You sent me to Dover. You sent me everywhere. You never once came yourself.','thomas_london_3',7.71],
+  ['I am here now, Thomas. Stand down. That is an order.','josiah_london_2',4.36],
+  ['You do not give the orders any more.','thomas_london_4',2.85],
+  ['Josiah, get behind me.','darius_london_2',2.04],
+  ['No, Mr President. Get to the river. That is an order too.','josiah_london_3',4.28],
+  ['Josiah!','darius_london_3',1.23],
+  ['Fifty years of orders, and he finally came to the front. Run, Mr President.','thomas_london_5',7.89],
+  ['You will answer for this, Thomas. Every one of you will.','darius_london_4',4.21],
   /* The Martian on Mars */
   ['Landing formations, advance. We take the summit on schedule.','malia_mars_1',3.97],
   ['Up here, they will find nothing but my hammer.','khazglar_mars_1',3.40],
   ['They want the summit. They are not having it.','wanderer_mars_1',3.97],
   ['Olympus Mons was in my plan, wanderer. You were not.','malia_mars_2',3.32],
+  ['Hold the line. The Federation is still standing, and so am I.','darius_mars_2',4.44],   /* Darius Ancin's Chapter 2 */
+  ['Marines, with me. That station is Federation property.','darius_luna_2',4.99],   /* Darius Ancin's Chapter 3 */
+  /* Darius Ancin's Chapter 4, Exile from Earth: the orders at the start, and Croxian's and Hawthorne's lines when Darius meets them */
+  ['Close the cliff road. The President does not leave Earth.','thomas_exile_3',4.39],
+  ['The shuttle is in the inner bailey, sir. Stay behind me.','josiah2_exile_3',3.40],
+  ['No, Josiah. Beside you. Go.','darius_exile_4',3.87],
+  ['Mr President. The Grand Imperarch wants you alive. He did not say how much of you.','croxian_exile_2',6.56],
+  ['There is nowhere left on Earth for you, Darius. I made sure of it.','thomas_exile_4',5.33],
   /* Pontifex Maximus */
   ['Come in, friend. The doors are open. They will not be for long.','james_ch4_1',5.33],
   ['I put him in the sea once.','wanderer_ch4_1',2.43],
