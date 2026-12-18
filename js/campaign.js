@@ -1698,7 +1698,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=false;const c=camp();beam(c.who);const k=cItems()[cc];tell('Chapters. '+c.name+'. '+(k?cLine(c,k):''))}
   if(scr==='fate'){st.stage=s;s.view='pier';s.set='janira';s.cast=FATE_CAST;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of Croxian Mascar. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.cutSet?null:B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
+  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft===2?B.codaSet:aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft===2&&B.codaScene)||(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft===2&&B.coda)||(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const pm={view:'map',units:[],beacons:[],cam:{e:[0,3,4],l:[0,0,0],f:34}};  /* the briefing's war table, shown behind the pause screen */
  const stopVoice=()=>Sound.shut();
@@ -1944,7 +1944,8 @@ function makeCampaign(U){ // U: what the menu lends us
  /* a chapter's after-scene (B.after): played once the battle is won, on the same field, then on to whatever comes next */
  /* the script is taken once, when the cutscene starts: an after-scene that ends must not show the next chapter's lines while it fades out */
  let aft=0,cutNow=null;const CUT=()=>cutNow||(aft&&B&&B.after?B.after:B.cut);
- function afterDone(){if(then)return;stopVoice();aft=0;advance()}
+ /* a battle's coda (B.coda): a second scene after the first, somewhere else (B.codaSet, B.codaScene), before the campaign goes on */
+ function afterDone(){if(then)return;stopVoice();if(B&&B.coda&&aft===1){aft=2;goto('cut',.9);return}aft=0;advance()}
  let chanTo=0,chI=-1;const ch={k:0,r:0};
  function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;begin(chanTo)}
  function chanFrame(dt,t,e){let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],q=ez(clamp((t-a)/c.d));
