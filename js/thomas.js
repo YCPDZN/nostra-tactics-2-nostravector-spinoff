@@ -781,6 +781,12 @@ BATTLES.caraxTB={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE 
   {...CATH({name:'Brood of the Hollow',rank:'Catharsis Spawn',pos:[.44,.18],morale:5,troops:1.2}),side:'r',army:'cath'},
   /* the wanderer's alliance */
   {side:'r',army:'fed',name:'The Wanderer',rank:'Exploration Division',pos:[-.30,-.30],model:'wanderer',star:1,morale:8,troops:1,officers:['Nico Brown']},
+  /* and the ones who left Thomas for the wanderer: Malia, James Brown, Khazglar, Charon and her sister Kizna, each with a force of their own under the wanderer */
+  {side:'r',army:'fed',name:'Malia de Toro',rank:'Former General of Terra Imperia',sub:'The Wanderer',pos:[-.50,-.20],model:'malia',morale:7,troops:1,officers:[]},
+  {side:'r',army:'fed',name:'James Brown',rank:'Pontifex Maximus',sub:'The Wanderer',pos:[-.16,-.22],model:'james',morale:7,troops:1,officers:[]},
+  {side:'r',army:'fed',name:'Khazglar',rank:'Craftsman of Olympus Mons',sub:'The Wanderer',pos:[-.34,-.16],model:'khazglar',morale:7,troops:1,officers:[]},
+  {side:'r',army:'fed',name:'Charon',rank:'Keeper of Charon Station',sub:'The Wanderer',pos:[-.22,-.44],model:'charon',morale:7,troops:1,officers:[]},
+  {side:'r',army:'fed',name:'Kizna',rank:'Loyal Guardian',sub:'The Wanderer',pos:[-.12,-.38],model:'kizna',morale:7,troops:.9,officers:[]},
   {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',pos:[-.56,-.40],model:'darius',morale:8,troops:1.1,officers:['Josiah Williams II']},
   /* and Orion, with what is left of British Command */
   {side:'r',army:'bc',name:'Orion Mascar',rank:'Avenger of Croxian Mascar',pos:[-.62,.10],star:1,model:'orion',outfit:'ti',morale:9,troops:1.4,officers:['Ellis Ward','Corin Hale']},
