@@ -799,6 +799,11 @@ function makeBattle(U){
   ['For Kesh, and for Jakal! Chompjaks, with me!','arixal_1',4.08],['Cousin. Take off the mask. I want to see you when I do this.','arixal_2',4.7],['Fall back! Kesh will remember this!','arixal_3',2.8],
   ['I carried him once. I will not carry this.','hanaxa_1',3.74],['I know who you are. I knew the day they brought your father home.','hanaxa_2',4.62],['My son... what have they made of you...','hanaxa_3',3.74],
   ['Brother. I used to hide behind you in the dark. Now look at you.','aniz_1',4.78],['Brother... why...','aniz_2',2.14],
+  /* Hak's campaign, Chapter 3: Jazmak, Arixal, Hanaxa and Aniz at Alphinos (Hanaxa's and Aniz's retreats are their general ones, XFALL) */
+  ['Sharpen everything you own. We go down the drain.','jazmak_1',4.47],['You took my boy’s heart. I am taking your crown.','jazmak_2',4.31],['Damix... I tried, boy...','jazmak_3',2.87],
+  ['Alphinos, it is over. Open your gates.','arixal_4',4.23],['Ten years, cousin. Take off the mask. I want to see you when I do this.','arixal_5',5.75],['Not again... not twice...','arixal_6',3.42],
+  ['I came to see what is left of my son. Show me.','hanaxa_4',4.31],['Take me back to the camp.','hanaxa_5',2.95],['I cannot watch any more of this.','hanaxa_6',3.19],
+  ['Mother! Pull back!','aniz_3',2.14],['Not yet... not like this...','aniz_4',2.95],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
