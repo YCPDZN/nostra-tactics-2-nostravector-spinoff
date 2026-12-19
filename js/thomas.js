@@ -282,7 +282,7 @@ BATTLES.harbinT={name:'THE BATTLE FOR HARBIN',title:'The Battle for Harbin',when
   BC({name:'Thomas Hawthorne',rank:'Lieutenant of British Command',pos:[.05,.84],sub:'Orion Mascar',you:1,model:'thomasY',morale:6,troops:.6}),
   BC({name:'Dale Harper',rank:'US Army Armour',pos:[-.28,.74],model:'trooper',morale:4,troops:.9,officers:['Sergeant Kyle Brandt']}),
   BC({name:'Rosa Vega',rank:'US Army Rangers',pos:[.30,.74],model:'trooper',morale:4,troops:.85}),
-  /* Yi Liang has no body of his own: a Pact officer's, with his meeting and his last words all the same (B.talk) */
+  /* Yi Liang has no body of his own: a Pact officer's. He never speaks (noMeet, mute) */
   PACT({name:'Yi Liang',rank:'Marshal of the Sino-Russian Pact',pos:[0,-.46],lead:1,morale:8,troops:1.5,officers:['Colonel Anatoly Semyonov']}),
   PACT({name:'General Zhao Kun',rank:'Pact General',pos:[.16,.40],morale:6,troops:1.1,officers:['Captain Bao Ming']}),
   PACT({name:'Major Chen Hui',rank:'Pact Major',pos:[-.30,.16],morale:5,troops:1}),
@@ -290,40 +290,41 @@ BATTLES.harbinT={name:'THE BATTLE FOR HARBIN',title:'The Battle for Harbin',when
   PACT({name:'Captain Li Na',rank:'Pact Captain',pos:[-.34,-.28],morale:4,troops:.9}),
   PACT({name:'Lieutenant Oleg Rudin',rank:'Pact Lieutenant',pos:[.30,-.30],morale:4,troops:.85})],
  beacons:[[-.30,.86,1],[.30,.86,1],[-.46,.46,0],[.46,.46,0],[0,.08,0],[-.40,-.24,0],[.40,-.24,0],[-.20,-.50,0]],
- talk:['Yi Liang'],
+ /* Marshal Yi Liang never speaks: no face-off, no line in battle or when he falls */
+ noMeet:['Yi Liang'],mute:['Yi Liang'],
  victory:['Defeat Marshal Yi Liang before Saint Sophia.'],defeat:['Thomas Hawthorne falls.','The Pact’s armour reaches Harbin.'],
  leadWin:'Marshal Yi Liang throws down his pistol on the steps of Saint Sophia. All round the square, the Pact’s last army is lowering its rifles.',
  intro:['Spring, 2095. Kaliningrad has fallen, and so has nearly everything else. Fifteen years after it began, the Third World War has come down to one city in Manchuria: Harbin, where the Sino-Russian Pact has drawn up its last army.',
   'Its commander is Marshal Yi Liang, and he holds the square before the old cathedral of Saint Sophia. Commander Mascar has brought British Command and the Americans to the north bank of the Songhua. You are twenty-one, and you go where he goes.',
   'Cross the frozen river, fight down Central Street, and bring Yi Liang to his knees before the Pact’s armour comes back to Harbin.'],
  gear:APPRENTICE_GEAR,
- open:[['Yi Liang','Harbin is the Pact’s last city. It will not be taken by boys.'],['Orion Mascar','Last city, last army, last day. Stay close, Tom.'],['you','Right behind you, Commander. Across the ice!']],
- meet:{'Yi Liang':['So you are Mascar’s apprentice. I expected the Commander himself.','Fifteen years, Lieutenant. I wanted to see the face of the one who finished it.'],
-  'General Zhao Kun':'Turn back across the river, British. The ice will not hold you all.'},
- fall:{'Yi Liang':'Enough... enough. Take me to your Commander.','General Zhao Kun':'The river... is yours...'},
+ open:[['Orion Mascar','Last city, last army, last day. Stay close, Tom.'],['you','Right behind you, Commander. Across the ice!']],
+ voice:VO(['Last city, last army, last day. Stay close, Tom.','harbinT_5',4.75,'orionE'],['Right behind you, Commander. Across the ice!','harbinT_6',3.0,'thomasY']),
+ meet:{'General Zhao Kun':'Turn back across the river, British. The ice will not hold you all.'},
+ fall:{'General Zhao Kun':'The river... is yours...'},
  epitaph:{thomasY:['Thomas Hawthorne falls on the ice of the Songhua, a few hundred yards from the end of the war.','The Pact’s armour rolls back into Harbin, and the Third World War goes on without him.']},
  cardCam:{e:[[30,16,40],[24,13,32]],l:[0,6,-40]},
  scene:[['orionE',OR4[0],OR4[1],PI],['thomasY',TH4[0],TH4[1],PI+.2],['trooper',YL4[0],YL4[1],0,{side:'r',army:'pact'}],...PRANKS(-13),...BRANKS(8)],
  cut:[
   {d:4.4,cam:[[-16,5,12],[-13,4.4,9],[0,2,-20],[0,2.2,-24],46],wind:1.6,slam:{name:'HARBIN',rank:'The Songhua River, spring 2095'}},
-  LINE('radio',0,'Mascar, the ice on the Songhua will hold. The Pact’s last army is in the old city, round the cathedral.',CU(OR4[0],OR4[1],0,-8,{h:1.74,d:3.2,fov:30})),
-  LINE('orionE',0,'Fifteen years, Tom. It ends today, in that square. One way or another.',CU(OR4[0],OR4[1],TH4[0],TH4[1],{h:1.74}),{card:{name:'ORION MASCAR',rank:'Commander of British Command'}}),
-  LINE('thomasY',0,'Then let’s make it the good way, Commander. For once.',CU(TH4[0],TH4[1],OR4[0],OR4[1],{h:1.68}),{card:LT_CARD}),
+  {...LINE('radio',0,'Mascar, the ice on the Songhua will hold. The Pact’s last army is in the old city, round the cathedral.',CU(OR4[0],OR4[1],0,-8,{h:1.74,d:3.2,fov:30})),v:'harbinT_1',d:6.92},
+  {...LINE('orionE',0,'Fifteen years, Tom. It ends today, in that square. One way or another.',CU(OR4[0],OR4[1],TH4[0],TH4[1],{h:1.74}),{card:{name:'ORION MASCAR',rank:'Commander of British Command'}}),v:'harbinT_2',d:5.88},
+  {...LINE('thomasY',0,'Then let’s make it the good way, Commander. For once.',CU(TH4[0],TH4[1],OR4[0],OR4[1],{h:1.68}),{card:LT_CARD}),v:'harbinT_3',d:3.24},
   {d:1.3,cam:[[0,1.2,-3],[0,1.6,-4.4],[0,2.4,-8],[0,2.5,-8],38],snap:.5,shake:.06},
-  {...LINE('yiliang',1,'British Command. This is Marshal Yi Liang. Harbin is the last city of the Pact, and you will have to take it street by street.',CU(YL4[0],YL4[1],0,4,{h:1.7,fov:28})),card:{name:'YI LIANG',rank:'Marshal of the Sino-Russian Pact'},men:1},
-  LINE('orionE',0,'Then we take it street by street. British Command, across the ice!',CU(OR4[0],OR4[1],0,-8,{h:1.74,fov:28}),{men:2,hold:1.3})],
+  /* Yi Liang, silent: his name card over the shot of him and his last army */
+  {d:3.4,cam:CU(YL4[0],YL4[1],0,4,{h:1.7,fov:28}),slam:{name:'YI LIANG',rank:'Marshal of the Sino-Russian Pact'},men:1},
+  {...LINE('orionE',0,'Then we take it street by street. British Command, across the ice!',CU(OR4[0],OR4[1],0,-8,{h:1.74,fov:28}),{men:2,hold:1.3}),v:'harbinT_4',d:4.83}],
  /* after the battle: Yi Liang offers his army for his life at the foot of the bell tower, and Orion lets him live */
  afterSet:'harbinSq',
  after:[
   {d:4.4,hold:.3,cam:[[9,3.2,9],[7,2.8,7],[0,8,-14],[0,9,-16],40],wind:.8,slam:{name:'SAINT SOPHIA',rank:'Harbin, an hour later'}},
-  LINE('yiliang',1,'Commander Mascar. The army in this square is the last the Pact has. Every rifle of it is yours.',CU(0,-2.4,-.7,1.6,{h:1.7})),
-  LINE('yiliang',1,'I ask one thing in return. My life.',CU(0,-2.4,-.7,1.6,{h:1.7,d:2.2,fov:24})),
-  LINE('orionE',0,'Tom?',CU(-.7,1.6,1.3,2.2,{h:1.74})),
-  LINE('thomasY',0,'Don’t look at me, Commander. It’s your call. It was always going to be your call.',CU(1.3,2.2,-.7,1.6,{h:1.68})),
-  LINE('orionE',0,'Get up, Marshal. Nobody else dies in this war. Not even you.',CU(-.7,1.6,0,-2.4,{h:1.74,fov:24})),
-  LINE('yiliang',1,'Then the Pact surrenders. Tell your Americans.',CU(0,-2.4,-.7,1.6,{h:1.7})),
-  LINE('radio',0,'Command to all units. The Pact has surrendered at Harbin. Cease fire. Cease fire.',[[6,2.2,7],[5,2,6],[0,1.4,0],[0,1.5,0],36]),
-  LINE('thomasY',0,'Then it’s over. It’s actually over.',CU(1.3,2.2,0,-2.4,{h:1.68,fov:22,side:-.4}),{hold:2.2})],
+  /* Yi Liang kneels at the foot of the bell tower and says nothing: the Commander has to decide */
+  {d:3.2,cam:CU(0,-2.4,-.7,1.6,{h:1.7,d:2.2,fov:24})},
+  {...LINE('orionE',0,'Tom?',CU(-.7,1.6,1.3,2.2,{h:1.74})),v:'harbinT_7',d:1.15,hold:.8},
+  {...LINE('thomasY',0,'Don’t look at me, Commander. It’s your call. It was always going to be your call.',CU(1.3,2.2,-.7,1.6,{h:1.68})),v:'harbinT_8',d:5.72},
+  {...LINE('orionE',0,'Get up, Marshal. Nobody else dies in this war. Not even you.',CU(-.7,1.6,0,-2.4,{h:1.74,fov:24})),v:'harbinT_9',d:4.6},
+  {...LINE('radio',0,'Command to all units. The Pact has surrendered at Harbin. Cease fire. Cease fire.',[[6,2.2,7],[5,2,6],[0,1.4,0],[0,1.5,0],36]),v:'harbinT_10',d:5.72},
+  {...LINE('thomasY',0,'Then it’s over. It’s actually over.',CU(1.3,2.2,0,-2.4,{h:1.68,fov:22,side:-.4}),{hold:2.2}),v:'harbinT_11',d:3.08}],
  afterScene:STILL([['trooper',0,-2.4,0,{side:'r',army:'pact'}],['orionE',-.7,1.6,PI-.1],['thomasY',1.3,2.2,PI+.3],...PRANKS(-6,4).map(c=>[...c.slice(0,4),{...c[4],men:0}])])};
 BATTLES.harbinT.cast=castOf(BATTLES.harbinT);
 
@@ -339,6 +340,75 @@ BATTLES.londonT=(({win,...R})=>({...R,
  open:[['you','Close the square! Nobody leaves New London tonight.'],['Orion Mascar','Stay with me. The bridges are our way out.'],['Croxian Mascar','Companies, with me. The Imperarch wants this finished cleanly.']],
  meet:{'Orion Mascar':'Tom. I taught you better than this. Let us go.','The Wanderer':'Hawthorne. Let us go, and you will never see me again.'},
  epitaph:{thomas:['The Grand Imperarch falls in Parliament Square, in front of the man who raised him.','The wanderer slips out of New London, and Orion Mascar goes with them.']}}))(SWAP('london'));
+
+/* ---- Chapter 5's prologue: New London, 2100 A.D. Five years after Harbin the sky fills with ships: Federation fighters, and the first
+   Chompy and Grek ships ever to come to Earth. Two landers set down on the lawn of Parliament Square, the delegations walk out to
+   British Command's honour guard, and Thomas, twenty-six, in black armour, watches from the edge of the square. He turns his back on them.
+   It plays once, when the chapter is begun (campaign.js, B.pro), before the chapter's own title card. Positions are metres from the
+   world's anchor; ships fly at heights above the square (battle.js, drawShips) ---- */
+const PRO2100=(()=>{
+ /* the lawn of Parliament Square runs from about x -26 to 20 and z -20 to 24; Thomas stands at its south-west corner, the landers
+    set down at its north end and British Command's honour guard is drawn up across the middle */
+ const TH=[-20,18],AIM=[-4,-6],LC=[-14,-10],LG=[6,-10],at=([x,z],[fx,fz])=>Math.atan2(fx-x,fz-z),
+  ez=u=>u<=0?0:u>=1?1:1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
+ const ux=(AIM[0]-TH[0])/Math.hypot(AIM[0]-TH[0],AIM[1]-TH[1]),uz=(AIM[1]-TH[1])/Math.hypot(AIM[0]-TH[0],AIM[1]-TH[1]);
+ /* a camera on Thomas from the side the ships are on: d metres out, swung sideways by side, a little below his eyes (lift) so the
+    sky the ships are in is behind him, easing in by push over the shot */
+ const ON=({d=2.4,side=.5,fov=24,lift=-.42,push=.15}={})=>{const sx=-uz*side,sz=ux*side,e=k=>[TH[0]+ux*(d-k)+sx,1.68+lift,TH[1]+uz*(d-k)+sz];
+  return[e(0),e(push),[TH[0],1.7,TH[1]],[TH[0],1.71,TH[1]],fov]};
+ const TCARD={card:{name:'THOMAS HAWTHORNE',rank:'British Command, twenty-six'}};
+ /* the shots, in order; T[id] is when each one starts */
+ const cut=[
+  {id:'title',d:5.2,hold:.2,cam:[[-46,9,64],[-40,10,56],[0,16,-30],[0,17,-32],46],wind:.6,slam:{name:'NEW LONDON',rank:'2100 A.D. Five years after Harbin'}},
+  {id:'sky',d:5,hold:.1,cam:[[-6,1.4,12],[-6,1.3,11.4],[-14,38,-46],[-10,30,-48],54],wind:.5},
+  {id:'look',d:3.8,hold:.15,cam:ON({d:3.2,fov:30,side:-.7,lift:-.3}),...TCARD},
+  {id:'l1',...LINE('thomasY',0,'Five years since Harbin. Five years of quiet. And now the sky is full again.',ON({d:2.3,fov:24,side:-.5,lift:-.3}))},
+  {id:'land',d:6,hold:.1,cam:[[17,7,19],[15,6,17],[-6,3,-9],[-5,2,-10],46],wind:.7},
+  {id:'l2',...LINE('thomasY',0,'Fifteen years we bled for this city. Not one ship in that sky was theirs.',ON({d:2.4,fov:24,side:-1.1,lift:-.3}))},
+  {id:'l3',...LINE('thomasY',0,'When the Pact came over the Channel, London burned in a single night. Where were they then?',[[TH[0]-ux*2.4+.7,1.95,TH[1]-uz*2.4-.4],[TH[0]-ux*2.1+.6,1.92,TH[1]-uz*2.1-.35],[-4,2.6,-9],[-4,2.4,-9],38])},
+  {id:'out',d:4.4,hold:.1,cam:[[-25,1.7,1],[-25,1.65,.2],[-6,1.5,-4],[-6,1.5,-3],40],men:2},
+  {id:'l4',...LINE('thomasY',0,'We dug our children out of the rubble with our bare hands, and not one xeno came to help.',ON({d:1.5,fov:19,side:-.45,lift:-.16}))},
+  {id:'l5',...LINE('thomasY',0,'Now they come down in their thousands, to walk the streets our dead paid for.',[[-24,5.5,16],[-22.5,5,14.5],[-4,1.4,-2],[-4,1.5,-1],44]),men:2},
+  {id:'l6',...LINE('thomasY',0,'The Commander says we should welcome them. Open the gates. Share what we earned.',ON({d:2.4,fov:24,side:-.35,lift:-.32}))},
+  {id:'l7',...LINE('thomasY',0,'He taught me the rules. Protect the people who cannot protect themselves.',ON({d:2.3,fov:24,side:-1.7,lift:-.2}))},
+  {id:'l8',...LINE('thomasY',0,'He never told me what to do when they are the ones at the gate.',ON({d:1.4,fov:18,side:-.55,lift:-.12}))},
+  {id:'l9',...LINE('thomasY',0,'So smile, Thomas. Shake their hands. Let them call it friendship.',[[6,1.75,12],[5,1.75,11.4],[-5,1.5,3],[-5,1.55,3],36]),men:2},
+  {id:'l10',...LINE('thomasY',0,'But I will remember who paid for this peace. And one day, so will they.',[[TH[0]+ux*3.6+.8,2.1,TH[1]+uz*3.6],[TH[0]+ux*3.9+.8,2.4,TH[1]+uz*3.9],[TH[0],1.6,TH[1]],[TH[0]-2.4,1.5,TH[1]+3.4],32]),hold:1.8}];
+ /* the recorded lines (assets/voice/pro2100_1 to pro2100_10, in the order they are said): each shot lasts as long as its line */
+ {const VD=[8.36,6.43,6.77,6.92,6.03,6.27,5.49,4.75,6.27,6.11];let n=0;for(const c of cut)if(c.say){c.v='pro2100_'+(n+1);c.d=VD[n]+.3;n++}}
+ const T={};{let a=0;for(const c of cut){T[c.id]=a;a+=c.d+(c.hold==null?.55:c.hold)}}
+
+ /* who stands where: Thomas at the corner of the square; British Command's honour guard in a line across the lawn; the delegations
+    walk out from in front of their landers (men: they are only there in the shots that show them) */
+ const sc=[],P=(id,x,z,r,o)=>sc.push([id,x,z,r,o||{}]);
+ P('thomasY',TH[0],TH[1],at(TH,AIM),{outfit:'black',run:[-4.6,6.8,T.l10+2.6,T.l10+10]});
+ for(let i=0;i<12;i++)P('trooper',-15.4+i*1.5,7,Math.PI,{army:'bc'});
+ /* the Chompy, from the violet lander on the left; the Grek, from the white one on the right */
+ const DEL=[['chompy',LC,[4,6.2]],['chompyf',LC,[4,6.2]],['chompy',LC,[4,6.2]],['grek',LG,[-4,6.2]],['grekf',LG,[-4,6.2]],['grek',LG,[-4,6.2]]];
+ DEL.forEach(([m,L,[dx,dz]],i)=>{const k=i%3,ox=(k-1)*1.3,oz=k===1?0:-1.2;P(m,L[0]+ox,L[1]+9+oz,0,{men:1,side:'y',run:[dx,dz,T.out+.3+k*.25,T.l9+1.2+k*.25]})});
+ sc.local=1;
+
+ /* the ships */
+ const orbit=(k,cx,cz,R,y,w,ph,s,dir,yf)=>t=>{const a=ph+w*t*dir,Y=yf?yf(t):y;return{k,x:cx+Math.sin(a)*R,y:Y,z:cz+Math.cos(a)*R,ry:Math.atan2(Math.cos(a)*dir,-Math.sin(a)*dir),rr:dir*.22,rp:0,s}};
+ const fly=(k,A,B,t0,t1,s,rr=0)=>t=>{if(t<t0||t>t1)return null;const u=(t-t0)/(t1-t0),dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2];return{k,x:A[0]+dx*u,y:A[1]+dy*u,z:A[2]+dz*u,ry:Math.atan2(dx,dz),rp:Math.atan2(dy,Math.hypot(dx,dz)),rr,s}};
+ /* a lander: down out of the sky onto the lawn between t0 and t1, its engines easing off once it is down */
+ const land=(k,[x,z],h,t0,t1,s)=>t=>{const u=cl((t-t0)/(t1-t0)),e=ez(u),bob=u>=1?Math.sin(t*1.2+x)*.08:0;return{k,x,z,y:70+(h-70)*e+bob,ry:0,rp:(1-e)*.12,rr:0,s,eng:1-.6*e}};
+ /* the big ships come down out of the cloud as the sky shot begins, and circle the city from then on */
+ const descend=(y0,y1)=>t=>y0+(y1-y0)*ez(cl((t-T.sky+1.5)/9));
+ const SH=[
+  /* Federation escorts: a flight of four across the title, then two pairs circling the square */
+  ...[0,1,2,3].map(i=>fly('human',[-150-i*7,24+i*1.5,-6-i*6],[130-i*7,30+i*1.5,-46-i*6],0,9,1,-.12)),
+  orbit('human',-3,-12,48,30,.32,0,1,1),orbit('human',-3,-12,48,31,.32,.35,1,1),orbit('human',-3,-12,58,36,.32,3.3,1,-1),orbit('human',-3,-12,58,37,.32,3.65,1,-1),
+  /* a Chompy cruiser and a Grek blade-ship come in low over the square as the sky shot begins */
+  fly('chompy',[60,70,70],[-90,42,-120],T.sky-1,T.sky+11,1.1,.05),fly('grek',[-70,78,80],[60,48,-130],T.sky+.5,T.sky+12,1.05,-.05),
+  /* the rest, high over Westminster, going round opposite ways */
+  orbit('chompy',-10,-40,80,52,.06,.6,1.15,1,descend(150,52)),orbit('chompy',-10,-40,92,62,.06,3.2,1,1,descend(165,62)),
+  orbit('grek',10,-40,70,46,.07,2.1,1.1,-1,descend(145,46)),orbit('grek',10,-40,86,58,.07,4.9,1,-1,descend(160,58)),
+  /* the two landers */
+  land('chompy',LC,1.9,T.sky+2.4,T.land+4.6,.42),land('grek',LG,1.7,T.sky+3.2,T.land+5.4,.38)];
+ sc.fx=ct=>({fx:[],bolts:[],ships:SH.map(f=>f(ct)).filter(Boolean)});
+ return{cut,scene:sc}})();
+Object.assign(BATTLES.londonT,{pro:PRO2100.cut,proSet:'london90',proScene:PRO2100.scene});
 
 /* ---- Chapter 6: Exile from Earth, from the Imperarch's side. Darius Ancin runs for the Federation's last shuttle; this time he is
    caught on the grass of the inner bailey, short of its ramp, and Thomas decides what happens to him ---- */
