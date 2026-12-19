@@ -788,6 +788,13 @@ function makeBattle(U){
   ['mercuryC|All those speeches about protecting your own. And here you are, hiding behind the last of them.','traveller_mock_3',7.24],
   ['mercuryC|Sol is yours, you said. Then come out of your bunker and hold it.','traveller_mock_4',5.15],
   ['mercuryC|Run if you like, Imperarch. I crossed the dark to find you. A shuttle will not take you far enough.','traveller_mock_5',7.81],
+  /* Hak's campaign, Chapter 1 (the Sevirrus years): Jakal and Damix at Alphinos, and Sevirrus's own battle lines; his victory line is the prequel's */
+  ['Guard of Alphinos! The monster is at our gate!','jakal_1',3.81],['Whatever you are, you were not born of Chompy blood.','jakal_2',4.62],
+  ['Take off the mask. Let me see you.','jakal_3',3.66],['Who... are you...?','jakal_4',3.19],
+  ['Let him come. I want to see his face.','damix_1',3.66],['Ha... you were always... the quiet one...','damix_2',4.0],
+  ['Smile for me. You were laughing a moment ago.','sevirrus_1',4.23],['Zark, watch your prince!','sevirrus_2',2.46],['Shh.','sevirrus_3',2.22],
+  ['Pity. You were the fun one.','sevirrus_4',2.46],['Kneel. See? Your body already knows how.','sevirrus_5',4.08],['Oh, that one almost hurt.','sevirrus_6',2.53],
+  ['No... not like this... not in front of them...','sevirrus_7',3.89],['Long live the Emperor.','sev_84',2.38,'sevirrus'],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
