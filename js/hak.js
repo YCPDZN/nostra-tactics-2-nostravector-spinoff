@@ -923,22 +923,22 @@ BATTLES.hakC={name:'RETURN TO CARAX',title:'Return to Carax',when:'THE FIELDS OF
 const HAKT_CUT=(()=>{const HK=[0,6],VS=[1.9,6.6],TM=[0,-8];
  const cut=[
   {d:4.6,hold:.2,cam:[[8,7,26],[6,6,21],[0,6,-30],[0,7,-34],44],wind:1.1,slam:{name:'TIMPUR PRIME',rank:'The far edge of the galaxy'}},
-  LINE('timpur',1,'Emperor. You have crossed the whole galaxy to stand in my square. And you cannot even see it.',CU(TM[0],TM[1],0,6,{h:1.8}),{card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}),
-  LINE('hak',0,'I do not need to see Timpur, Consul. I can hear it. Your soldiers are afraid.',CU(HK[0],HK[1],0,-6,{h:1.74}),{card:HAK_CARD}),
-  LINE('vishara',0,'Your kings swore an oath to Shakhak Chompjak. Your crown remembers it, Consul, even if your senate does not.',CU(VS[0],VS[1],0,-6,{h:1.68}),{card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}),
-  LINE('timpur',1,'The kings of Timpur gave up the throne. The Republic kept the crown. We keep our own oaths now.',CU(TM[0],TM[1],0,6,{h:1.8,side:-.4,d:2.2})),
-  LINE('hak',0,'Then keep this one: when this is over, you will still be wearing it.',CU(HK[0],HK[1],0,-6,{h:1.74,d:2.0,fov:22})),
+  LINE('timpur',1,'Emperor. You have crossed the whole galaxy to stand in my square. And you cannot even see it.',CU(TM[0],TM[1],0,6,{h:1.8}),{v:'hakT_cut_1',d:8.6,card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}),
+  LINE('hak',0,'I do not need to see Timpur, Consul. I can hear it. Your soldiers are afraid.',CU(HK[0],HK[1],0,-6,{h:1.74}),{v:'hakT_cut_2',d:6.9,card:HAK_CARD}),
+  LINE('vishara',0,'Your kings swore an oath to Shakhak Chompjak. Your crown remembers it, Consul, even if your senate does not.',CU(VS[0],VS[1],0,-6,{h:1.68}),{v:'hakT_cut_3',d:7.7,card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}),
+  LINE('timpur',1,'The kings of Timpur gave up the throne. The Republic kept the crown. We keep our own oaths now.',CU(TM[0],TM[1],0,6,{h:1.8,side:-.4,d:2.2}),{v:'hakT_cut_4',d:8.2}),
+  LINE('hak',0,'Then keep this one: when this is over, you will still be wearing it.',CU(HK[0],HK[1],0,-6,{h:1.74,d:2.0,fov:22}),{v:'hakT_cut_5',d:5.1}),
   RV('hak',0,'hak_1',2.35,'Then let us see who listens.',CU(HK[0],HK[1],0,-6,{h:1.74,fov:30}),{men:1,hold:1.3})];
  const scene=SCN([['hak',HK[0],HK[1],Math.PI],['vishara',VS[0],VS[1],Math.PI+.2],...ROWS('chompy','chompyf',9,{r:Math.PI,dir:1}),['timpur',TM[0],TM[1],0],...ROWS('tared','tared',-11,{side:'r'})],{fx:STILL});
  return{cut,scene}})();
 const HAKT_END=(()=>{const HK=[0,2],VS=[1.8,2.6],TM=[0,-2.6];
  const cut=[
   {d:3.4,hold:.2,cam:[[5,3,7],[4,2.6,5],[0,1.3,-1],[0,1.4,-1.4],40],wind:.9},
-  LINE('timpur',1,'Enough. Republic Guard, lower your weapons.',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.8})),
-  LINE('timpur',1,'You could have burned the Senate, Emperor. Why is it still standing?',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.6,side:-.4})),
-  LINE('hak',0,'Because I was a monster once, Consul, and I know how little it builds. Keep your senate. Keep your crown.',CU(HK[0],HK[1],TM[0],TM[1],{h:1.74,d:1.9,fov:24})),
-  LINE('hak',0,'Aridaxx decides your wars and your treaties. Everything else is yours.',CU(HK[0],HK[1],TM[0],TM[1],{h:1.74,d:1.6,fov:22})),
-  LINE('timpur',1,'Then Timpur answers to Aridaxx. When you call, Emperor, my soldiers will come. I will come with them.',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.5,fov:22})),
+  LINE('timpur',1,'Enough. Republic Guard, lower your weapons.',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.8}),{v:'hakT_end_1',d:4.3}),
+  LINE('timpur',1,'You could have burned the Senate, Emperor. Why is it still standing?',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.6,side:-.4}),{v:'hakT_end_2',d:5.4}),
+  LINE('hak',0,'Because I was a monster once, Consul, and I know how little it builds. Keep your senate. Keep your crown.',CU(HK[0],HK[1],TM[0],TM[1],{h:1.74,d:1.9,fov:24}),{v:'hakT_end_3',d:8.5}),
+  LINE('hak',0,'Aridaxx decides your wars and your treaties. Everything else is yours.',CU(HK[0],HK[1],TM[0],TM[1],{h:1.74,d:1.6,fov:22}),{v:'hakT_end_4',d:5.9}),
+  LINE('timpur',1,'Then Timpur answers to Aridaxx. When you call, Emperor, my soldiers will come. I will come with them.',CU(TM[0],TM[1],HK[0],HK[1],{h:1.78,d:1.5,fov:22}),{v:'hakT_end_5',d:9.8}),
   RV('vishara',0,'vishara_5',1.8,'An oath is kept.',CU(VS[0],VS[1],TM[0],TM[1],{h:1.68,d:1.8,fov:24}),{hold:1.6})];
  const scene=SCN([['hak',HK[0],HK[1],Math.PI],['vishara',VS[0],VS[1],Math.PI+.5],['timpur',TM[0],TM[1],0,{grieve:[[0,.3,0]]}],...ROWS('tared','tared',-6,{side:'r',n:4,rows:1})],{fx:STILL});
  return{cut,scene}})();
@@ -987,8 +987,8 @@ BATTLES.marsH=(R=>({...R,cast:[...R.cast,'hak','vishara','timpur','tared'],raceB
  open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.'],['you','Then let us see who listens.']],
  epitaph:{hak:['Hak Chompjak V falls on the summit of Olympus Mons, a long way from Aridaxx.','The legions take the summit. Terra Imperia has the wanderer, and an Emperor besides.']},
  scene:[...R.scene,['hak',-3.4,-3.0,.3],['vishara',-5,-3.4,.35],['timpur',3.6,-3.2,-.3]],
- cut:BEFORE_LAST(R.cut,LINE('hak',0,'Wanderer. I have called every channel in Sol for you. Stand with me, and let Terra Imperia come.',CU(-3.4,-3.0,0,6,{h:1.74}),{card:HAK_CARD}),
-  LINE('timpur',0,'The Republic of Timpur answers its Emperor. Guard, to the summit!',CU(3.6,-3.2,0,6,{h:1.8}),{card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}))}))(BATTLES.mars);
+ cut:BEFORE_LAST(R.cut,LINE('hak',0,'Wanderer. I have called every channel in Sol for you. Stand with me, and let Terra Imperia come.',CU(-3.4,-3.0,0,6,{h:1.74}),{v:'marsH_cut_1',d:8.2,card:HAK_CARD}),
+  LINE('timpur',0,'The Republic of Timpur answers its Emperor. Guard, to the summit!',CU(3.6,-3.2,0,6,{h:1.8}),{v:'marsH_cut_2',d:6.2,card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}))}))(BATTLES.mars);
 
 /* Chapter 7: The Siege of Janira Prime. Hak's own battle at Karribassa, as he fought it */
 BATTLES.janiraH=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of Janira Prime',cast:[...R.cast,'vishara','timpur','tared'],
@@ -1003,7 +1003,7 @@ BATTLES.janiraH=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of 
  voice:{'Karribassa, with me! We take back the forecourt.':['hak_ch5_1',4.28,'hak']},
  epitaph:{hak:['Hak Chompjak V falls in the forecourt of Karribassa, on the world where he was born.','The blockade closes. The refuge goes dark, and the Chompy Empire has lost its Emperor.']},
  scene:[...R.scene,['vishara',4.1,5.4,Math.PI+.4],['timpur',-3.9,5.4,Math.PI-.3]],
- cut:BEFORE_LAST(R.cut,LINE('vishara',0,'Your ancestor stood beside me once, Hak. I will not watch Terra Imperia take his house.',CU(4.1,5.4,0,-5,{h:1.68}),{card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}))}))(BATTLES.janira);
+ cut:BEFORE_LAST(R.cut,LINE('vishara',0,'Your ancestor stood beside me once, Hak. I will not watch Terra Imperia take his house.',CU(4.1,5.4,0,-5,{h:1.68}),{v:'janiraH_cut_1',d:6.8,card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}))}))(BATTLES.janira);
 
 /* Chapter 8: The Erisian Restoration. Eris is the Chompy Empire's puppet state; its Emperor comes to put its Matriarch back on her throne */
 BATTLES.erisH=(R=>({...R,cast:[...R.cast,'hak','timpur','tared','chompy','chompyf'],
