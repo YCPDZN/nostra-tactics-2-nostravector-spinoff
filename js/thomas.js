@@ -410,6 +410,10 @@ const PRO2100=(()=>{
  return{cut,scene:sc}})();
 Object.assign(BATTLES.londonT,{pro:PRO2100.cut,proSet:'london90',proScene:PRO2100.scene});
 
+/* Chapter 6's recorded lines (assets/voice/exileT_1 to exileT_17, in the order they are said): the words as written, the file, its length.
+   A shot that says one of them lasts as long as its line (EXILE_REC) */
+const EXILE_REC={'Thomas. Twenty years, and it comes to this: you chasing me across a lawn.':['exileT_1',6.84],'You killed my father in Parliament Square. I have not forgotten.':['exileT_2',4.75],'Well. You always did get where you were going, Thomas.':['exileT_3',4.28],'You ran from New London. You ran from the Antarctic. This is as far as you run.':['exileT_4',6.19],'Twenty years I watched you climb. I knew what you were. I just never thought anyone would follow you.':['exileT_5',7.71],'They follow me because I win, Darius. Look around you.':['exileT_6',3.97],'I am looking. I see a frightened boy with a gun. Decide, then, Imperarch.':['exileT_7',7.0],'For New London, Darius. For every one of them.':['exileT_8',3.97],'Then do it, Imperarch. And see who you are tomorrow.':['exileT_9',4.75],'It is finished. Tell Croxian the President is dead.':['exileT_10',4.13],'Twenty years I sat beside you, Darius.':['exileT_11',3.4],'Then go. Get on your shuttle and get off my planet. If I ever see you in Sol again, I will not miss.':['exileT_12',7.97],'Orion would have let him go. I think.':['exileT_13',2.93],'So this is the one who rules them now.':['exileT_14',3.87],'Sleep, little Imperarch. When you wake, remember this armour.':['exileT_15',6.53],'...who... are... you...':['exileT_16',3.0],'Medic! Medic! The Imperarch is down! Somebody get to the inner bailey, now!':['exileT_17',7.24]},
+ EXILE_VO=c=>{const r=c.say&&EXILE_REC[c.say];if(r&&!c.v){c.v=r[0];c.d=r[1]+.3}return c};
 /* ---- Chapter 6: Exile from Earth, from the Imperarch's side. Darius Ancin runs for the Federation's last shuttle; this time he is
    caught on the grass of the inner bailey, short of its ramp, and Thomas decides what happens to him ---- */
 BATTLES.exileT=(R=>({...R,
@@ -423,6 +427,7 @@ BATTLES.exileT=(R=>({...R,
   'Croxian Mascar holds the road to the gatehouse. Run Ancin down before he reaches the shuttle in the inner bailey, and finish it here.'],
  open:[['you','Close the cliff road. The President does not leave Earth.'],['Josiah Williams II','The shuttle is in the inner bailey, sir. Stay behind me.'],['Darius Ancin','No, Josiah. Beside you. Go.']],
  meet:{'Darius Ancin':'Thomas. Twenty years, and it comes to this: you chasing me across a lawn.','Josiah Williams II':'You killed my father in Parliament Square. I have not forgotten.'},
+ voice:VO(['Thomas. Twenty years, and it comes to this: you chasing me across a lawn.','exileT_1',6.84,'darius'],['You killed my father in Parliament Square. I have not forgotten.','exileT_2',4.75,'josiah2']),
  epitaph:{thomas:['The Grand Imperarch falls on the cliff road at Dover.','The last shuttle lifts off, and Darius Ancin goes into exile to raise the stars against Terra Imperia.']},
  /* after the battle: Ancin on his knees on the grass, Thomas standing over him with his sidearm. Then the fate screen */
  afterSet:'exileS',
@@ -434,6 +439,7 @@ BATTLES.exileT=(R=>({...R,
   LINE('thomas',0,'They follow me because I win, Darius. Look around you.',CU(-2,-1.5,-3.8,-4,{h:1.66,fov:24,side:-.4})),
   LINE('darius',1,'I am looking. I see a frightened boy with a gun. Decide, then, Imperarch.',CU(-3.8,-4,-2,-1.5,{h:1.02,d:1.6,fov:22}),{hold:1.5})],
  afterScene:STILL([['darius',-3.8,-4,ang(1.8,2.5),{pq:[[0,'kneel']]}],['thomas',-2,-1.5,ang(-1.8,-2.5),{pq:[[0,LOW]]}]])}))(SWAP('exileD'));
+BATTLES.exileT.after.forEach(EXILE_VO);
 BATTLES.exileT.cast=castOf(BATTLES.exileT);
 
 /* ---------- Chapter 6's ending, after the fate is decided (fateCoda, campaign.js). A: Thomas shoots Ancin where he kneels.
@@ -473,6 +479,7 @@ const KO=b=>{
  shot('pov4',{...LINE('thomas',0,'...who... are... you...',POV(at(OVER,0,1.65),at(OVER,0,1.6),46)),blur:[6,8],hold:.05,wind:.2});
  shot('away',{d:4.8,hold:.05,cam:POV(at(OVER,0,1.6),at(mid(OVER,AWAY,.55),0,1.3),48),blur:[8,16],wind:.2});
  shot('black',{...LINE('radio',0,'Medic! Medic! The Imperarch is down! Somebody get to the inner bailey, now!',POV(at(AWAY,0,1.2),at(AWAY,0,1.2),48)),blur:16,hold:1.2,wind:.2});
+ cut.forEach(EXILE_VO);
  const T={};{let a=0;for(const c of cut){T[c.id]=a;a+=c.d+(c.hold||.55)}}
  const RIP=T.strike+1.05,DOWN=T.fall+.95;
  /* ---- Thomas: the sidearm, the blade, the turn, the knees, the grass ---- */
