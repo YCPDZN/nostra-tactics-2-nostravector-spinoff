@@ -1044,11 +1044,11 @@ const HAKX_CUT=(()=>{const HK=[0,6],VS=[2,6.6],TM=[-2,6.6],ZK=[0,-8],DV=[-2.4,-6
   RV('draven',1,'carax_12',7.89,'Buried? You threw it away. My prince never knelt to anyone. You knelt to everyone.',CU(DV[0],DV[1],0,6,{h:1.62,d:2.8}),{card:{name:'DRAVEN',rank:'Disciple of Sevirrus'}}),
   RV('hak',0,'carax_13',4.91,'Watch your tongue, disciple. That is my armour you are wearing.',CU(HK[0],HK[1],DV[0],DV[1],{h:1.74,d:1.8,fov:24})),
   RV('draven',1,'carax_14',2.51,'No. It is his.',CU(DV[0],DV[1],HK[0],HK[1],{h:1.62,d:1.6,fov:22}),{zoom:[26,18]}),
-  LINE('hak',0,'It was mine. I took it off at Alphinos, and I have never once wanted it back.',CU(HK[0],HK[1],DV[0],DV[1],{h:1.74,d:1.6,fov:22})),
-  LINE('hawthorneC',1,'The Emperor who listens. Listen to this, then: the chain did not die with me.',CU(TH[0],TH[1],0,6,{h:2.25,d:4.0,fov:34,side:-.6}),{card:{name:'THOMAS HAWTHORNE',rank:'Of the Catharsis'}}),
-  LINE('timpur',0,'Emperor, the broods are coming down the avenue.',CU(TM[0],TM[1],0,-6,{h:1.8})),
+  LINE('hak',0,'It was mine. I took it off at Alphinos, and I have never once wanted it back.',CU(HK[0],HK[1],DV[0],DV[1],{h:1.74,d:1.6,fov:22}),{v:'hakX_cut_1',d:6.8}),
+  LINE('hawthorneC',1,'The Emperor who listens. Listen to this, then: the chain did not die with me.',CU(TH[0],TH[1],0,6,{h:2.25,d:4.0,fov:34,side:-.6}),{v:'hakX_cut_2',d:7.5,card:{name:'THOMAS HAWTHORNE',rank:'Of the Catharsis'}}),
+  LINE('timpur',0,'Emperor, the broods are coming down the avenue.',CU(TM[0],TM[1],0,-6,{h:1.8}),{v:'hakX_cut_3',d:4.4}),
   RV('vishara',0,'vishara_1',3.79,'Eris keeps its oaths. Let us begin.',CU(VS[0],VS[1],0,-6,{h:1.68})),
-  LINE('hak',0,'Carax took my eyes. Today it gives me back my name. Chompy Empire! Timpur! Eris! With me!',CU(HK[0],HK[1],0,-6,{h:1.74,fov:30}),{men:1,hold:1.3,shake:.06,flash:'#ffd84a',flashA:.3})];
+  LINE('hak',0,'Carax took my eyes. Today it gives me back my name. Chompy Empire! Timpur! Eris! With me!',CU(HK[0],HK[1],0,-6,{h:1.74,fov:30}),{v:'hakX_cut_4',d:9.0,men:1,hold:1.3,shake:.06,flash:'#ffd84a',flashA:.3})];
  const scene=SCN([['hak',HK[0],HK[1],Math.PI],['vishara',VS[0],VS[1],Math.PI+.2],['timpur',TM[0],TM[1],Math.PI-.2],...ROWS('chompy','chompyf',9.4,{r:Math.PI,dir:1}),...ROWS('tared','erisian',13,{r:Math.PI,dir:1,n:4,rows:1}),
   ['zark',ZK[0],ZK[1],0],['draven',DV[0],DV[1],.2],['hawthorneC',TH[0],TH[1],-.2],...ROWS('cathalien','cathalien',-12,{side:'r'})],{fx:STILL});
  return{cut,scene}})();
@@ -1056,15 +1056,15 @@ const HAKX_CUT=(()=>{const HK=[0,6],VS=[2,6.6],TM=[-2,6.6],ZK=[0,-8],DV=[-2.4,-6
 const HAKX_END=(()=>{const HK=[0,1.6],VS=[1.9,2.4],TM=[-1.9,2.5],ZK=[0,-4.4],DV=[-2.6,-2.6];
  const cut=[
   {d:3.6,hold:.2,cam:[[6,4,8],[5,3.6,6],[0,2,-3],[0,2.2,-3.4],40],wind:1.3},
-  LINE('zark',1,'Twice now. Twice you have stood in my way at Carax, little prince.',CU(ZK[0],ZK[1],HK[0],HK[1],{h:2.95,d:4.2,fov:30})),
-  LINE('hak',0,'The first time, you took my eyes. This time I came to take something back.',CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.74,d:1.9,fov:24})),
-  LINE('zark',1,'And what is that?',CU(ZK[0],ZK[1],HK[0],HK[1],{h:2.95,d:3.6,fov:26})),
-  LINE('hak',0,'My name. Not Sevirrus. Not your prince. Hak Chompjak, Emperor of the Chompy Empire.',CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.74,d:1.6,fov:22}),{zoom:[24,19]}),
-  LINE('timpur',0,'Timpur sits at the very edge of your maps, Zark. You never once looked our way. That was your last mistake.',CU(TM[0],TM[1],ZK[0],ZK[1],{h:1.8,d:1.9})),
-  {id:'gone',...LINE('zark',1,'This changes... nothing...',[[3,2.6,-1],[2.6,2.8,-1.6],[0,2.4,-4.4],[0,2.6,-6],36]),flash:'#ff2a2a',flashA:.6,shake:.1},
-  LINE('draven',1,'Then who have I been kneeling to, all these years?',CU(DV[0],DV[1],HK[0],HK[1],{h:1.52,d:1.7,fov:26})),
-  LINE('hak',0,'A mask, Draven. Take it off. It is heavy, and it was never worth carrying.',CU(HK[0],HK[1],DV[0],DV[1],{h:1.74,d:1.6,fov:22})),
-  LINE('vishara',0,'The Catharsis has gone back into the dark, Hak. Carax is quiet.',CU(VS[0],VS[1],HK[0],HK[1],{h:1.68,d:1.9})),
+  LINE('zark',1,'Twice now. Twice you have stood in my way at Carax, little prince.',CU(ZK[0],ZK[1],HK[0],HK[1],{h:2.95,d:4.2,fov:30}),{v:'hakX_end_1',d:5.9}),
+  LINE('hak',0,'The first time, you took my eyes. This time I came to take something back.',CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.74,d:1.9,fov:24}),{v:'hakX_end_2',d:6.4}),
+  LINE('zark',1,'And what is that?',CU(ZK[0],ZK[1],HK[0],HK[1],{h:2.95,d:3.6,fov:26}),{v:'hakX_end_3',d:2.1}),
+  LINE('hak',0,'My name. Not Sevirrus. Not your prince. Hak Chompjak, Emperor of the Chompy Empire.',CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.74,d:1.6,fov:22}),{v:'hakX_end_4',d:8.9,zoom:[24,19]}),
+  LINE('timpur',0,'Timpur sits at the very edge of your maps, Zark. You never once looked our way. That was your last mistake.',CU(TM[0],TM[1],ZK[0],ZK[1],{h:1.8,d:1.9}),{v:'hakX_end_5',d:9.4}),
+  {id:'gone',...LINE('zark',1,'This changes... nothing...',[[3,2.6,-1],[2.6,2.8,-1.6],[0,2.4,-4.4],[0,2.6,-6],36],{v:'zark_hakC_4',d:3.9}),flash:'#ff2a2a',flashA:.6,shake:.1},
+  LINE('draven',1,'Then who have I been kneeling to, all these years?',CU(DV[0],DV[1],HK[0],HK[1],{h:1.52,d:1.7,fov:26}),{v:'hakX_end_6',d:4.5}),
+  LINE('hak',0,'A mask, Draven. Take it off. It is heavy, and it was never worth carrying.',CU(HK[0],HK[1],DV[0],DV[1],{h:1.74,d:1.6,fov:22}),{v:'hakX_end_7',d:6.4}),
+  LINE('vishara',0,'The Catharsis has gone back into the dark, Hak. Carax is quiet.',CU(VS[0],VS[1],HK[0],HK[1],{h:1.68,d:1.9}),{v:'hakX_end_8',d:4.8}),
   RV('hak',0,'hak_7',3.79,'Let the field fall quiet. It is over.',[[0,1.7,4.6],[0,2.2,6.4],[0,1.7,1.6],[0,1.9,-6],34],{hold:2.2})];
  const T=SHOT_T(cut);
  const scene=SCN([['hak',HK[0],HK[1],Math.PI],['vishara',VS[0],VS[1],Math.PI+.4],['timpur',TM[0],TM[1],Math.PI-.4],['zark',ZK[0],ZK[1],0,{grieve:[[0,.4,0],[T.gone,.4,0]],run:[0,-40,T.gone+.3,T.gone+2.2]}],
