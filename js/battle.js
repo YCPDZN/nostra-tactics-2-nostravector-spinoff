@@ -811,6 +811,9 @@ function makeBattle(U){
   ['Go home. Leave the cult here.','hakP_4',2.61],['I have earned worse than this.','hakP_5',2.3],['It is done. Let them see a Chompjak keep his word.','hakP_6',4.08],
   ['Arixal... I am sorry... again...','hakP_7',4.55],['This... changes... nothing...','zark_hakC_4',3.42],['Fall back to the camp! We regroup.','arixal_8',2.61],
   ['Kesh will remember this.','arixal_9',1.91],['For Carax, and for every one I owe!','hakP_1',3.03],['I made a promise in that throne room. I keep my promises now.','hakC_cut_2',4.31,'hakP'],
+  /* Hak's campaign, Chapter 5: Timpur IV and Aurel Thane at Timpur Prime (Timpur's encounter line reuses his cutscene take) */
+  ['The Republic holds. Guard, with me.','timpur_1',3.42],['The Republic answers to no one. Not even you.','tared_1',4.47],
+  ['The crown... is heavier than I thought...','timpur_2',3.5],['Emperor. You crossed the whole galaxy to stand in my square, and you cannot even see it.','hakT_cut_1',8.07,'timpur'],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
