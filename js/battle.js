@@ -820,6 +820,9 @@ function makeBattle(U){
   /* Hak's campaign, Chapter 7: Timpur IV, Croxian and Malia; Croxian's retreats are said wherever he is beaten */
   ['Timpur is here, Emperor.','timpur_5',2.53],['Emperor. You should have stayed in the dark.','croxian_janiraH_1',3.11],['Emperor Hak. Three centuries of listening. Hear this: my guns are already aimed.','malia_janiraH_1',6.06],
   ['Companies, fall back in order! Hawthorne will hear of this.','croxian_fall_1',4.23],['Pull back! I will not waste one soldier on a lost field.','croxian_fall_2',4.62],
+  /* Hak's campaign, Chapter 8: Alexia's encounter line; her retreats are said wherever she is beaten */
+  ['Emperor. Eris was never yours to give back. I took it from my sister, and I will keep it from you.','alexia_erisH_1',7.99],
+  ['Withdraw! A queen does not die in the snow.','alexia_fall_1',3.58],['Fall back to the citadel. Someone will pay for this.','alexia_fall_2',3.74],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));

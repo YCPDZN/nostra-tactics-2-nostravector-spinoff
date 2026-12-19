@@ -1016,7 +1016,7 @@ BATTLES.erisH=(R=>({...R,cast:[...R.cast,'hak','timpur','tared','chompy','chompy
  open:[['Vishara Erisconos','Eris keeps its oaths. Today, I keep mine.'],['Alexia Erisconos','Eris bows to me now. So will you.'],['you','Then let us see who listens.']],
  epitaph:{hak:['Hak Chompjak V falls in the snow below the citadel. Alexia keeps her stolen crown.','The citadel locks down. Eris stays Alexia’s, and the Chompy Empire loses its oldest friend.']},
  scene:[...R.scene,['hak',3.7,5.1,Math.PI+.35],['timpur',-3.6,5.2,Math.PI-.35]],
- cut:BEFORE_LAST(R.cut,LINE('hak',0,'Alexia. Eris answers to Aridaxx, and Aridaxx has one Matriarch of Eris. Step down.',CU(3.7,5.1,0,-5,{h:1.74}),{card:HAK_CARD}))}))(BATTLES.eris);
+ cut:BEFORE_LAST(R.cut,LINE('hak',0,'Alexia. Eris answers to Aridaxx, and Aridaxx has one Matriarch of Eris. Step down.',CU(3.7,5.1,0,-5,{h:1.74}),{v:'erisH_cut_1',d:8.3,card:HAK_CARD}))}))(BATTLES.eris);
 
 /* Chapter 9: The Imperarch is Dead. Everyone Hawthorne ever wronged, on Mercury */
 BATTLES.mercuryH=(R=>({...R,cast:[...new Set([...R.cast,'hak','vishara','timpur','tared'])],
