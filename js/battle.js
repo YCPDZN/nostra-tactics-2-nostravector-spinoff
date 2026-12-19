@@ -1048,7 +1048,7 @@ function makeBattle(U){
  function trailAdd(p,r){p.trail.push({x:p.x,y:p.gy,z:p.z,a:p.ry,r,t:s.t});while(p.trail.length&&s.t-p.trail[0].t>.18)p.trail.shift()}
  /* a strike lands: a swing, bolts, or a ring of ice */
  function land(h){const p=s.p,st=p.style;
-  if(h.proj){const q=h.proj;for(let i=0;i<q.n;i++){const ang=p.yaw+(i-(q.n-1)/2)*q.spread;if(q.luck)lucky(ang,q.speed,p.dmg*q.mul*lvlK());else shoot(p,ang,q.speed,p.dmg*q.mul*lvlK(),{frz:q.frz,col:st.col,big:q.big,life:q.big?.7:.55})}if(st===STYLE.gun||st===STYLE.imperarch||st===STYLE.rifle)sfx('shot');fx('flash',p.x+Math.sin(p.yaw)*.9,p.gy+1.3,p.z+Math.cos(p.yaw)*.9,{s:.45,life:.15,col:st.col.map(v=>v*.6)});return}
+  if(h.proj){const q=h.proj;for(let i=0;i<q.n;i++){const ang=p.yaw+(i-(q.n-1)/2)*q.spread;if(q.luck)lucky(ang,q.speed,p.dmg*q.mul*lvlK());else shoot(p,ang,q.speed,p.dmg*q.mul*lvlK(),{frz:q.frz,col:st.col,big:q.big,life:q.big?.7:.55})}{const sb=STYLE_BASE[STYLE_OF[p.model]]||STYLE_OF[p.model];if(sb==='gun'||sb==='imperarch'||sb==='rifle')sfx('shot')};fx('flash',p.x+Math.sin(p.yaw)*.9,p.gy+1.3,p.z+Math.cos(p.yaw)*.9,{s:.45,life:.15,col:st.col.map(v=>v*.6)});return}
   if(h.nova){strikeAt(p.x,p.z,h.nova.r,h.nova.mul,{kb:h.kb,up:h.up,frz:h.nova.frz});fx('ring',p.x,p.gy,p.z,{r:h.nova.r*1.3,life:.45,col:st.col});if((st===STYLE.frost||st===STYLE.blackice))ice(p.x,p.z,h.nova.r,10);else fx('flash',p.x,p.gy+1,p.z,{s:1.4,life:.2,col:st.col});return}
   strike(p.R*(h.r||1),h.arc,h.mul,{kb:h.kb,up:h.up});
   if(h.shell)for(let i=0;i<h.shell.n;i++){const d=h.shell.d*(i+1);shell(p.x+Math.sin(p.yaw)*d,p.z+Math.cos(p.yaw)*d,.45+i*.14,h.shell.r,h.shell.mul)}}
