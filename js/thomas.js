@@ -17,6 +17,8 @@ Object.assign(OFFICER_MODEL,{
  'Gunner Feng Hao':['trooper','Pact Gunner']});
 
 /* ---- the weapon ---- */
+/* young Thomas fights with the Imperarch's moves, but his Latent Power is his own: the older Hawthorne keeps Imperial Decree */
+STYLE.apprentice={...STYLE.imperarch,lp:'Apprentice of Mascar',col:[.55,.8,1.4]};STYLE_BASE.apprentice='imperarch';STYLE_OF.thomasY='apprentice';
 const APPRENTICE_GEAR={weapon:'British Command sidearm',about:'An apprentice’s service pistol. Piercing shots, and when he points, the soldiers around him fire with him.',stats:[['Attack',.62],['Reach',.5],['Speed',.64],['Defence',.58]]};
 Object.assign(XGEAR,{thomasY:APPRENTICE_GEAR});
 
