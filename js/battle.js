@@ -1374,11 +1374,13 @@ function makeBattle(U){
   if(story&&B.meet&&B.meet[a.name])return B.meet[a.name];
   /* MEET is the Ross Sea's own script: it is said there, and nowhere else */
   const rk=B.free?B.musicKey:bkey;if(story&&MEET[a.name]&&(rk==='ross'||rk==='rossW'))return MEET[a.name];
-  const pool=[...((V&&V['*'])||[]),...[(DLG[a.model]&&DLG[a.model].meet),MEET[a.name]].filter(Boolean)],used=s.meetUsed||(s.meetUsed=new Set()),fresh=[...new Set(pool)].filter(l=>!used.has(l));
-  const l=fresh.length?fresh[(Math.random()*fresh.length)|0]:pool.length?pool[(Math.random()*pool.length)|0]:'You have come a long way to die here.';used.add(l);return l}
+  /* the general pool (Free mode, and anyone a chapter gives no line of its own): only lines this officer has recorded. With none, there is no scene */
+  const pool=[...((V&&V['*'])||[]),...[(DLG[a.model]&&DLG[a.model].meet),MEET[a.name]].filter(Boolean)].filter(l=>voiceOf(a,l)),used=s.meetUsed||(s.meetUsed=new Set()),fresh=[...new Set(pool)].filter(l=>!used.has(l));
+  if(!pool.length)return null;
+  const l=fresh.length?fresh[(Math.random()*fresh.length)|0]:pool[(Math.random()*pool.length)|0];used.add(l);return l}
  /* the encounter: an officer stops you and speaks. B.meet may give one line or several; each plays in turn, in the officer's own voice where it was recorded */
- function meet(a){const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const title=titleOf(a);
-  const lines=[].concat(meetLines(a));s.meet={a,t:0,lt:0,title,lines,i:-1,line:'',d:3.6};tell(title+'.');sfx('meet');meetLine(0)}
+ function meet(a){const ml=meetLines(a);if(ml==null)return;const p=s.p;a.yaw=a.ry=face(a,p);a.rp=0;const title=titleOf(a);
+  const lines=[].concat(ml);s.meet={a,t:0,lt:0,title,lines,i:-1,line:'',d:3.6};tell(title+'.');sfx('meet');meetLine(0)}
  /* the army goes before the rank, unless the rank already names one ('General of Terra Imperia' under the wanderer is not 'Federation General of Terra Imperia') */
  const titleOf=a=>{const army=TITLE_PLAIN.has(a.model)?'':ARMY[a.army]||'',own=Object.values(ARMY).some(n=>(a.rank||'').includes(n));return(army&&!own?army+' ':'')+a.rank+', '+a.name};
  /* a line can name its own speaker ([actor, text]): the camera and the title go to them */
