@@ -563,10 +563,13 @@ BATTLES.janiraT=(R=>{const cx=R.units.find(u=>u.name==='Croxian Mascar');return{
  victory:['Defeat Hak Chompjak V, Emperor of the Chompy Empire.'],defeat:['Thomas Hawthorne falls.','Hak’s reinforcements reach Karribassa.'],
  open:[['Hak Chompjak V','Karribassa, with me! We take back the forecourt.'],['you','Hold the forecourt. Nobody crosses the canal.'],['Khazglar','You wanted a hammer, Imperarch. Here it is.']],
  meet:{'Hak Chompjak V':'So the Imperarch comes himself. Three centuries I have listened to Sol, Hawthorne. I have never heard anything as loud as you.'},
+ /* the recorded lines: Thomas's opening is his 7B take (janiraTB_3); Khazglar's and Hak's are janiraT_2 and janiraT_3 (janiraT_1 is the cutscene's) */
+ voice:VO(['Hold the forecourt. Nobody crosses the canal.','janiraTB_3',4.05,'thomas'],['You wanted a hammer, Imperarch. Here it is.','janiraT_2',3.55,'khazglar'],
+  ['So the Imperarch comes himself. Three centuries I have listened to Sol, Hawthorne. I have never heard anything as loud as you.','janiraT_3',9.87,'hak']),
  epitaph:{thomas:['The Grand Imperarch falls in the dust of the forecourt, and Karribassa is the Chompy Empire’s again.','Hak’s reinforcements pour over the canal bridges, and Terra Imperia loses Janira Prime.']},
  scene:[...R.scene,['thomas',0,-6.2,0],['khazglar',-3,-5.4,.2]],
  cut:BEFORE_LAST(R.cut,LINE('thomas',0,'Emperor. You let the wanderer hide in your house. Now my legions are standing in it.',CU(0,-6.2,0,4,{h:1.68}),{card:IMP_CARD,v:'janiraTB_1',d:7.38}),
-  LINE('khazglar',0,'And I am standing with them. You should have bought my hammer first, Emperor.',CU(-3,-5.4,0,4,{h:1.9}),{card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'}}))}})(BATTLES.janiraC);
+  LINE('khazglar',0,'And I am standing with them. You should have bought my hammer first, Emperor.',CU(-3,-5.4,0,4,{h:1.9}),{card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'},v:'janiraT_1',d:5.25}))}})(BATTLES.janiraC);
 
 /* Chapter 9A: Archiostal, Croxian's Chapter 6 as Thomas. Archamus never comes down from his light, and Apolinothanatus is not there:
    it is Am-Grek and the five wardens of the station, all of them his officers */
@@ -583,6 +586,11 @@ BATTLES.archiostalT=(R=>({...R,cast:R.cast.filter(m=>m!=='traveller'&&m!=='apoli
  open:[['you','Dock Seven is ours. Into the gardens. Nobody stops until we reach the Spire.'],['Am-Grek','Wardens of Archiostal! Hold the river!'],['Croxian Mascar','Companies, with me. Through the groves.']],
  meet:{'Am-Grek':['You came to Archiostal looking for a god, Imperarch. He is not here. There is only me.','Whatever you saw at Dover, it did not come from my gardens.'],
   'Taravesh':'The Spire is not for you, human.'},
+ /* the base chapter's recordings (archiostal_15, 16 and 20) and the new ones (assets/voice/archiostalT_1 to archiostalT_3) */
+ /* Hawthorne opens the cutscene with his own line: on this path he has never been to Mercury (archiostalT_4 in place of archiostal_1) */
+ cut:R.cut.map(c=>c.v==='archiostal_1'?{...c,v:'archiostalT_4',d:6.7,say:'He found me in the grass at Dover. Now I am walking into his house.'}:c),
+ voice:{...R.voice,...VO(['You came to Archiostal looking for a god, Imperarch. He is not here. There is only me.','archiostalT_1',8.05,'grek'],
+  ['Whatever you saw at Dover, it did not come from my gardens.','archiostalT_2',4.6,'grek'],['The Spire is not for you, human.','archiostalT_3',3.16,'grekf'])},
  epitaph:{thomas:['The Grand Imperarch falls in the gardens of Archiostal, a long way from the rubble he crawled out of.','The Grek fleet comes out of the dark over Malana, and Terra Imperia’s dropships lift off from Dock Seven, half empty.']}}))(BATTLES.archiostal);
 
 /* Chapter 10A: The Battle of Aridaxx, 2126. Terra Imperia comes to Alphinos, and the stars have made common cause against it:
@@ -649,6 +657,37 @@ BATTLES.aridaxxT={name:'THE BATTLE OF ARIDAXX',title:'The Battle of Aridaxx',whe
   {...LINE('thomas',0,'Every night, the same light. Violet. Standing over me in the grass. Where are you? Why have you not come back?',[[TT[0]+1.6,1.7,TT[1]-1.2],[TT[0]+1.1,1.68,TT[1]-.8],[TT[0],1.62,TT[1]],[TT[0],1.62,TT[1]],20]),flash:'#9a60ff',flashA:.25,hold:2}],
  afterScene:STILL([['thomas',TT[0],TT[1],PI,{pq:[[0,LOW]]}],['croxian',CX[0],CX[1],PI-.2],['malia',ML[0],ML[1],PI+.2],['hak',0,-2.4,0,{pq:[[0,'kneel']]}],...TRANKS(8,4).map(c=>[...c.slice(0,4),{...c[4],men:0}])])};
 BATTLES.aridaxxT.cast=castOf(BATTLES.aridaxxT);
+/* the recorded lines (assets/voice/aridaxxT_1 to aridaxxT_27): the cutscenes' (1 to 8 before the battle, 22 to 27 after it),
+   and the battle's opening and encounter lines (9 to 21). Zark's 'The Grek knelt to me once before' is his Carax take, zark_carax_4 */
+for(const[t,f,d]of[
+  ['Hawthorne. Every star you ever looked down on has come to Alphinos to meet you.','aridaxxT_1',6.49],
+  ['The Grek. The Chompy worlds. Eris. Timpur. Even the Catharsis. One answer, Imperarch, to one question.','aridaxxT_2',10.91],
+  ['Eris has outlived a hundred empires, Imperarch. Yours is only the newest.','aridaxxT_3',5.63],
+  ['The Republic does not kneel to crowns. Not ours, and not yours.','aridaxxT_4',6.10],
+  ['And when they have broken you, Imperarch, the Catharsis will have what is left.','aridaxxT_5',6.18],
+  ['Even the Catharsis. Then I only have to come here once.','aridaxxT_6',4.09],
+  ['Imperarch. There are more of them than we planned for.','aridaxxT_7',3.77],
+  ['There always are, Croxian. Legions, forward!','aridaxxT_8',4.35],
+  ['Aridaxx. The Grek, the Chompy worlds, Eris, Timpur, the Catharsis. Every one of them, on its knees.','aridaxxT_22',10.33],
+  ['The keep is ours, Imperarch. Hak Chompjak is in chains. What are your orders?','aridaxxT_23',6.10],
+  ['Burn nothing. Hang nobody. I want them to watch us rule.','aridaxxT_24',5.55],
+  ['Imperarch... you are shaking.','aridaxxT_25',2.99],
+  ['It is the cold, Croxian. Only the cold.','aridaxxT_26',3.85],
+  ['Every night, the same light. Violet. Standing over me in the grass. Where are you? Why have you not come back?','aridaxxT_27',9.70]])for(const c of[...BATTLES.aridaxxT.cut,...BATTLES.aridaxxT.after])if(c.say===t){c.v=f;c.d=d}
+BATTLES.aridaxxT.voice=VO(
+  ['Alphinos, hold! This is the last city he will ever come to.','aridaxxT_9',5.07,'hak'],
+  ['The Grek stand with the Emperor. Hold the avenue.','aridaxxT_10',3.97,'grek'],
+  ['Brood, to the gate. Leave the Imperarch to me.','aridaxxT_11',4.05,'zark'],
+  ['Eris, the west wing. Let none of them reach the keep.','aridaxxT_12',3.63,'vishara'],
+  ['Legions of the Republic, hold the east!','aridaxxT_13',3.32,'timpur'],
+  ['Every legion, forward. When this is over, there will be no coalition left to break.','aridaxxT_14',6.03,'thomas'],
+  ['Hawthorne. You took Karribassa from me. You will not take Alphinos.','aridaxxT_15',5.56,'hak'],
+  ['Three hundred years I have ruled the Chompy worlds. You will not be the one who ends it.','aridaxxT_16',6.43,'hak'],
+  ['You burned my gardens looking for a god. Did you find him, Imperarch?','aridaxxT_17',6.03,'grek'],
+  ['So you are the little Imperarch. Something in violet left its mark on you. I can smell it.','aridaxxT_18',7.47,'zark'],
+  ['My lord has eaten emperors, Hawthorne. You are only an Imperarch.','aridaxxT_19',6.27,'draven'],
+  ['Eris remembers every empire that came for her. Yours will be a short memory.','aridaxxT_20',5.33,'vishara'],
+  ['The Republic has fought tyrants before, Imperarch. We know how it ends.','aridaxxT_21',5.56,'timpur']);
 
 /* ---------- Side B: Darius Ancin got away. Everything Thomas holds starts coming apart ---------- */
 /* Chapter 7B: Janira Prime, with Thomas in command of the forecourt and Croxian beside him. A minute in, the first of Hak's
@@ -731,8 +770,23 @@ BATTLES.mercuryTB=(R=>({...R,
   {by:'thomas',foe:0,v:'orion_7b_11',d:7.31,say:'Orion. Come home. There is a place for you at my side. There always was.',cam:CU(0,-5,-3.2,.2,{h:1.68}),card:IMP_CARD},
   {by:'orion',foe:1,v:'orion_7b_12',d:11.07,say:'You sent him to the ice, Tom. You sent him to Karribassa. I am not here for your side. I am here for all of you.',cam:CU(-3.2,.2,0,-5,{h:1.74,fov:26}),card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}},
   {by:'josiah2',foe:2,v:'orion_7b_3',d:6.85,say:'Terra Imperia took my father. Whatever stands in front of Hawthorne, I am going through it.',cam:CU(4.9,4.6,0,-5,{h:1.7})},
-  LINE('thomas',0,'Then come and take it, all of you. Praetorians, hold the basin!',CU(0,-5,0,4,{h:1.68,fov:24}),{men:1,hold:1.3})],
+  LINE('thomas',0,'Then come and take it, all of you. Praetorians, hold the basin!',CU(0,-5,0,4,{h:1.68,fov:24}),{men:1,hold:1.3,v:'mercuryTB_1',d:4.66})],
  after:null,afterScene:null}))(BATTLES.mercuryOB);
+/* 8B's own recordings (assets/voice/mercuryTB_1 to mercuryTB_13), on top of the ones it keeps from Orion's Chapter 7B:
+   1 is the cutscene's last line, 2 Orion's opening, 3 to 8 the encounter lines, 9 to 13 Thomas's panic at the sight of the armour */
+BATTLES.mercuryTB.voice={...BATTLES.mercuryTB.voice,...VO(
+  ['Hak. Wanderer. Tom. All of you, on one field. Good.','mercuryTB_2',6.77,'orion'],
+  ['You stood there, Tom. You stood there in the forecourt and watched them cut him down.','mercuryTB_3',5.15,'orion'],
+  ['Hawthorne. Look around you. Even Orion has left you.','mercuryTB_4',4.60,'wanderer'],
+  ['You let me go at Dover, Thomas. I never understood why. I am not going to return the favour.','mercuryTB_5',6.19,'darius'],
+  ['Your general died in my forecourt, Imperarch. My men were proud of it. I was not.','mercuryTB_6',6.43,'hak'],
+  ['Hello again, Thomas. You healed well.','mercuryTB_7',3.40,'traveller'],
+  ['At Dover I left you in the grass so that one day we could have this conversation. Shall we?','mercuryTB_8',6.84,'traveller'],
+  ['No. No, no, no. That armour. I have seen that armour. At Dover, standing over me in the grass.','mercuryTB_9',7.08,'thomas'],
+  ['They told me I dreamed it. Four months they told me there was nobody there!','mercuryTB_10',4.83,'thomas'],
+  ['You put your blade through me and walked away. Why did you walk away?','mercuryTB_11',4.36,'thomas'],
+  ['Seal the camp! Get my shuttle ready! He has not come for Orion. He has come for me!','mercuryTB_12',5.56,'thomas'],
+  ['Nobody else can stop him. Stand your ground. Whatever it costs, stand your ground!','mercuryTB_13',5.64,'thomas'])};
 
 /* Chapter 9B: Hopelessness at Archiostal. Croxian's Chapter 6, and nobody left to fight it but Thomas: no legions, no officers,
    every beacon in the station the Grek's. Am-Grek, then Archamus */
@@ -747,17 +801,23 @@ BATTLES.archiostalTB=(R=>({...R,name:'HOPELESSNESS AT ARCHIOSTAL',title:'Hopeles
   'Land at Dock Seven, cross the gardens alone, and break Am-Grek before the Grek fleet arrives. Then Archamus will come down from his light, and it will be just the two of you.'],
  open:[['Am-Grek','Wardens of Archiostal! Hold the river!'],['you','Come on, then. All of you.']],
  meet:{'Archamus':['Hierarch, fall back to Carax. You have held my gardens long enough. I will finish this.',
-  'Thomas. Twice now you have come looking for me. On Mercury you ran from me. Here, there is nowhere to run.',
+  'Thomas. On Mercury I came to you. Now you have come to me. Here, there is nowhere to run.',
   'Alone, Imperarch? Where is your army? Where are your Mascars? You were never anything without them.'],
   'Am-Grek':'One man. Terra Imperia has sent one man to Archiostal. Or did nobody send you at all?'},
+ /* the new recordings (assets/voice/archiostalTB_1 to archiostalTB_7: 1 to 3 are the cutscene's), with the ones kept from Croxian's Chapter 6.
+    Archamus's second line is changed for this path, where he came to Thomas on Mercury and Thomas did not run (archiostalTB_7 for archiostal_18) */
+ voice:{...R.voice,...VO(['Come on, then. All of you.','archiostalTB_4',2.04,'thomas'],
+  ['One man. Terra Imperia has sent one man to Archiostal. Or did nobody send you at all?','archiostalTB_5',8.28,'grek'],
+  ['Alone, Imperarch? Where is your army? Where are your Mascars? You were never anything without them.','archiostalTB_6',8.20,'traveller'],
+  ['Thomas. On Mercury I came to you. Now you have come to me. Here, there is nowhere to run.','archiostalTB_7',9.72,'traveller'])},
  epitaph:{thomas:['Thomas Hawthorne falls alone in the gardens of Archiostal.','Nobody comes for his body. The Grek fleet comes out of the dark over Malana, and Terra Imperia ends where its Imperarch did.']},
  scene:[['thomas',0,4,PI],['grek',0,-5,0],...GREKS(-10)],
  cut:[
   {d:4.6,cam:WIDE(),wind:.3},
-  LINE('thomas',0,'No army. No Praetorians. No Mascars. Just me.',CU(0,4,0,-5,{h:1.68}),{card:IMP_CARD}),
+  LINE('thomas',0,'No army. No Praetorians. No Mascars. Just me.',CU(0,4,0,-5,{h:1.68}),{card:IMP_CARD,v:'archiostalTB_1',d:6.65}),
   {by:'grek',foe:1,v:'archiostal_2',d:11.19,say:'You bring your war to a holy station, Imperarch. My ancestor held Archiostal against the Prime Evil himself. His blood does not yield.',cam:CU(0,-5,0,4,{h:1.86}),card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}},
-  LINE('grek',1,'You came alone. Did they all leave you, Thomas? Or did you finally leave them?',CU(0,-5,0,4,{h:1.86,d:2.2,fov:24})),
-  LINE('thomas',0,'He put a blade through me at Dover. He walked into my camp on Mercury. I am done waiting for him to come back.',CU(0,4,0,-5,{h:1.68,d:2,fov:24,side:-.4}),{zoom:[26,21]}),
+  LINE('grek',1,'You came alone. Did they all leave you, Thomas? Or did you finally leave them?',CU(0,-5,0,4,{h:1.86,d:2.2,fov:24}),{v:'archiostalTB_2',d:7.69}),
+  LINE('thomas',0,'He put a blade through me at Dover. He walked into my camp on Mercury. I am done waiting for him to come back.',CU(0,4,0,-5,{h:1.68,d:2,fov:24,side:-.4}),{zoom:[26,21],v:'archiostalTB_3',d:7.93}),
   {by:'grek',foe:1,v:'archiostal_14',d:5,say:'Wardens of Archiostal! Close the gate!',cam:CU(0,-5,0,4,{h:1.86,fov:30}),men:1,hold:1.3}]}))(BATTLES.archiostal);
 
 /* Chapter 10B: The Siege of Carax. Every enemy Thomas ever made, together and all of them red: the Grek Empire, the Chompy Empire
@@ -768,14 +828,14 @@ const CAX_END=(()=>{const TT=[0,2.6],OR=[0,0];
  const KNEEL_HANDS={...PQ.kneel,spine:[.05,0,0],neck:[0,0,0],head:[-.1,0,0],shoulderL:HANDS_UP.shoulderL,elbowL:HANDS_UP.elbowL,shoulderR:HANDS_UP.shoulderR,elbowR:HANDS_UP.elbowR};
  const oF=(d=1.9,fov=26)=>CU(OR[0],OR[1],TT[0],TT[1],{h:1.08,d,fov}),tF=(fov=26,side=.45)=>CU(TT[0],TT[1],OR[0],OR[1],{h:1.66,fov,side});
  const cut=[{id:'w',d:4.4,hold:.3,cam:[[4.2,2.2,4.6],[3.4,1.9,3.8],[0,.9,.6],[0,.85,.5],36],wind:.6,slam:{name:'CARAX',rank:'The spaceport, at the end'}},
-  {id:'a',...LINE('orion',0,'Go on, Tom. Finish it. I would have.',oF())},
-  {id:'b',...LINE('thomas',0,'Put your hands up, Orion.',tF())},
-  {id:'c',...LINE('orion',0,'...What?',oF(1.7,24))},
-  {id:'d',...LINE('thomas',0,'Put your hands up. You taught me never to shoot a man with his hands up. In the shelters under London, on the beach at Dover. I never forgot. Not once.',tF(24,-.4))},
-  {id:'up',...LINE('orion',0,'Tom...',[[1.6,1.3,1.4],[1.4,1.25,1.25],[0,1.1,0],[0,1.2,0],32]),d:3.6},
-  {id:'lower',...LINE('thomas',0,'Go home, Orion. Find somewhere with a garden. It is over. It is actually over.',tF(24))},
-  {id:'e',...LINE('orion',0,'You said that at Harbin.',oF(1.6,22))},
-  {id:'f',...LINE('thomas',0,'I know. This time, I mean it.',tF(20,-.4)),hold:2.4}];
+  {id:'a',...LINE('orion',0,'Go on, Tom. Finish it. I would have.',oF(),{v:'caraxTB_13',d:4.82})},
+  {id:'b',...LINE('thomas',0,'Put your hands up, Orion.',tF(),{v:'caraxTB_14',d:3.70})},
+  {id:'c',...LINE('orion',0,'...What?',oF(1.7,24),{v:'caraxTB_15',d:2.60})},
+  {id:'d',...LINE('thomas',0,'Put your hands up. You taught me never to shoot a man with his hands up. In the shelters under London, on the beach at Dover. I never forgot. Not once.',tF(24,-.4),{v:'caraxTB_16',d:10.91})},
+  {id:'up',...LINE('orion',0,'Tom...',[[1.6,1.3,1.4],[1.4,1.25,1.25],[0,1.1,0],[0,1.2,0],32]),v:'caraxTB_17',d:3.60},
+  {id:'lower',...LINE('thomas',0,'Go home, Orion. Find somewhere with a garden. It is over. It is actually over.',tF(24),{v:'caraxTB_18',d:8.66})},
+  {id:'e',...LINE('orion',0,'You said that at Harbin.',oF(1.6,22),{v:'caraxTB_19',d:2.60})},
+  {id:'f',...LINE('thomas',0,'I know. This time, I mean it.',tF(20,-.4),{v:'caraxTB_20',d:4.27}),hold:2.4}];
  const T={};{let a=0;for(const c of cut){T[c.id]=a;a+=c.d+(c.hold||.55)}}
  const sc=[['thomas',TT[0],TT[1],PI,{pq:[[0,AIM],[T.lower+.4,AIM],[T.lower+1.8,LOW]]}],['orion',OR[0],OR[1],0,{outfit:'ti',pq:[[0,'kneel'],[T.up+.3,'kneel'],[T.up+1.6,KNEEL_HANDS]]}]];
  sc.fx=()=>({fx:[],bolts:[]});sc.local=1;return{cut,scene:sc}})();
@@ -828,12 +888,24 @@ BATTLES.caraxTB={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE 
  scene:Object.assign([['thomas',CT[0],CT[1],PI],['zark',CZ[0],CZ[1],.1],['orion',CO[0],CO[1],0,{outfit:'ti'}],['hak',CH[0],CH[1],-.1],['grek',CG[0],CG[1],.2],['wanderer',CW[0],CW[1],-.2],...TRANKS(9,3),...GREKS(-11)],{local:1}),
  cut:[
   {d:4.6,cam:[[-10,6,14],[-8,5,11],[0,4,-10],[0,4.5,-12],46],wind:.6,slam:{name:'CARAX',rank:'The Grek capital, under Sagittarius A*'}},
-  LINE('thomas',0,'The Grek. The Chompy Empire. The Catharsis. The wanderer. And Orion. Every enemy I ever made, at one gate.',CU(CT[0],CT[1],0,-5,{h:1.68}),{card:IMP_CARD}),
-  LINE('zark',1,'Hawthorne. The one who crawled out of the grass at Dover. Archamus told me all about you.',CU(CZ[0],CZ[1],0,4,{h:2.4,d:3.4,fov:30}),{card:{name:'LORD ZARK',rank:'The Prime Evil'}}),
-  LINE('orion',1,'This ends at Carax, Tom. I promised Croxian.',CU(CO[0],CO[1],0,4,{h:1.74}),{card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'}}),
-  LINE('thomas',0,'Then let it end. Praetorians, with me. One last time.',CU(CT[0],CT[1],0,-5,{h:1.68,fov:22}),{men:1,hold:1.3})],
+  LINE('thomas',0,'The Grek. The Chompy Empire. The Catharsis. The wanderer. And Orion. Every enemy I ever made, at one gate.',CU(CT[0],CT[1],0,-5,{h:1.68}),{card:IMP_CARD,v:'caraxTB_1',d:10.57}),
+  LINE('zark',1,'Hawthorne. The one who crawled out of the grass at Dover. Archamus told me all about you.',CU(CZ[0],CZ[1],0,4,{h:2.4,d:3.4,fov:30}),{card:{name:'LORD ZARK',rank:'The Prime Evil'},v:'caraxTB_2',d:7.38}),
+  LINE('orion',1,'This ends at Carax, Tom. I promised Croxian.',CU(CO[0],CO[1],0,4,{h:1.74}),{card:{name:'ORION MASCAR',rank:'Avenger of Croxian Mascar'},v:'caraxTB_3',d:4.90}),
+  LINE('thomas',0,'Then let it end. Praetorians, with me. One last time.',CU(CT[0],CT[1],0,-5,{h:1.68,fov:22}),{men:1,hold:1.3,v:'caraxTB_4',d:5.05})],
  /* the end of the B path: Orion beaten, and the rule Thomas learned at sixteen */
- after:CAX_END.cut,afterScene:CAX_END.scene};
+ after:CAX_END.cut,afterScene:CAX_END.scene,
+ /* the recorded lines (assets/voice/caraxTB_1 to caraxTB_20): 1 to 4 are the opening cutscene's and 13 to 20 the ending's (in CAX_END);
+    Orion's opening line is the same take as his cutscene line, caraxTB_3 */
+ voice:VO(
+  ['This ends at Carax, Tom. I promised Croxian.','caraxTB_3',4.60,'orion'],
+  ['Hawthorne. The one who crawled out of the grass at Dover. Come closer.','caraxTB_5',4.99,'zark'],
+  ['Praetorians, with me. One last time.','caraxTB_6',3.08,'thomas'],
+  ['Look at you, Tom. Nobody left. Not one of them stayed.','caraxTB_7',4.83,'orion'],
+  ['I taught you everything you know. Here is the last thing.','caraxTB_8',5.07,'orion'],
+  ['So you are the boy Archamus left in the grass. He should have finished you. I will.','caraxTB_9',6.61,'zark'],
+  ['You came back to the Grek, Imperarch. This time the whole sky came with us.','caraxTB_10',6.92,'grek'],
+  ['Three hundred years, and you are the loudest thing I have ever heard. Let us have some quiet.','caraxTB_11',6.53,'hak'],
+  ['Hawthorne. It does not have to end like this. It never did.','caraxTB_12',4.99,'wanderer'])};
 BATTLES.caraxTB.cast=castOf(BATTLES.caraxTB);
 for(const k of['marsT','janiraT','archiostalT','janiraTB','mercuryTB','archiostalTB'])BATTLES[k].cast=[...new Set([...castOf(BATTLES[k]),...battleModels(BATTLES[k].units)])];
 
