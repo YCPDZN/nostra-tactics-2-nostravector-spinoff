@@ -54,7 +54,9 @@ const CODEX=[
  {h:'BORN IN A SIEGE',p:['Croxian was born in the winter of 2094, in a field hospital the Pact had cut off at Kaliningrad. His mother, Talina, said this one would see the war end. He was months old when his father ended it at Harbin.',
   'He grew up in a rebuilt England as the son of a hero, and joined the army young. Orion had warned him not to.']},
  {h:'HAWTHORNE’S GENERAL',p:['He rose to general under Thomas Hawthorne, the boy his father once trained. He believes in his soldiers more than in the cause, and they would follow him anywhere.',
-  'In 2125 Hawthorne sent him after a wanderer, first across the Antarctic ice and then through New London. In Parliament Square he found his father in the way. Orion asked what they had done to him. Croxian did not answer.']}]},
+  'In 2125 Hawthorne sent him after a wanderer, first across the Antarctic ice and then through New London. In Parliament Square he found his father in the way. Orion asked what they had done to him. Croxian did not answer.']},
+ {h:'THE REAPER',p:['Croxian fights with a four-bladed scythe, and he never hurries.',
+  'Enemies who meet him on the field all say the same thing. The air seems to go cold, the noise of the battle falls away, and before he is even close they feel it: the grim reaper is coming for them.']}]},
 {who:'james',name:'JAMES BROWN',rank:'Pontifex Maximus of Terra Imperia',
  brief:'He drowned off Antarctica. Hawthorne had other plans for him.',
  pages:[
