@@ -987,8 +987,8 @@ BATTLES.marsH=(R=>({...R,cast:[...R.cast,'hak','vishara','timpur','tared'],raceB
  open:[['Malia de Toro','Landing formations, advance. We take the summit on schedule.'],['Khazglar','Up here, they will find nothing but my hammer.'],['you','Then let us see who listens.']],
  epitaph:{hak:['Hak Chompjak V falls on the summit of Olympus Mons, a long way from Aridaxx.','The legions take the summit. Terra Imperia has the wanderer, and an Emperor besides.']},
  scene:[...R.scene,['hak',-3.4,-3.0,.3],['vishara',-5,-3.4,.35],['timpur',3.6,-3.2,-.3]],
- cut:BEFORE_LAST(R.cut,LINE('hak',0,'Wanderer. I have called every channel in Sol for you. Stand with me, and let Terra Imperia come.',CU(-3.4,-3.0,0,6,{h:1.74}),{card:HAK_CARD}),
-  LINE('timpur',0,'The Republic of Timpur answers its Emperor. Guard, to the summit!',CU(3.6,-3.2,0,6,{h:1.8}),{card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}))}))(BATTLES.mars);
+ cut:BEFORE_LAST(R.cut,LINE('hak',0,'Wanderer. I have called every channel in Sol for you. Stand with me, and let Terra Imperia come.',CU(-3.4,-3.0,0,6,{h:1.74}),{v:'marsH_cut_1',d:8.2,card:HAK_CARD}),
+  LINE('timpur',0,'The Republic of Timpur answers its Emperor. Guard, to the summit!',CU(3.6,-3.2,0,6,{h:1.8}),{v:'marsH_cut_2',d:6.2,card:{name:'TIMPUR IV',rank:'First Consul of the Republic of Timpur'}}))}))(BATTLES.mars);
 
 /* Chapter 7: The Siege of Janira Prime. Hak's own battle at Karribassa, as he fought it */
 BATTLES.janiraH=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of Janira Prime',cast:[...R.cast,'vishara','timpur','tared'],
