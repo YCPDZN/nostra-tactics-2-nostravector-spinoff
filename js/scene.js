@@ -13,7 +13,20 @@ const OUTFITS={orion:{ti:{name:'Terra Imperia',light:[.15,.8,1],
  if(r>140&&r>g*1.9&&r>b*1.9)return[r*.15,r*.8,r];                                  /* a red light: cyan */
  if(r>=g&&g>=b&&r-b>22&&sat>.14&&sat<.7&&mx>60)return[r,g,b];                       /* skin, hair and leather */
  const L=.3*r+.59*g+.11*b,k=Math.min(1,Math.max(0,(L-150)/90));                     /* steel: navy, with silver-blue highlights */
- return[L*(.6+.3*k),L*(.73+.22*k),Math.min(255,L*.98+10)]}}}};
+ return[L*(.6+.3*k),L*(.73+.22*k),Math.min(255,L*.98+10)]}}},
+ /* Thomas at twenty-six, in 2100: the apprentice's red plate gone black, its small screens still lit, and five years of stubble */
+ thomasY:{black:{name:'Black armour, 2100',
+  head:(r,g,b)=>r>g*1.9&&r>90?[18+r*.12,18+r*.12,22+r*.13]:[r,g,b],                   /* his face and hair stay; a red edge of plate goes black */
+  px(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+   if(b>r+18&&b>g&&mx>120)return[r,g,b];                                              /* the chest screen and its blue lights stay lit */
+   if(r>g&&g>b&&r<g*1.45&&mx>105&&sat>.14&&sat<.55)return[r,g,b];                      /* skin: his neck above the collar */
+   const L=.3*r+.59*g+.11*b,k=Math.min(1,Math.max(0,(L-40)/170));
+   if(r>=g&&g>=b&&sat>.12&&sat<.5&&mx<120&&r-b<60)return[L*.32+10,L*.29+9,L*.27+8];      /* straps and leather: near-black brown */
+   return[14+k*62,15+k*64,18+k*72]},                                                  /* the plate: black, with gunmetal where the light catches it */
+  /* stubble: the jaw, chin and upper lip, between these heights (fractions of the model) on the front of the head */
+  jaw:{y:[.875,.906],fn(r,g,b,n){const mx=Math.max(r,g,b);if(!(r>g&&g>=b*.9&&mx>70))return[r,g,b];                     /* skin only */
+   if(r>g*1.32&&r>b*1.5)return[r,g,b];                                               /* not the lips */
+   const k=.2+.38*n*n;return[r*(1-k),g*(1-k*1.04),b*(1-k*1.02)]}}}}};
 
 function makeScene(G){
  const gl=G.gl;
@@ -130,7 +143,15 @@ function makeScene(G){
     const top=lo+(hi-lo)*(A.d.rig.neck[0]+.01),m=document.createElement('canvas');m.width=w;m.height=h;const Q=m.getContext('2d');Q.fillStyle=Q.strokeStyle='#fff';Q.lineWidth=3;Q.lineJoin='round';
     for(let t=0;t<n;t+=3){if(Math.min(Y(t),Y(t+1),Y(t+2))<top)continue;Q.beginPath();for(let k=0;k<3;k++){const o=(t+k)*14;Q.lineTo(dv.getUint16(o+10,true)/65535*w,dv.getUint16(o+12,true)/65535*h)}Q.closePath();Q.fill();Q.stroke()}
     K=Q.getImageData(0,0,w,h).data}
-   for(let i=0;i<D.length;i+=4){const o=(K&&K[i]>127?F.head:F.px)(D[i],D[i+1],D[i+2]);D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2]}X.putImageData(im,0,0);return A.alt[name]={t:G.tex(c),light:F.light||A.d.light}},
+   /* F.jaw: the lower face, triangles between two heights on the front half of the head, painted with fn(r,g,b,noise) */
+   let J=null;if(F.jaw){const buf=b64(A.d.mesh),dv=new DataView(buf.buffer),n=buf.length/14,Y=i=>dv.getInt16(i*14+2,true),Z=i=>dv.getInt16(i*14+4,true);let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const y=Y(i);if(y<lo)lo=y;if(y>hi)hi=y}
+    const y0=lo+(hi-lo)*F.jaw.y[0],y1=lo+(hi-lo)*F.jaw.y[1],top=lo+(hi-lo)*A.d.rig.neck[0];let zs=0,zn=0;for(let i=0;i<n;i++)if(Y(i)>top){zs+=Z(i);zn++}const zc=zn?zs/zn:0,fw=F.jaw.back?-1:1;
+    const m=document.createElement('canvas');m.width=w;m.height=h;const Q=m.getContext('2d');Q.fillStyle=Q.strokeStyle='#fff';Q.lineWidth=2;Q.lineJoin='round';
+    for(let t=0;t<n;t+=3){const ya=Math.min(Y(t),Y(t+1),Y(t+2)),yb=Math.max(Y(t),Y(t+1),Y(t+2));if(ya<y0||yb>y1)continue;if(fw*((Z(t)+Z(t+1)+Z(t+2))/3-zc)<0)continue;
+     Q.beginPath();for(let k=0;k<3;k++){const o=(t+k)*14;Q.lineTo(dv.getUint16(o+10,true)/65535*w,dv.getUint16(o+12,true)/65535*h)}Q.closePath();Q.fill();Q.stroke()}
+    Q.filter='blur(9px)';Q.drawImage(m,0,0);Q.filter='none';J=Q.getImageData(0,0,w,h).data}
+   const hn=i=>{const v=Math.sin(i*.0137+((i*2654435761)>>>0)*1e-9)*43758.5453;return v-Math.floor(v)};
+   for(let i=0;i<D.length;i+=4){let o=(K&&K[i]>127?F.head:F.px)(D[i],D[i+1],D[i+2]);if(J&&J[i]>8){const q=F.jaw.fn(o[0],o[1],o[2],hn(i>>2)),a=J[i]/255;o=[o[0]+(q[0]-o[0])*a,o[1]+(q[1]-o[1])*a,o[2]+(q[2]-o[2])*a]}D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2]}X.putImageData(im,0,0);return A.alt[name]={t:G.tex(c),light:F.light||A.d.light}},
   load=id=>CAST[id]?Promise.resolve():asked[id]||(asked[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/'+id+'.js?v=20261219a';s.onload=res;s.onerror=()=>{delete asked[id];rej(Error(id))};document.head.append(s)}).then(()=>join(id,CASTDATA[id])));
 
  /* --- framebuffers --- */

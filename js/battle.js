@@ -372,6 +372,49 @@ function makeBattleRender(K,H){
   R.pylon=G.mesh((o=>{Build.plaque(o,0,.2,0,2.6,.4,2.6,.08);Build.plaque(o,0,1.6,0,.7,3,.7,.06);Build.plaque(o,0,3.2,0,1.5,.3,1.5,.06);for(const a of[-1,1])Build.plaque(o,a*.9,1.2,0,.18,2.2,.18,.03);return o})([]))}
  const TI=[.30,.42,.62],FED=[.80,.34,.28],PACT=[.50,.20,.17],BC=[.24,.31,.46],TINT={fed:FED,pact:PACT,bc:BC};
  function look(a){const of=a.kind===1;if(RACE_OF[a.model]&&generic(a.model))return{tint:sc(a.side,[.9,.96,1.1],[1.12,.9,.86],[1.12,1.06,.78]),env:.5,em:0};if(a.model!=='trooper')return a.model==='wanderer'?{tint:[.66,.72,.82],env:.4}:{up:[.02,.05,.07]};const t=TINT[a.army]||TI;return{tint:of?t.map((v,i)=>v*1.3+(i<2?.06:0)):t,em:of?.8:0,env:of?1.4:1}}
+
+ /* ---------- ships a cutscene can fly (C.fx gives ships: kind k, place x y z, heading ry, pitch rp, roll rr, scale s, engines eng 0..1).
+    Each kind is built once from the props' parts, forward +z; its parts are drawn in their own colours and its engines glow ---------- */
+ const tubeZ=(o,x,y,z0,z1,r0,r1,n=8)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,q=(t,r,z)=>[x+Math.sin(t)*r,y+Math.cos(t)*r,z];Build.quad(o,q(a,r0,z0),q(b,r0,z0),q(b,r1,z1),q(a,r1,z1))}};
+ const SHIP={
+  /* a Chompy cruiser: a long violet hull with a ridge down its back, two engine pods on pylons, cyan ports */
+  chompy:{col:{hull:[.46,.30,.68],trim:[.80,.62,1.0],dark:[.12,.08,.18]},lit:[.45,.95,1.45],eng:[.45,.9,1.5],
+   make(P){const{hull,trim,dark,lit}=P,b=(o,x,y,z,w,h,d,c=.3)=>Build.plaque(o,x,y,z,w,h,d,c);
+    b(hull,0,0,0,7,4.4,26,.8);b(hull,0,-.3,15.5,5.2,3.2,6,.8);b(hull,0,-.5,19.6,3,2,3,.6);b(trim,0,2.7,-1,2.4,1.4,17,.4);b(dark,0,-2.5,0,5,.8,22,.3);
+    for(const q of[-1,1]){b(hull,q*6,-.6,-4,3.2,3.2,15,.6);b(trim,q*4,-.4,-3,1.6,1,7,.2);b(trim,q*8.4,-.6,-8,2.6,.5,6,.15);tubeZ(dark,q*6,-.6,-11.5,-13,1.5,1.2);
+     for(let i=0;i<6;i++)b(lit,q*3.53,.6,-8+i*3.2,.08,.5,1.4,.02);b(lit,q*7.63,-.4,-4,.08,.4,8,.02)}
+    b(lit,0,1.2,18.6,1.8,.5,.08,.02)},
+   engines:[[-6,-.6,-13.2,1.5],[6,-.6,-13.2,1.5],[0,0,-13.1,1]]},
+  /* a Grek blade-ship: a pearl-white spine with swept blades either side, a gold bridge, red light along the blades */
+  grek:{col:{hull:[1.05,1.02,.98],trim:[1.15,.9,.45],dark:[.18,.16,.17]},lit:[1.55,.22,.14],eng:[1.5,.35,.2],
+   make(P){const{hull,trim,dark,lit}=P,b=(o,x,y,z,w,h,d,c=.3)=>Build.plaque(o,x,y,z,w,h,d,c);
+    b(hull,0,0,0,3.4,3,36,.5);b(hull,0,-.2,19.5,2,2,4,.4);b(trim,0,2.4,-6,4.2,2.2,9,.4);b(dark,0,-1.7,-2,2.6,.6,26,.2);
+    for(const q of[-1,1]){b(hull,q*7.5,0,-3,12,1.3,13,.35);b(hull,q*12.6,0,6.5,4.2,1.2,16,.35);b(hull,q*13.6,0,16,2.2,.9,5,.25);b(trim,q*4.2,.75,-3,2.2,.5,10,.12);b(dark,q*7.5,-.75,-3,10,.3,11,.1);
+     b(lit,q*7.5,.68,-8.6,10.5,.08,.4,.02);b(lit,q*12.6,.63,6.5,.4,.08,14,.02);tubeZ(dark,q*3.6,0,-14,-16.5,1.4,1.1);b(hull,q*2.6,0,-10,2.6,1.6,8,.3)}
+    b(lit,0,2.4,-1.43,3,.5,.08,.02)},
+   engines:[[-3.6,0,-16.7,1.4],[3.6,0,-16.7,1.4]]},
+  /* a human escort fighter of the Federation: grey, red-striped, one seat, two engines */
+  human:{col:{hull:[.58,.61,.68],trim:[.9,.2,.16],dark:[.14,.15,.18]},lit:[1.4,.9,.45],eng:[1.4,.85,.45],
+   make(P){const{hull,trim,dark,lit}=P,b=(o,x,y,z,w,h,d,c=.12)=>Build.plaque(o,x,y,z,w,h,d,c);
+    b(hull,0,0,0,1.6,1.2,8);b(hull,0,-.1,4.6,1,.8,2);b(dark,0,.72,1.6,.9,.45,2.2,.15);b(hull,0,-.1,-1,9,.22,2.6,.06);b(hull,0,1,-3.4,.22,1.7,1.7,.05);
+    for(const q of[-1,1]){b(trim,q*4.2,0,-1,.6,.26,2.7,.04);tubeZ(dark,q*.55,0,-4,-4.7,.45,.38)}b(trim,0,.62,-.6,1.62,.06,3,.02);b(lit,0,.2,5.62,.5,.2,.06,.02)},
+   engines:[[-.55,0,-4.8,.45],[.55,0,-4.8,.45]]}};
+ const shipMesh=k=>{const S=SHIP[k];if(!S.m){const P={hull:[],trim:[],dark:[],lit:[]};S.make(P);S.m={};for(const n in P)if(P[n].length)S.m[n]=G.mesh(P[n])}return S.m};
+ /* heading ry (as the actors' yaw: 0 is +z), pitch rp (nose up), roll rr (right wing down), scale k */
+ const shipMat=(x,y,z,ry=0,rp=0,rr=0,k=1)=>{const cy=Math.cos(ry),sy=Math.sin(ry),cp=Math.cos(rp),sp=Math.sin(rp),cr=Math.cos(rr),sr=Math.sin(rr);
+  const X=[cy*cr+sy*sp*sr,-cp*sr,-sy*cr+cy*sp*sr],Y=[cy*sr-sy*sp*cr,cp*cr,-sy*sr-cy*sp*cr],Z=[sy*cp,sp,cy*cp];
+  return new Float32Array([X[0]*k,X[1]*k,X[2]*k,0,Y[0]*k,Y[1]*k,Y[2]*k,0,Z[0]*k,Z[1]*k,Z[2]*k,0,x,y,z,1])};
+ function drawShips(list,t,push,E){
+  for(const f of list){const S=SHIP[f.k];if(!S)continue;const m=shipMesh(f.k),M=shipMat(f.x,f.y,f.z,f.ry,f.rp,f.rr,f.s||1);
+   for(const n of['hull','trim','dark']){if(!m[n])continue;P.set({uM:M,uTex:n==='dark'?T.iron:T.steel,uTint:S.col[n],uEnv:n==='trim'?.5:n==='hull'?.35:.2,uGlow:NO});m[n].draw()}
+   if(m.lit){P.set({uM:M,uTex:T.white,uTint:NO,uGlow:S.lit,uEnv:0});m.lit.draw()}}
+  P.set({uGlow:NO,uTint:[1,1,1],uM:M4.trs(0,0,0)});
+  /* engines and running lights, as glows: the flame and a soft halo, a short trail behind */
+  for(const f of list){const S=SHIP[f.k];if(!S)continue;const M=shipMat(f.x,f.y,f.z,f.ry,f.rp,f.rr,f.s||1),k=f.s||1,e=f.eng==null?1:f.eng,fl=.88+.12*Math.sin(t*31+f.x);
+   const at=v=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2]+M[12],M[1]*v[0]+M[5]*v[1]+M[9]*v[2]+M[13],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]+M[14]];
+   for(const[ex,ey,ez,er]of S.engines){const p=at([ex,ey,ez]);push(...p,er*k*2.2*fl*e,...S.eng,.95);push(...p,er*k*6*e,...S.eng,.28);
+    for(let i=1;i<5;i++){const q=at([ex,ey,ez-i*er*1.6]);push(...q,er*k*(2-i*.35)*e,...S.eng,(.5-i*.1)*e)}}}
+  H.flush(T.glow,true);P.use()}
  function draw(t,st){try{draw1(t,st)}catch(e){console.error('battle draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
  function draw1(t,st){const s=st.stage,F=s.F,c=s.cam;prep(F);H.begin(c.e,c.l,c.f);const VP=H.VP(),q=H.q,push=H.push;
   const yaw=Math.atan2(c.l[0]-c.e[0],c.e[2]-c.l[2]),far=M4.pt(VP,[c.e[0]+Math.sin(yaw)*400,c.e[1],c.e[2]-Math.cos(yaw)*400]),hz=far[1]/far[3]*.5+.5;
@@ -389,6 +432,7 @@ function makeBattleRender(K,H){
    P.set({uTint:[.70,.78,.92],uEnv:.2});pi.ferry.draw();P.set({uTint:[.95,.26,.20],uEnv:.12});pi.hull.draw();P.set({uTint:[.30,.33,.40]});pi.door.draw();P.set({uM:M4.trs(F.pier.at[0],-.6,F.pier.at[1]-40,0,1.6),uTex:T.white,uTint:[.30,.42,.55]});pi.ice.draw();
    P.set({uM:PM,uTex:T.white,uTint:NO,uGlow:[1.5,1.15,.62],uEnv:0});pi.lit.draw();P.set({uGlow:NO,uTint:[1,1,1]})}
   for(const b of s.beacons){P.set({uM:M4.trs(b.x,b.y-.1,b.z,0,1),uTex:T.iron,uTint:[.7,.76,.88],uEnv:.3});R.pylon.draw()}
+  if(s.ships&&s.ships.length)drawShips(s.ships,t,push,E);
   /* round shadows first, as the console did */
   const flat=(x,y,z,r,cr,cg,cb,a)=>{const v=(i,j,u,w)=>q.push(x+i*r,y,z+j*r,u,w,cr,cg,cb,a);v(-1,-1,0,1);v(1,-1,1,1);v(1,1,1,0);v(-1,-1,0,1);v(1,1,1,0);v(-1,1,0,0)};
   const ring=(x,y,z,r0,r1,col,a,n=32)=>{for(let i=0;i<n;i++){const A=i/n*6.2832,B=(i+1)/n*6.2832,p=(a2,r)=>[x+Math.sin(a2)*r,y,z+Math.cos(a2)*r],P0=p(A,r0),P1=p(B,r0),P2=p(B,r1),P3=p(A,r1);for(const[v,k]of[[P0,0],[P1,0],[P2,1],[P0,0],[P2,1],[P3,1]])q.push(...v,.5,.5,...col,a*k)}};
@@ -473,8 +517,8 @@ function makeBattleRender(K,H){
    a.x=x;a.z=z;a.gy=F.ground(x,z);a.y=a.gy+lift}
   const c=s0.cam,off=v=>[v[0]+an[0],v[1]+(C.local?F.ground(v[0]+an[0],v[2]+an[1]):gy),v[2]+an[1]],actors=R.cast.filter(a=>(!a.men||s0.men>0)&&!a.hidden);
   /* the cutscene's own fire: C.fx(ct) gives effects and bolts at positions measured from the anchor, heights above the ground there */
-  let fx=[],bolts=[];if(C.fx){try{const E=C.fx(ct)||{},w=f=>{const X=f.x+an[0],Z=f.z+an[1];return{...f,x:X,z:Z,y:F.ground(X,Z)+(f.y||0)}};fx=(E.fx||[]).map(w);bolts=(E.bolts||[]).map(w)}catch(e){console.error('scene fx',e)}}
-  try{draw1(t,{stage:{scene:1,ch:C.fx?{cast:R.cast,ct,an,C}:null,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx,bolts,items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
+  let fx=[],bolts=[],ships=[];if(C.fx){try{const E=C.fx(ct)||{},w=f=>{const X=f.x+an[0],Z=f.z+an[1];return{...f,x:X,z:Z,y:F.ground(X,Z)+(f.y||0)}};fx=(E.fx||[]).map(w);bolts=(E.bolts||[]).map(w);ships=(E.ships||[]).map(f=>({...f,x:f.x+an[0],z:f.z+an[1],y:gy+(f.y||0)}))}catch(e){console.error('scene fx',e)}}
+  try{draw1(t,{stage:{scene:1,ch:C.fx?{cast:R.cast,ct,an,C}:null,F,cam:{e:off(c.e),l:off(c.l),f:c.f||32},actors,beacons:[],fx,bolts,ships,items:[],p:{trail:[],style:STYLE.trooper,x:an[0],y:gy,z:an[1],gy},latent:0,ports:[],t,wind:s0.wind}})}
   catch(e){console.error('scene draw',e);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.viewport(0,0,K.W(),448)}}
  return{draw,scene}}
 

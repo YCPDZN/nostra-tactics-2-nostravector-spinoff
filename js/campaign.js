@@ -1697,7 +1697,7 @@ function makeCampaign(U){ // U: what the menu lends us
    units:freeMode?B.units:null,gear:freeMode?B.gear:null,defeat:freeMode?B.defeat:null,state};
   try{localStorage.setItem(SLOT(slot),JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));readSlots()[slot]=rec;return true}catch(e){return false}}
  /* load: rebuild the battle the save came from, then put everyone back where they stood */
- function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;Route.b=freeMode?'':forkOf(sv.key);Route.c=freeMode?'':pathOf(sv.key);
+ function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;aft=0;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;Route.b=freeMode?'':forkOf(sv.key);Route.c=freeMode?'':pathOf(sv.key);
   B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1,musicKey:sv.base}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
   const ms=[...new Set([...(B.cast||[]),...battleModels(B.units)])];
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
@@ -1722,7 +1722,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chap'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=false;const c=camp();beam(c.who);const k=cItems()[cc];tell('Chapters. '+c.name+'. '+(k?cLine(c,k):''))}
   if(scr==='fate'){const FT=fateOf(fid);st.stage=s;s.view='pier';s.set=FT.set;s.cast=FT.cast;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of '+FT.who+'. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.cutSet?null:B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
-  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft===2?B.codaSet:aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft===2&&B.codaScene)||(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft===2&&B.coda)||(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
+  if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft===3?B.proSet:aft===2?B.codaSet:aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft===3&&B.proScene)||(aft===2&&B.codaScene)||(aft&&aft!==3&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft===3&&B.pro)||(aft===2&&B.coda)||(aft&&aft!==3&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
  const pm={view:'map',units:[],beacons:[],cam:{e:[0,3,4],l:[0,0,0],f:34}};  /* the briefing's war table, shown behind the pause screen */
  const stopVoice=()=>Sound.shut();
@@ -1881,7 +1881,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||XGEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
  const GOLDT='#ffd970';
  function begin(m=0){if(!CAMPAIGNS[row]||!CAMPAIGNS[row].battles||!CAMPAIGNS[row].battles[m]){goto('select',.6);return}
-  {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units)])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true},()=>{ready=true});for(const c of[...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;if(B.prelude&&ENDS[B.prelude]){pre=1;endKey=B.prelude;goto('end',.6);return}pre=0;goto('card',.6)}
+  {const P=PATHS[CAMPAIGNS[row].id];if(P&&m>=P.root.length&&!(Route.c===P.id&&Route.b)&&!Progress.branch(P.id)){openFate(0,P.id);return}}aft=0;mis=m;freeMode=false;fightKey=CAMPAIGNS[row].battles[m];B=BATTLES[fightKey];ready=false;proWait=0;Sound.ready();const ms=[...new Set([...(B.cast||['croxian','trooper','wanderer']),...battleModels(B.units),...(B.pro?B.proScene.map(c=>c[0]):[])])];Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set);ready=true;if(proWait){proWait=0;goto('cut',.6)}},()=>{ready=true;if(proWait){proWait=0;goto('cut',.6)}});for(const c of[...(B.pro||[]),...B.cut,...(B.after||[])])if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}item=0;if(B.prelude&&ENDS[B.prelude]){pre=1;endKey=B.prelude;goto('end',.6);return}pre=0;if(B.pro){aft=3;if(ready)goto('cut',.6);else proWait=1;return}goto('card',.6)}
  /* the units listed in the briefing: someone serving under another unit is one of its officers, not a unit of their own */
  const isSub=u=>!!u.sub&&B.units.some(v=>v.name===u.sub&&v.side===u.side);
  /* the late commander of one who serves under him: until he comes, the officer's row is headed with his name (Apolinothanatus under Archamus) */
@@ -1897,7 +1897,7 @@ function makeCampaign(U){ // U: what the menu lends us
   /* on from a won chapter: the fate, the ending, the next chapter or the campaign list */
   advance=()=>{if(fateNext()){openFate(0,CAMPAIGNS[row].id);return}if(endNext()){endKey=fightKey;goto('end',.8);return}const n=nextB();if(n){fx('start');begin(mis+1)}else goto('select',.6)},nextR=()=>{const[X,Y,bw,bh]=panelR();return[X+bw-206,Y+bh-56,188,40]};
  function closePanel(){fx('back');panel='';s.focus=-1}
- function skip(){if(scr==='chan'){fx('ok');chanDone();return}if(scr==='cut'&&aft){fx('ok');afterDone();return}if(scr==='end'){fx('ok');endDone();return}if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
+ function skip(){if(scr==='chan'){fx('ok');chanDone();return}if(scr==='cut'&&aft===3){fx('ok');proDone();return}if(scr==='cut'&&aft){fx('ok');afterDone();return}if(scr==='end'){fx('ok');endDone();return}if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
   if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1);else fDress(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
   if(scr==='select'){const n=ROWS().length+!touch,c=ROWS()[row],many=c&&!c.lock&&!c.load&&c.battles&&c.battles.length>1;
@@ -2002,6 +2002,8 @@ function makeCampaign(U){ // U: what the menu lends us
  /* the script is taken once, when the cutscene starts: an after-scene that ends must not show the next chapter's lines while it fades out */
  let aft=0,cutNow=null;const CUT=()=>cutNow||(aft&&B&&B.after?B.after:B.cut);
  /* a battle's coda (B.coda): a second scene after the first, somewhere else (B.codaSet, B.codaScene), before the campaign goes on */
+ /* a chapter's prologue (B.pro): once it is over, the chapter's own title card */
+ let proWait=0;function proDone(){if(then)return;stopVoice();aft=0;goto('card',.6)}
  function afterDone(){if(then)return;stopVoice();if(B&&B.coda&&aft===1){aft=2;goto('cut',.9);return}aft=0;if(codaTo!=null){const m=codaTo;codaTo=null;begin(m);return}advance()}
  let chanTo=0,chI=-1;const ch={k:0,r:0};
  function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;begin(chanTo)}
@@ -2089,7 +2091,7 @@ function makeCampaign(U){ // U: what the menu lends us
    /* blur: the picture out of focus (pixels; [from,to] over the shot), as through eyes that have just been struck */
    st.blur=c.blur?(Array.isArray(c.blur)?lerp(c.blur[0],c.blur[1],k):c.blur):0;
    s.men=c.men===2?1:c.men?sstep(.8,2.6,t-a):0;s.glint=c.glint?Math.max(0,Math.sin(clamp((t-a-c.d)/1.1)*Math.PI)):0;
-   if(t>a+len(c)-.45&&i===CT.length-1&&!then){if(aft)afterDone();else goto('brief',.5)}}
+   if(t>a+len(c)-.45&&i===CT.length-1&&!then){if(aft===3)proDone();else if(aft)afterDone();else goto('brief',.5)}}
   if(scr==='battle'){BT.frame(dt,now);
    /* paused: the war table from the briefing, turning slowly, with each standing commander's standard where they are now and the beacons in their owners' colours */
    const bs=BT.s;if(bs&&bs.paused&&!bs.end&&bs.F){const SC=bs.F.SC,wide=W()>700?.12:0;pm.set=B.set||'ross';pm.focus=-1;pm.yaw=0;if(!calm)pm.rotT=(pm.rotT==null?.35:pm.rotT)+dt*.05;pm.rot=pm.rotT==null?.35:pm.rotT;
