@@ -1688,19 +1688,19 @@ function makeCampaign(U){ // U: what the menu lends us
  let justGot=[];
  /* ---------- saving: three slots, written only when the player chooses SAVE in the pause menu ---------- */
  const SLOT=i=>'nostra-tactics-2-save-'+(i+1),SAVE='nostra-tactics-2-save';let pending=null,slotCache=null;
- const okRec=v=>v&&v.v===1&&BATTLES[v.base]&&v.state?v:null;
+ const okRec=v=>v&&v.v===1&&(BATTLES[v.base]||(v.cdef&&cbReg1(v.cdef)&&BATTLES[v.base]))&&v.state?v:null;
  function readSlots(){if(slotCache)return slotCache;slotCache=[0,1,2].map(i=>{try{return okRec(JSON.parse(localStorage.getItem(SLOT(i))||'null'))}catch(e){return null}});
   /* the single save from before there were slots becomes slot 1 */
   if(!slotCache[0]){try{const v=okRec(JSON.parse(localStorage.getItem(SAVE)||'null'));if(v){slotCache[0]=v;localStorage.setItem(SLOT(0),JSON.stringify(v));localStorage.removeItem(SAVE)}}catch(e){}}return slotCache}
  function readSave(){return readSlots().find(Boolean)||null}
  function saveGame(state,slot=0){const T=Math.max(0,state.clock),me=B.units.find(u=>u.you)||{},d=new Date(),
    label=`${B.name.replace(/^THE BATTLE OF /,'').replace(/^EXODUS FROM /,'EXODUS: ')}${freeMode?' (Free)':''}. ${me.name||''}${me.sub?' under '+me.sub:me.lead&&me.guest?' in command':''}, ${Math.floor(T/60)}'${String(Math.floor(T%60)).padStart(2,'0')}" left, ${state.ko} K.O. Saved ${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}.`;
-  const base=freeMode?fBaseKey():fightKey,rec={v:1,base,key:fightKey,free:freeMode,camp:CAMPAIGNS[row]&&CAMPAIGNS[row].id,row,mis,fa,fb,who:me.model||'wanderer',label,
-   units:freeMode?B.units:null,gear:freeMode?B.gear:null,defeat:freeMode?B.defeat:null,state};
+  const base=freeMode?(B.musicKey||fBaseKey()):fightKey,rec={v:1,base,key:fightKey,free:freeMode,camp:CAMPAIGNS[row]&&CAMPAIGNS[row].id,row,mis,fa,fb,who:me.model||'wanderer',label,
+   units:freeMode?B.units:null,gear:freeMode?B.gear:null,defeat:freeMode?B.defeat:null,cdef:freeMode&&B.custom?CUSTOM.find(c=>c.id===B.custom)||B.cdef||null:null,state};
   try{localStorage.setItem(SLOT(slot),JSON.stringify(rec,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v));readSlots()[slot]=rec;return true}catch(e){return false}}
  /* load: rebuild the battle the save came from, then put everyone back where they stood */
- function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;aft=0;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;Route.b=freeMode?'':forkOf(sv.key);Route.c=freeMode?'':pathOf(sv.key);
-  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1,musicKey:sv.base}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
+ function loadGame(sv){sv=sv||readSave();if(!sv)return;lock=now+9;aft=0;freeMode=!!sv.free;row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===(sv.camp||OLD_ROWS[sv.row|0])));mis=sv.mis|0;fa=sv.fa|0;fb=sv.fb|0;fightKey=sv.key;if(freeMode){const fi=FREE.findIndex(f=>fSides(f).some(z=>z.key===sv.base));if(fi>=0){fb=fi;fa=Math.max(0,fSides(FREE[fi]).findIndex(z=>z.key===sv.base))}}Route.b=freeMode?'':forkOf(sv.key);Route.c=freeMode?'':pathOf(sv.key);
+  B=freeMode?{...BATTLES[sv.base],units:sv.units,gear:sv.gear,defeat:sv.defeat||BATTLES[sv.base].defeat,free:1,musicKey:sv.base,...(sv.cdef?{cdef:sv.cdef}:{})}:BATTLES[sv.key];pending=sv.state;Sound.ready();fx('start');
   const ms=[...new Set([...(B.cast||[]),...battleModels(B.units)])];
   Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(B.set||'ross');goto('battle',.6)},()=>goto('battle',.6))}
  /* the campaigns (with their locks as they stand), then one row for each filled save slot */
@@ -1718,6 +1718,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chan'){st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);chI=-1;ch.k=0;ch.r=0;beam('orion');st.swap=0;st.turn=0;st.set={deck:1};st.pose=t=>Pose.grieve(Pose.make(),t,ch.k,ch.r);st.shot={e:CHAN[0].e,l:CHAN[0].l,f:CHAN[0].f};return}
   if(scr==='end'){const E=ENDS[endKey];st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);enI=-1;enBoom=0;beam(E.who);st.swap=0;st.turn=0;st.outfit=E.outfit?{[E.who]:E.outfit}:null;
    st.pose=t=>Pose[E.pose](Pose.make(),t);st.set={space:1,empty:1,t:0};st.shot=ENDING.shots[0].cam(0);return}
+  if(scr==='custom'){st.stage=cbm;dim=0;s.focus=-1;st.veil=false;st.outfit=null;Sound.wind(0);cbScroll();cbPreview();tell('Custom battle. '+(cbSaved()?cbTitle(cbD):'A new battle')+'. Left and Right change each setting. FIGHT! saves it and goes on to choosing who you play.');return}
   if(scr==='free'){st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);fShow();tell('Free mode. '+FREE[fb].name+'. '+fSide().t);return}
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){if(BT.restore(pending))tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.');else tell('This save was made before '+B.name+' changed, so the battle starts again from the beginning.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1,trackOf(B,fightKey));return}
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
@@ -1794,7 +1795,7 @@ function makeCampaign(U){ // U: what the menu lends us
    for(const v of units)if(v.sub===o.name){if(heir&&heir!==v.name&&units.some(w=>w.name===heir&&w.side===v.side))v.sub=heir;else delete v.sub}}
   return units.some(v=>v.side==='r')?{units,heir}:null}
  const officersOf=(b,u)=>(u.officers||[]).filter(n=>OFFICER_MODEL[n]&&!generic(OFFICER_MODEL[n][0])&&!b.units.some(v=>v.name===n)).map(n=>{const m=OFFICER_MODEL[n][0];return{name:n,rank:OFFICER_MODEL[n][1],model:m,morale:m==='thomas'||m==='orion'||m==='vishara'?7:6,troops:.6,officers:[],officer:1,owner:u.name}});
- const fArmy=()=>fSide().army,fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].filter(o=>!NPC_ONLY.has(o.model)).map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ const fArmy=()=>fSide().army,fList=()=>{if(FREE[fb].make)return[];const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].filter(o=>!NPC_ONLY.has(o.model)).map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
@@ -1817,7 +1818,7 @@ function makeCampaign(U){ // U: what the menu lends us
  function fDress(d){const o=fPick();if(!o||o.locked)return;const L=dressList(o.model);if(L.length<2)return;const n=L[(L.indexOf(dressOf(o.model))+d+L.length)%L.length];Progress.setOutfit(o.model,n);fx('move');fShow();tell('Outfit: '+dressName(o.model,n))}
  function fHop(i){i=(i+fN())%fN();if(i===fr)return;fr=i;fScroll();fx('move');fShow();const o=fPick();tell(fr===0?'Battle: '+FREE[fb].name:fr===1?'Army: '+fSide().t:o?o.name+', '+o.rank+(o.locked?'. Locked. '+o.locked:o.guest||o.officer||o.defect?'. '+fRole(o)+'.':'')+(!o.locked&&dressList(o.model).length>1?' Outfit: '+dressName(o.model,dressOf(o.model))+'. Left and Right to change.':''):'Back')}
  function fTurn(d){if(fr===0){fb=(fb+d+FREE.length)%FREE.length;fa=fa%fSides(FREE[fb]).length;fx('move');ftop=0;tell(FREE[fb].name+(FREE[fb].lock?'. '+FREE[fb].lock:''));fShow()}else if(fr===1){const n=fSides(FREE[fb]).length;fa=((fa%n)+d+n)%n;fx('move');ftop=0;tell(fSide().t);fShow()}}
- function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}if(o.locked){fx('back');tell('Locked. '+o.locked);return}lock=now+9;
+ function fGo(){if(then||now<lock)return;const f=FREE[fb],o=fPick();if(f.make){if(f.lock){fx('back');tell(f.lock);return}cbOpen(null);return}if(fr<2){fTurn(1);return}if(!o){leave();return}if(f.lock){fx('back');tell(f.lock);return}if(o.locked){fx('back');tell('Locked. '+o.locked);return}lock=now+9;
   /* the Ross Sea from the chosen army's side, with the chosen officer as you */
   let base=fBase();
   /* a defector leaves the other army first; whoever takes their place takes their place in the victory terms too */
@@ -1868,6 +1869,129 @@ function makeCampaign(U){ // U: what the menu lends us
   {const me=units.find(u=>u.you),d=dressOf(o.model);if(me&&d)me.outfit=d}
   B={...base,units,defeat,...(sideAs?{blue:sideAs,lists:[sideAs,...(base.lists||[]).slice(1)],key:[sideAs,...(base.key||[]).slice(1)]}:{}),gear:GEAR[o.model]||XGEAR[o.model]||youGear(o.model)||GEAR.trooper,free:1,storyYou:(base.units.find(u=>u.you)||{}).model,musicKey:fBaseKey()};freeMode=true;fightKey='free';item=0;fx('start');Sound.ready();
   const ms=battleModels(units);Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{S.stage.prepare(base.set||'ross');ms.forEach(S.rig);goto('brief',.6)},()=>goto('brief',.6))}
+ /* ---------- CUSTOM BATTLES: made on their own screen (scr 'custom'), kept in this browser, listed in Free mode with a ★ ----------
+    A custom battle is a small description (def): the battlefield (a chapter whose field, beacons, music and start positions it borrows),
+    the time limit, how it is won, how strong the enemy is, and two or three armies, each a leader with up to three officers and how many
+    troops. cbReg(def) turns it into battles like any of Free mode's: one for each army, with that army on the player's side (blue) and the
+    others turned round by SIDE. Free mode's last entry, ✚ MAKE OR EDIT A BATTLE, opens the maker */
+ const CB_KEY='nostra-tactics-2-custom',CB_MAX=8;
+ const CB_FIELDS=[['ross','The Ross Sea'],['london','New London'],['mars','Olympus Mons, Mars'],['luna','The polar plateau'],['janira','Karribassa, Janira Prime'],['eris','The Citadel of Eris'],
+  ['mercury','The Caloris Basin, Mercury'],['archiostal','The gardens of Archiostal'],['carax','The Bastion of Carax'],['london90','New London, 2090'],['dover','Dover Castle'],['doverT','The beach below Dover'],
+  ['exileD','The inner bailey at Dover'],['normandy','The bocage, Normandy'],['kaliningrad','Kaliningrad'],['harbinT','Harbin'],['hakA','Alphinos'],['hakD','Alphinos by night'],['hakK','The plain of Kesh'],
+  ['hakC','The fields of Carax'],['hakT','Timpur Prime']].filter(([k])=>BATTLES[k]&&BATTLES[k].units);
+ const CB_TIME=[15,20,30,45,60],CB_WIN=[['leader','Defeat the enemy leader'],['all','Defeat every enemy commander'],['hold','Hold out until time runs out']],
+  CB_TOUGH=['Normal','Tough','Brutal'],CB_TROOPS=[['Few',.7],['Normal',1],['Many',1.4]],CB_SD=['b','r','y'],CB_COL=[BLUE,RED,YEL];
+ let CUSTOM=[];try{CUSTOM=(JSON.parse(localStorage.getItem(CB_KEY)||'[]')||[]).filter(d=>d&&d.id&&d.armies&&d.armies[0]&&d.armies[1])}catch(e){CUSTOM=[]}
+ const cbKeep=()=>{try{localStorage.setItem(CB_KEY,JSON.stringify(CUSTOM))}catch(e){}};
+ /* who can take part: anyone Free mode lets you play who is open now (never the Iron Warden or the Hunter); their army and people
+    (for the look of their troops) come from the first battle they fight in */
+ const cbRoster=()=>cast().filter(g=>!NPC_ONLY.has(g.model)&&charOpen(g.model));
+ const cbG=m=>m?cast().find(g=>g.model===m)||null:null,cbName=m=>(cbG(m)||{name:m||''}).name;
+ let cbFirst=null;const cbU=m=>{if(!cbFirst){cbFirst={};for(const k in BATTLES)if(!/^cb_/.test(k))for(const u of BATTLES[k].units||[])if(!cbFirst[u.model])cbFirst[u.model]=u}return cbFirst[m]||{}};
+ /* a character's army: their own, from the first battle they fight in; peoples other than humans go by their race, which no army name
+    is put in front of (Draven is 'Disciple of Sevirrus', not 'Terra Imperia Disciple of Sevirrus') */
+ const cbArmy=m=>{const u=cbU(m),r=u.race||(typeof RACE_OF!=='undefined'?RACE_OF[m]:'');return r&&r!=='human'?r:(u.army||'ti')};
+ const cbArms=d=>d.armies.filter((a,i)=>(i<2||a.lead)&&cbG(a.lead)),cbTitle=d=>cbArms(d).map(a=>cbName(a.lead)).join(' vs ');
+ const cbField=d=>CB_FIELDS.find(f=>f[0]===d.field)||CB_FIELDS[0],cbAnd=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'';
+ function cbNew(){const R=cbRoster().map(g=>g.model),a=R.includes('wanderer')?'wanderer':R[0],b=['orion','croxian','malia','nico','josiah'].find(m=>R.includes(m)&&m!==a)||R.find(m=>m!==a);
+  return{id:Math.random().toString(36).slice(2,9),field:CB_FIELDS[0][0],time:30,win:'leader',tough:0,armies:[{lead:a,off:['','',''],tr:1},{lead:b,off:['','',''],tr:1},{lead:'',off:['','',''],tr:1}]}}
+ /* the battle itself, with army 1 blue, army 2 red and army 3 yellow, on the borrowed field */
+ function cbBuild(d){const T=BATTLES[cbField(d)[0]],arms=cbArms(d),n=arms.length;
+  const lp=sd=>{const u=(T.units||[]).find(u=>u.side===sd&&u.lead&&!u.late)||(T.units||[]).find(u=>u.side===sd&&!u.late);return u?[...u.pos]:null};
+  const P=[lp('b')||[0,.6],lp('r')||[0,-.6]];
+  /* a third army stands where the field's own third army does, or else out on a flank between the other two */
+  P[2]=lp('y')||(()=>{const[a,b]=P,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,px=-dz/L*.7,pz=dx/L*.7,
+   q=Math.hypot(mx+px,mz+pz)<=Math.hypot(mx-px,mz-pz)?[mx+px,mz+pz]:[mx-px,mz-pz];return[clamp(q[0],-.85,.85),clamp(q[1],-.85,.85)]})();
+  const units=[];
+  arms.forEach((a,i)=>{const sd=CB_SD[i],g=cbG(a.lead),f=(CB_TROOPS[a.tr]||CB_TROOPS[1])[1],p=P[i],back=Math.sign(p[1])||(i?-1:1),u0=cbU(g.model),army=cbArmy(g.model);
+   units.push({side:sd,army,...(u0.race?{race:u0.race}:{}),name:g.name,rank:g.rank,model:g.model,pos:[p[0],p[1]],lead:1,morale:8,troops:1.3*f,officers:[]});
+   a.off.filter(m=>cbG(m)).forEach((m,k)=>{const o=cbG(m),v=cbU(m),OF=[[-.13,.05],[.13,.05],[0,.12]][k]||[0,.16];
+    units.push({side:sd,army:cbArmy(m),...(v.race?{race:v.race}:{}),name:o.name,rank:o.rank,model:m,pos:[clamp(p[0]+OF[0],-.92,.92),clamp(p[1]+OF[1]*back,-.92,.92)],sub:g.name,morale:6,troops:.8*f,officers:[]})})});
+  /* beacons: the field's own, shared out fairly: no army holds more than its share (rounded up), and within that each takes the
+     beacons nearest its start first (owner 1 blue, 0 red, 2 yellow) */
+  const OWN=[1,0,2],src=T.beacons||[],cap=Math.ceil(src.length/n),got=Array(n).fill(0),own=src.map(()=>-1);
+  src.flatMap((b,k)=>P.slice(0,n).map((p,i)=>[Math.hypot(b[0]-p[0],b[1]-p[1]),k,i])).sort((a,b)=>a[0]-b[0]).forEach(([,k,i])=>{if(own[k]<0&&got[i]<cap){own[k]=i;got[i]++}});
+  const bc=src.map((b,k)=>[b[0],b[1],OWN[Math.max(0,own[k])]]);
+  const L=arms.map(a=>cbName(a.lead)),lab=L.map(v=>v+'’s army');
+  return{name:cbTitle(d).toUpperCase(),title:cbTitle(d),when:(T.place||cbField(d)[1]).toUpperCase()+', A BATTLE OF YOUR OWN',set:T.set||'ross',music:T.music||cbField(d)[0],raceBeacons:1,
+   clock:(d.time||30)+"'00\"00",clockName:d.win==='hold'?'Relief arrives in':'Time runs out in',place:T.place,blue:lab[0],red:lab[1],...(lab[2]?{yellow:lab[2]}:{}),lists:lab,key:L,
+   units,beacons:bc,cast:[...new Set(units.map(u=>u.model))],victory:[],defeat:[],intro:[],gear:null,cut:[],open:null,meet:{},epitaph:null,custom:d.id}}
+ /* one battle for each army (cb_<id>_freeb, _freer, _freey), each with its own terms; the enemy's strength raises every other army's
+    morale and troops. Returns Free mode's army choices for it */
+ function cbReg(d){const R=cbBuild(d),S=CB_SD.slice(0,cbArms(d).length),tf=d.tough|0,leadOf=sd=>R.units.find(u=>u.side===sd&&u.lead),fld=cbField(d)[1];
+  const who=sd=>{const u=leadOf(sd),o=R.units.filter(v=>v.side===sd&&!v.lead).map(v=>v.name);return u.name+' leads '+u.name.replace(/^The /,'the ')+'’s army'+(o.length?', with '+cbAnd(o):'')+'.'};
+  return S.map((sd,i)=>{const foes=S.filter(z=>z!==sd),fl=foes.map(z=>leadOf(z).name),fn=foes.flatMap(z=>R.units.filter(u=>u.side===z).map(u=>u.name)),three=foes.length>1;
+   const bosses=d.win==='all'?fn:three?fl:null,key='cb_'+d.id+'_free'+sd,also=three?['The other two armies fight each other as well as you.']:[];
+   const o={bosses,bossLast:null,bossWith:null,leadWin:null,
+    bossWin:bosses?(d.win==='all'?'Every enemy commander has fallen.':cbAnd(fl)+' have both been defeated.'):null,
+    timeWin:d.win==='hold'?'You have held out until relief arrived!':null,
+    victory:d.win==='hold'?['Hold out until time runs out.','Or defeat '+cbAnd(d.win==='all'?fn:fl)+' first.',...also]:d.win==='all'?['Defeat every enemy commander: '+cbAnd(fn)+'.',...also]:['Defeat '+cbAnd(fl)+'.',...also],
+    defeat:d.win==='hold'?['You fall.']:['You fall.','Time runs out.'],
+    intro:['A battle of your own making, on '+fld+'.',S.map(who).join(' '),
+     d.win==='hold'?'Hold out until relief arrives, or bring the enemy down first.':d.win==='all'?'Every enemy commander must fall.':three?'Bring down '+cbAnd(fl)+'.':'Bring '+fl[0]+' down.']};
+   const V=sd==='b'?{...FREEB(R),...o}:SIDE(R,sd,o);
+   if(tf)V.units=V.units.map(u=>u.side==='b'?u:{...u,morale:Math.min(10,(u.morale|0)+tf),troops:u.troops*(1+.2*tf)});
+   BATTLES[key]=V;const l=leadOf(sd);return{n:l.name.toUpperCase(),t:l.name.replace(/^The /,'the ')+'’s army',army:l.army||'ti',key,col:CB_COL[i]}})}
+ const cbReg1=d=>{try{return cbReg(d)}catch(e){console.error('custom battle',e);return null}};
+ const CB_MAKE={key:'cb_make',name:'✚ MAKE OR EDIT A BATTLE',make:1,get lock(){return cbRoster().length<2?'Open a second character in Free mode to make a battle of your own: a battle needs two leaders.':''},sides:[{n:'YOUR OWN',t:'a battle of your own',army:'ti',key:'ross',col:YEL}]};
+ /* Free mode's list: the saved battles, then the maker, at the end (one step left from the Ross Sea) */
+ function cbSync(keep){const cur=FREE[fb];for(let i=FREE.length-1;i>=0;i--)if(FREE[i].custom||FREE[i].make)FREE.splice(i,1);
+  for(const d of CUSTOM){const sides=cbReg1(d);if(sides)FREE.push({key:'cb_'+d.id,name:'★ '+cbTitle(d).toUpperCase(),custom:d.id,sides})}FREE.push(CB_MAKE);
+  const i=keep?FREE.findIndex(f=>f.custom===keep):FREE.indexOf(cur);fb=i>=0?i:Math.min(fb,FREE.length-1);fa=fa%fSides(FREE[fb]).length}
+ cbSync();
+ /* ---- the maker: a list of settings, each changed with Left and Right, beside the field as it stands on the war table ---- */
+ let cbD=null,cbR=0,cbTop=0,cbDel=0,cbRot=.35;
+ const cbm={view:'map',set:'ross',units:[],beacons:[],cam:{e:[-1.1,3.9,6.7],l:[-1.1,-.25,0],f:34},focus:-1,rot:.35,yaw:0};
+ function cbOpen(d){cbD=JSON.parse(JSON.stringify(d||cbNew()));while(cbD.armies.length<3)cbD.armies.push({lead:'',off:['','',''],tr:1});cbR=d?1:1;cbTop=0;cbDel=0;fx('ok');goto('custom',.45)}
+ const cbPreview=()=>{try{const R=cbBuild(cbD);cbm.set=R.set;cbm.units=R.units;cbm.beacons=R.beacons}catch(e){console.error('custom preview',e)}};
+ const cbSaved=()=>CUSTOM.some(c=>c.id===cbD.id);
+ /* a character slot: Left and Right step through everyone open, skipping anyone already placed somewhere else; '' is nobody */
+ function cbStep(get,set,d,none){const R=cbRoster().map(g=>g.model),mine=get(),taken=new Set();cbD.armies.forEach(a=>[a.lead,...a.off].forEach(m=>{if(m)taken.add(m)}));taken.delete(mine);
+  const L=[...(none?['']:[]),...R.filter(m=>!taken.has(m))];if(!L.length)return;let i=L.indexOf(mine);i=((i<0?0:i+d)%L.length+L.length)%L.length;set(L[i])}
+ const cyc=(L,v,d)=>L[((L.indexOf(v)<0?0:L.indexOf(v))+d+L.length)%L.length];
+ function cbRows(){const d=cbD,R=[],arms=d.armies;
+  R.push({lab:'EDIT',val:cbSaved()?'★ '+cbTitle(d).toUpperCase():'A NEW BATTLE',tip:'Left and Right: start a new battle, or open one you have saved.',turn:k=>{const L=[null,...CUSTOM],i=L.findIndex(c=>c&&c.id===d.id),c=L[((i<0?0:i)+k+L.length)%L.length];
+   cbD=JSON.parse(JSON.stringify(c||cbNew()));while(cbD.armies.length<3)cbD.armies.push({lead:'',off:['','',''],tr:1});cbDel=0}});
+  R.push({lab:'FIELD',val:cbField(d)[1],tip:'The battlefield, with its beacons and its music.',turn:k=>{d.field=cyc(CB_FIELDS.map(f=>f[0]),d.field,k)}});
+  R.push({lab:'TIME',val:d.time+' minutes',tip:'How long the battle can last.',turn:k=>{d.time=cyc(CB_TIME,d.time,k)}});
+  R.push({lab:'WIN BY',val:(CB_WIN.find(w=>w[0]===d.win)||CB_WIN[0])[1],tip:d.win==='all'?'Every leader and officer on the other side must fall.':d.win==='hold'?'Stay standing until the clock runs out, or bring the enemy leaders down first.':'Bring the enemy leader down. With three armies, both enemy leaders.',turn:k=>{d.win=cyc(CB_WIN.map(w=>w[0]),d.win,k)}});
+  R.push({lab:'ENEMY',val:CB_TOUGH[d.tough|0],tip:'Tough and Brutal give every army you are not fighting for more morale and more troops.',turn:k=>{d.tough=((d.tough|0)+k+3)%3}});
+  arms.forEach((a,i)=>{const none=i===2,col=CB_COL[i];
+   R.push({lab:'ARMY '+(i+1),col,head:1,val:a.lead?cbName(a.lead).toUpperCase():'NONE',tip:none?'A third army fights everyone. Set it to None for a battle of two.':'The leader of army '+(i+1)+'.',turn:k=>{cbStep(()=>a.lead,v=>{a.lead=v},k,none);if(i<2&&!a.lead)cbStep(()=>a.lead,v=>{a.lead=v},1,false)}});
+   if(!a.lead)return;
+   a.off.forEach((m,j)=>R.push({lab:'  OFFICER',col,val:m?cbName(m):'—',tip:'An officer who fights under '+cbName(a.lead)+'.',turn:k=>cbStep(()=>a.off[j],v=>{a.off[j]=v},k,true)}));
+   R.push({lab:'  TROOPS',col,val:(CB_TROOPS[a.tr]||CB_TROOPS[1])[0],tip:'How many soldiers march with army '+(i+1)+'.',turn:k=>{a.tr=((a.tr|0)+k+3)%3}})});
+  R.push({act:'fight',val:'FIGHT!',tip:'Save this battle, then choose your army and who you play.'});
+  R.push({act:'save',val:'SAVE AND GO BACK',tip:'Keep this battle in Free mode for later.'});
+  if(cbSaved())R.push({act:'del',val:cbDel?'REALLY DELETE IT? PRESS AGAIN':'DELETE THIS BATTLE',tip:'Take this battle off the list. It cannot be undone.'});
+  R.push({act:'back',val:'BACK',tip:'Go back to Free mode without saving.'});
+  return R}
+ const CV=()=>touch?10:13,cbSp=()=>touch?30:22,cbY=i=>(touch?96:98)+i*cbSp();
+ const cbScroll=()=>{const n=cbRows().length;if(cbR<cbTop)cbTop=cbR;if(cbR>=cbTop+CV())cbTop=cbR-CV()+1;cbTop=clamp(cbTop,0,Math.max(0,n-CV()))};
+ function cbSay(){const r=cbRows()[cbR];if(r)tell((r.lab?r.lab.trim()+': ':'')+r.val+'. '+(r.tip||''))}
+ function cbHop(i){const n=cbRows().length;i=(i+n)%n;if(i===cbR)return;cbR=i;if(cbRows()[cbR].act!=='del')cbDel=0;cbScroll();fx('move');cbSay()}
+ function cbTurn(k){const r=cbRows()[cbR];if(!r||!r.turn)return;r.turn(k);cbR=Math.min(cbR,cbRows().length-1);cbScroll();fx('move');cbPreview();cbSay()}
+ function cbStore(){const c=JSON.parse(JSON.stringify(cbD));c.armies=c.armies.map(a=>({lead:a.lead||'',off:(a.off||[]).map(m=>m||''),tr:a.tr|0}));
+  const i=CUSTOM.findIndex(x=>x.id===c.id);if(i<0&&CUSTOM.length>=CB_MAX){fx('back');tell('You can keep up to '+CB_MAX+' battles. Delete one first.');return false}
+  if(i<0)CUSTOM.push(c);else CUSTOM[i]=c;cbKeep();cbSync(c.id);return true}
+ function cbGo(){if(then||now<lock)return;const r=cbRows()[cbR];if(!r)return;if(r.turn&&!r.act){cbTurn(1);return}
+  if(r.act==='back'){fx('back');goto('free');return}
+  if(r.act==='del'){if(!cbDel){cbDel=1;fx('move');cbSay();return}CUSTOM=CUSTOM.filter(c=>c.id!==cbD.id);cbKeep();cbSync();fb=FREE.indexOf(CB_MAKE);fa=0;fr=0;fx('back');tell('Battle deleted.');goto('free');return}
+  if(!cbStore())return;fa=0;ftop=0;
+  if(r.act==='save'){fr=0;fx('ok');tell('Battle saved: '+cbTitle(cbD)+'.');goto('free');return}
+  fr=2;fx('start');tell(cbTitle(cbD)+'. Choose your army, then who you play.');goto('free')}
+ function cbHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,R=cbRows(),z=touch?17:15,W1=352;text('CUSTOM BATTLE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);
+  const fitZ=(v,room)=>{let q=z;for(;q>9;q--){x.font=q+'px Nostra';if(x.measureText(v).width+v.length*.3<=room)break}return q};
+  R.forEach((r,i)=>{if(i<cbTop||i>=cbTop+CV())return;const y=cbY(i-cbTop)+6,on=i===cbR;if(on)bar(L,y-6,W1,touch?15:12);
+   if(r.act){const go=r.act==='fight',del=r.act==='del';text(r.val,L+4,y,{f:r.act==='back'?'HerosIt':'Nostra',size:go?z+1:z,fill:go?(on?'#fff':'#ffb9ae'):del&&cbDel?'#ffb0a4':on?'#fff':'#b4c4d4',track:.4});return}
+   text(r.lab,L+4,y,{f:'Nostra',size:z-2,fill:r.col?(on?'#fff':r.col):on?'#bfe6ff':'#7f98b2',track:.5});
+   {const V=r.val.toUpperCase();text(V,L+96,y,{f:'Nostra',size:fitZ(V,250),fill:on?'#fff':r.val==='—'||r.val==='NONE'?'#5a6676':'#b4c4d4',track:.3})}
+   if(on&&r.turn){x.fillStyle='#bfe6ff';const ay=cbY(i-cbTop)+1;for(const[X,s2]of[[L+86,-1],[L+356,1]]){x.beginPath();x.moveTo(X+s2*6,ay);x.lineTo(X-s2*3,ay-6);x.lineTo(X-s2*3,ay+6);x.fill()}}});
+  {x.fillStyle='#bfe6ff';const ax=L+374,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(cbTop>0)tri(cbY(0)+1,-1);if(cbTop+CV()<R.length)tri(cbY(CV()-1)+1,1)}
+  const r=R[cbR];if(r&&r.tip)U.para(r.tip,L+4,cbY(CV())+(touch?10:12),W1,touch?17:15,{size:touch?15:13,fill:'#cfe0f0',lw:3});
+  /* the key to the war table */
+  const arms=cbArms(cbD),KY=touch?346:404;text(cbField(cbD)[1].toUpperCase(),W()-24,KY-arms.length*19-4,{f:'Nostra',size:12,al:'right',fill:'#9fb6cc',lw:3,track:.6});arms.forEach((A,i)=>text(cbName(A.lead),W()-24,KY-(arms.length-1-i)*19,{size:touch?15:13,al:'right',fill:CB_COL[i],lw:3}));x.globalAlpha=1}
+ function cbTap(X,i){if(i===cbR||!touch){cbR=i;const r=cbRows()[i];if(r&&r.turn&&!r.act){cbTurn(X>200?1:-1)}else cbGo()}else cbHop(i)}
  function freeHud(a){x.globalAlpha=a;const L=34+(1-a)*-40,o=fPick(),f=FREE[fb];text('FREE MODE',L,64,{f:'Nostra',size:30,fill:chrome(64,22),lw:6,track:2});rule(L,76,330);const z=touch?17:15;
   /* a long name shrinks to fit between the arrows (THE IMPERARCH IS DEAD (ORION 7B)), or before the label on the right */
   const fitZ=(v,room)=>{let q=z;for(;q>9;q--){x.font=q+'px Nostra';if(x.measureText(v).width+v.length*.3<=room)break}return q};
@@ -1878,6 +2002,9 @@ function makeCampaign(U){ // U: what the menu lends us
   if(!touch&&fVis(fN()-1)){const i=fN()-1,y=fRowY(i)+6,on=fr===i;if(on)bar(L,y-6,352,12);text('Back',L+4,y,{f:'HerosIt',size:16,fill:on?'#fff':'#b4c4d4'})}
   {x.fillStyle='#bfe6ff';const ax=L+364,tri=(y,d)=>{x.beginPath();x.moveTo(ax-5,y-d*3);x.lineTo(ax+5,y-d*3);x.lineTo(ax,y+d*4);x.fill()};if(ftop>0)tri(fRowY(2+ftop)+1,-1);if(ftop+FV()<fN()-2)tri(fRowY(1+ftop+FV())+1,1)}
   if(o&&o.locked)U.para(o.locked,L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
+  if(f.make&&f.lock)U.para(f.lock,L+4,fY(3)+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#ffb0a4',lw:3});
+  else if(f.make)U.para('Make a battle of your own: the battlefield, two or three armies with their leaders and officers, and how it is won. Press Enter to begin. The battles you save appear in this list with a ★.',L+4,fY(3)+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#cfe0f0',lw:3});
+  else if(f.custom&&!(o&&o.locked)&&fr<2)U.para('Edit or delete it in ✚ MAKE OR EDIT A BATTLE.',L+4,fY(2+FV())+(touch?14:16),352,touch?17:15,{size:touch?15:13,fill:'#9fb6cc',lw:3});
   else if(o&&(o.guest||o.officer||o.defect))text(fRole(o),L+4,fY(2+FV())+(touch?14:16),{size:touch?15:13,fill:GOLDT,lw:3});
   else if(f.lock&&!touch)text(f.lock,L+4,fY(2+FV())+16,{size:14,fill:'#ffb0a4',lw:3});
   if(o){plateName(a,{name:o.name.toUpperCase(),rank:o.rank});const g=GEAR[o.model]||XGEAR[o.model]||GEAR.trooper;if(!touch)text(g.weapon,W()-22,touch?320:362,{f:'HerosIt',size:14,al:'right',fill:'#9fc4e4',lw:3})}x.globalAlpha=1}
@@ -1901,6 +2028,7 @@ function makeCampaign(U){ // U: what the menu lends us
  function closePanel(){fx('back');panel='';s.focus=-1}
  function skip(){if(scr==='chan'){fx('ok');chanDone();return}if(scr==='cut'&&aft===3){fx('ok');proDone();return}if(scr==='cut'&&aft){fx('ok');afterDone();return}if(scr==='end'){fx('ok');endDone();return}if(scr==='card'){if(ready&&now-t0>1)goto('cut')}else{fx('ok');goto('brief')}}
  function act(a){if(now<lock)return;if(scr==='battle'){BT.act(a);return}
+  if(scr==='custom'){if(a==='up')cbHop(cbR-1);else if(a==='down')cbHop(cbR+1);else if(a==='left'||a==='right')cbTurn(a==='left'?-1:1);else if(a==='ok')cbGo();else if(a==='back'){fx('back');goto('free')}return}
   if(scr==='free'){if(a==='up')fHop(fr-1);else if(a==='down')fHop(fr+1);else if(a==='left'||a==='right'){if(fr<2)fTurn(a==='left'?-1:1);else fDress(a==='left'?-1:1)}else if(a==='ok')fGo();else if(a==='back')leave();return}
   if(scr==='select'){const n=ROWS().length+!touch,c=ROWS()[row],many=c&&!c.lock&&!c.load&&c.battles&&c.battles.length>1;
    if(a==='up'||a==='left')hop((row+n-1)%n);else if(a==='down'||a==='right')hop((row+1)%n);else if(a==='ok'){if(!c)leave();else if(c.lock)fx('back');else if(c.load)loadGame(c.rec);else if(!c.battles){fx('back');tell(c.soon||'')}else if(many){fx('ok');openChap()}else{fx('start');begin(chapOf(c))}}else if(a==='back')leave();return}
@@ -2078,7 +2206,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(then&&now>thenAt&&fade<.03){const f=then;then=null;try{f()}catch(e){console.error('campaign screen change',e);scr=thenTo;t0=now;lock=now+.35;try{enter()}catch(e2){console.error('campaign enter',e2)}}want=1}
   /* safety net for every campaign: never sit on a black screen waiting for a screen change that is not coming */
   if(!then&&want===0&&fade<.03)want=1
-  fade=e(fade,want,want?4:9);const br=scr==='brief',to=then?thenTo:scr;const menuish=to==='select'||to==='free'||to==='chap'||to==='fate';duck=e(duck,menuish?1:br&&Sound.noMarch?.6:0,menuish?1.6:2.2);Sound.duck(duck);war=e(war,br&&to==='brief'?1:0,br&&to==='brief'?3:4);Sound.war(war);
+  fade=e(fade,want,want?4:9);const br=scr==='brief',to=then?thenTo:scr;const menuish=to==='select'||to==='free'||to==='chap'||to==='fate'||to==='custom';duck=e(duck,menuish?1:br&&Sound.noMarch?.6:0,menuish?1.6:2.2);Sound.duck(duck);war=e(war,br&&to==='brief'?1:0,br&&to==='brief'?3:4);Sound.war(war);
   st.dim=dim;const t=now-t0;
   if(scr==='card'){const k=Math.min(1,t/7),q=B.cardCam||{e:[[12.5,4.2,16],[9.5,3.2,12.5]],l:[.6,1.5,-6]};s.cam={e:mix3(q.e[0],q.e[1],k),l:q.l,f:34};s.wind=1.6;if(t>5.4&&ready&&!then)goto('cut',.5)}
   if(scr==='cut'){const SC=s.cast;s.ct=SC&&SC.warp?SC.warp(t):t;const CT=CUT();let a=0,i=0;while(i<CT.length-1&&t>a+len(CT[i])){a+=len(CT[i]);i++}const c=CT[i],k=ez(clamp((t-a)/len(c)));
@@ -2108,6 +2236,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='chan')chanFrame(dt,t,e);
   if(scr==='end')endFrame(dt,t);
   if(scr==='fate'){const k=ez(Math.min(1,t/14));s.cam={e:mix3([3.6,1.72,2.4],[3.15,1.62,1.85],k),l:mix3([-.9,1.15,-.6],[-.8,1.2,-.7],k),f:30}}
+  if(scr==='custom'){if(!calm)cbRot+=dt*.05;cbm.rot=cbRot;const wide=W()>700?.12:0;cbm.cam={e:[-1.1-wide,3.9,6.7],l:[-1.1-wide,-.25,0],f:34}}
   if(scr==='brief'){if(!calm&&!panel&&!drag)rotT+=dt*.05;const us=panel==='units';let R=us?0:rotT;rot=e(rot,R,us?5:6);s.rot=rot;s.yaw=0;const u=us?B.units[unit]:null,wide=W()>700?.12:0;
    const E=us?[u.pos[0]*1.2,1.95,u.pos[1]*1.2+1.45]:[-.50-wide,2.95,4.65],L=us?[u.pos[0]*1.2,0,u.pos[1]*1.2+.16]:[-.50-wide,-.10,0];s.cam={e:t<.05?E:s.cam.e.map((v,i)=>e(v,E[i],5)),l:t<.05?L:s.cam.l.map((v,i)=>e(v,L[i],5)),f:34};
    s.portrait=us?{rect:(k=>[Math.round(W()/2-(182+cardPad(u))*k),Math.round(418-87*k),Math.round(74*k),Math.round(78*k)])(uK())}:null}}
@@ -2182,24 +2311,24 @@ function makeCampaign(U){ // U: what the menu lends us
   text(u.name.toUpperCase(),cx-96-d,Y+25,{f:'Nostra',size:15,fill:chrome(Y+25,11),lw:4,track:.4});{const room=(offsOf(u).length>2||servesUnder(u)?40:76)+96-8;let rz=14;for(;rz>10;rz--){x.font=rz+'px Heros';if(x.measureText(u.rank).width<=room)break}text(u.rank,cx-96-d,Y+43,{size:rz,fill:sc(u.side,BLUE,RED,YEL),lw:3})}text('Morale',cx-96-d,Y+65,{size:14,fill:'#9fb6cc',lw:3});for(let i=0;i<MORALE;i++)star(cx-40-d+i*12,Y+60,5.6,i<u.morale?'#ffd970':'rgba(255,255,255,.16)');
   text('Troops',cx-96-d,Y+85,{size:14,fill:'#9fb6cc',lw:3});x.fillStyle='rgba(0,0,0,.65)';x.fillRect(cx-46-d,Y+75,84,11);const g=x.createLinearGradient(0,Y+75,0,Y+86);g.addColorStop(0,'#9df07a');g.addColorStop(1,'#2f9a48');x.fillStyle=g;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops),9);if(u.troops>1){const o=x.createLinearGradient(0,Y+76,0,Y+85);o.addColorStop(0,'#ffe9a0');o.addColorStop(1,'#d9962c');x.fillStyle=o;x.fillRect(cx-45-d,Y+76,82*Math.min(1,u.troops-1),9)}
   const offs=servesUnder(u)?[u.sub]:offsOf(u),grid=offs.length>2,tall=offs.length>4,four=offs.length>6,ox=grid?cx+40:cx+76;text(servesUnder(u)?'Serves under':'Officers',ox,Y+43,{f:'HerosIt',size:14,fill:'#cfe6f8',lw:3});(offs.length?offs:['None']).forEach((o,i)=>text(o,grid?ox+(i%2)*(tall?92:80):ox,(four?Y+57:tall?Y+60:Y+64)+(grid?i>>1:i)*(four?12:tall?15:18),{size:four?12:grid?13:14,fill:offs.length?(sc(u.side,'#a9cdf6','#f6b4aa','#f6e2a0')):'#7d8ea0',lw:3}));x.restore()}
- function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='select')selectHud(a);else if(scr==='chan')chanHud();else if(scr==='end')endHud();else if(scr==='chap')chapHud(a);else if(scr==='fate')fateHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
+ function hud(a){if(scr==='battle'){BT.hud();return}if(scr==='free'){freeHud(a);return}if(scr==='custom'){cbHud(a);return}if(scr==='select')selectHud(a);else if(scr==='chan')chanHud();else if(scr==='end')endHud();else if(scr==='chap')chapHud(a);else if(scr==='fate')fateHud(a);else if(scr==='card')cardHud();else if(scr==='cut')cutHud();else briefHud()}
 
  /* ---------- pointer ---------- */
  const inR=(X,Y,r)=>X>=r[0]&&X<=r[0]+r[2]&&Y>=r[1]&&Y<=r[1]+r[3];
- function spot(X,Y){if(scr==='free'){let i=Math.round((Y-fY(0)-2)/(touch?31:25));if(i>=2){if(i-2>=FV())return null;i+=ftop}return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/sSp());return X>24&&X<400&&i>=0&&i<sN()?['row',i]:null}
+ function spot(X,Y){if(scr==='custom'){const i=Math.round((Y-cbY(0)-2)/cbSp());return X>24&&X<400&&i>=0&&i<CV()&&i+cbTop<cbRows().length?['cbrow',i+cbTop]:null}if(scr==='free'){let i=Math.round((Y-fY(0)-2)/(touch?31:25));if(i>=2){if(i-2>=FV())return null;i+=ftop}return X>24&&X<400&&i>=0&&i<fN()?['frow',i]:null}if(scr==='select'){const i=Math.round((Y-8-U.cY(0))/sSp());return X>24&&X<400&&i>=0&&i<sN()?['row',i]:null}
   if(scr==='chap'){const n=cItems().length+!touch;if(X<24||X>400)return null;for(let i=0;i<n;i++)if(Math.abs(Y-cRY(i)+5)<cSp()/2)return['crow',i];return null}
   if(scr==='fate'){for(let i=0;i<2;i++)if(inR(X,Y,fOptR(i)))return['fopt',i];return null}
   if(scr!=='brief')return!touch||scr==='card'||inR(X,Y,skipR())?['skip']:null;
   if(panel==='units'){for(const side of sidesIn()){const[A,T0,bw]=listBox(side),m=mates(side);if(X>A&&X<A+bw){let y=T0+30;for(const i of m){const hh=rowH(i);if(Y>=y&&Y<y+hh)return['unit',i];y+=hh}}}if(s.pin&&Y<310)for(let i=0;i<B.units.length;i++){if((isSub(B.units[i])&&!proxyOf(B.units[i]))||B.units[i].late)continue;const p=s.pin(i);if(Math.hypot(X-p[0],Y-p[1]-22)<(touch?30:20))return['unit',i]}return inR(X,Y,[22,18,158,40])?['close']:null}
   if(!touch&&!panel&&X>W()-130&&Y>418)return['leave'];for(let i=0;i<5;i++)if(inR(X,Y,btnRect(i)))return['btn',i];if(panel==='todo'&&inR(X,Y,nextR()))return['next'];if(panel)return!touch&&inR(X,Y,[232,360,120,40])?['close']:null;return X>232?['map']:null}
- function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='free'){if(fdrag){const d=Y-fdrag.y;if(Math.abs(d)>12)fdrag.moved=1;if(fdrag.moved){const t=clamp(fdrag.top-Math.round(d/31),0,Math.max(0,fN()-2-FV()));if(t!==ftop){ftop=t;fx('move')}}return''}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
- function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='free'){const h=spot(X,Y);if(!h)return;if(tap&&h[1]>=2){fdrag={y:Y,top:ftop,X,h,moved:0};return}freeTap(X,h);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
+ function move(X,Y,e){if(scr==='battle')return e.pointerType==='touch'?'':BT.mouseMove(X,Y);if(scr==='custom'){if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==cbR)cbHop(h[1]);return h?'pointer':''}if(scr==='free'){if(fdrag){const d=Y-fdrag.y;if(Math.abs(d)>12)fdrag.moved=1;if(fdrag.moved){const t=clamp(fdrag.top-Math.round(d/31),0,Math.max(0,fN()-2-FV()));if(t!==ftop){ftop=t;fx('move')}}return''}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(h&&h[1]!==fr)fHop(h[1]);return h?'pointer':'default'}if(drag){rotT=drag.r+(X-drag.x)*.012;rot=rotT;return'grabbing'}if(e.pointerType==='touch')return'';const h=spot(X,Y);if(!h||h[0]==='skip')return'default';if(h[0]==='row')hop(h[1]);if(h[0]==='crow')cHop(h[1]);if(h[0]==='fopt'&&h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}if(h[0]==='btn'&&!panel&&h[1]!==item){item=h[1];fx('move')}return h[0]==='map'?'grab':'pointer'}
+ function down(X,Y,tap){if(scr==='battle'){if(!tap)BT.mouseDown(X,Y);return}if(now<lock)return;if(scr==='custom'){const h=spot(X,Y);if(h)cbTap(X,h[1]);return}if(scr==='free'){const h=spot(X,Y);if(!h)return;if(tap&&h[1]>=2){fdrag={y:Y,top:ftop,X,h,moved:0};return}freeTap(X,h);return}const h=spot(X,Y);if(!h)return;if(h[0]==='row'){hop(h[1]);act('ok')}else if(h[0]==='crow'){if(touch&&h[1]!==cc)cHop(h[1]);else{cc=h[1];act('ok')}}else if(h[0]==='fopt'){if(h[1]!==fsel){fsel=h[1];fsure=-1;fx('move')}act('ok')}else if(h[0]==='skip')act('ok');else if(h[0]==='btn'){const was=panel;panel='';s.focus=-1;item=h[1];press();if(was&&0)panel=was}else if(h[0]==='unit')pick(h[1]);else if(h[0]==='close')closePanel();else if(h[0]==='next')act('ok');else if(h[0]==='leave'){fx('back');backOut()}else if(h[0]==='map')drag={x:X,r:rotT}}
  /* a tap on the Free mode list: on a phone the first tap picks a row, the second takes it */
  function freeTap(X,h){if(h[1]===fr||!touch){fr=h[1];if(h[1]<2){fTurn(X>200?1:-1)}else if(X>290&&fPick()&&!fPick().locked&&dressList(fPick().model).length>1)fDress(1);else fGo()}else fHop(h[1])}
  let fdrag=null;
  return{open(){scr='select';row=0;t0=now;fade=1;want=1;then=null;lock=0;enter();tell('Campaign. '+CAMPAIGNS[0].name)},act,frame,hud,move,down,up(){drag=null;const f=fdrag;fdrag=null;if(f&&!f.moved&&scr==='free'&&now>=lock)freeTap(f.X,f.h)},
   close(){BT.stop();Sound.fight(0);Sound.cut(null);st.stage=null;st.veil=false;stopVoice();Sound.wind(0);Sound.war(0);war=0;Sound.duck(1);duck=1},
-  get fade(){return fade},get canBack(){return scr==='select'||scr==='chap'||scr==='fate'||scr==='brief'||scr==='free'},get staged(){return!!st.stage},get screen(){return scr+(panel?':'+panel:'')},
-  hints(){return scr==='free'||scr==='chap'||scr==='fate'?['Arrows: choose','Esc: back']:scr==='select'?['Arrows: choose','Esc: back']:scr==='brief'?(panel==='units'?['Arrows: choose','Esc: back']:panel?['','Esc: back']:['Q and E: rotate map','Esc: back']):null},
-  get footer(){return scr==='select'||scr==='chap'||scr==='fate'||scr==='brief'||scr==='free'},
+  get fade(){return fade},get canBack(){return scr==='select'||scr==='chap'||scr==='fate'||scr==='brief'||scr==='free'||scr==='custom'},get staged(){return!!st.stage},get screen(){return scr+(panel?':'+panel:'')},
+  hints(){return scr==='free'||scr==='custom'||scr==='chap'||scr==='fate'?['Arrows: choose','Esc: back']:scr==='select'?['Arrows: choose','Esc: back']:scr==='brief'?(panel==='units'?['Arrows: choose','Esc: back']:panel?['','Esc: back']:['Q and E: rotate map','Esc: back']):null},
+  get footer(){return scr==='select'||scr==='chap'||scr==='fate'||scr==='brief'||scr==='free'||scr==='custom'},
   openFree(){scr='free';fr=2;ftop=0;t0=now;fade=1;want=1;then=null;lock=0;enter()}}}

@@ -1394,7 +1394,7 @@ function makeBattle(U){
  /* ----- the battle's clock and its rules ----- */
  function rules(dt){const F=s.F,p=s.p;
   s.clock-=dt;for(const[m,txt]of[[600,'10 minutes'],[300,'5 minutes'],[60,'1 minute']])if(s.clock<m&&!s.warn[m]){s.warn[m]=1;note({t:B.clockName.replace(/ in$/,''),c:'r'},' in '+txt+'!')}
-  if(s.clock<=0){s.clock=0;finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
+  if(s.clock<=0){s.clock=0;/* B.timeWin: a battle won by holding out (custom battles) */if(B.timeWin)finish(true,B.timeWin);else finish(false,B.clockName.replace(/ in$/,'')+'. Time has run out.')}
   /* B.approach: a commander's own theme, which cuts in over the battle's music once the player comes within r of him, and stops when he falls */
   if(B.approach&&!s.apEnd){const A=B.approach,h=s.actors.find(a=>a.kind===1&&a.name===A.name);
    if(!s.apOn&&h&&!h.dead&&h.side!==s.p.side&&!s.p.dead&&dist(h,s.p)<(A.r||26)){s.apOn=1;Sound.boss(A.track)}
