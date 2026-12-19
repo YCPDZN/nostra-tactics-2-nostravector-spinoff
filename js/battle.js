@@ -795,6 +795,10 @@ function makeBattle(U){
   ['Smile for me. You were laughing a moment ago.','sevirrus_1',4.23],['Zark, watch your prince!','sevirrus_2',2.46],['Shh.','sevirrus_3',2.22],
   ['Pity. You were the fun one.','sevirrus_4',2.46],['Kneel. See? Your body already knows how.','sevirrus_5',4.08],['Oh, that one almost hurt.','sevirrus_6',2.53],
   ['No... not like this... not in front of them...','sevirrus_7',3.89],['Long live the Emperor.','sev_84',2.38,'sevirrus'],
+  /* Hak's campaign, Chapter 2: Arixal, Hanaxa and Aniz at Kesh */
+  ['For Kesh, and for Jakal! Chompjaks, with me!','arixal_1',4.08],['Cousin. Take off the mask. I want to see you when I do this.','arixal_2',4.7],['Fall back! Kesh will remember this!','arixal_3',2.8],
+  ['I carried him once. I will not carry this.','hanaxa_1',3.74],['I know who you are. I knew the day they brought your father home.','hanaxa_2',4.62],['My son... what have they made of you...','hanaxa_3',3.74],
+  ['Brother. I used to hide behind you in the dark. Now look at you.','aniz_1',4.78],['Brother... why...','aniz_2',2.14],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
