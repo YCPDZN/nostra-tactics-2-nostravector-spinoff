@@ -11,7 +11,7 @@
      7A  The Martian on Mars        September 2125     Thomas takes Malia's place on the mountain, and wins Khazglar and Charon.
      8A  The Siege of Janira Prime  September 2125     Thomas in Croxian's place, with Khazglar, Charon and Kizna.
      9A  The Siege of Archiostal    2126               Croxian's Chapter 6 as Thomas, with no Archamus: Am-Grek and five wardens.
-     10A The Battle of Aridaxx      2126               the Grek, the Chompy Empire, Eris and Timpur, against Terra Imperia, at Alphinos.
+     10A The Battle of Aridaxx      2126               the Grek, the Chompy Empire, Eris, Timpur and the Catharsis, at Alphinos.
      7B  The Siege of Janira Prime  September 2125     Hak's reinforcements kill Croxian in front of Thomas, and Orion comes over to him.
      8B  The Imperarch is Dead      December 2125      Orion's Chapter 7B from the bunker: Orion's veterans and the wanderer's alliance, then Archamus.
      9B  Hopelessness at Archiostal 2126               Croxian's Chapter 6 with nobody left but Thomas.
@@ -504,8 +504,8 @@ BATTLES.archiostalT=(R=>({...R,cast:R.cast.filter(m=>m!=='traveller'&&m!=='apoli
  epitaph:{thomas:['The Grand Imperarch falls in the gardens of Archiostal, a long way from the rubble he crawled out of.','The Grek fleet comes out of the dark over Malana, and Terra Imperia’s dropships lift off from Dock Seven, half empty.']}}))(BATTLES.archiostal);
 
 /* Chapter 10A: The Battle of Aridaxx, 2126. Terra Imperia comes to Alphinos, and the stars have made common cause against it:
-   the Grek Empire, the Chompy Empire, Eris and the Republic of Timpur. Beat their four leaders */
-const HK=[0,-5.2],AG=[-2.2,-5.6],VI=[2.2,-5.6],TP=[4.2,-6.2],TT=[0,4],CX=[-1.9,4.6],ML=[1.9,4.6];
+   the Grek Empire, the Chompy Empire, Eris, the Republic of Timpur and the Catharsis. Beat their five leaders */
+const HK=[0,-5.2],AG=[-2.2,-5.6],ZK=[2.9,-6.4],VI=[-4.4,-6.1],TP=[5.4,-5.6],TT=[0,4],CX=[-1.9,4.6],ML=[1.9,4.6];
 BATTLES.aridaxxT={name:'THE BATTLE OF ARIDAXX',title:'The Battle of Aridaxx',when:'ALPHINOS, ARIDAXX, 2126 A.D.',set:'alphinos',clock:"30'00\"00",clockName:'The coalition’s fleets arrive over Aridaxx in',place:'Alphinos',
  blue:'Terra Imperia',red:'The Coalition',lists:['Terra Imperia','The Coalition'],key:['Terra Imperia','The Coalition'],
  units:[
@@ -516,40 +516,50 @@ BATTLES.aridaxxT={name:'THE BATTLE OF ARIDAXX',title:'The Battle of Aridaxx',whe
   {side:'b',army:'ti',name:'Marcus Vale',rank:'Centurion',pos:[.36,.62],model:'trooper',morale:4,troops:.9,officers:['Tamsin Harrow']},
   ICH({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[0,-.62],lead:1,model:'hak',morale:9,troops:1.6,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']}),
   GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[-.34,-.40],morale:8,troops:1.4,officers:['Ulmavek','Ossithar']}),
-  HAKV({side:'r',pos:[.34,-.40],morale:8,troops:1.1,officers:['Corvane Ithe','Isolde Vrenn']}),
-  HAKTI({side:'r',pos:[0,-.22],morale:8,troops:1.2,officers:['Legate Isharo','Legate Veyren']}),
+  /* the Catharsis, down from their shard-ships: Lord Zark, his disciple Draven, and the broods */
+  {...CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[.34,-.40],model:'zark',morale:9,troops:1.8,officers:['Brood of Xonexi']}),side:'r',army:'cath'},
+  {...CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[0,-.22],model:'draven',morale:7,troops:1.2}),side:'r',army:'cath'},
   ICH({name:'Druna',rank:'Captain of the Imperial Guard',pos:[0,.20],model:'chompyf',morale:5,troops:.9}),
   ICH({name:'Kelmak',rank:'Captain of Aridaxx',pos:[.40,.10],model:'chompy',morale:5,troops:.9}),
   GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[-.40,.10],model:'grekf',morale:5,troops:.9}),
-  TIMP({side:'r',name:'Tribune Kassial',rank:'Tribune of the Republic Guard',pos:[.58,-.14],model:'tared',morale:5,troops:1})],
+  {...CATH({name:'Brood of the Hollow',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[.58,-.14],morale:5,troops:1.2}),side:'r',army:'cath'},
+  /* Eris on the west wing, the Republic of Timpur on the east */
+  HAKV({side:'r',pos:[-.60,-.30],morale:8,troops:1.1,officers:['Corvane Ithe','Isolde Vrenn']}),
+  HAKTI({side:'r',pos:[.62,-.34],morale:8,troops:1.2,officers:['Legate Isharo','Legate Veyren']}),
+  TIMP({side:'r',name:'Tribune Kassial',sub:'Timpur IV',rank:'Tribune of the Republic Guard',pos:[.20,-.04],model:'tared',morale:5,troops:1})],
  beacons:[[-.30,.80,1],[.30,.80,1],[-.62,-.10,0],[.62,-.10,0],[-.40,-.42,0],[.40,-.42,0],[0,-.64,0],[0,.30,0]],
- bosses:['Am-Grek','Vishara Erisconos','Timpur IV','Hak Chompjak V'],
- bossWin:'Am-Grek, Vishara Erisconos, Timpur IV and Hak Chompjak V have all fallen before the keep of Alphinos. The coalition is broken, and Aridaxx belongs to Terra Imperia.',
- victory:['Defeat Am-Grek, High Hierarch of the Grek.','Defeat Vishara Erisconos, Matriarch of Eris, and Timpur IV, First Consul of Timpur.','Defeat Hak Chompjak V, Emperor of the Chompy Empire.'],
+ bosses:['Am-Grek','Lord Zark','Vishara Erisconos','Timpur IV','Hak Chompjak V'],
+ bossWin:'Am-Grek, Lord Zark, Vishara Erisconos, Timpur IV and Hak Chompjak V have all fallen before the keep of Alphinos. The coalition is broken, and Aridaxx belongs to Terra Imperia.',
+ victory:['Defeat Am-Grek, High Hierarch of the Grek.','Defeat Lord Zark, the Prime Evil of the Catharsis.','Defeat Vishara Erisconos, Matriarch of Eris, and Timpur IV, First Consul of Timpur.','Defeat Hak Chompjak V, Emperor of the Chompy Empire.'],
  defeat:['Thomas Hawthorne falls.','The coalition’s fleets arrive over Aridaxx.'],
- intro:['After Archiostal, the stars stopped waiting for you to come to them. The Grek Empire, the Chompy Empire, Eris and the Republic of Timpur have made one coalition against Terra Imperia, and they have gathered at Alphinos, Hak Chompjak’s capital on Aridaxx.',
+ intro:['After Archiostal, the stars stopped waiting for you to come to them. The Grek Empire, the Chompy Empire, Eris, the Republic of Timpur and the Catharsis have made one coalition against Terra Imperia, and they have gathered at Alphinos, Hak Chompjak’s capital on Aridaxx.',
   'You have brought everything you have: Croxian Mascar, Malia de Toro, Khazglar and his hammer, and every legion that will fit in a dropship.',
-  'Break the gate, march up the avenue to the keep, and bring down all four of their leaders before the coalition’s fleets arrive.'],
+  'Break the gate, march up the avenue to the keep, and bring down all five of their leaders before the coalition’s fleets arrive.'],
  gear:IMPERARCH_GEAR,
- open:[['Hak Chompjak V','Alphinos, hold! This is the last city he will ever come to.'],['Am-Grek','The Grek stand with the Emperor. Hold the avenue.'],['you','Every legion, forward. When this is over, there will be no coalition left to break.']],
+ open:[['Hak Chompjak V','Alphinos, hold! This is the last city he will ever come to.'],['Am-Grek','The Grek stand with the Emperor. Hold the avenue.'],['Lord Zark','Brood, to the gate. Leave the Imperarch to me.'],['Vishara Erisconos','Eris, the west wing. Let none of them reach the keep.'],['Timpur IV','Legions of the Republic, hold the east!'],['you','Every legion, forward. When this is over, there will be no coalition left to break.']],
  meet:{'Hak Chompjak V':['Hawthorne. You took Karribassa from me. You will not take Alphinos.','Three hundred years I have ruled the Chompy worlds. You will not be the one who ends it.'],
   'Am-Grek':'You burned my gardens looking for a god. Did you find him, Imperarch?',
+  'Lord Zark':['So you are the little Imperarch. Something in violet left its mark on you. I can smell it.','The Grek knelt to me once before. You will kneel too.'],
+  'Draven':'My lord has eaten emperors, Hawthorne. You are only an Imperarch.',
   'Vishara Erisconos':'Eris remembers every empire that came for her. Yours will be a short memory.',
   'Timpur IV':'The Republic has fought tyrants before, Imperarch. We know how it ends.'},
  epitaph:{thomas:['The Grand Imperarch falls on the avenue of Alphinos, at the foot of the Chompjaks’ keep.','The coalition’s fleets come over Aridaxx, and Terra Imperia’s war among the stars is over before it began.']},
  cardCam:{e:[[40,20,54],[32,16,44]],l:[0,10,-60]},
- scene:[['thomas',TT[0],TT[1],PI],['croxian',CX[0],CX[1],PI-.2],['malia',ML[0],ML[1],PI+.2],['hak',HK[0],HK[1],0],['grek',AG[0],AG[1],.1],['vishara',VI[0],VI[1],-.1],['timpur',TP[0],TP[1],-.3],...TRANKS(10),...CRANKS(-11)],
+ scene:[['thomas',TT[0],TT[1],PI],['croxian',CX[0],CX[1],PI-.2],['malia',ML[0],ML[1],PI+.2],['hak',HK[0],HK[1],0],['grek',AG[0],AG[1],.1],['zark',ZK[0],ZK[1],-.25],['vishara',VI[0],VI[1],.2],['timpur',TP[0],TP[1],-.4],...TRANKS(10),...CRANKS(-11)],
  cut:[
   {d:4.6,cam:[[16,7,16],[13,6,13],[0,8,-40],[0,9,-44],46],wind:.8,slam:{name:'ALPHINOS',rank:'Aridaxx, 2126'}},
   LINE('hak',1,'Hawthorne. Every star you ever looked down on has come to Alphinos to meet you.',CU(HK[0],HK[1],0,4,{h:1.74}),{card:{name:'HAK CHOMPJAK V',rank:'Emperor of the Chompy Empire'}}),
-  LINE('grek',1,'The Grek. The Chompy worlds. Eris. Timpur. One answer, Imperarch, to one question.',CU(AG[0],AG[1],0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}}),
-  LINE('thomas',0,'Good. Then I only have to come here once.',CU(TT[0],TT[1],0,-5,{h:1.68}),{card:IMP_CARD}),
+  LINE('grek',1,'The Grek. The Chompy worlds. Eris. Timpur. Even the Catharsis. One answer, Imperarch, to one question.',CU(AG[0],AG[1],0,4,{h:1.86}),{card:{name:'AM-GREK',rank:'High Hierarch of the Grek'}}),
+  LINE('vishara',1,'Eris has outlived a hundred empires, Imperarch. Yours is only the newest.',CU(VI[0],VI[1],0,4,{h:1.68}),{card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}),
+  LINE('timpur',1,'The Republic does not kneel to crowns. Not ours, and not yours.',CU(TP[0],TP[1],0,4,{h:1.8}),{card:{name:'TIMPUR IV',rank:'First Consul of Timpur'}}),
+  LINE('zark',1,'And when they have broken you, Imperarch, the Catharsis will have what is left.',CU(ZK[0],ZK[1],0,4,{h:3.1,d:4.2,fov:30}),{card:{name:'LORD ZARK',rank:'The Prime Evil'}}),
+  LINE('thomas',0,'Even the Catharsis. Then I only have to come here once.',CU(TT[0],TT[1],0,-5,{h:1.68}),{card:IMP_CARD}),
   LINE('croxian',0,'Imperarch. There are more of them than we planned for.',CU(CX[0],CX[1],0,-5,{h:1.76})),
   LINE('thomas',0,'There always are, Croxian. Legions, forward!',CU(TT[0],TT[1],0,-5,{h:1.68,fov:22}),{men:1,hold:1.3})],
  /* the end of the A path: the keep is his, and he cannot stop shaking */
  after:[
   {d:4.4,hold:.3,cam:[[7,3,9],[5.5,2.6,7],[0,10,-50],[0,11,-56],40],wind:.8,slam:{name:'ALPHINOS',rank:'That night'}},
-  LINE('thomas',0,'Aridaxx. The Grek, the Chompy worlds, Eris, Timpur. Every one of them, on its knees.',CU(TT[0],TT[1],0,-2.4,{h:1.68})),
+  LINE('thomas',0,'Aridaxx. The Grek, the Chompy worlds, Eris, Timpur, the Catharsis. Every one of them, on its knees.',CU(TT[0],TT[1],0,-2.4,{h:1.68})),
   LINE('croxian',0,'The keep is ours, Imperarch. Hak Chompjak is in chains. What are your orders?',CU(CX[0],CX[1],TT[0],TT[1],{h:1.76})),
   LINE('thomas',0,'Burn nothing. Hang nobody. I want them to watch us rule.',CU(TT[0],TT[1],CX[0],CX[1],{h:1.68,fov:24})),
   LINE('croxian',0,'Imperarch... you are shaking.',CU(CX[0],CX[1],TT[0],TT[1],{h:1.76,fov:24})),
