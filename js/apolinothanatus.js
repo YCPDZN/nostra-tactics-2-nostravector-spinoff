@@ -38,3 +38,10 @@ TITLE_PLAIN.add('apolinothanatus');
 /* playable in Free mode once the Siege of Archiostal is won, in either campaign */
 UNLOCKS.apolinothanatus=[()=>Progress.won('archiostal')||Progress.won('archiostalD'),'Complete The Siege of Archiostal in Croxian Mascar’s or Darius Ancin’s campaign.'];
 UNLOCK_NAME.apolinothanatus='APOLINOTHANATUS';
+
+/* ---- at Carax he comes with his uncle: in every Siege of Carax where Archamus fights (Croxian's, with its Free mode sides; Darius Ancin's
+   Grand Jewel; Thomas Hawthorne's), Apolinothanatus leads a force of his own under Archamus, on whichever side Archamus stands ---- */
+for(const k of['carax','carax_ti','carax_fed','carax_cath','caraxD','caraxTB']){const B=BATTLES[k];if(!B||B.units.some(u=>u.name==='Apolinothanatus'))continue;
+ const i=B.units.findIndex(u=>u.name==='Archamus');if(i<0)continue;const A=B.units[i],y=A.pos[1]<0?.08:-.08;
+ B.units.splice(i+1,0,{side:A.side,army:A.army,race:A.race,name:'Apolinothanatus',rank:'Vector of Light',sub:'Archamus',pos:[A.pos[0]+(A.pos[0]>0?-.12:.12),A.pos[1]+y],model:'apolinothanatus',morale:8,troops:1.1,officers:[]});
+ if(Array.isArray(B.cast)&&!B.cast.includes('apolinothanatus'))B.cast=[...B.cast,'apolinothanatus']}
