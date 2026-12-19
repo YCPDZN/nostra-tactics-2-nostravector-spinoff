@@ -119,29 +119,31 @@ BATTLES.doverT={name:'THE BEACH AT DOVER',title:'The Beach at Dover',when:'THE B
   'Commander Mascar has gone up to Dover Castle alone, to silence the spotters calling the fleet’s guns down on the beach. That leaves the beach to you: Thomas Hawthorne, sixteen, his apprentice.',
   'Get the assault force off the shingle, take the Pact’s guns, and bring down the Tidebreaker before the American convoy turns back.'],
  gear:APPRENTICE_GEAR,
- open:[['The Tidebreaker','The harbour belongs to the Pact. So does the sea.'],['you','Keep moving, and keep your heads down. And nobody shoots a man with his hands up.']],
- meet:{'The Tidebreaker':['A boy. British Command has run out of soldiers.','Go home, child. The tide is coming in.']},
- fall:{'The Tidebreaker':'The tide... turns...'},
+ open:[['you','Keep moving, and keep your heads down. And nobody shoots a man with his hands up.']],
+ voice:VO(['Keep moving, and keep your heads down. And nobody shoots a man with his hands up.','doverT_7',5.49,'thomasY']),
+ /* the Tidebreaker never speaks: no face-off when you reach it (noMeet), and no line in battle or when it falls (mute) */
+ noMeet:['The Tidebreaker'],mute:['The Tidebreaker'],
  epitaph:{thomasY:['Thomas Hawthorne falls on the shingle at Dover. He was sixteen.','The Tidebreaker holds the harbour, and twelve miles out the American convoy turns for home.']},
  cardCam:{e:[[30,14,40],[24,11,32]],l:[0,6,-60]},
  scene:[['thomasY',TH[0],TH[1],Math.PI],['tidebreaker',TB[0],TB[1],0],...PRANKS(-14),...BRANKS(7)],
  cut:[
   {d:4.4,cam:[[46,7,10],[40,6.5,6],[-60,9,-22],[-64,9,-30],46],wind:1.6,shake:.06,slam:{name:'DOVER',rank:'The beach below the white cliffs'}},
-  LINE('radio',0,'Command to assault force. The American convoy is twelve miles out. While the Tidebreaker holds the harbour, it cannot come in.',CU(TH[0],TH[1],0,-6,{h:1.68,d:3.4,fov:30})),
-  LINE('thomasY',0,'Command, where is Commander Mascar?',CU(TH[0],TH[1],0,-6,{h:1.68}),THOMAS_CARD),
-  LINE('radio',0,'Gone up to the castle alone, to silence the spotters. The beach is yours, Hawthorne.',WIDE(12,3.4,36)),
-  LINE('thomasY',0,'Mine? I am his apprentice. I am sixteen.',CU(TH[0],TH[1],0,-6,{h:1.68,fov:22,side:-.4})),
-  LINE('radio',0,'Today you are what we have. Command out.',CU(TH[0],TH[1],0,-6,{h:1.68,d:3.0,fov:26})),
-  {...LINE('tidebreaker',1,'British Command sends children to the shingle now. The tide will take them all.',CU(TB[0],TB[1],0,6,{h:4.1,d:5.2,fov:32})),...TIDE_CARD,shake:.06},
-  LINE('thomasY',0,'Assault force, on me! Heads down, up the shingle. That is what the Commander would say.',CU(TH[0],TH[1],0,-6,{h:1.68,fov:30}),{men:1,hold:1.3})],
+  {...LINE('radio',0,'Command to assault force. The American convoy is twelve miles out. While the Tidebreaker holds the harbour, it cannot come in.',CU(TH[0],TH[1],0,-6,{h:1.68,d:3.4,fov:30})),v:'doverT_1',d:7.39},
+  {...LINE('thomasY',0,'Command, where is Commander Mascar?',CU(TH[0],TH[1],0,-6,{h:1.68}),THOMAS_CARD),v:'doverT_2',d:2.51},
+  {...LINE('radio',0,'Gone up to the castle alone, to silence the spotters. The beach is yours, Hawthorne.',WIDE(12,3.4,36)),v:'doverT_3',d:4.91},
+  {...LINE('thomasY',0,'Mine? I am his apprentice. I am sixteen.',CU(TH[0],TH[1],0,-6,{h:1.68,fov:22,side:-.4})),v:'doverT_4',d:3.55},
+  {...LINE('radio',0,'Today you are what we have. Command out.',CU(TH[0],TH[1],0,-6,{h:1.68,d:3.0,fov:26})),v:'doverT_5',d:3.24},
+  /* the Tidebreaker, silent: its name and the shot of it rising over the harbour */
+  {d:3.4,cam:CU(TB[0],TB[1],0,6,{h:4.1,d:5.2,fov:32}),slam:TIDE_CARD.card,shake:.06},
+  {...LINE('thomasY',0,'Assault force, on me! Heads down, up the shingle. That is what the Commander would say.',CU(TH[0],TH[1],0,-6,{h:1.68,fov:30}),{men:1,hold:1.3}),v:'doverT_6',d:6.03}],
  /* after the battle: the harbour is open, and the radio at the castle has gone quiet. The last call is the one Orion's Chapter 2 ends on (dover_32) */
  after:[
   {d:3.6,hold:.2,cam:[[40,6,8],[34,5.5,4],[-60,9,-20],[-64,9,-28],44],wind:1.2},
-  LINE('radio',0,'Command to Hawthorne. The harbour is open. The Americans are coming in.',CU(0,1.5,0,-4,{h:1.68,d:3.2,fov:30})),
-  LINE('thomasY',0,'Tell them to come in fast. Command, is there any word from Commander Mascar?',CU(0,1.5,0,-4,{h:1.68})),
-  LINE('radio',0,'Nothing since he reached the castle.',WIDE(10,3,38)),
+  {...LINE('radio',0,'Command to Hawthorne. The harbour is open. The Americans are coming in.',CU(0,1.5,0,-4,{h:1.68,d:3.2,fov:30})),v:'doverT_8',d:4.21},
+  {...LINE('thomasY',0,'Tell them to come in fast. Command, is there any word from Commander Mascar?',CU(0,1.5,0,-4,{h:1.68})),v:'doverT_9',d:4.99},
+  {...LINE('radio',0,'Nothing since he reached the castle.',WIDE(10,3,38)),v:'doverT_10',d:2.27},
   {by:'thomasY',foe:0,v:'dover_32',d:4.75,say:'Commander? Commander, respond! ...Orion! ORION!',cam:CU(0,1.5,0,-4,{h:1.68,fov:24,side:-.4})},
-  LINE('thomasY',0,'Hold on, Commander. I am coming up.',[[2.4,1.8,5.6],[1.4,2.2,6.8],[0,1.6,1.5],[-60,11,-20],34],{hold:1.6})],
+  {...LINE('thomasY',0,'Hold on, Commander. I am coming up.',[[2.4,1.8,5.6],[1.4,2.2,6.8],[0,1.6,1.5],[-60,11,-20],34],{hold:1.6}),v:'doverT_11',d:2.59}],
  afterScene:[['thomasY',0,1.5,Math.PI],...BRANKS(5)]};
 
 

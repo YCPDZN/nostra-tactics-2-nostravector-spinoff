@@ -591,6 +591,16 @@ function makeBattle(U){
   ['Not yet... I still have a son to talk sense into.','orion_6',4.6,'orion|orionY|orionE'],
   ['Ten years of war won’t end tonight. But tonight, we can breathe.','orion_7',5.72,'orion|orionY|orionE'],
   ['Talina... tell the boy I tried...','orion_8',3.55,'orion|orionY|orionE'],
+  /* young Thomas, Orion's apprentice: what he says in the fight, and when he falls back (Hawthorne's Chapter 1 onwards) */
+  ['Right behind you, Commander. Just like training.','thomasY_1',3.16,'thomasY'],
+  ['Watch this, Commander!','thomasY_2',1.65,'thomasY'],
+  ['Down you go!','thomasY_3',1.72,'thomasY'],
+  ['That one was for London.','thomasY_4',1.88,'thomasY'],
+  ['I’m down! Commander, keep fighting!','thomasY_5',2.93,'thomasY'],
+  ['We actually did it.','thomasY_6',2.04,'thomasY'],
+  ['Sorry, Commander... I tried...','thomasY_7',3.08,'thomasY'],
+  ['Commander, I’m falling back! I’m sorry!','thomasY_8',3.0,'thomasY'],
+  ['I’ll do better next time, Commander, I swear it!','thomasY_9',3.63,'thomasY'],
   ['Where he goes, I go. Companies, on my mark.','malia_1',3.55],
   ['Thirty minutes to the ferry. We will be done in twenty.','malia_2',3.71],
   ['You were in my plan. You were never going to surprise me.','malia_3',4.21],
@@ -925,7 +935,7 @@ function makeBattle(U){
  /* ----- messages ----- */
  /* the commander of B.bossLast's unit, whatever name he goes by now */
  const isLast=a=>!!(a&&a.kind===1&&a.sq&&a.sq.o===a&&a.sq.u&&a.sq.u.name===B.bossLast);
- const nm=a=>({t:a.name,c:a.side}),say=(a,txt,rd)=>{s.band.push({who:a,voice:voiceOf(a,txt),rd,parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
+ const nm=a=>({t:a.name,c:a.side}),say=(a,txt,rd)=>{/* B.mute: characters who never speak in this battle */if(B.mute&&B.mute.includes(a.name))return;s.band.push({who:a,voice:voiceOf(a,txt),rd,parts:[{t:a.name,c:a.side},{t:' “'+txt+'”'}]});tell(a.name+': '+txt)},
   note=(...parts)=>{s.band.push({parts:parts.map(p=>typeof p==='string'?{t:p}:p)});tell(parts.map(p=>typeof p==='string'?p:p.t).join(''))};
  const fx=(kind,x0,y,z,o={})=>s.fx.push({kind,x:x0,y,z,t:0,life:.4,s:.6,col:[1,.9,.6],...o});
 
