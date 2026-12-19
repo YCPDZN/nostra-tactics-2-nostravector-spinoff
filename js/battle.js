@@ -820,6 +820,15 @@ function makeBattle(U){
   /* Hak's campaign, Chapter 7: Timpur IV, Croxian and Malia; Croxian's retreats are said wherever he is beaten */
   ['Timpur is here, Emperor.','timpur_5',2.53],['Emperor. You should have stayed in the dark.','croxian_janiraH_1',3.11],['Emperor Hak. Three centuries of listening. Hear this: my guns are already aimed.','malia_janiraH_1',6.06],
   ['Companies, fall back in order! Hawthorne will hear of this.','croxian_fall_1',4.23],['Pull back! I will not waste one soldier on a lost field.','croxian_fall_2',4.62],
+  /* Hak's campaign, Chapter 8: Alexia's encounter line; her retreats are said wherever she is beaten */
+  ['Emperor. Eris was never yours to give back. I took it from my sister, and I will keep it from you.','alexia_erisH_1',7.99],
+  ['Withdraw! A queen does not die in the snow.','alexia_fall_1',3.58],['Fall back to the citadel. Someone will pay for this.','alexia_fall_2',3.74],
+  /* Hak's campaign, Chapter 9: Hawthorne's encounter lines; his retreats are said wherever he is beaten */
+  ['Emperor Chompjak. No xeno came when London burned.','thomas_mercuryH_1',4.55],['Do not pretend to care for Earth now.','thomas_mercuryH_2',2.72],
+  ['Fall back in good order. Order, above all.','thomas_fall_1',4.23],['This is not a defeat. It is a correction.','thomas_fall_2',3.66],
+  /* Hak's campaign, Chapter 10: Lord Zark, Draven and Hawthorne of the Catharsis at the Bastion */
+  ['The Bastion is mine. Let the little prince come.','zark_hakX_1',4.15],['My prince’s armour does not kneel.','draven_hakX_1',3.42],['You have your eyes back. Shall I take them again?','zark_hakX_2',4.0],
+  ['That is my prince’s armour you are looking at. Do not come any closer.','draven_hakX_2',5.17],['Emperor. Did you think the chain died with me?','hawthorneC_hakX_1',4.0],['My prince... which one of you...','draven_hakX_3',3.66],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
