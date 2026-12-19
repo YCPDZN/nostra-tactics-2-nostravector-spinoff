@@ -1029,7 +1029,7 @@ BATTLES.mercuryH=(R=>({...R,cast:[...new Set([...R.cast,'hak','vishara','timpur'
  open:[...R.open,['you','Then let us see who listens.']],
  epitaph:{hak:['Hak Chompjak V falls on Mercury. Hawthorne steps over the Emperor and goes back to his war.','Hawthorne’s shuttle lifts off from the Caloris Basin. The Imperarch will rule another day.']},
  scene:[...R.scene,['hak',-3.6,5.0,Math.PI-.3],['timpur',-5.2,5.6,Math.PI-.4]],
- cut:[...R.cut.slice(0,-1),LINE('hak',0,'Thomas. You say no xeno came when London burned. I am here now. Listen to me, while you still can.',CU(-3.6,5.0,0,-5,{h:1.74}),{card:HAK_CARD}),R.cut[R.cut.length-1]],
+ cut:[...R.cut.slice(0,-1),LINE('hak',0,'Thomas. You say no xeno came when London burned. I am here now. Listen to me, while you still can.',CU(-3.6,5.0,0,-5,{h:1.74}),{v:'mercuryH_cut_1',d:9.5,card:HAK_CARD}),R.cut[R.cut.length-1]],
  after:null,afterScene:null}))(BATTLES.mercury);
 
 /* ================= CHAPTER 10: THE BATTLE OF CARAX. The Bastion of Carax, 2127 ================= */
