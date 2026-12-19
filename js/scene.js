@@ -73,8 +73,12 @@ function makeScene(G){
  const Pbri=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec2 uPx;void main(){vec3 c=(texture(uA,u+uPx*.5).rgb+texture(uA,u-uPx*.5).rgb+texture(uA,u+uPx*vec2(.5,-.5)).rgb+texture(uA,u+uPx*vec2(-.5,.5)).rgb)*.25;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.55,1.,l),1.);}`);
  const Pblur=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uA;uniform vec2 uPx;void main(){vec3 c=vec3(0);float w=0.;for(int i=-5;i<=5;i++){float g=exp(-float(i*i)*.09);c+=texture(uA,u+uPx*float(i)).rgb*g;w+=g;}o=vec4(c/w,1.);}`);
  /* frame: bloom + grade + HUD, then crushed to 15-bit colour with the console's ordered dither */
- const Pfrm=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uA,uB,uH;uniform vec4 uFlash;uniform float uFade,uDim;
- void main(){vec3 c=texture(uA,u).rgb;c+=texture(uB,u).rgb*.45;
+ const Pfrm=G.program(FQ,`in vec2 u;out vec4 o;uniform sampler2D uA,uB,uH;uniform vec4 uFlash;uniform float uFade,uDim,uBlur;uniform vec2 uPx;
+ void main(){vec3 c=texture(uA,u).rgb;
+  /* uBlur: the picture out of focus, by that many pixels, with a faint double image, as through eyes that have just been struck (cutscenes, st.blur) */
+  if(uBlur>.01){vec3 q=c;for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a))*uPx*uBlur;q+=texture(uA,u+d).rgb+texture(uA,u+d*.5).rgb;}
+   c=mix(q/25.,texture(uA,u+vec2(uPx.x*uBlur*1.6,uPx.y*uBlur*.4)).rgb,.28*min(1.,uBlur/5.));}
+  c+=texture(uB,u).rgb*.45;
   c=pow(max(c,0.),vec3(.95,.98,.96))*vec3(1.02,1.,1.03);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.08);c=mix(c,c*vec3(.24,.27,.36),uDim);
   c=mix(c,uFlash.rgb,uFlash.a);vec4 h=texture(uH,vec2(u.x,1.-u.y));c=c*(1.-h.a)+h.rgb;c*=uFade;
   ivec2 p=ivec2(gl_FragCoord.xy)&3;int b=((p.x^p.y)&1)*8+(p.y&1)*4+(((p.x^p.y)>>1)&1)*2+((p.y>>1)&1);
@@ -248,7 +252,7 @@ function makeScene(G){
    fb.b1.bind();Pbri.use().set({uA:cur.t,uPx:[2/W,2/LINES]});G.quad();
    fb.b2.bind();Pblur.use().set({uA:fb.b1.t,uPx:[1/fb.b1.w,0]});G.quad();fb.b1.bind();Pblur.set({uA:fb.b2.t,uPx:[0,1/fb.b1.h]});G.quad();
    G.retex(hudTex,hud,true);
-   fb.frame.bind();Pfrm.use().set({uA:cur.t,uB:fb.b1.t,uH:hudTex,uFlash:st.flash,uFade:st.fade,uDim:st.dim});G.quad();
+   fb.frame.bind();Pfrm.use().set({uA:cur.t,uB:fb.b1.t,uH:hudTex,uFlash:st.flash,uFade:st.fade,uDim:st.dim,uBlur:st.blur||0,uPx:[1/W,1/LINES]});G.quad();
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,out.width,out.height);
    Ptv.use().set({uA:fb.frame.t,uRes:[W,LINES],uOut:[out.width,out.height],uT:st.calm?0:t,uTv:st.tv});G.quad()},
 
