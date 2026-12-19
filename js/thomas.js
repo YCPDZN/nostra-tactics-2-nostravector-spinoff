@@ -544,6 +544,9 @@ BATTLES.marsT=(R=>{const malia=R.units.find(u=>u.name==='Malia de Toro');return{
  leadWin:'Khazglar goes down on one knee at the summit, his hammer in the red dust. Charon rolls out of the hut and stands in front of him. You tell your legions to lower their rifles.',
  open:[['you','Landing formations, advance. We take the summit, and we take the craftsman alive.'],['Khazglar','Up here, they will find nothing but my hammer.'],['Croxian Mascar','Imperarch. Malia has the left. I have the right.']],
  meet:{'Khazglar':'The Imperarch himself, on my mountain. You must want something very badly.','Charon':'Station robot Charon. You are not welcome at this summit.'},
+ /* the recorded lines (assets/voice/marsT_1 to marsT_4) */
+ voice:VO(['Landing formations, advance. We take the summit, and we take the craftsman alive.','marsT_1',6.19,'thomas'],['Imperarch. Malia has the left. I have the right.','marsT_2',4.28,'croxian'],
+  ['The Imperarch himself, on my mountain. You must want something very badly.','marsT_3',6.27,'khazglar'],['Station robot Charon. You are not welcome at this summit.','marsT_4',4.52,'charon']),
  epitaph:{thomas:['The Grand Imperarch falls on the slopes of Olympus Mons. The red dust covers everything by morning.','The dropships lift off. Khazglar keeps his summit, and the wanderer keeps running.']}}})(SWAP('mars'));
 
 /* Chapter 8A: Janira Prime, with Thomas in Croxian's place. Khazglar, Charon and Charon's sister Kizna fight beside him */
@@ -562,7 +565,7 @@ BATTLES.janiraT=(R=>{const cx=R.units.find(u=>u.name==='Croxian Mascar');return{
  meet:{'Hak Chompjak V':'So the Imperarch comes himself. Three centuries I have listened to Sol, Hawthorne. I have never heard anything as loud as you.'},
  epitaph:{thomas:['The Grand Imperarch falls in the dust of the forecourt, and Karribassa is the Chompy Empire’s again.','Hak’s reinforcements pour over the canal bridges, and Terra Imperia loses Janira Prime.']},
  scene:[...R.scene,['thomas',0,-6.2,0],['khazglar',-3,-5.4,.2]],
- cut:BEFORE_LAST(R.cut,LINE('thomas',0,'Emperor. You let the wanderer hide in your house. Now my legions are standing in it.',CU(0,-6.2,0,4,{h:1.68}),{card:IMP_CARD}),
+ cut:BEFORE_LAST(R.cut,LINE('thomas',0,'Emperor. You let the wanderer hide in your house. Now my legions are standing in it.',CU(0,-6.2,0,4,{h:1.68}),{card:IMP_CARD,v:'janiraTB_1',d:7.38}),
   LINE('khazglar',0,'And I am standing with them. You should have bought my hammer first, Emperor.',CU(-3,-5.4,0,4,{h:1.9}),{card:{name:'KHAZGLAR',rank:'Craftsman of Olympus Mons'}}))}})(BATTLES.janiraC);
 
 /* Chapter 9A: Archiostal, Croxian's Chapter 6 as Thomas. Archamus never comes down from his light, and Apolinothanatus is not there:
@@ -662,6 +665,13 @@ BATTLES.janiraTB=(R=>{const cx=R.units.find(u=>u.name==='Croxian Mascar');return
   before:[['Vask Chompjak','The Emperor sends his regards, Imperarch. And this one is for Karribassa.'],['Croxian Mascar','Imperarch, get back!'],['Orion Mascar','Croxian! No!']],
   after:[['Orion Mascar','Croxian... Croxian, look at me. Son...'],['you','Orion. Hak’s men did this. The wanderer brought Hak to Sol.'],['Orion Mascar','Then I am with you, Tom. God help me, I am with you. Until every one of them is dead.']],
   defectNote:' has come over to your side, to avenge his son!',defectBig:'ORION MASCAR'},
+ /* the recorded lines said in the battle (assets/voice/janiraTB_3 to janiraTB_14; 1, 2 and 15 to 19 are the cutscenes') */
+ voice:VO(['Hold the forecourt. Nobody crosses the canal.','janiraTB_3',4.05,'thomas'],['My father is with them, Imperarch. Leave him to me.','janiraTB_4',3.16,'croxian'],
+  ['Tom. Pull your legions back. Do not make me fight my own son.','janiraTB_5',5.25,'orion'],['So the Imperarch comes himself. Your general fought well, Hawthorne. Mine fought better.','janiraTB_6',6.77,'hak'],
+  ['The Emperor’s blade, Imperarch. You will not see it coming twice.','janiraTB_7',5.8,'chompy'],['The Emperor sends his regards, Imperarch. And this one is for Karribassa.','janiraTB_8',5.72,'chompy'],
+  ['Imperarch, get back!','janiraTB_9',2.43,'croxian'],['Father... I am sorry...','janiraTB_10',2.85,'croxian'],['Croxian! No!','janiraTB_11',2.27,'orion'],
+  ['Croxian... Croxian, look at me. Son...','janiraTB_12',4.68,'orion'],['Orion. Hak’s men did this. The wanderer brought Hak to Sol.','janiraTB_13',5.25,'thomas'],
+  ['Then I am with you, Tom. God help me, I am with you. Until every one of them is dead.','janiraTB_14',8.59,'orion']),
  /* Croxian's last words, in place of his usual call to fall back */
  fall:{...R.fall,'Croxian Mascar':'Father... I am sorry...'},
  gear:IMPERARCH_GEAR,clockName:'The blockade fails in',
@@ -674,16 +684,16 @@ BATTLES.janiraTB=(R=>{const cx=R.units.find(u=>u.name==='Croxian Mascar');return
   'Vask Chompjak':'The Emperor’s blade, Imperarch. You will not see it coming twice.'},
  epitaph:{thomas:['The Grand Imperarch falls in the dust of the forecourt, beside the general he sent there.','Hak’s reinforcements pour over the canal bridges, and Terra Imperia loses Janira Prime.']},
  scene:[...R.scene,['thomas',0,-6.2,0]],
- cut:BEFORE_LAST(R.cut,LINE('thomas',0,'Emperor. You let the wanderer hide in your house. Now my legions are standing in it.',CU(0,-6.2,0,4,{h:1.68}),{card:IMP_CARD}),
-  LINE('orion',1,'Croxian. Stand down. Please. Not for him.',CU(-2,4.8,-1.4,-5,{h:1.74}),{card:{name:'ORION MASCAR',rank:'Commander of British Command'}})),
+ cut:BEFORE_LAST(R.cut,LINE('thomas',0,'Emperor. You let the wanderer hide in your house. Now my legions are standing in it.',CU(0,-6.2,0,4,{h:1.68}),{card:IMP_CARD,v:'janiraTB_1',d:7.38}),
+  LINE('orion',1,'Croxian. Stand down. Please. Not for him.',CU(-2,4.8,-1.4,-5,{h:1.74}),{card:{name:'ORION MASCAR',rank:'Commander of British Command'},v:'janiraTB_2',d:5.13})),
  /* after the battle: Croxian in the dust of the forecourt, his father on his knees beside him, and the man who sent him there */
  after:[
   {d:4.2,hold:.3,cam:[[5,2.6,6],[4,2.2,5],[-.4,.5,0],[-.4,.4,0],38],wind:.8},
-  LINE('orion',0,'He joined your army against my wishes, Tom. I let him go. I thought you would keep him safe.',[[-.2,1.3,-1.1],[-.3,1.25,-.95],[-.7,1.1,.5],[-.7,1.08,.5],28]),
-  LINE('thomas',0,'I know.',CU(1.8,1.6,-.7,.5,{h:1.66,fov:24})),
-  LINE('orion',0,'Hak sent the men who killed him. The wanderer brought Hak to Sol. Every one of them, Tom.',[[-.2,1.3,-1.1],[-.3,1.25,-.95],[-.7,1.1,.5],[-.7,1.08,.5],24]),
-  LINE('thomas',0,'Every one of them. You have my word.',CU(1.8,1.6,-.7,.5,{h:1.66,fov:22,side:-.4})),
-  LINE('orion',0,'And you sent him here. Do not think I have forgotten that.',[[1.2,1.4,2.6],[1,1.3,2.3],[-.7,.9,.4],[-.7,.85,.4],30],{hold:1.8})],
+  LINE('orion',0,'He joined your army against my wishes, Tom. I let him go. I thought you would keep him safe.',[[-.2,1.3,-1.1],[-.3,1.25,-.95],[-.7,1.1,.5],[-.7,1.08,.5],28],{v:'janiraTB_15',d:6.49}),
+  LINE('thomas',0,'I know.',CU(1.8,1.6,-.7,.5,{h:1.66,fov:24}),{v:'janiraTB_16',d:2.2}),
+  LINE('orion',0,'Hak sent the men who killed him. The wanderer brought Hak to Sol. Every one of them, Tom.',[[-.2,1.3,-1.1],[-.3,1.25,-.95],[-.7,1.1,.5],[-.7,1.08,.5],24],{v:'janiraTB_17',d:7.22}),
+  LINE('thomas',0,'Every one of them. You have my word.',CU(1.8,1.6,-.7,.5,{h:1.66,fov:22,side:-.4}),{v:'janiraTB_18',d:3.93}),
+  LINE('orion',0,'And you sent him here. Do not think I have forgotten that.',[[1.2,1.4,2.6],[1,1.3,2.3],[-.7,.9,.4],[-.7,.85,.4],30],{hold:1.8,v:'janiraTB_19',d:4.35})],
  afterScene:STILL([['croxian',0,0,PI/2,{lie:1}],['orion',-.7,.5,PI*.85,{grieve:[[0,.6,.1],[30,.9,.4]]}],['thomas',1.8,1.6,ang(-2.4,-1.4),{pq:[[0,LOW]]}]])}})(BATTLES.janiraC);
 
 /* Chapter 8B: The Imperarch is Dead, Orion's Chapter 7B from the bunker. Orion has left Thomas and brought the last of British
