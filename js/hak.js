@@ -862,15 +862,15 @@ BATTLES.hakD={name:'THE BATTLE OF ALPHINOS',title:'The Battle of Alphinos',when:
 const HAKC_CUT=(()=>{const HK=[0,6],AX=[-1.9,6.6],AZ=[1.9,6.5],ZK=[0,-10];
  const cut=[
   {d:4.6,hold:.2,cam:[[6,6,24],[5,5,19],[0,6,-22],[0,7,-26],44],wind:1.5,slam:{name:'CARAX',rank:'Thirty-six years after the massacre'}},
-  LINE('arixal',0,'Twenty-six years in a cell, cousin, and the first thing you ask for is a ship to Carax.',CU(AX[0],AX[1],0,-6,{h:1.74}),{card:{name:'ARIXAL CHOMPJAK',rank:'Regent of the Chompy Empire'}}),
-  LINE('hakP',0,'I made a promise in that throne room. I keep my promises now.',CU(HK[0],HK[1],0,-6,{h:1.72}),{card:{name:'HAK CHOMPJAK',rank:'Out of his cell'}}),
-  LINE('aniz',0,'The settlers’ domes are still standing. Nobody has lived in them since that night.',CU(AZ[0],AZ[1],0,-6,{h:1.55})),
-  LINE('hakP',0,'I know. I was there.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.9,fov:22,side:-.4}),{hold:.9}),
+  LINE('arixal',0,'Twenty-six years in a cell, cousin, and the first thing you ask for is a ship to Carax.',CU(AX[0],AX[1],0,-6,{h:1.74}),{v:'hakC_cut_1',d:6.0,card:{name:'ARIXAL CHOMPJAK',rank:'Regent of the Chompy Empire'}}),
+  LINE('hakP',0,'I made a promise in that throne room. I keep my promises now.',CU(HK[0],HK[1],0,-6,{h:1.72}),{v:'hakC_cut_2',d:4.8,card:{name:'HAK CHOMPJAK',rank:'Out of his cell'}}),
+  LINE('aniz',0,'The settlers’ domes are still standing. Nobody has lived in them since that night.',CU(AZ[0],AZ[1],0,-6,{h:1.55}),{v:'hakC_cut_3',d:5.6}),
+  LINE('hakP',0,'I know. I was there.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.9,fov:22,side:-.4}),{v:'hakC_cut_4',d:2.8,hold:.9}),
   {d:2.4,hold:.05,cam:[[3,2.4,-3],[2.4,2.2,-4],[0,3,ZK[1]],[0,3.2,ZK[1]],40],shake:.1,flash:'#ff2a2a',flashA:.5,wind:2},
-  LINE('zarkP',1,'My prince. You have come home.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:4.2,fov:30}),{slam:{name:'ZARK',rank:'High Priest of Destruction'}}),
-  LINE('hakP',0,'I am not your prince. I was a boy you poured poison into.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:22})),
-  LINE('zarkP',1,'And you drank every drop. Carax remembers how you laughed.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:3.4,fov:26}),{zoom:[30,22]}),
-  LINE('hakP',0,'Then let Carax watch me finish it. Chompjaks, with me!',CU(HK[0],HK[1],0,-6,{h:1.72,fov:30}),{men:1,hold:1.3,shake:.05})];
+  LINE('zarkP',1,'My prince. You have come home.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:4.2,fov:30}),{v:'hakC_cut_5',d:3.6,slam:{name:'ZARK',rank:'High Priest of Destruction'}}),
+  LINE('hakP',0,'I am not your prince. I was a boy you poured poison into.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:22}),{v:'hakC_cut_6',d:4.9}),
+  LINE('zarkP',1,'And you drank every drop. Carax remembers how you laughed.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:3.4,fov:26}),{v:'hakC_cut_7',d:5.1,zoom:[30,22]}),
+  LINE('hakP',0,'Then let Carax watch me finish it. Chompjaks, with me!',CU(HK[0],HK[1],0,-6,{h:1.72,fov:30}),{v:'hakC_cut_8',d:5.4,men:1,hold:1.3,shake:.05})];
  const scene=SCN([['hakP',HK[0],HK[1],Math.PI],['arixal',AX[0],AX[1],Math.PI-.2],['aniz',AZ[0],AZ[1],Math.PI+.2],...ROWS('chompy','chompyf',9,{r:Math.PI,dir:1}),
   ['zark',ZK[0],ZK[1],0],...ROWS('cultist','cathalien',-14,{side:'r'})],{fx:STILL});
  return{cut,scene}})();
@@ -878,12 +878,12 @@ const HAKC_CUT=(()=>{const HK=[0,6],AX=[-1.9,6.6],AZ=[1.9,6.5],ZK=[0,-10];
 const HAKC_END=(()=>{const HK=[0,2],AX=[-1.6,3.4],ZK=[0,-5];
  const cut=[
   {d:3.4,hold:.2,cam:[[5,3,7],[4,2.6,5],[0,2,-3],[0,2.2,-3.4],40],wind:1.6},
-  LINE('zarkP',1,'You think you have won, little prince? Look at me. Look into the core.',CU(ZK[0],ZK[1],HK[0],HK[1],{h:3.1,d:3.6,fov:28})),
+  LINE('zarkP',1,'You think you have won, little prince? Look at me. Look into the core.',CU(ZK[0],ZK[1],HK[0],HK[1],{h:3.1,d:3.6,fov:28}),{v:'hakC_end_1',d:6.2}),
   {id:'burn',d:2.6,hold:.1,cam:CU(HK[0],HK[1],ZK[0],ZK[1],{h:1.72,d:1.6,fov:22}),flash:'#ffffff',flashA:1,flashT:2.2,shake:.18},
-  LINE('hakP',0,'My eyes... Arixal, I cannot see. I cannot see!',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.8,fov:26}),{shake:.06}),
-  LINE('arixal',0,'I have you. Hold on to me. Hold on.',CU(AX[0],AX[1],HK[0],HK[1],{h:1.5,d:1.7,fov:26})),
-  {id:'gone',...LINE('zarkP',1,'Carax keeps what it takes. I will see you again, Sevirrus.',[[3,2.2,-1],[2.6,2.4,-1.6],[0,2.6,-5],[0,2.4,-6],36]),flash:'#ff2a2a',flashA:.6},
-  LINE('hakP',0,'Then I will learn to rule without eyes. And when you come back, Zark, I will hear you coming.',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.5,fov:22}),{zoom:[24,18]}),
+  LINE('hakP',0,'My eyes... Arixal, I cannot see. I cannot see!',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.8,fov:26}),{v:'hakC_end_2',d:6.2,shake:.06}),
+  LINE('arixal',0,'I have you. Hold on to me. Hold on.',CU(AX[0],AX[1],HK[0],HK[1],{h:1.5,d:1.7,fov:26}),{v:'hakC_end_3',d:4.4}),
+  {id:'gone',...LINE('zarkP',1,'Carax keeps what it takes. I will see you again, Sevirrus.',[[3,2.2,-1],[2.6,2.4,-1.6],[0,2.6,-5],[0,2.4,-6],36],{v:'hakC_end_4',d:7.1}),flash:'#ff2a2a',flashA:.6},
+  LINE('hakP',0,'Then I will learn to rule without eyes. And when you come back, Zark, I will hear you coming.',CU(HK[0],HK[1],0,-6,{h:1.2,d:1.5,fov:22}),{v:'hakC_end_5',d:6.7,zoom:[24,18]}),
   {by:'narr',foe:0,d:6.6,hold:1.6,say:'Hak Chompjak came home to Janira Prime blind. In time the Empire forgave him, and crowned him Hak Chompjak V.',cam:[[0,10,14],[0,13,18],[0,3,-6],[0,5,-12],46]}];
  const T=SHOT_T(cut);
  const scene=SCN([['hakP',HK[0],HK[1],Math.PI,{grieve:[[0,0,0],[T.burn+.6,0,0],[T.burn+1.4,.55,.05],[T.gone,.55,0]]}],['arixal',AX[0],AX[1],Math.PI-.6],['aniz',2,3.6,Math.PI+.5],
