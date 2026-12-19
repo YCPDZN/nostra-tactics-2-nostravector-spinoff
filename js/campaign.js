@@ -1584,6 +1584,13 @@ const OUTFIT_OPEN={'orion:ti':()=>Progress.won('mercuryB')};
 const dressList=m=>['',...Object.keys(OUTFITS[m]||{}).filter(n=>OUTFIT_OPEN[m+':'+n]&&OUTFIT_OPEN[m+':'+n]())],dressOf=m=>{const n=Progress.outfit(m);return dressList(m).includes(n)?n:''},dressName=(m,n)=>n&&OUTFITS[m]&&OUTFITS[m][n]?OUTFITS[m][n].name:'Standard';
 /* what each fork asks of you. The choice locks you onto its path until its Chapter 7 is won; then Croxian's fate can be decided again */
 const FATE={A:'spare Croxian Mascar',B:'cut down Croxian Mascar'};
+/* the same, for every campaign that forks: whose fate it is, each choice said as a thing to do (A, B), as a thing done (done, and as a sentence: was), as what
+   to do (verb), as a chapter's tag (tag) and as what the choice tells you (told); where it is decided (set) and who stands there (cast).
+   chan: the fork that plays Close the Channel first. A campaign's own words for the fate screen (opts, hud) are its own, if it has them */
+const FATES={wanderer:{who:'Croxian Mascar',...FATE,done:{A:'spared',B:'cut down'},did:{A:'You spared him',B:'You cut him down'},verb:{A:'spare him',B:'cut him down'},
+ tag:{A:'Croxian Mascar spared. ',B:'Croxian Mascar cut down. '},was:{A:'You spared Croxian Mascar.',B:'You cut down Croxian Mascar.'},told:{A:'You spare Croxian Mascar.',B:'You cut Croxian Mascar down.'},set:'janira',cast:[['croxian',0,-1.1,.35],['orion',-3.4,-5.4,.55]],chan:'B'}};
+FATES.orion=FATES.wanderer;
+const fateOf=id=>FATES[id]||FATES.wanderer;
 /* a path is done once its last chapter is won; its fate can then be decided again */
 const forkDone=(b,id='wanderer')=>!!b&&Progress.won(PATHS[id].fork[b][PATHS[id].fork[b].length-1]),
  canChoose=(id='wanderer')=>Progress.won(PATHS[id].gate)&&(!Progress.branch(id)||forkDone(Progress.branch(id),id));
@@ -1592,8 +1599,8 @@ function wOpen(k){const P=PATHS[pathOf(k)];if(!P)return false;const i=P.root.ind
 /* a fork's first chapter can be reached by deciding Croxian's fate */
 const wFate=k=>{const P=PATHS[pathOf(k)];return!!P&&!wOpen(k)&&!!forkOf(k)&&P.fork[forkOf(k)][0]===k&&Progress.won(P.gate)};
 function wNeed(k){const P=PATHS[pathOf(k)],n0=P.root.length,i=P.root.indexOf(k);if(i>=0)return'Complete Chapter '+i+'.';const f=forkOf(k),br=Progress.branch(P.id),j=P.fork[f].indexOf(k);
- const n=j===0?'Complete Chapter '+n0+' and '+FATE[f]+'.':'Complete Chapter '+(n0+j)+f+'.';
- return br&&br!==f&&!forkDone(br,P.id)?n+(br==='A'?' You spared him':' You cut him down')+': choose Chapter '+(n0+1)+f+' to change your mind.':n}
+ const FT=fateOf(P.id),n=j===0?'Complete Chapter '+n0+' and '+FT[f]+'.':'Complete Chapter '+(n0+j)+f+'.';
+ return br&&br!==f&&!forkDone(br,P.id)?n+' '+FT.did[br]+': choose Chapter '+(n0+1)+f+' to change your mind.':n}
 const chapterName=k=>'CHAPTER '+chapNo(k)+': '+BATTLES[k].name;
 /* each battle's own music: assets/music/<battle>.mp3, or B.music to share another's; Free mode's fields turned round (_ti) use the battle's own.
    A version of a battle with no file of its own (Croxian's mercuryC, Chapter 7B's mercuryB...) plays the base battle's (mercury.mp3) */
@@ -1705,7 +1712,7 @@ function makeCampaign(U){ // U: what the menu lends us
  const mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),ez=k=>k*k*(3-2*k);
  function goto(n,f=.45){want=0;thenTo=n;lock=now+9;then=()=>{scr=n;t0=now;want=1;lock=now+.35;enter()};thenAt=now+f}
  let thenAt=0,thenTo='';
- function enter(){stopVoice();if(scr!=='cut')Sound.cut(null);panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;if(scr!=='chan'&&scr!=='end'){st.pose=null;st.shot=null;st.set=null}
+ function enter(){stopVoice();st.blur=0;if(scr!=='cut')Sound.cut(null);panel='';if(scr!=='battle')BT.stop();if(scr!=='free')st.outfit=null;if(scr!=='chan'&&scr!=='end'){st.pose=null;st.shot=null;st.set=null}
   if(scr==='chan'){st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);chI=-1;ch.k=0;ch.r=0;beam('orion');st.swap=0;st.turn=0;st.set={deck:1};st.pose=t=>Pose.grieve(Pose.make(),t,ch.k,ch.r);st.shot={e:CHAN[0].e,l:CHAN[0].l,f:CHAN[0].f};return}
   if(scr==='end'){const E=ENDS[endKey];st.stage=null;dim=.12;s.focus=-1;st.veil=false;Sound.wind(0);enI=-1;enBoom=0;beam(E.who);st.swap=0;st.turn=0;st.outfit=E.outfit?{[E.who]:E.outfit}:null;
    st.pose=t=>Pose[E.pose](Pose.make(),t);st.set={space:1,empty:1,t:0};st.shot=ENDING.shots[0].cam(0);return}
@@ -1713,7 +1720,7 @@ function makeCampaign(U){ // U: what the menu lends us
   if(scr==='battle'){st.stage=BT.start(B,fightKey);if(pending&&st.stage){if(BT.restore(pending))tell('Saved game loaded. '+B.name+'. Choose Resume to carry on.');else tell('This save was made before '+B.name+' changed, so the battle starts again from the beginning.')}pending=null;dim=0;Sound.wind(.35);Sound.fight(1,trackOf(B,fightKey));return}
   if(scr==='select'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);if(row>=ROWS().length)row=0;const c=ROWS()[row];st.veil=!!(c&&c.lock);if(c)beam(c.who)}
   if(scr==='chap'){Route.b='';st.stage=null;dim=.28;s.focus=-1;Sound.wind(0);st.veil=false;const c=camp();beam(c.who);const k=cItems()[cc];tell('Chapters. '+c.name+'. '+(k?cLine(c,k):''))}
-  if(scr==='fate'){st.stage=s;s.view='pier';s.set='janira';s.cast=FATE_CAST;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of Croxian Mascar. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
+  if(scr==='fate'){const FT=fateOf(fid);st.stage=s;s.view='pier';s.set=FT.set;s.cast=FT.cast;dim=0;s.men=0;s.glint=0;s.wind=1.3;s.clook=0;st.veil=false;Sound.wind(.7);tell('The fate of '+FT.who+'. '+fOpts()[fsel].t+'. '+fOpts()[fsel].s+'. '+fOpts()[fsel].d)}
   if(scr==='card'){st.stage=s;s.view='pier';s.set=B.set||'ross';s.cast=B.cutSet?null:B.scene||null;dim=.30;s.ct=0;s.men=0;s.glint=0;Sound.wind(.8);fx('ok');tell(B.name+'. '+B.when)}
   if(scr==='cut'){st.stage=s;s.view='pier';s.set=(aft===2?B.codaSet:aft?B.afterSet:B.cutSet)||B.set||'ross';s.cast=(aft===2&&B.codaScene)||(aft&&B.afterScene)||B.scene||null;dim=0;s.ct=0;shot=-1;cutNow=(aft===2&&B.coda)||(aft&&B.after)||B.cut;if(!aft&&B.cutMusic)Sound.cut(B.cutMusic);else Sound.cut(null);Sound.wind(1)}
   if(scr==='brief'){st.stage=s;s.view='map';s.set=B.set||'ross';dim=0;s.units=B.units;s.beacons=B.beacons;s.focus=-1;rot=rotT=.35;Sound.wind(0);tell('Briefing. '+B.name+'. '+BTN[item])}}
@@ -1916,8 +1923,8 @@ function makeCampaign(U){ // U: what the menu lends us
   cFate=(c,k)=>wand(c)&&!!wFate(k),
   cNeed=(c,k)=>wand(c)?wNeed(k):'Complete Chapter '+c.battles.indexOf(k)+'.',
   cState=(c,k)=>Progress.won(k)?'Won':cOpen(c,k)?'':cFate(c,k)?(canChoose(c.id)?'Decide':'Change'):'Locked',
-  cSay=(c,k)=>{const st=cState(c,k);return st==='Won'?'Won.':st==='Change'?'You '+(Progress.branch(c.id)==='A'?'spared':'cut down')+' Croxian Mascar. Choose this to change your mind and '+FATE[forkOf(k)]+' instead.':st==='Decide'?'Decide Croxian Mascar’s fate: '+(forkOf(k)==='B'?'cut him down':'spare him')+' to take this path.':st==='Locked'?cNeed(c,k):'Ready to begin.'},
-  cFork=k=>({A:'Croxian Mascar spared. ',B:'Croxian Mascar cut down. '})[forkOf(k)]||'';
+  cSay=(c,k)=>{const st=cState(c,k),FT=fateOf(c.id);return st==='Won'?'Won.':st==='Change'?FT.was[Progress.branch(c.id)==='B'?'B':'A']+' Choose this to change your mind and '+FT[forkOf(k)]+' instead.':st==='Decide'?'Decide '+FT.who+'’s fate: '+FT.verb[forkOf(k)==='B'?'B':'A']+' to take this path.':st==='Locked'?cNeed(c,k):'Ready to begin.'},
+  cFork=k=>fateOf(pathOf(k)).tag[forkOf(k)]||'';
  function openChap(){Route.b='';const c=camp(),it=cItems();cc=Math.max(0,it.indexOf(c.battles[chapOf(c)]));goto('chap',.3)}
  const cLine=(c,k)=>'Chapter '+cNo(c,k)+': '+tc(BATTLES[k].name)+'. '+(cState(c,k)==='Locked'?'Locked. ':cState(c,k)==='Decide'||cState(c,k)==='Change'?'':cFork(k))+cSay(c,k);
  function cHop(i){const n=cItems().length+!touch;i=(i+n)%n;if(i===cc)return;cc=i;fx('move');const c=camp(),k=cItems()[i];tell(k?cLine(c,k):'Back')}
@@ -1942,7 +1949,6 @@ function makeCampaign(U){ // U: what the menu lends us
 
  /* ---------- THE FATE OF CROXIAN MASCAR: after Chapter 5, the choice that locks the Wanderer onto 6A and 7A or onto 6B and 7B ---------- */
  let fsel=0,fsure=-1;
- const FATE_CAST=[['croxian',0,-1.1,.35],['orion',-3.4,-5.4,.55]];
  let fid='wanderer';
  /* the fate of Croxian Mascar, as each campaign sees it: in Orion's, the wanderer chooses once more, and Orion can only watch */
  const FOPT={wanderer:[{t:'SPARE HIM',s:'Chapters 6A and 7A',d:'Croxian Mascar lives. In time, he and his father Orion will fight beside you.'},
@@ -1951,19 +1957,28 @@ function makeCampaign(U){ // U: what the menu lends us
    {t:'CUT HIM DOWN',s:'Chapters 7B and 8B',d:'The wanderer cuts Croxian down in the dust of Karribassa. Orion closes the channel, and turns on everyone.'}]},
   FHUD={wanderer:{ch:'CHAPTER 5',title:'THE FATE OF CROXIAN MASCAR',say:'Croxian Mascar is beaten. His sword lies in the dust of the Karribassa forecourt, and he waits for you to decide. His father Orion is watching.'},
    orion:{ch:'CHAPTER 6',title:'THE WANDERER CHOOSES ONCE MORE',say:'Your son is beaten. His sword lies in the dust of the Karribassa forecourt, and the wanderer stands over him. You can only watch. What does the wanderer do?'}};
- const fOpts=()=>FOPT[fid]||FOPT.wanderer,FATE_OPT={forEach:f=>fOpts().forEach(f)};
+ const fOpts=()=>FOPT[fid]||fateOf(fid).opts||FOPT.wanderer,FATE_OPT={forEach:f=>fOpts().forEach(f)};
  const fOptR=i=>touch?[22,206+i*64,360,56]:[22,214+i*56,330,48];
- function openFate(i=0,id='wanderer'){fid=PATHS[id]?id:'wanderer';row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===fid));freeMode=false;fsel=i;fsure=-1;Route.b='';Route.c='';const ms=['croxian','wanderer','orion'];
-  Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare('janira')},()=>{});fx('ok');goto('fate',.6)}
+ function openFate(i=0,id='wanderer'){fid=PATHS[id]?id:'wanderer';row=Math.max(0,CAMPAIGNS.findIndex(c=>c.id===fid));freeMode=false;fsel=i;fsure=-1;Route.b='';Route.c='';const FT=fateOf(fid),ms=[...new Set(['croxian','wanderer','orion',...FT.cast.map(c=>c[0])])];
+  Promise.all(ms.map(m=>S.load(m).catch(()=>{}))).then(()=>{ms.forEach(m=>{try{S.rig(m)}catch(e){}});S.stage.prepare(FT.set)},()=>{});fx('ok');goto('fate',.6)}
  function fateAct(a){if(then)return;const o=fOpts()[fsel];
   if(a==='up'||a==='down'||a==='left'||a==='right'){fsel^=1;fsure=-1;fx('move');const q=fOpts()[fsel];tell(q.t+'. '+q.s+'. '+q.d)}
   else if(a==='ok'){if(fNow()===fsel){fx('back');tell('That is the choice you already made.');return}if(fsure===fsel)fateGo();else{fsure=fsel;fx('ok');tell(o.t+'? '+(fNow()<0?'':'You change your mind. ')+'Your path follows this choice until you change it again. Press Enter again to confirm.')}}
   else if(a==='back'){fx('back');if(fsure>=0)fsure=-1;else openChap()}}
  /* the choice already made, while it still holds (-1 if Croxian's fate is open) */
  const fNow=()=>canChoose(fid)?-1:Progress.branch(fid)==='B'?1:0;
- function fateGo(){const b=fsel?'B':'A',P=PATHS[fid];Progress.setBranch(b,fid);Route.b='';Route.c='';const i=P.fork[b].findIndex(k=>!Progress.won(k)),m=P.root.length+Math.max(0,i);chap[fid]=m;fx('start');tell(fsel?'You cut Croxian Mascar down.':'You spare Croxian Mascar.');
+ function fateGo(){const b=fsel?'B':'A',P=PATHS[fid];Progress.setBranch(b,fid);Route.b='';Route.c='';const i=P.fork[b].findIndex(k=>!Progress.won(k)),m=P.root.length+Math.max(0,i);chap[fid]=m;const FT=fateOf(fid);fx('start');tell(FT.told[b]);
   /* cutting him down plays Close the Channel first */
-  if(b==='B'){chanTo=m;goto('chan',.8)}else begin(m)}
+  if(FT.chan===b){chanTo=m;goto('chan',.8);return}
+  /* the gate chapter's ending for this choice (its fateCoda), played on its own field, before the path's next chapter */
+  const G=BATTLES[P.gate],cd=G&&G.fateCoda&&G.fateCoda[b];
+  if(cd){codaTo=m;mis=P.root.length-1;fightKey=P.gate;B={...G,coda:cd.cut,codaScene:cd.scene,codaSet:cd.set||G.set};aft=2;ready=false;
+   const ms=[...new Set(cd.scene.map(c=>c[0]).concat(['trooper']))];
+   Promise.all(ms.map(q=>S.load(q).catch(()=>{}))).then(()=>{ms.forEach(q=>{try{S.rig(q)}catch(e){}});S.stage.prepare(B.codaSet);goto('cut',.6)},()=>goto('cut',.6));
+   for(const c of cd.cut)if(c.v&&!c.got){c.got=new Audio(voiceSrc(c.v));c.got.preload='auto'}return}
+  begin(m)}
+ /* the chapter a fate's ending goes on to */
+ let codaTo=null;
 
  /* ---------- CLOSE THE CHANNEL: from NOSTRAVECTOR. Croxian's last words reach the Nostra over the comms, and Orion breaks.
     Played on the Nostra's crew deck (js/nostra.js), on the spot where Orion fell in NOSTRAVECTOR; each shot lasts as long as its line (assets/voice), with the camera and Orion's grief set per shot ---------- */
@@ -1987,7 +2002,7 @@ function makeCampaign(U){ // U: what the menu lends us
  /* the script is taken once, when the cutscene starts: an after-scene that ends must not show the next chapter's lines while it fades out */
  let aft=0,cutNow=null;const CUT=()=>cutNow||(aft&&B&&B.after?B.after:B.cut);
  /* a battle's coda (B.coda): a second scene after the first, somewhere else (B.codaSet, B.codaScene), before the campaign goes on */
- function afterDone(){if(then)return;stopVoice();if(B&&B.coda&&aft===1){aft=2;goto('cut',.9);return}aft=0;advance()}
+ function afterDone(){if(then)return;stopVoice();if(B&&B.coda&&aft===1){aft=2;goto('cut',.9);return}aft=0;if(codaTo!=null){const m=codaTo;codaTo=null;begin(m);return}advance()}
  let chanTo=0,chI=-1;const ch={k:0,r:0};
  function chanDone(){if(then)return;stopVoice();st.pose=null;st.shot=null;st.set=null;begin(chanTo)}
  function chanFrame(dt,t,e){let a=0,i=0;while(i<CHAN.length-1&&t>a+CHAN[i].d){a+=CHAN[i].d;i++}const c=CHAN[i],q=ez(clamp((t-a)/c.d));
@@ -2041,9 +2056,9 @@ function makeCampaign(U){ // U: what the menu lends us
    text(c.by,w/2,ny,{f:'Nostra',size:z*.75,al:'center',fill:c.by==='THE NOSTRA'?BLUE:c.red?RED:'#cfe0f0',lw:4,track:.6});S2.forEach((l,j)=>text(l,w/2,(S2.length>1?ny+z*1.2:ny+z*1.8)+j*zs*1.1,{size:zs,al:'center',fill:'#fff',lw:3}))}
   x.globalAlpha=.8;if(touch)button(skipR(),'SKIP');else text('Enter: skip',w-18,28,{size:13,al:'right',fill:'#9fb6cc',lw:3});x.globalAlpha=1}
  function fateHud(a){x.globalAlpha=a;const w=W(),L=34,R=Math.min(w,560),g=x.createLinearGradient(0,0,R,0);g.addColorStop(0,'rgba(2,4,10,.85)');g.addColorStop(.7,'rgba(2,4,10,.5)');g.addColorStop(1,'rgba(2,4,10,0)');x.fillStyle=g;x.fillRect(0,0,R,448);
-  const FH=FHUD[fid]||FHUD.wanderer;text(fNow()<0?FH.ch:'CHANGE YOUR CHOICE',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
+  const FH=FHUD[fid]||fateOf(fid).hud||FHUD.wanderer;text(fNow()<0?FH.ch:'CHANGE YOUR CHOICE',L,46,{f:'Nostra',size:14,fill:'#ff9a8c',lw:4,track:1.2});
   text(FH.title,L,78,{f:'Nostra',size:touch?21:24,fill:chrome(78,17),lw:6,track:1});rule(L,90,400);
-  para(fNow()<0?FH.say:'You chose to '+FATE[fNow()?'B':'A']+'. You can change your mind: the chapters you have won stay won, and your path follows the new choice.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
+  para(fNow()<0?FH.say:'You chose to '+fateOf(fid)[fNow()?'B':'A']+'. You can change your mind: the chapters you have won stay won, and your path follows the new choice.',L,116,410,touch?21:19,{size:touch?17:15,fill:ICE,lw:3});
   FATE_OPT.forEach((o,i)=>{const[X,Y,bw,bh]=fOptR(i),on=i===fsel,red=i===1;
    plate(X,Y,bw,bh,on?{edge:red?'#ffb0a0':'#e8f6ff',top:red?'rgba(226,50,52,.95)':'rgba(44,120,236,.95)',bot:red?'rgba(110,10,20,.95)':'rgba(12,50,140,.95)'}:red?{edge:'#b4433f',top:'rgba(84,18,24,.9)',bot:'rgba(34,6,12,.92)'}:{});
    if(fNow()===i)text('Your choice',X+bw-14,Y+bh/2-1,{size:touch?14:13,al:'right',fill:GOLDT,lw:3});text(fsure===i?'CONFIRM: '+o.t:o.t,X+16,Y+bh/2-1,{f:'Nostra',size:touch?19:17,fill:on?'#fff':red?'#ffb9ae':'#b4c8dc',lw:4,track:.6});
@@ -2071,6 +2086,8 @@ function makeCampaign(U){ // U: what the menu lends us
    if(c.camf){const q=c.camf(s.ct,lt);s.cam={e:q[0],l:q[1],f:q[2]}}
    else s.cam={e:mix3(c.cam[0],c.cam[1],km),l:mix3(c.cam[2],c.cam[3],km),f:c.zoom?lerp(c.zoom[0],c.zoom[1],ez(clamp(lt/(c.zt||.45)))):c.cam[4]};
    if(c.shake&&!calm){const A=c.shake*(.3+.7*Math.exp(-lt*2.5)),j=n=>Math.sin(now*(41+n*17)+n*3.1)*A;s.cam.e=s.cam.e.map((v,n)=>v+j(n));s.cam.l=s.cam.l.map((v,n)=>v+j(n+3)*.6)}
+   /* blur: the picture out of focus (pixels; [from,to] over the shot), as through eyes that have just been struck */
+   st.blur=c.blur?(Array.isArray(c.blur)?lerp(c.blur[0],c.blur[1],k):c.blur):0;
    s.men=c.men===2?1:c.men?sstep(.8,2.6,t-a):0;s.glint=c.glint?Math.max(0,Math.sin(clamp((t-a-c.d)/1.1)*Math.PI)):0;
    if(t>a+len(c)-.45&&i===CT.length-1&&!then){if(aft)afterDone();else goto('brief',.5)}}
   if(scr==='battle'){BT.frame(dt,now);

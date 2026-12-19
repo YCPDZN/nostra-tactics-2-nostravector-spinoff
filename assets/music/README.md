@@ -54,3 +54,20 @@ Chapters 1 to 4 play the SEVIRRUS prequel's own score (github.com/YCPDZN/sevirru
 | `hakT.mp3` | Chapter 5: The Battle of Timpur (plays `janira.mp3` until it has its own) |
 | `marsH.mp3`, `janiraH.mp3`, `erisH.mp3`, `mercuryH.mp3` | Chapters 6 to 9 (play `mars`, `janira`, `eris` and `mercury.mp3`) |
 | `caraxH.mp3` | Chapter 10: The Battle of Carax (plays `carax.mp3`) |
+
+## Thomas Hawthorne's campaign
+
+Every chapter plays its own file once one is added; until then it shares another battle's track (`MUSIC_SHARE` in `js/thomas.js`).
+
+| File | Battle |
+|---|---|
+| `london90T.mp3` | Chapter 1: The Battle of New London (plays `london90.mp3`) |
+| `doverT.mp3` | Chapter 2: The Battle of Dover (plays `dover.mp3`) |
+| `kaliningradT.mp3` | Chapter 3: Emergency at Kaliningrad (plays `kaliningrad.mp3`) |
+| `harbinT.mp3` | Chapter 4: The Battle for Harbin (plays `kaliningrad.mp3`) |
+| `londonT.mp3` | Chapter 5: Exodus from New London (plays `london.mp3`) |
+| `exileT.mp3` | Chapter 6: Exile from Earth (plays `dover.mp3`) |
+| `marsT.mp3`, `janiraT.mp3`, `archiostalT.mp3` | Chapters 7A to 9A (play `mars`, `janira` and `archiostal.mp3`) |
+| `aridaxxT.mp3` | Chapter 10A: The Battle of Aridaxx (plays `hakA.mp3`) |
+| `janiraTB.mp3`, `mercuryTB.mp3`, `archiostalTB.mp3` | Chapters 7B to 9B (play `janira`, `mercury` and `archiostal.mp3`) |
+| `caraxTB.mp3` | Chapter 10B: The Siege of Carax (plays `carax.mp3`) |

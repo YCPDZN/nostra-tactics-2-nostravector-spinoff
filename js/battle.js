@@ -862,7 +862,8 @@ function makeBattle(U){
     wait:u.charge?u.charge:u.you||stays||(u.lead&&!cmdr)?1e9:cmdr?(mine?80:60)+Math.random()*30:mine?28+k*22+Math.random()*8:three?14+k*10+Math.random()*6:(k%2?16:32)+k*10+Math.random()*8,goal:tg?F.free(tg.pos[0]*SC,tg.pos[1]*SC):mine||!me?(foe?F.free(foe.pos[0]*SC,foe.pos[1]*SC):[hx,hz]):F.free(me.pos[0]*SC,me.pos[1]*SC)};
    const hpO=(220+u.morale*110)*(u.lead?1.5:1);q.mo=clamp(u.morale|0,1,MOR);q.cmd=u.sub||u.name;/* a leader holds his post, but fights anyone who comes within his leash */q.leash=u.lead&&!u.you&&!u.late&&!u.charge?42:0;/* charge: a leader who does not hold his post, but marches on the player's start after that many seconds */
    q.o=u.you?man({kind:2,side:u.side,model:u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:760,max:760,sq:q,stars:q.mo}):man({kind:1,side:u.side,model:u.model==='trooper'?'trooper':u.model,outfit:u.outfit,army:u.army,name:u.name,rank:u.rank,x:hx,z:hz,yaw:face,ry:face,hp:hpO,max:hpO,sq:q,spd:3.9,stars:q.mo,lead:u.lead,star:u.star});
-   const n=u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
+   /* alone: a commander with no soldiers of his own at all (Hawthorne at Archiostal, Chapter 9B of his campaign) */
+   const n=u.alone?0:u.you?Math.round(clamp(u.troops*9,3,10)):Math.round(clamp(u.troops*14,3,16));
    for(let k=0;k<n;k++){const ring=k<6?0:1,a=(ring?(k-6)/10:k/6)*6.2832+ring*.3,r=2.4+ring*2,ox=Math.sin(a)*r,oz=Math.cos(a)*r,[mx,mz]=F.free(hx+ox,hz+oz);
     q.men.push(man({side:u.side,army:u.army,model:menModel(raceOf(u),k),x:mx,z:mz,yaw:face,ry:face,sq:q,slot:[ox,oz],gun:k%3===2,spd:4.5+Math.random()*.4}))}
    s.squads.push(q);return q};
@@ -1011,7 +1012,7 @@ function makeBattle(U){
   if(v.kind===1){lift(v.sq,v.sub?-1:-2);if(from&&from.side!==v.side)lift(from.sq,1);
    if(v.lead){const seen=new Set();for(const q of s.squads){const t=topQ(q);if(!t||t.mo==null||seen.has(t))continue;seen.add(t);if(t!==topQ(v.sq))lift(t,t.side===v.side?-1:1)}}
    const sw=v.sub?.05:.12;s[L1]=clamp(s[L1]+sw,.05,1);s[W1]=clamp(s[W1]-sw,.05,1);if(from===s.p)s.kills++;sfx('gong');
-   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'){const fl=B.fall&&B.fall[v.name]?[].concat(B.fall[v.name]):FALL_OF[v.model]||FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
+   /* generic officers fall in silence; only Pike and the named characters call the retreat */if(!generic(v.model)||v.name==='Rowan Pike'||(B.talk||[]).includes(v.name)){const fl=B.fall&&B.fall[v.name]?[].concat(B.fall[v.name]):FALL_OF[v.model]||FALL[v.side===s.p.side?'mine':v.army]||FALL.mine;say(v,fl[(Math.random()*fl.length)|0])}note(nm(v),' has been defeated!');
    if(v.side!==s.p.side&&Math.random()<s.D.drop)s.items.push({x:v.x,z:v.z,y:v.gy,big:1});
    if(from===s.p&&!(v.lead&&v.side!==s.p.side)){const l=dl('ko');if(l)say(s.p,l)}
    /* a fallen leader's force does not scatter: the next officer in charge takes it over. The men keep their old leader's name on top of their panel */
@@ -1275,14 +1276,18 @@ function makeBattle(U){
   /* B.event: a scripted death in the middle of the battle. The victim cannot fall before it; at B.event.at seconds the killer is set
      in front of him and the player, they say B.event.before (each line [speaker, text], 'you' is the player), the killer strikes and
      the victim falls in slow motion, they say B.event.after, and the killer pulls back to where he came from */
-  if(B.event&&!s.ev){const E=B.event,who=n=>n==='you'?p:s.actors.find(a=>a.kind===1&&a.name===n),vic=who(E.victim),kil=who(E.killer);if(vic&&!vic.dead)vic.spare=1;
-   if((!vic||vic.dead||!kil||kil.dead)&&!s.evDone){s.ev=1;s.evDone=1;if(s.pendWin){const[w,y]=s.pendWin;s.pendWin=null;finish(w,y)}}
+  /* B.event.killer may come with the reinforcements (a late unit): he arrives when his moment comes, and the scene waits for him.
+     B.event.defect: those who change sides once it is over (see defect); they cannot fall before then, and they are brought to the scene */
+  if(B.event&&!s.ev){const E=B.event,who=n=>n==='you'?p:s.actors.find(a=>a.kind===1&&a.name===n),vic=who(E.victim),kil=who(E.killer),lateK=!kil&&(s.late||[]).find(u=>u.name===E.killer);if(vic&&!vic.dead)vic.spare=1;
+   for(const n of E.defect||[]){const d=who(n);if(d&&!d.dead)d.spare=1}
+   if(lateK){if(vic&&!vic.dead&&(s.t>=E.at||s.evForce))s.arrive(lateK);else if(!vic||vic.dead){s.ev=1;s.evDone=1}}
+   else if((!vic||vic.dead||!kil||kil.dead)&&!s.evDone){s.ev=1;s.evDone=1;if(s.pendWin){const[w,y]=s.pendWin;s.pendWin=null;finish(w,y)}}
    else if(!s.meet&&!s.forceMeet&&!p.act&&s.latent<=0&&!p.dead&&(s.t>=E.at||s.evForce)){s.ev={vic,kil,home:[kil.x,kil.z]};const F=s.F,fy=[Math.sin(p.yaw),Math.cos(p.yaw)],put=(a,d,o)=>{a.x=p.x+fy[0]*d+fy[1]*o;a.z=p.z+fy[1]*d-fy[0]*o;a.gy=F.ground(a.x,a.z);a.y=a.gy;a.vx=a.vz=0;a.air=0;a.act=null;a.atk=0};
-    put(vic,1.9,.5);put(kil,5.2,-.2);vic.yaw=vic.ry=face(vic,kil);kil.yaw=kil.ry=face(kil,vic);p.yaw=p.ry=face(p,vic);s.met.add(kil.name);
+    put(vic,1.9,.5);put(kil,5.2,-.2);(E.defect||[]).forEach((n,j)=>{const d=who(n);if(d&&!d.dead){put(d,3.6,2.4+j*1.4);d.yaw=d.ry=face(d,vic);s.met.add(n)}});vic.yaw=vic.ry=face(vic,kil);kil.yaw=kil.ry=face(kil,vic);p.yaw=p.ry=face(p,vic);s.met.add(kil.name);
     const L=E.before.map(([n,t])=>[who(n),t]).filter(l=>l[0]);s.meet={a:L[0][0],t:0,lt:0,title:'',lines:L,i:-1,line:'',d:3.6,done:()=>{kil.yaw=kil.ry=face(kil,vic);kil.atk=.5;s.evKill=s.t+.3;s.slow=.35}};sfx('meet');meetLine(0)}}
-  if(s.ev&&s.evKill&&s.t>=s.evKill){const{vic,kil}=s.ev;s.evKill=0;vic.spare=0;fx('flash',vic.x,vic.y+1.3,vic.z,{life:.3,s:1.4});die(vic,kil);s.evAfter=s.t+.9}
+  if(s.ev&&s.evKill&&s.t>=s.evKill){const{vic,kil}=s.ev;s.evKill=0;vic.spare=0;fx('flash',vic.x,vic.y+1.3,vic.z,{life:.3,s:1.4});die(vic,kil);s.evAfter=s.t+.9;for(const n of B.event.defect||[])defect(n,1)}
   if(s.ev&&s.evAfter&&s.t>=s.evAfter&&!s.meet){const E=B.event,{vic,kil,home}=s.ev,who=n=>n==='you'?p:s.actors.find(a=>a.kind===1&&a.name===n);s.evAfter=0;s.slow=1;
-   const L=(E.after||[]).map(([n,t])=>[who(n),t]).filter(l=>l[0]);const back=()=>{if(!kil.dead){kil.x=home[0];kil.z=home[1];kil.gy=s.F.ground(kil.x,kil.z);kil.y=kil.gy}if(E.note)note(E.note);s.evDone=1;if(s.pendWin){const[w,y]=s.pendWin;s.pendWin=null;finish(w,y)}};
+   const L=(E.after||[]).map(([n,t])=>[who(n),t]).filter(l=>l[0]);const back=()=>{if(!kil.dead){kil.x=home[0];kil.z=home[1];kil.gy=s.F.ground(kil.x,kil.z);kil.y=kil.gy}if(E.note)note(E.note);for(const n of E.defect||[])defect(n,2);s.evDone=1;if(s.pendWin){const[w,y]=s.pendWin;s.pendWin=null;finish(w,y)}};
    if(L.length){s.meet={a:L[0][0],t:0,lt:0,title:'',lines:L,i:-1,line:'',d:3.6,done:back};meetLine(0)}else back()}
   /* meeting an enemy officer for the first time: a short scene */
   if(!s.meet&&!p.act&&s.latent<=0&&s.forceMeet){const m=s.forceMeet;s.forceMeet=null;if(!m.dead){s.met.add(m.name);meet(m)}}
@@ -1304,7 +1309,7 @@ function makeBattle(U){
     const R=PB.panic&&PB.panic.reveal;if(R&&n===R.at){const w=boss();if(w&&!w.dead){const was=w.name;w.name=R.name;s.met.add(R.name);note({t:was,c:w.side},' is ',{t:R.name,c:w.side},'!')}}}
    if(!s.meet&&!p.act&&s.latent<=0){let m=null;near(p.x,p.z,13,a=>{if(a.kind===1&&a.side!==p.side&&!a.dead&&!s.met.has(a.name)&&scene(a))m=a});if(m){s.met.add(m.name);meet(m)}}}
  /* only named, playable characters stop the battle for a scene; generic officers and leaders do not, except Rowan Pike */
- const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>(!generic(a.model)||SCENE_ALSO.has(a.name))&&!(B.noMeet&&B.noMeet.includes(a.name));
+ const SCENE_ALSO=new Set(['Rowan Pike']),scene=a=>(!generic(a.model)||SCENE_ALSO.has(a.name)||(B.talk||[]).includes(a.name))&&!(B.noMeet&&B.noMeet.includes(a.name));
  /* what a named character says depends on who they meet. The campaign's own lines (B.meet, MEET) are kept for the hero they were
     written for; anyone else hears a line written for that pair, or one of the speaker's own lines, never the same one twice in a battle */
  /* each officer’s own encounter lines, said to whoever they meet (no lines aimed at one character in particular) */
@@ -1325,6 +1330,14 @@ function makeBattle(U){
  /* a line can name its own speaker ([actor, text]): the camera and the title go to them */
  function meetLine(i){const m=s.meet;m.i=i;const L=m.lines[i];if(Array.isArray(L)){m.a=L[0];m.title=titleOf(L[0]);m.line=L[1]}else m.line=L;m.lt=0;m.d=Math.max(3.6,m.line.split(' ').length*.36+1.2);tell(m.a.name+': '+m.line);
   const vo=voiceOf(m.a,m.line);if(vo){Sound.say(vo.src);m.d=Math.max(3.6,vo.d+.35)}}
+ /* someone changes sides in the middle of a battle (B.event.defect): their own force and officers come with them, onto the player's side,
+    to fight beside the player from then on. Their unit is copied, so the battle's own data is never changed.
+    how 1: they change sides at once, without a word (the moment the victim falls); how 2: only the word of it (once the scene is over) */
+ function defect(n,how=0){const p=s.p,E=B.event||{},say=()=>{note({t:n,c:p.side},E.defectNote||' has come over to your side!');s.big={t:E.defectBig||'DEFECTION',k:0,win:true};sfx('meet')};
+  if(how===2){say();return}const q=s.squads.find(z=>z.o&&z.o.name===n&&!z.o.dead);if(!q)return;const qi=s.squads.indexOf(q),all=[q,...s.squads.filter(z=>z!==q&&z.top===qi)],side=p.side;
+  for(const z of all){z.side=side;z.hunt=true;z.leash=0;z.wait=Math.min(z.wait,1);z.cmd=p.name;z.top=s.squads.indexOf(p.sq);z.mode='hold';z.path=[];if(z.u)z.u={...z.u,side,sub:p.name,lead:0};
+   for(const a of[z.o,...z.men])if(a){a.side=side;a.tgt=null;a.spare=0}}
+  if(!how)say()}
  function finish(win,why){if(s.end)return;
   /* a victory waits for B.event: the scene always plays, then the battle is won */
   if(win&&B.event&&!s.evDone){if(!s.pendWin)s.pendWin=[win,why];s.evForce=1;return}{const l=dl(win?'win':'lose');if(l)say(s.p,l)}s.end={win,why,t:0,fell:!win&&(s.p.hp<=0||!!s.p.dead)};
