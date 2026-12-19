@@ -795,6 +795,22 @@ function makeBattle(U){
   ['Smile for me. You were laughing a moment ago.','sevirrus_1',4.23],['Zark, watch your prince!','sevirrus_2',2.46],['Shh.','sevirrus_3',2.22],
   ['Pity. You were the fun one.','sevirrus_4',2.46],['Kneel. See? Your body already knows how.','sevirrus_5',4.08],['Oh, that one almost hurt.','sevirrus_6',2.53],
   ['No... not like this... not in front of them...','sevirrus_7',3.89],['Long live the Emperor.','sev_84',2.38,'sevirrus'],
+  /* Hak's campaign, Chapter 2: Arixal, Hanaxa and Aniz at Kesh */
+  ['For Kesh, and for Jakal! Chompjaks, with me!','arixal_1',4.08],['Cousin. Take off the mask. I want to see you when I do this.','arixal_2',4.7],['Fall back! Kesh will remember this!','arixal_3',2.8],
+  ['I carried him once. I will not carry this.','hanaxa_1',3.74],['I know who you are. I knew the day they brought your father home.','hanaxa_2',4.62],['My son... what have they made of you...','hanaxa_3',3.74],
+  ['Brother. I used to hide behind you in the dark. Now look at you.','aniz_1',4.78],['Brother... why...','aniz_2',2.14],
+  /* Hak's campaign, Chapter 3: Jazmak, Arixal, Hanaxa and Aniz at Alphinos (Hanaxa's and Aniz's retreats are their general ones, XFALL) */
+  ['Sharpen everything you own. We go down the drain.','jazmak_1',4.47],['You took my boy’s heart. I am taking your crown.','jazmak_2',4.31],['Damix... I tried, boy...','jazmak_3',2.87],
+  ['Alphinos, it is over. Open your gates.','arixal_4',4.23],['Ten years, cousin. Take off the mask. I want to see you when I do this.','arixal_5',5.75],['Not again... not twice...','arixal_6',3.42],
+  ['I came to see what is left of my son. Show me.','hanaxa_4',4.31],['Take me back to the camp.','hanaxa_5',2.95],['I cannot watch any more of this.','hanaxa_6',3.19],
+  ['Mother! Pull back!','aniz_3',2.14],['Not yet... not like this...','aniz_4',2.95],
+  /* Hak's campaign, Chapter 4: young Hak, Zark, Arixal and the cult on the fields of Carax (his Latent Power reuses his opening take; his Free mode opener is the cutscene's) */
+  ['My prince has come home. Bring him to me.','zark_hakC_1',2.95],['Stay beside me, cousin. I am not losing you twice.','arixal_7',3.58],['For Carax, and for every one I owe.','hakP_1',3.03],
+  ['My prince. You have come home to Carax.','zark_hakC_2',3.66],['Kneel, and I will give you back everything they took from you.','zark_hakC_3',4.0],['Our prince, in a prisoner’s rags. What did they do to you?','cultist_1',5.17],
+  ['You are too late. You were always too late.','cultist_2',4.86],['I know what the cult promised you. It lied to me too.','hakP_2',3.81],['Stay down. I have killed enough Chompy for one life.','hakP_3',3.81],
+  ['Go home. Leave the cult here.','hakP_4',2.61],['I have earned worse than this.','hakP_5',2.3],['It is done. Let them see a Chompjak keep his word.','hakP_6',4.08],
+  ['Arixal... I am sorry... again...','hakP_7',4.55],['This... changes... nothing...','zark_hakC_4',3.42],['Fall back to the camp! We regroup.','arixal_8',2.61],
+  ['Kesh will remember this.','arixal_9',1.91],['For Carax, and for every one I owe!','hakP_1',3.03],['I made a promise in that throne room. I keep my promises now.','hakC_cut_2',4.31,'hakP'],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));
