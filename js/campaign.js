@@ -1624,7 +1624,9 @@ const UNLOCKS={wanderer:[()=>true,'Available from the start.'],
     (Croxian's, or Orion's 8B), and the people of Orion's war from his own chapters */
  traveller:[['mercury','mercuryB']],
  zark:[()=>Progress.won('carax')||Progress.won('caraxO'),'Complete The Siege of Carax in Croxian’s campaign, or Chapter 8B of Orion’s.'],
- orionY:['london90'],thomasY:['london90'],warden:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hunter:['kaliningrad'],hawthorneC:[()=>Progress.won('caraxO')||othersDone('thomas'),'Complete Chapter 8B of Orion’s campaign, or every other campaign.']};
+ orionY:['london90'],thomasY:['london90'],talina:['dover'],orionE:['normandy'],ines:['normandy'],hawthorneC:[()=>Progress.won('caraxO')||othersDone('thomas'),'Complete Chapter 8B of Orion’s campaign, or every other campaign.']};
+/* never playable in Free mode: they only appear as the Pact's commanders (London 1990, Kaliningrad), so they are neither a guest nor picked when their army is played */
+const NPC_ONLY=new Set(['warden','hunter']);
 /* how a victory names a character with no Codex page of their own */
 const UNLOCK_NAME={traveller:'THE TRAVELLER',zark:'LORD ZARK',orionY:'YOUNG ORION MASCAR',orionE:'ORION MASCAR, WITH TALINA’S GIFT',thomasY:'YOUNG THOMAS HAWTHORNE',
  warden:'THE IRON WARDEN',talina:'TALINA ALVAREZ',ines:'INÉS ALVAREZ',hunter:'THE HUNTER',hawthorneC:'THOMAS HAWTHORNE OF THE CATHARSIS'};
@@ -1792,7 +1794,7 @@ function makeCampaign(U){ // U: what the menu lends us
    for(const v of units)if(v.sub===o.name){if(heir&&heir!==v.name&&units.some(w=>w.name===heir&&w.side===v.side))v.sub=heir;else delete v.sub}}
   return units.some(v=>v.side==='r')?{units,heir}:null}
  const officersOf=(b,u)=>(u.officers||[]).filter(n=>OFFICER_MODEL[n]&&!generic(OFFICER_MODEL[n][0])&&!b.units.some(v=>v.name===n)).map(n=>{const m=OFFICER_MODEL[n][0];return{name:n,rank:OFFICER_MODEL[n][1],model:m,morale:m==='thomas'||m==='orion'||m==='vishara'?7:6,troops:.6,officers:[],officer:1,owner:u.name}});
- const fArmy=()=>fSide().army,fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
+ const fArmy=()=>fSide().army,fList=()=>{const b=fBase();return[...b.units.filter(u=>u.side==='b'&&!u.late).flatMap(u=>[...(generic(u.model)?[]:[u]),...officersOf(b,u)]),...guests(b),...defectors(b)].filter(o=>!NPC_ONLY.has(o.model)).map(o=>o.locked?o:charOpen(o.model)?o:{...o,locked:charNeed(o.model)})},fN=()=>2+fList().length+(touch?0:1),fY=i=>(touch?96:100)+i*(touch?31:25);
  let ftop=0;const FV=()=>touch?8:10,fVis=i=>i<2||(i-2>=ftop&&i-2<ftop+FV()),fRowY=i=>i<2?fY(i):fY(i-ftop);
  const fScroll=()=>{if(fr>=2){const k=fr-2;if(k<ftop)ftop=k;if(k>=ftop+FV())ftop=k-FV()+1}ftop=clamp(ftop,0,Math.max(0,fN()-2-FV()))};
  /* a guest who outranks the stage's commander takes the army instead: the Grand Imperarch commands Terra Imperia */
