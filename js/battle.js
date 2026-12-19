@@ -817,6 +817,9 @@ function makeBattle(U){
   /* Timpur IV's and Malia de Toro's retreats, wherever they are beaten (Hak's campaign, Chapter 6 on) */
   ['The Republic withdraws. It does not surrender.','timpur_3',4.08],['Guard, to the Senate!','timpur_4',2.14],
   ['Two paces back and regroup. That is not a retreat, that is a plan.','malia_fall_1',4.47],['Behind schedule. Everyone, back to the second line.','malia_fall_2',3.58],
+  /* Hak's campaign, Chapter 7: Timpur IV, Croxian and Malia; Croxian's retreats are said wherever he is beaten */
+  ['Timpur is here, Emperor.','timpur_5',2.53],['Emperor. You should have stayed in the dark.','croxian_janiraH_1',3.11],['Emperor Hak. Three centuries of listening. Hear this: my guns are already aimed.','malia_janiraH_1',6.06],
+  ['Companies, fall back in order! Hawthorne will hear of this.','croxian_fall_1',4.23],['Pull back! I will not waste one soldier on a lost field.','croxian_fall_2',4.62],
   /* the same panic and mockery with no battle named, so they play wherever Hawthorne meets Archamus (Free mode: see ARCH_PANIC) */
   ...ARCH_PANIC.panic.map(([t,f,d])=>[t,f,d]),...ARCH_PANIC.mock.map(([t,f,d])=>[t,f,d])
  ].map(([t,f,d,m])=>[t,{src:'assets/voice/'+f+'.mp3',d,m:m||f.split('_')[0]}]));

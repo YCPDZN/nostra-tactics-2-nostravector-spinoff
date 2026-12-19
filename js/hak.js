@@ -1003,7 +1003,7 @@ BATTLES.janiraH=(R=>({...R,name:'THE SIEGE OF JANIRA PRIME',title:'The Siege of 
  voice:{'Karribassa, with me! We take back the forecourt.':['hak_ch5_1',4.28,'hak']},
  epitaph:{hak:['Hak Chompjak V falls in the forecourt of Karribassa, on the world where he was born.','The blockade closes. The refuge goes dark, and the Chompy Empire has lost its Emperor.']},
  scene:[...R.scene,['vishara',4.1,5.4,Math.PI+.4],['timpur',-3.9,5.4,Math.PI-.3]],
- cut:BEFORE_LAST(R.cut,LINE('vishara',0,'Your ancestor stood beside me once, Hak. I will not watch Terra Imperia take his house.',CU(4.1,5.4,0,-5,{h:1.68}),{card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}))}))(BATTLES.janira);
+ cut:BEFORE_LAST(R.cut,LINE('vishara',0,'Your ancestor stood beside me once, Hak. I will not watch Terra Imperia take his house.',CU(4.1,5.4,0,-5,{h:1.68}),{v:'janiraH_cut_1',d:6.8,card:{name:'VISHARA ERISCONOS',rank:'Matriarch of Eris'}}))}))(BATTLES.janira);
 
 /* Chapter 8: The Erisian Restoration. Eris is the Chompy Empire's puppet state; its Emperor comes to put its Matriarch back on her throne */
 BATTLES.erisH=(R=>({...R,cast:[...R.cast,'hak','timpur','tared','chompy','chompyf'],
