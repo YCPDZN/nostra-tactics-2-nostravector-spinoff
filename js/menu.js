@@ -38,8 +38,9 @@ async function boot(){
 
  /* --- sizing --- */
  /* on a touch screen the picture fills the display; a phone held upright gets it turned on its side */
- let W=640,rot=false,big=false;const hint=document.getElementById('turn');
- function layout(){const u=innerWidth,v=innerHeight,r=touch&&v>u*1.05&&u<600;if(r!==rot||!r)hint.hidden=!r;rot=r;tv.style.setProperty('--turn',r?'90deg':'0deg');const w=r?v:u,h=r?u:v;
+ /* a tablet held upright keeps the picture level, letterboxed, and is asked to turn too */
+ let W=640,rot=false,big=false,up=false;const hint=document.getElementById('turn');
+ function layout(){const u=innerWidth,v=innerHeight,tall=touch&&v>u*1.05,r=tall&&u<600;if(tall!==up)hint.hidden=!tall;up=tall;rot=r;tv.style.setProperty('--turn',r?'90deg':'0deg');const w=r?v:u,h=r?u:v;
   W=touch?clamp(Math.round(240*w/h)*2,640,1040):cfg.wide?852:640;const asp=W/480;let cw=Math.min(w,h*asp),ch=cw/asp;tv.style.width=cw+'px';tv.style.height=ch+'px';big=touch&&W>=760&&ch<600;
   const d=Math.min(devicePixelRatio||1,touch?2.5:2,1600/ch);tv.width=Math.max(320,Math.round(cw*d));tv.height=Math.max(224,Math.round(ch*d));S.size(W);hud.width=W;hud.height=LINES}
  addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
@@ -48,7 +49,7 @@ async function boot(){
  const tell=s=>{say.textContent=s};
  function wake(){Sound.init();Sound.apply();if(mode!=='title')Sound.play()}
  function go(m){mode=m;modeT=now}
- function start(){wake();Sound.fx('start');if(!touch)fetchCast();hint.hidden=true;st.flare=1;st.flash[3]=calm?0:.5;lock=now+.5;go('menu');Sound.play();tell('Main menu. '+ITEMS[cur].name+'. '+ITEMS[cur].desc)}
+ function start(){wake();arm();Sound.fx('start');if(!touch)fetchCast();hint.hidden=true;st.flare=1;st.flash[3]=calm?0:.5;lock=now+.5;go('menu');Sound.play();tell('Main menu. '+ITEMS[cur].name+'. '+ITEMS[cur].desc)}
  /* bring in the Codex characters one at a time, behind the menu */
  async function fetchCast(){for(const e of CX())await S.load(e.who).catch(()=>{})}
  function select(i){i=(i+4)%4;if(i===cur)return;cur=i;Sound.fx('move');tell(ITEMS[i].name+'. '+ITEMS[i].desc)}
@@ -106,6 +107,10 @@ async function boot(){
  tv.addEventListener('wheel',e=>{if(mode!=='codex')return;e.preventDefault();cScroll(Math.sign(e.deltaY))},{passive:false});
  const lift=e=>{slide=null;{const c=cdrag;cdrag=null;if(c&&!c.moved&&c.i>=0&&mode==='codex'&&e.type==='pointerup'&&c.i>=cTop&&c.i<cTop+cVis){pickRow(c.i,1);act('ok')}}if(swipe!==null&&mode==='entry'&&e.type==='pointerup'){const d=pos(e)[0]-swipe;if(Math.abs(d)>46)act(d<0?'right':'left')}swipe=null;C.up()};
  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+ /* phones: the system Back button or edge swipe works as Esc inside the game instead of leaving the page; on the title screen it leaves */
+ let trap=false;
+ function arm(){if(touch&&!trap){trap=true;history.pushState({nt2:1},'')}}
+ addEventListener('popstate',()=>{if(!trap)return;trap=false;if(mode==='title')return;for(const t of['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{code:'Escape',key:'Escape'}));if(mode!=='title')arm()});
  /* phones only start sound, and full screen, when a tap ends */
  for(const n of['touchend','click'])addEventListener(n,()=>{if(mode==='title')return;wake();if(touch)Sound.unlock();if(n==='click'&&onClick){onClick();onClick=null}});
  for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
