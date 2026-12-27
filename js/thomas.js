@@ -590,7 +590,7 @@ BATTLES.archiostalT=(R=>({...R,cast:R.cast.filter(m=>m!=='traveller'&&m!=='apoli
  /* Hawthorne opens the cutscene with his own line: on this path he has never been to Mercury (archiostalT_4 in place of archiostal_1) */
  cut:R.cut.map(c=>c.v==='archiostal_1'?{...c,v:'archiostalT_4',d:6.7,say:'He found me in the grass at Dover. Now I am walking into his house.'}:c),
  voice:{...R.voice,...VO(['You came to Archiostal looking for a god, Imperarch. He is not here. There is only me.','archiostalT_1',8.05,'grek'],
-  ['Whatever you saw at Dover, it did not come from my gardens.','archiostalT_2',4.6,'grek'],['The Spire is not for you, human.','archiostalT_3',3.16,'grekf'])},
+  ['Whatever you saw at Dover, it did not come from my gardens.','archiostalT_2',4.6,'grek'],['The Spire is not for you, human.','archiostalT_3',3.16,'grek|grekf'])},
  epitaph:{thomas:['The Grand Imperarch falls in the gardens of Archiostal, a long way from the rubble he crawled out of.','The Grek fleet comes out of the dark over Malana, and Terra Imperia’s dropships lift off from Dock Seven, half empty.']}}))(BATTLES.archiostal);
 
 /* Chapter 10A: The Battle of Aridaxx, 2126. Terra Imperia comes to Alphinos, and the stars have made common cause against it:
@@ -611,7 +611,7 @@ BATTLES.aridaxxT={name:'THE BATTLE OF ARIDAXX',title:'The Battle of Aridaxx',whe
   {...CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[0,-.22],model:'draven',morale:7,troops:1.2}),side:'r',army:'cath'},
   ICH({name:'Druna',rank:'Captain of the Imperial Guard',pos:[0,.20],model:'chompyf',morale:5,troops:.9}),
   ICH({name:'Kelmak',rank:'Captain of Aridaxx',pos:[.40,.10],model:'chompy',morale:5,troops:.9}),
-  GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[-.40,.10],model:'grekf',morale:5,troops:.9}),
+  GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[-.40,.10],model:'grek',morale:5,troops:.9}),
   {...CATH({name:'Brood of the Hollow',sub:'Lord Zark',rank:'Catharsis Spawn',pos:[.58,-.14],morale:5,troops:1.2}),side:'r',army:'cath'},
   /* Eris on the west wing, the Republic of Timpur on the east */
   HAKV({side:'r',pos:[-.60,-.30],morale:8,troops:1.1,officers:['Corvane Ithe','Isolde Vrenn']}),
@@ -848,7 +848,7 @@ BATTLES.caraxTB={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE 
   /* the Grek Empire: Am-Grek holds the Bastion, and Archamus stands with him */
   GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.62],lead:1,star:1,morale:9,troops:1.6,officers:['Ulmavek','Ossithar']}),
   GREK({name:'Archamus',rank:'The Prime Good',pos:[-.20,-.72],model:'traveller',star:1,morale:9,troops:1.2}),
-  GREK({name:'Taravesh',rank:'Warden of the Temple',pos:[-.40,-.30],model:'grekf',morale:5,troops:.9}),
+  GREK({name:'Taravesh',rank:'Warden of the Temple',pos:[-.40,-.30],model:'grek',morale:5,troops:.9}),
   /* the Chompy Empire, with Eris and Timpur */
   ICH({name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',pos:[.30,-.48],star:1,model:'hak',morale:9,troops:1.4,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']}),
   HAKV({side:'r',pos:[.50,-.28],morale:8,troops:1.1,officers:['Corvane Ithe']}),
