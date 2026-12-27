@@ -858,7 +858,7 @@ BATTLES.hakD={name:'THE BATTLE OF ALPHINOS',title:'The Battle of Alphinos',when:
 
 /* ================= CHAPTER 4: RETURN TO CARAX. The fields of Carax, 1826 ================= */
 /* out of his cell after twenty-six years, Hak goes back to where it started, with Arixal and Aniz. Not the Bastion's avenue: the ridges
-   beyond it, where the settlers lived, and the shrine the Cult of Zark raised there. Zark is their high priest of destruction */
+   beyond it, where the settlers lived, and the shrine the Cult of Zark raised there. Zark is the Prime Evil */
 const HAKC_CUT=(()=>{const HK=[0,6],AX=[-1.9,6.6],AZ=[1.9,6.5],ZK=[0,-10];
  const cut=[
   {d:4.6,hold:.2,cam:[[6,6,24],[5,5,19],[0,6,-22],[0,7,-26],44],wind:1.5,slam:{name:'CARAX',rank:'Thirty-six years after the massacre'}},
@@ -867,7 +867,7 @@ const HAKC_CUT=(()=>{const HK=[0,6],AX=[-1.9,6.6],AZ=[1.9,6.5],ZK=[0,-10];
   LINE('aniz',0,'The settlers’ domes are still standing. Nobody has lived in them since that night.',CU(AZ[0],AZ[1],0,-6,{h:1.55}),{v:'hakC_cut_3',d:5.6}),
   LINE('hakP',0,'I know. I was there.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.9,fov:22,side:-.4}),{v:'hakC_cut_4',d:2.8,hold:.9}),
   {d:2.4,hold:.05,cam:[[3,2.4,-3],[2.4,2.2,-4],[0,3,ZK[1]],[0,3.2,ZK[1]],40],shake:.1,flash:'#ff2a2a',flashA:.5,wind:2},
-  LINE('zarkP',1,'My prince. You have come home.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:4.2,fov:30}),{v:'hakC_cut_5',d:3.6,slam:{name:'ZARK',rank:'High Priest of Destruction'}}),
+  LINE('zarkP',1,'My prince. You have come home.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:4.2,fov:30}),{v:'hakC_cut_5',d:3.6,slam:{name:'ZARK',rank:'The Prime Evil'}}),
   LINE('hakP',0,'I am not your prince. I was a boy you poured poison into.',CU(HK[0],HK[1],0,-6,{h:1.72,d:1.7,fov:22}),{v:'hakC_cut_6',d:4.9}),
   LINE('zarkP',1,'And you drank every drop. Carax remembers how you laughed.',CU(ZK[0],ZK[1],0,6,{h:3.1,d:3.4,fov:26}),{v:'hakC_cut_7',d:5.1,zoom:[30,22]}),
   LINE('hakP',0,'Then let Carax watch me finish it. Chompjaks, with me!',CU(HK[0],HK[1],0,-6,{h:1.72,fov:30}),{v:'hakC_cut_8',d:5.4,men:1,hold:1.3,shake:.05})];
@@ -899,17 +899,17 @@ BATTLES.hakC={name:'RETURN TO CARAX',title:'Return to Carax',when:'THE FIELDS OF
   BCH({name:'Marshal Haplok',rank:'Marshal of the Chompy Empire',pos:[0,.55],model:'chompy',morale:6,troops:1.1,officers:['Kelmak']}),
   BCH({name:'Oska',rank:'Captain of the Chompy Empire',pos:[-.40,.45],model:'chompyf',morale:4,troops:.9}),
   BCH({name:'Talmax',rank:'Captain of the Chompy Empire',pos:[.40,.40],model:'chompy',morale:4,troops:.9}),
-  {side:'r',army:'cult',name:'Zark',rank:'High Priest of Destruction',pos:[0,-.62],lead:1,model:'zark',morale:9,troops:1.8,officers:['Herald of Zark']},
+  {side:'r',army:'cult',name:'Zark',rank:'The Prime Evil',pos:[0,-.62],lead:1,model:'zark',morale:9,troops:1.8,officers:['Herald of Zark']},
   CULT({name:'Zarkam',rank:'Officer of the Cult of Zark',pos:[-.36,-.30],morale:6,troops:1.1,officers:['Ilkar']}),
   CULT({name:'Almak',rank:'Officer of the Cult of Zark',pos:[.36,-.36],morale:6,troops:1.1}),
   CULT({name:'Tamix',rank:'Officer of the Cult of Zark',pos:[-.56,-.30],model:'cultistf',morale:5,troops:1,officers:['Sezra']}),
   {side:'r',army:'cult',name:'Spawn of the Core',rank:'Brood of Zark',pos:[-.20,-.10],model:'cathalien',race:'catharsis',morale:5,troops:1.2,officers:[]},
   {side:'r',army:'cult',name:'Spawn of the Ridge',rank:'Brood of Zark',pos:[.30,0],model:'cathalien',race:'catharsis',morale:5,troops:1.1,officers:[]}],
  beacons:[[-.22,.82,1],[.22,.82,1],[-.30,.10,0],[.44,.20,0],[.36,-.04,0],[-.56,-.30,0],[0,-.46,0]],
- victory:['Defeat Zark, High Priest of Destruction.'],defeat:['Hak Chompjak falls.','The Cult of Zark completes its rite.'],
- bossWin:'Zark, High Priest of Destruction, goes down on one knee before his shrine. The Cult of Zark breaks and runs for the ridges.',
+ victory:['Defeat Zark, the Prime Evil.'],defeat:['Hak Chompjak falls.','The Cult of Zark completes its rite.'],
+ bossWin:'Zark, the Prime Evil, goes down on one knee before his shrine. The Cult of Zark breaks and runs for the ridges.',
  intro:['Twenty-six years in the deepest cell in Alphinos. Hak Chompjak came out of it without a crown and without a mask, and asked his cousin Arixal, who rules as regent, for one thing: a ship to Carax.',
-  'The Cult of Zark never left. Its shrine stands on the fields beyond the Bastion, on the ridges where the settlers lived, and Zark, its high priest of destruction, is preparing a rite there that will burn Carax to glass.',
+  'The Cult of Zark never left. Its shrine stands on the fields beyond the Bastion, on the ridges where the settlers lived, and Zark, the Prime Evil, is preparing a rite there that will burn Carax to glass.',
   'Land with Arixal and Aniz, cross the fields, break the cult, and defeat Zark at his shrine. Hak swore he would stop them. Every last one.'],
  gear:HAKP_GEAR,
  open:[['Zark','My prince has come home. Bring him to me.'],['Arixal Chompjak','Stay beside me, cousin. I am not losing you twice.'],['you','For Carax, and for every one I owe.']],
@@ -1088,7 +1088,7 @@ BATTLES.caraxH={name:'THE BATTLE OF CARAX',title:'The Battle of Carax',when:'THE
   {...CATH({name:'Brood of the Hollow',rank:'Catharsis Spawn',pos:[-.20,.06],morale:5,troops:1.2}),side:'r'},
   {...CATH({name:'Brood of the Black Sun',rank:'Catharsis Spawn',pos:[.24,.10],morale:5,troops:1.2}),side:'r'},
   /* Taravesh serves Lord Zark, with his own Grek wardens */
-  GREK({name:'Taravesh',sub:'Lord Zark',rank:'Warden of the Temple',pos:[.12,-.54],model:'grek',morale:5,troops:.9})],
+  GREK({name:'Taravesh',sub:'Lord Zark',rank:'High Priest of Zark',pos:[.12,-.54],model:'grek',morale:5,troops:.9})],
  beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,0],[.70,-.26,0],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
  bosses:['Draven','Thomas Hawthorne','Lord Zark'],
  bossWin:'Lord Zark is thrown down the steps of the Bastion, and the Catharsis goes back into the core. Carax belongs to the Chompy Empire.',

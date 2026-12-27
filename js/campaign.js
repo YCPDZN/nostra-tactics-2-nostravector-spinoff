@@ -1499,7 +1499,7 @@ BATTLES.caraxO={name:'THE VENGEFUL MASCAR',title:'The Vengeful Mascar',when:'THE
   {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',star:1,pos:[.84,.20],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']},
   {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',star:1,pos:[.82,-.30],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos']},
   /* Taravesh serves Lord Zark, with his own Grek wardens */
-  {...GREK({name:'Taravesh',sub:'Lord Zark',rank:'Warden of the Temple',pos:[.22,-.46],model:'grek',morale:5,troops:.9}),side:'r'}],
+  {...GREK({name:'Taravesh',sub:'Lord Zark',rank:'High Priest of Zark',pos:[.22,-.46],model:'grek',morale:5,troops:.9}),side:'r'}],
  beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[.86,.04,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
  bosses:['Lord Zark','The Wanderer'],
  bossWin:'Lord Zark falls on the steps of the Bastion, and the wanderer is beaten at last. Orion Mascar stands alone at the heart of the galaxy.',
