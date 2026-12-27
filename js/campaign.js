@@ -411,7 +411,7 @@ BATTLES.archiostal={name:'THE SIEGE OF ARCHIOSTAL',title:'The Siege of Archiosta
   GREK({name:'Ossithar',rank:'Warden of Archiostal',pos:[.30,-.40],morale:5,troops:1}),
   GREK({name:'Kethrin',rank:'Warden of the Groves',pos:[-.58,-.16],model:'grekf',morale:4,troops:.9}),
   GREK({name:'Vorgaal',rank:'Warden of the Groves',pos:[.58,-.12],morale:4,troops:.9}),
-  GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[0,-.66],model:'grekf',morale:5,troops:.9}),
+  GREK({name:'Taravesh',rank:'Warden of the Spire',pos:[0,-.66],model:'grek',morale:5,troops:.9}),
   /* Archamus: he comes down from his light when Am-Grek falls */
   GREK({name:'Archamus',rank:'The Prime Good',pos:[0,-.72],model:'traveller',star:1,morale:9,troops:1.2,officers:['Apolinothanatus'],late:{note:' has come down from his light!',big:'ARCHAMUS'}})],
  beacons:[[-.40,-.48,0],[.40,-.48,0],[0,-.62,0],[-.72,.02,0],[.72,.10,0],[-.30,.82,1],[.30,.82,1]],
@@ -592,7 +592,7 @@ BATTLES.carax={name:'THE SIEGE OF CARAX',title:'The Siege of Carax',when:'THE BA
   GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[0,-.62],lead:1,morale:8,troops:1.6,officers:['Ulmavek','Ossithar','Taravesh']}),
   GREK({name:'Ulmavek',sub:'Am-Grek',rank:'Warden of Carax',pos:[-.20,-.44],morale:5,troops:1}),
   GREK({name:'Ossithar',sub:'Am-Grek',rank:'Warden of Carax',pos:[.22,-.46],morale:5,troops:1}),
-  GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grekf',morale:5,troops:.9}),
+  GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[-.46,-.12],model:'grek',morale:5,troops:.9}),
   GREK({name:'Archamus',rank:'The Prime Good',pos:[-.34,-.30],model:'traveller',star:1,morale:9,troops:1.3}),
   {side:'r',army:'fed',name:'Darius Ancin',rank:'President of the Federation',star:1,pos:[.36,-.34],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II','Nico Brown']},
   /* Chompy-Catharsis: Lord Zark and his broods, down from their shard-ships in the east; Hak Chompjak V with the sons of Arixal; Vishara Erisconos with Nyrexia;
@@ -1255,7 +1255,7 @@ BATTLES.caraxD={name:'CARAX: THE GRAND JEWEL',title:'Carax: The Grand Jewel',whe
   {...GREK({name:'Am-Grek',rank:'High Hierarch of the Grek',pos:[.72,-.04],lead:1,morale:8,troops:1.6,officers:['Ulmavek','Ossithar','Taravesh']}),side:'y'},
   {...GREK({name:'Ulmavek',sub:'Am-Grek',rank:'Warden of Carax',pos:[.80,.08],morale:5,troops:1}),side:'y'},
   {...GREK({name:'Ossithar',sub:'Am-Grek',rank:'Warden of Carax',pos:[.56,.10],morale:5,troops:1}),side:'y'},
-  {...GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[.58,-.22],model:'grekf',morale:5,troops:.9}),side:'y'},
+  {...GREK({name:'Taravesh',sub:'Am-Grek',rank:'Warden of the Temple',pos:[.58,-.22],model:'grek',morale:5,troops:.9}),side:'y'},
   {...GREK({name:'Archamus',rank:'The Prime Good',pos:[.64,.32],model:'traveller',star:1,morale:9,troops:1.3}),side:'y'},
   {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',star:1,pos:[.82,-.30],model:'wanderer',morale:8,troops:1,
    officers:['Khazglar','Charon','Kizna','Nyrexia Erisconos','Croxian Mascar','Orion Mascar','James Brown','Malia de Toro']},
@@ -1478,7 +1478,7 @@ BATTLES.mercuryOB.scene=BATTLES.mercuryOB.scene.map(c=>c[0]==='orion'?[...c.slic
    the wanderer's alliance has come for it from the east (yellow), and Orion lays siege to both. Beat Zark and the wanderer */
 BATTLES.caraxO={name:'THE VENGEFUL MASCAR',title:'The Vengeful Mascar',when:'THE BASTION OF CARAX, ORBITING SAGITTARIUS A*, 2127 A.D.',set:'carax',clock:"30'00\"00",clockName:'The wanderer escapes Carax in',place:'Carax',
  blue:'Orion Mascar',red:'The Catharsis',yellow:'The Wanderer',lists:['Orion Mascar','The Catharsis','The Wanderer'],key:['Orion Mascar','The Catharsis','The Wanderer'],
- cast:['orion','zark','draven','hawthorneC','cathalien','wanderer','hak','vishara','darius','nico','malia','josiah2','nyrexia','chompy','chompyf','erisian','erisianf','trooper'],
+ cast:['orion','zark','draven','hawthorneC','cathalien','grek','grekf','wanderer','hak','vishara','darius','nico','malia','josiah2','nyrexia','chompy','chompyf','erisian','erisianf','trooper'],
  units:[
   /* Orion's siege: what is left of Terra Imperia follows the man who would not kneel */
   {side:'b',army:'ti',name:'Orion Mascar',rank:'The Vengeful Mascar',pos:[0,.62],lead:1,you:1,model:'orion',outfit:'ti',morale:9,troops:1.8,officers:['Ellis Ward','Corin Hale']},
@@ -1486,7 +1486,7 @@ BATTLES.caraxO={name:'THE VENGEFUL MASCAR',title:'The Vengeful Mascar',when:'THE
   {side:'b',army:'ti',name:'Marcus Vale',rank:'Centurion',pos:[.26,.52],model:'trooper',morale:4,troops:.95,officers:['Tamsin Harrow']},
   {side:'b',army:'ti',name:'Octavia Rook',rank:'Optio',pos:[-.12,.80],model:'trooper',morale:4,troops:.9,officers:[]},
   /* the Catharsis holds the Bastion: Lord Zark, with Draven first of his officers */
-  {...CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[0,-.62],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Thomas Hawthorne','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Core']}),side:'r'},
+  {...CATH({name:'Lord Zark',rank:'The Prime Evil',pos:[0,-.62],lead:1,model:'zark',morale:9,troops:2.2,officers:['Draven','Thomas Hawthorne','Taravesh','Brood of Xonexi','Brood of the Hollow','Brood of the Black Sun','Brood of the Core']}),side:'r'},
   {...CATH({name:'Draven',sub:'Lord Zark',rank:'Disciple of Sevirrus',pos:[-.10,-.56],model:'draven',morale:7,troops:1.4}),side:'r'},
   /* Hawthorne fell on Mercury, and Zark took what was left: NOSTRAVECTOR's Thomas Hawthorne of the Catharsis (assets/hawthorneC.js), second of Zark's officers */
   {...CATH({name:'Thomas Hawthorne',sub:'Lord Zark',rank:'Of the Catharsis',pos:[.10,-.56],model:'hawthorneC',morale:8,troops:1.5}),side:'r'},
@@ -1497,7 +1497,9 @@ BATTLES.caraxO={name:'THE VENGEFUL MASCAR',title:'The Vengeful Mascar',when:'THE
   {side:'y',army:'fed',name:'The Wanderer',rank:'Exploration Division',pos:[.72,-.04],lead:1,model:'wanderer',morale:7,troops:1,officers:['Nico Brown','Malia de Toro']},
   {side:'y',army:'fed',name:'Darius Ancin',rank:'President of the Federation',star:1,pos:[.62,.28],model:'darius',morale:7,troops:1.2,officers:['Josiah Williams II']},
   {side:'y',army:'ti',name:'Hak Chompjak V',rank:'Emperor of the Chompy Empire',star:1,pos:[.84,.20],model:'hak',morale:7,troops:1.2,officers:['Kiv Chompjak','Zhar Chompjak','Ulma Chompjak']},
-  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',star:1,pos:[.82,-.30],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos']}],
+  {side:'y',army:'ti',name:'Vishara Erisconos',rank:'Matriarch of Eris',star:1,pos:[.82,-.30],model:'vishara',morale:7,troops:1.1,officers:['Nyrexia Erisconos']},
+  /* Taravesh serves Lord Zark, with his own Grek wardens */
+  {...GREK({name:'Taravesh',sub:'Lord Zark',rank:'Warden of the Temple',pos:[.22,-.46],model:'grek',morale:5,troops:.9}),side:'r'}],
  beacons:[[-.40,-.48,0],[.36,-.50,0],[0,-.80,0],[.62,.20,2],[.70,-.26,2],[.86,.04,2],[-.30,.80,1],[.30,.80,1],[-.70,.30,1]],
  bosses:['Lord Zark','The Wanderer'],
  bossWin:'Lord Zark falls on the steps of the Bastion, and the wanderer is beaten at last. Orion Mascar stands alone at the heart of the galaxy.',
