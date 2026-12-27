@@ -245,6 +245,18 @@ const CODEX=[
   'Then he turned his back on his father and pledged himself to Archamus. No record says why, and he will not talk about it.']},
  {h:'THE LIGHTS IN THE CANOPY',p:['He has taken Archiostal into his care. The Grek tell of lights moving through the canopy at night, of lost travellers led home, and of grief that lifts for no reason anyone can name.',
   'His brothers call him a traitor. He still calls them family, and keeps the light on.']}]},
+/* the wanderer: the real name is given here and nowhere else. Keep the entry's own name THE WANDERER, because Free mode takes its guests' names from it.
+   Listed last of the people, so Free mode's guest list keeps its order */
+{who:'wanderer',name:'THE WANDERER',rank:'Exploration Division',
+ brief:'Pulled off the ice and sold out. Now the war follows them across Sol.',
+ pages:[
+ {h:'PROFILE',facts:[['Real name','Augustus Mentar'],['Service','Exploration Division'],['Found','Antarctica, 2125 AD'],['Ship','The Nostra, NV1'],['Weapon','Survival knife'],['Guardian','Kizna'],['Hunted by','Thomas Hawthorne']],
+  q:'I do not know where I came from. I know where I am going.'},
+ {h:'OFF THE ICE',p:['In 2125 the explorer James Brown found the wanderer collapsing on the Antarctic ice, and kept them alive through a blizzard.',
+  'It was a trap. At the ferry pier James turned on them, and the wanderer put him in the sea. Croxian Mascar was waiting to take them to Hawthorne. They got past him, and aboard the last ferry north.']},
+ {h:'NEW LONDON',p:['Orion Mascar found them collapsed on the road outside Ad-Nostra and carried them home. Together they drove the lions from Nico Brown’s farmhouse on the night her son was born.',
+  'Then Hawthorne put them on trial in New London. Nico burst into the House of Commons, named his spies to his face, and all three of them ran.',
+  'Terra Imperia has been hunting the wanderer ever since.']}]},
 {who:'orion',decks:[1,0,1,2],name:'THE NOSTRA',rank:'NV1 · The wanderer’s ship',
  brief:'Three decks, a glass lift, and a kettle on the galley.',
  pages:[
